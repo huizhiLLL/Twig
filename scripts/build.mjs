@@ -11,6 +11,7 @@ import {
 import { parse, serialize, defaultTreeAdapter } from "parse5";
 import { join } from "node:path";
 import { build as viteBuild } from "vite";
+import { execFileSync } from "node:child_process";
 import { root, prepare } from "./prepare-upstream.mjs";
 const { sourceDir } = await prepare();
 async function find(dir, name) {
@@ -26,6 +27,16 @@ async function find(dir, name) {
 const entry = await find(sourceDir, "httpServer.ts");
 if (!entry) throw Error("UPSTREAM_LAYOUT_CHANGED");
 await mkdir(join(root, "dist/upstream/dist-cli"), { recursive: true });
+execFileSync(
+  process.execPath,
+  [
+    join(root, "node_modules/vue-tsc/bin/vue-tsc.js"),
+    "--noEmit",
+    "-p",
+    join(root, "web/tsconfig.json"),
+  ],
+  { stdio: "inherit" },
+);
 await viteBuild({
   configFile: join(root, "web/vite.config.mjs"),
   logLevel: "warn",
@@ -75,7 +86,7 @@ await writeFile(
   join(root, "dist/upstream/dist/phone-mobile.css"),
   (
     await Promise.all(
-      ["mobile", "activity", "inbox", "live"].map((name) =>
+      ["activity", "inbox", "live"].map((name) =>
         readFile(join(root, "src", name + ".css"), "utf8"),
       ),
     )
@@ -84,7 +95,7 @@ await writeFile(
 await build({
   stdin: {
     contents:
-      'import "./mobile.js"; import "./activity.js"; import "./inbox.js"; import "./live.js"; import "./browser-recovery.mjs";',
+      'import "./activity.js"; import "./inbox.js"; import "./live.js"; import "./browser-recovery.mjs";',
     resolveDir: join(root, "src"),
   },
   outfile: join(root, "dist/upstream/dist/phone-recovery.js"),

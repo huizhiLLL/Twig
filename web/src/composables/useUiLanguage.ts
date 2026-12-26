@@ -148,6 +148,13 @@ const zhCN: Record<string, string> = {
   'Copy response': '复制回复',
   'Jump to latest': '跳转到最新',
   'Jump to latest output': '跳转到最新输出',
+  'Jump to latest short': '最新',
+  'Wrap long lines': '自动折行',
+  'Unwrap': '不折行',
+  'Wrap': '折行',
+  'Copy code': '复制代码',
+  'Copied': '已复制',
+  'Computer connection settings': '电脑连接设置',
   'Close image preview': '关闭图片预览',
   'Expanded message image': '放大消息图片',
   'Changed files': '已更改文件',
@@ -427,7 +434,9 @@ const LANGUAGE_LABELS: Record<UiLanguage, string> = {
 function readStoredLanguage(): UiLanguage {
   if (typeof window === 'undefined') return 'en'
   const raw = window.localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)?.trim()
-  return raw === 'zh-CN' ? 'zh-CN' : 'en'
+  if (raw === 'zh-CN' || raw === 'en') return raw
+  const narrow = window.matchMedia?.('(max-width: 767px)').matches
+  return narrow && navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
 }
 
 const currentLanguage = ref<UiLanguage>(readStoredLanguage())

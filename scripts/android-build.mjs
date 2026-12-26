@@ -64,24 +64,17 @@ await copyFile(
   join(root, "licenses/Apache-2.0.txt"),
   join(assets, "ZXing-Apache-2.0.txt"),
 );
-// The APK also runs against gateways predating the activity view. Keep the
-// mobile and activity initializers independent, in the same order as on web.
-await Promise.all(
-  ["css", "js"].map(async (ext) => {
-    const parts = await Promise.all(
-      ["mobile", "activity", "inbox", "live"].map((name) =>
-        readFile(join(root, `src/${name}.${ext}`), "utf8"),
-      ),
-    );
-    if (ext === "js")
-      parts.push(await readFile(join(root, "android/pictures.js"), "utf8"));
-    await writeFile(
-      join(assets, "mobile." + ext),
-      parts.join(ext === "js" ? "\n;\n" : "\n"),
-      "utf8",
-    );
-  }),
-);
+// Fallback helpers for gateways without activity/inbox/live assets, plus the
+// native-backed picture gallery. Mobile layout itself ships in the Vue bundle.
+const injectJs = [
+  ...(await Promise.all(
+    ["activity", "inbox", "live"].map((name) =>
+      readFile(join(root, `src/${name}.js`), "utf8"),
+    ),
+  )),
+  await readFile(join(root, "android/pictures.js"), "utf8"),
+].join("\n;\n");
+await writeFile(join(assets, "inject.js"), injectJs, "utf8");
 const sources = [];
 for (const path of await files(join(root, "android/src"), ".java")) {
   let code = await readFile(path, "utf8");

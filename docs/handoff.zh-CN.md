@@ -57,6 +57,11 @@
    - 实现：在 `gateway.mjs` 内直接处理 `GET /codex-api/provider-models`（仍受手机配对鉴权保护，且加入了白名单）。`readCustomProviderConfig` 从 `config.codexHome || join(homedir(), ".codex")` 读取真实 `config.toml`（**不要读 `process.env.CODEX_HOME`**，它已被改写到隔离目录），解析 `model_provider`、对应 `model_providers.<name>` 小节里的 `base_url`、`experimental_bearer_token` 和 `http_headers`，向该供应商请求 `<base_url>/models`。
    - 安全约束：密钥只留在服务端请求头里，返回给手机的 JSON 仅包含模型 ID 列表（`data`、`exclusive`、`providerId`）。失败时回退到原生 `model/list`，并确保当前 `model` 在列表里。
 
+### 后续本 fork 演进（2026-12-27）
+
+- 手机聊天网页已从上游预编译包切换为仓库内 `web/` 目录的 Vue 源码直编（`scripts/build.mjs` 调用 `vue-tsc` 类型检查和 Vite 构建），不再使用 `web.zip`。
+- 原 `src/mobile.js` 与 `src/mobile.css` 已合并进 `web/src/`（`App.vue`、`ThreadConversation.vue`、`useUiLanguage.ts`、`usePhoneMenuBridge.ts` 与 `style.css`）并删除。APK 构建不再注入 `mobile.js`/`mobile.css`，仅按需注入 `activity`/`inbox`/`live`/`pictures` 兜底脚本（`assets/inject.js`），需要配合更新后的 APK 使用。
+
 ## 4. 二次开发、测试与部署升级流程
 
 ### 构建与测试规范（来自仓库 AGENTS.md）

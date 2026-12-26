@@ -885,10 +885,9 @@ public class MainActivity extends Activity {
             final long page = pageGeneration;
             try {
               if (installScript == null) {
-                String css = ConnectionScreen.read(getAssets().open("mobile.css"));
-                String mobile = ConnectionScreen.read(getAssets().open("mobile.js"));
+                String inject = ConnectionScreen.read(getAssets().open("inject.js"));
                 installScript =
-                    WebCommands.install(JSONObject.quote(gateway), JSONObject.quote(css), mobile);
+                    WebCommands.install(JSONObject.quote(gateway), inject);
               }
               view.evaluateJavascript(
                   installScript,

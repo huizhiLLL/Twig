@@ -9,7 +9,7 @@
       No messages in this thread yet.
     </p>
 
-    <ul v-else ref="conversationListRef" class="conversation-list" @scroll="onConversationScroll">
+    <ul v-else ref="conversationListRef" class="conversation-list" @scroll="onConversationScroll" @click="onCodeBlockToolsClick">
       <li v-if="hasMoreAbove" class="conversation-load-more">
         <button
           type="button"
@@ -330,7 +330,7 @@
                 <div
                   v-else
                   class="message-text-flow"
-                  v-memo="[message.id, message.text, props.cwd, highlightCacheVersion, markdownImageFailureVersion]"
+                  v-memo="[message.id, message.text, props.cwd, highlightCacheVersion, markdownImageFailureVersion, wrappedCodeBlocks]"
                 >
                   <template v-for="(block, blockIndex) in getMessageBlocks(message)" :key="`block-${blockIndex}`">
                     <p v-if="block.kind === 'paragraph'" class="message-text">
@@ -553,8 +553,29 @@
                         </tbody>
                       </table>
                     </div>
-                    <div v-else-if="block.kind === 'codeBlock'" class="message-code-block">
-                      <div v-if="block.language" class="message-code-language">{{ block.language }}</div>
+                    <div
+                      v-else-if="block.kind === 'codeBlock'"
+                      class="message-code-block"
+                      :class="{ 'cp-wrapped': isCodeBlockWrapped(message.id, blockIndex) }"
+                      :data-cp-key="codeBlockKey(message.id, blockIndex)"
+                    >
+                      <div class="message-code-header">
+                        <div class="message-code-language">{{ block.language || 'code' }}</div>
+                        <div class="cp-code-tools">
+                          <button
+                            type="button"
+                            class="cp-wrap"
+                            :aria-label="t('Wrap long lines')"
+                            :aria-pressed="isCodeBlockWrapped(message.id, blockIndex)"
+                            @click="toggleCodeWrap($event)"
+                          >{{ isCodeBlockWrapped(message.id, blockIndex) ? t('Unwrap') : t('Wrap') }}</button>
+                          <button
+                            type="button"
+                            class="cp-copy"
+                            @click="copyCodeBlock($event)"
+                          >{{ t('Copy code') }}</button>
+                        </div>
+                      </div>
                       <pre class="message-code-pre"><code class="hljs" v-html="renderCachedHighlightedCodeAsHtml(block.language, block.value)"></code></pre>
                     </div>
                     <hr v-else-if="block.kind === 'thematicBreak'" class="message-divider" />
@@ -724,6 +745,7 @@
               <div
                 v-if="localizedLiveReasoningText"
                 class="live-overlay-reasoning"
+                @click="onCodeBlockToolsClick"
                 v-html="renderMarkdownBlocksAsHtml(localizedLiveReasoningText)"
               />
               <div v-if="liveOverlay.errorText" class="live-overlay-error">
@@ -742,10 +764,11 @@
       type="button"
       class="jump-to-latest-button"
       title="Jump to latest"
-      aria-label="Jump to latest output"
+      :aria-label="t('Jump to latest output')"
       @click="jumpToLatest"
     >
       <IconTablerArrowUp class="icon-svg jump-to-latest-icon" />
+      <span class="cp-latest">{{ t('Jump to latest short') }}</span>
     </button>
 
     <div v-if="modalImageUrl.length > 0" class="image-modal-backdrop" @click="closeImageModal">
@@ -840,9 +863,16 @@
             <p class="diff-viewer-empty-text">This summary was restored from the final answer text, but the thread history does not include patch diff content for this file.</p>
           </div>
 
-          <div v-else class="diff-viewer-panel">
+          <div v-else class="diff-viewer-panel" :class="{ 'cp-wrapped': isDiffWrapped }">
             <div class="diff-viewer-meta">
               <span class="diff-viewer-language">{{ inferDiffViewerLanguage(activeDiffViewerChange) || 'diff' }}</span>
+              <button
+                type="button"
+                class="cp-wrap"
+                :aria-label="t('Wrap long lines')"
+                :aria-pressed="isDiffWrapped"
+                @click="toggleDiffWrap"
+              >{{ isDiffWrapped ? t('Unwrap') : t('Wrap') }}</button>
             </div>
             <div class="diff-viewer-lines">
               <div
@@ -909,6 +939,7 @@ import { copyTextToClipboard, copyTextWithSelectionFallback } from '../../utils/
 import { localizeLiveActivityLabel, localizeLiveReasoningText } from '../../utils/liveActivityLocalization'
 import { routeLocalImageUrl } from '../../utils/localImageUrl'
 import { isPlanMessage, withoutPlanMessages } from '../../utils/planProgress'
+import { useUiLanguage } from '../../composables/useUiLanguage'
 
 import IconTablerArrowBackUp from '../icons/IconTablerArrowBackUp.vue'
 import IconTablerArrowUp from '../icons/IconTablerArrowUp.vue'
@@ -917,6 +948,8 @@ import IconTablerFilePencil from '../icons/IconTablerFilePencil.vue'
 import IconTablerGitFork from '../icons/IconTablerGitFork.vue'
 import IconTablerTerminal from '../icons/IconTablerTerminal.vue'
 import IconTablerX from '../icons/IconTablerX.vue'
+
+const { t, uiLanguage } = useUiLanguage()
 
 type HighlightJsModule = (typeof import('highlight.js/lib/common'))['default']
 
@@ -1312,6 +1345,10 @@ const trackedPendingImages = new WeakSet<HTMLImageElement>()
 const highlightJsModule = ref<HighlightJsModule | null>(null)
 const highlightCacheVersion = ref(0)
 const markdownImageFailureVersion = ref(0)
+const wrappedCodeBlocks = ref<string[]>([])
+const isDiffWrapped = ref(false)
+const diffWrapScrollLeft = ref(0)
+const copiedCodeTimerIds = new Map<HTMLElement, ReturnType<typeof setTimeout>>()
 let highlightJsLoader: Promise<void> | null = null
 const MESSAGE_BLOCK_CACHE_LIMIT = 300
 const INLINE_SEGMENT_CACHE_LIMIT = 1200
@@ -3630,9 +3667,9 @@ function renderMessageBlockAsHtml(block: MessageBlock): string {
   }
   if (block.kind === 'codeBlock') {
     const language = block.language
-      ? `<div class="message-code-language">${escapeHtml(block.language)}</div>`
-      : ''
-    return `<div class="message-code-block">${language}<pre class="message-code-pre"><code class="hljs">${renderCachedHighlightedCodeAsHtml(block.language, block.value)}</code></pre></div>`
+      ? escapeHtml(block.language)
+      : 'code'
+    return `<div class="message-code-block"><div class="message-code-header"><div class="message-code-language">${language}</div><div class="cp-code-tools"><button type="button" class="cp-wrap" data-cp-wrap aria-label="${t('Wrap long lines')}" aria-pressed="false">${t('Wrap')}</button><button type="button" class="cp-copy" data-cp-copy>${t('Copy code')}</button></div></div><pre class="message-code-pre"><code class="hljs">${renderCachedHighlightedCodeAsHtml(block.language, block.value)}</code></pre></div>`
   }
   if (block.kind === 'thematicBreak') {
     return '<hr class="message-divider">'
@@ -3641,7 +3678,7 @@ function renderMessageBlockAsHtml(block: MessageBlock): string {
 }
 
 function renderMarkdownBlocksAsHtml(text: string): string {
-  const cacheKey = `${props.cwd}\u0000${highlightCacheVersion.value}\u0000${text}`
+  const cacheKey = `${props.cwd}\u0000${uiLanguage.value}\u0000${highlightCacheVersion.value}\u0000${text}`
   const cached = markdownHtmlCache.get(cacheKey)
   if (cached && cached.text === text && cached.cwd === props.cwd && cached.highlightVersion === highlightCacheVersion.value) {
     markdownHtmlCache.delete(cacheKey)
@@ -3651,17 +3688,108 @@ function renderMarkdownBlocksAsHtml(text: string): string {
   const html = parseMessageBlocks(text)
     .map((block) => renderMessageBlockAsHtml(block))
     .join('')
-  return setBoundedCacheEntry(
-    markdownHtmlCache,
-    cacheKey,
-    {
-      text,
-      cwd: props.cwd,
-      highlightVersion: highlightCacheVersion.value,
-      html,
-    },
-    MARKDOWN_HTML_CACHE_LIMIT,
-  ).html
+  const entry = {
+    text,
+    cwd: props.cwd,
+    highlightVersion: highlightCacheVersion.value,
+    html,
+  }
+  return setBoundedCacheEntry(markdownHtmlCache, cacheKey, entry, MARKDOWN_HTML_CACHE_LIMIT).html
+}
+
+function codeBlockKey(messageId: string, blockIndex: number): string {
+  return `${messageId}:${blockIndex}`
+}
+
+function isCodeBlockWrapped(messageId: string, blockIndex: number): boolean {
+  return wrappedCodeBlocks.value.includes(codeBlockKey(messageId, blockIndex))
+}
+
+function toggleCodeWrap(event: MouseEvent): void {
+  const button = event.currentTarget as HTMLElement
+  const block = button.closest<HTMLElement>('.message-code-block')
+  const pane = block?.querySelector<HTMLElement>('.message-code-pre')
+  if (!block || !pane) return
+  const wrap = !block.classList.contains('cp-wrapped')
+  const left = wrap ? pane.scrollLeft : Number(block.dataset.cpScrollLeft || 0)
+  block.classList.toggle('cp-wrapped', wrap)
+  block.querySelectorAll<HTMLButtonElement>('.cp-wrap').forEach((el) => {
+    el.setAttribute('aria-pressed', String(wrap))
+    el.textContent = wrap ? t('Unwrap') : t('Wrap')
+  })
+  pane.scrollLeft = wrap ? 0 : left
+  if (wrap) block.dataset.cpScrollLeft = String(left)
+  const key = block.dataset.cpKey
+  if (key) {
+    wrappedCodeBlocks.value = wrap
+      ? [...new Set([...wrappedCodeBlocks.value, key])]
+      : wrappedCodeBlocks.value.filter((item) => item !== key)
+  }
+}
+
+async function copyCodeBlock(event: MouseEvent): Promise<void> {
+  const button = event.currentTarget as HTMLButtonElement
+  const block = button.closest<HTMLElement>('.message-code-block')
+  const code = block?.querySelector('code')
+  if (!code) return
+  try {
+    await copyTextToClipboard(code.textContent || '')
+    button.textContent = t('Copied')
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(code)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }
+  const existing = copiedCodeTimerIds.get(button)
+  if (existing) clearTimeout(existing)
+  copiedCodeTimerIds.set(
+    button,
+    setTimeout(() => {
+      button.textContent = t('Copy code')
+      copiedCodeTimerIds.delete(button)
+    }, 1800),
+  )
+}
+
+function onCodeBlockToolsClick(event: MouseEvent): void {
+  const target = event.target instanceof Element ? event.target : null
+  if (!target) return
+  if (target.closest('[data-cp-wrap]')) {
+    event.stopPropagation()
+    toggleCodeWrap(event)
+    return
+  }
+  if (target.closest('[data-cp-copy]')) {
+    event.stopPropagation()
+    void copyCodeBlock(event)
+  }
+}
+
+function toggleDiffWrap(event: MouseEvent): void {
+  const panel = (event.currentTarget as HTMLElement).closest<HTMLElement>('.diff-viewer-panel')
+  const pane = panel?.querySelector<HTMLElement>('.diff-viewer-lines')
+  if (!panel || !pane) return
+  const wrap = !isDiffWrapped.value
+  // Anchor the visible line while a large patch reflows.
+  let row: Element | null = null
+  let top = 0
+  if (wrap) {
+    const rect = pane.getBoundingClientRect()
+    row = document.elementFromPoint(rect.left + 8, rect.top + 2)?.closest('.diff-viewer-line') ?? null
+    if (row && !pane.contains(row)) row = null
+    top = row?.getBoundingClientRect().top ?? 0
+    diffWrapScrollLeft.value = pane.scrollLeft
+  }
+  isDiffWrapped.value = wrap
+  void nextTick(() => {
+    pane.scrollLeft = wrap ? 0 : diffWrapScrollLeft.value
+    if (row) {
+      const rect = row.getBoundingClientRect()
+      pane.scrollTop += rect.top - Math.max(top, pane.getBoundingClientRect().top - rect.height + 4)
+    }
+  })
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -4357,6 +4485,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  copiedCodeTimerIds.forEach((timer) => clearTimeout(timer))
+  copiedCodeTimerIds.clear()
   clearRenderCaches()
   if (conversationScrollFrame) {
     cancelAnimationFrame(conversationScrollFrame)

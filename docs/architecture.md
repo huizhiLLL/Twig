@@ -9,7 +9,7 @@
 - `src/windows.mjs`, `service.mjs`, `cli.mjs` manage discovery, port ownership, dedicated shortcuts, process lease, component recovery and diagnostics. Desktop is never force-closed. The foreground service supervises its components; it does not install a Windows service or task that restarts the supervisor itself.
 - `src/relay.mjs` implements Cloudflare and externally provided HTTPS. Per-user cloud identifiers/secrets stay in private state.
 - `android/` contains the generic Java WebView client, separate public/dev IDs, blank default origin, HTTPS-only navigation and Keystore credential handling.
-- `web/` contains the vendored Vue 3 + Tailwind CSS 4 frontend source based on upstream `codex-remote-bridge` v0.1.101 (with `web/LICENSE` and provenance in `THIRD_PARTY_NOTICES.md`). `scripts/build.mjs` compiles it with Vite into `dist/upstream/dist` and composes `phone-recovery.js` / `phone-mobile.css` from `src/`. Prebuilt upstream web archives are no longer used.
+- `web/` contains the vendored Vue 3 + Tailwind CSS 4 frontend source based on upstream `codex-remote-bridge` v0.1.101 (with `web/LICENSE` and provenance in `THIRD_PARTY_NOTICES.md`). Mobile layout, default Chinese language on narrow screens, initial thread drawer behavior, and code/diff wrap and copy buttons live directly in `web/` source. `scripts/build.mjs` typechecks (`vue-tsc`) and compiles it with Vite into `dist/upstream/dist`, then composes `phone-recovery.js` and `phone-mobile.css` (activity, inbox and live assets) from `src/`. Prebuilt upstream web archives are no longer used.
 
 职责边界：原生模块只接官方桌面；渲染器源码适配器继续同一会话并转发审批；Agent 实现协议、分块和有限重复请求合并；网关统一处理监听与授权；Windows 模块管理启动和组件恢复；中转模块使用每位用户的配置；APK 不含维护者入口。重复请求保护不跨电脑／进程崩溃提供严格 exactly-once，发送失败不能盲目以新 ID 重放。
 

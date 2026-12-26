@@ -581,6 +581,12 @@
               @load-commit-files="loadThreadCommitFiles"
               @open-commit-file="onOpenContentHeaderCommitFile"
             />
+            <a
+              v-if="isMobile && phoneMenuVisible"
+              href="phone-ui://connection"
+              class="cp-connection"
+              :aria-label="t('Computer connection settings')"
+            >•••</a>
           </template>
         </ContentHeader>
 
@@ -1235,6 +1241,7 @@ import { getFreeModeStatus, setFreeMode, setFreeModeCustomKey, setCustomProvider
 import { getPathLeafName, getPathParent, isProjectlessChatPath, normalizePathForUi } from './pathUtils.js'
 import { copyTextToClipboard } from './utils/clipboard'
 import { selectLatestPlanProgress } from './utils/planProgress'
+import { usePhoneMenuBridge } from './composables/usePhoneMenuBridge'
 
 const ThreadConversation = defineAsyncComponent(() => import('./components/content/ThreadConversation.vue'))
 const ThreadTerminalPanel = defineAsyncComponent(() => import('./components/content/ThreadTerminalPanel.vue'))
@@ -1242,6 +1249,7 @@ const ReviewPane = defineAsyncComponent(() => import('./components/content/Revie
 const DirectoryHub = defineAsyncComponent(() => import('./components/content/DirectoryHub.vue'))
 const AutomationsPanel = defineAsyncComponent(() => import('./components/content/AutomationsPanel.vue'))
 const { t, uiLanguage, uiLanguageOptions, setUiLanguage } = useUiLanguage()
+const { menuVisible: phoneMenuVisible } = usePhoneMenuBridge()
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'codex-web-local.sidebar-collapsed.v1'
 const ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY = 'codex-web-local.accounts-section-collapsed.v1'
@@ -2141,6 +2149,14 @@ const telegramStatusText = computed(() => {
 })
 
 onMounted(() => {
+  if (autoOpenDrawer) {
+    stopAutoOpenDrawer()
+    const focused = document.activeElement
+    const composerFocused = focused instanceof HTMLElement && Boolean(focused.closest('.thread-composer-input'))
+    if (isMobile.value && isSidebarCollapsed.value && !composerFocused && AUTO_OPEN_DRAWER_HASH.test(window.location.hash)) {
+      setSidebarCollapsed(false)
+    }
+  }
   document.addEventListener('pointerdown', onDocumentPointerDown)
   window.addEventListener('keydown', onWindowKeyDown)
   document.addEventListener('visibilitychange', onDocumentVisibilityChange)
@@ -2433,7 +2449,12 @@ function onSidebarSearchKeydown(event: KeyboardEvent): void {
 
 function onSelectThread(threadId: string): void {
   if (!threadId) return
-  if (isThreadRoute.value && routeThreadId.value === threadId) return
+  if (isThreadRoute.value && routeThreadId.value === threadId) {
+    // Re-tapping the active thread in the mobile drawer dismisses it without
+    // changing the hash route or touching the composer draft.
+    if (isMobile.value) setSidebarCollapsed(true)
+    return
+  }
   void router.push(appRoute('thread', { threadId }))
   if (isMobile.value) setSidebarCollapsed(true)
 }
@@ -4877,11 +4898,38 @@ watch(
 )
 
 
+const AUTO_OPEN_DRAWER_HASH = /^#\/device\/[A-Za-z0-9._:-]+$/
+let autoOpenDrawer =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(max-width: 767px)').matches &&
+  AUTO_OPEN_DRAWER_HASH.test(window.location.hash)
+let autoOpenDrawerTimer: ReturnType<typeof setTimeout> | null = null
+
+function stopAutoOpenDrawer(): void {
+  autoOpenDrawer = false
+  if (autoOpenDrawerTimer !== null) {
+    clearTimeout(autoOpenDrawerTimer)
+    autoOpenDrawerTimer = null
+  }
+  window.removeEventListener('pointerdown', stopAutoOpenDrawer, true)
+  window.removeEventListener('keydown', stopAutoOpenDrawer, true)
+}
+
+if (autoOpenDrawer) {
+  window.addEventListener('pointerdown', stopAutoOpenDrawer, true)
+  window.addEventListener('keydown', stopAutoOpenDrawer, true)
+  autoOpenDrawerTimer = setTimeout(stopAutoOpenDrawer, 6000)
+}
+
 watch(isMobile, (mobile) => {
-  if (mobile && !isSidebarCollapsed.value) {
+  if (mobile && !isSidebarCollapsed.value && !autoOpenDrawer) {
     setSidebarCollapsed(true)
   }
 }, { immediate: true })
+
+watch(route, () => {
+  if (autoOpenDrawer) stopAutoOpenDrawer()
+})
 
 async function submitFirstMessageForNewThread(
   text: string,

@@ -12,24 +12,14 @@ final class WebCommands {
         + ").origin || location.pathname!=='/' || !document.getElementById('app')) return null;\n";
   }
 
-  static String install(String gatewayJson, String cssJson, String mobileJs) {
+  static String install(String gatewayJson, String injectJs) {
     return "(()=>{"
         + guard(gatewayJson)
-        // A cached #codex-phone-mobile link can contain only the original mobile stylesheet.
-        + "const styleId='codex-phone-android-mobile';"
-        + "const version=parseInt(getComputedStyle(document.documentElement)"
-        + ".getPropertyValue('--cp-activity-version'),10);"
-        + "if(!(version>=1)&&!document.getElementById(styleId)){"
-        + "const style=document.createElement('style');style.id=styleId;style.textContent="
-        + cssJson
-        + ";document.head.append(style);}"
-        // Legacy mobile.js uses a boolean singleton. Keep it intact. The independent
-        // activity IIFE can initialize even if that old singleton already exists.
-        + "if(!window.codexPhoneMobile || !window.codexPhonePictures || typeof"
+        + "if(!window.codexPhonePictures || typeof"
         + " window.codexPhoneActivity?.back!=='function'||"
         + "(document.querySelector('meta[name=codex-phone-interactions]')&&"
         + "(!window.codexPhoneInbox||!window.codexPhoneLive))){\n"
-        + mobileJs
+        + injectJs
         + "\n}\nreturn window.codexPhoneMenu?.()===true;})()";
   }
 
