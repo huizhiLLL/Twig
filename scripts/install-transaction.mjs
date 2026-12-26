@@ -166,6 +166,7 @@ export async function performInstall(options) {
       ? { CODEX_PHONE_INSTALL_TOKEN: transaction.activationToken }
       : { CODEX_PHONE_INSTALL_TOKEN: "" }),
   });
+  let currentGenerationId = "";
   const invoke = async (
     root,
     args,
@@ -176,14 +177,23 @@ export async function performInstall(options) {
       [join(root, "dist/cli.mjs"), "--state", stateDir, ...args],
       { cwd, env: env || envFor(transaction) },
     );
-    if (!allowFailure && result.code !== 0)
+    if (!allowFailure && result.code !== 0) {
+      await appendLog(
+        {
+          generationId:
+            transaction?.generationId || currentGenerationId || "transaction",
+        },
+        "command-" + args[0],
+        result,
+      );
       throw new PhoneError(
         "installation_command_failed",
-        `Installation command ${args[0]} failed with exit ${result.code}.`,
+        `Installation command ${args[0]} failed with exit ${result.code}: ${result.stderr.trim() || result.stdout.slice(0, 500)}`,
         [
           "Inspect the private installation log; the previous generation is retained.",
         ],
       );
+    }
     return result;
   };
   const verifyRunning = async (result, expectedRoot) => {
