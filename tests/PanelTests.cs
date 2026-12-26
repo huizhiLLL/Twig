@@ -125,6 +125,9 @@ class PanelTests
             Click("Pair");
             Assert(Text("Digits") == "0123 4567" && Text("Countdown").Contains("失效"), "leading zeroes");
             Capture("pair");
+            var flaky = State("relay_unavailable", true, "ready", "down");
+            panel.Apply(flaky, "status");
+            Assert(panel.Element<Image>("QR").Source != null && Text("Digits") == "0123 4567", "transient relay hiccup keeps QR");
             response.phoneCount++;
             panel.Execute("status").GetAwaiter().GetResult();
             Assert(Text("DialogTitle").Contains("新授权") && Text("Digits") == "" && panel.Element<Image>("QR").Source == null, "pair consumed");

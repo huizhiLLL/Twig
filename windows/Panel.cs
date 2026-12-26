@@ -69,6 +69,8 @@ namespace RemoteVibe
         int ticket, pairCount;
         long pairStamp;
         string pairAddress;
+        string currentBusyAction;
+        bool pendingPair;
         const string Waiting = "desktop_normal_exit_required";
         const string Absent = "desktop_not_running";
         static DateTime Now { get { return DateTime.UtcNow; } }
@@ -331,7 +333,16 @@ namespace RemoteVibe
 
         internal async Task Execute(string action)
         {
-            if (busy || exiting) return;
+            if (exiting) return;
+            if (busy)
+            {
+                // Never swallow a pair tap silently while a background check is
+                // running. Queue one pair request and run it right after.
+                if (action == "pair" && currentBusyAction != "pair")
+                    pendingPair = true;
+                return;
+            }
+            currentBusyAction = action;
             busy = true;
             if (action == "stop" || action == "start") waitUntil = DateTime.MinValue;
             int current = ticket;
@@ -381,7 +392,17 @@ namespace RemoteVibe
                 if (action == "pair" && ticket == current)
                     Dialog("未能读取配对码", "本机服务响应异常。请先检查连接。", "如果已生成新码，原来的配对码可能已失效。");
             }
-            finally { busy = false; SetButtons(); }
+            finally
+            {
+                busy = false;
+                currentBusyAction = null;
+                SetButtons();
+            }
+            if (pendingPair)
+            {
+                pendingPair = false;
+                await Execute("pair");
+            }
         }
 
         internal void Apply(Status data, string action)
@@ -417,7 +438,7 @@ namespace RemoteVibe
             }
             if (action == "status" && data.code == "running" && last.code == Waiting && data.manualResume)
                 lastDoctor = DateTime.MinValue;
-            if (!data.running || data.relay != "ready") relayVerified = false;
+            if (action != "pair" && (!data.running || data.relay != "ready")) relayVerified = false;
             if (!relayVerified || data.native != "ready") verified = false;
             if ((action == "start" || action == "resume" || action=="login") && data.ok)
                 startingUntil = Now.AddSeconds(45);
@@ -426,7 +447,7 @@ namespace RemoteVibe
             last = data;
             if (pairing != null && action != "pair")
             {
-                if (!data.running || data.endpoint != pairAddress || data.relay == "down")
+                if (!data.running || (data.endpoint.Length > 0 && data.endpoint != pairAddress))
                     Dialog("连接已变化", "已隐藏之前的配对码，请重新检查服务状态。", "服务恢复后，可以重新生成配对码。");
                 else if (data.phoneCount > pairCount || data.phoneUpdatedAt > pairStamp)
                     Dialog("已收到新授权", "在手机里选择一条已有的 Codex 会话，就可以接着聊了。", "授权记录会保留，日后直接打开手机应用即可。");
