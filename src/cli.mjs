@@ -142,7 +142,7 @@ async function start() {
   );
   await logs.close();
   child.unref();
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 240; i++) {
     await new Promise((r) => setTimeout(r, 500));
     const latest = await readJSON(join(dir, "config.json"), config);
     try {

@@ -189,6 +189,10 @@ async function protectDirectory(dir) {
 export async function setupState(value = stateRoot(), options = {}) {
   const io = filesystem(options.fsAPI),
     dir = await assertPrivateStateDirectory(value, options);
+  const existed = await io.stat(dir).then(
+    (s) => s.isDirectory(),
+    () => false,
+  );
   await io.mkdir(dir, { recursive: true, mode: 0o700 });
   await assertPrivateStateDirectory(dir, options);
   return withFileLock(
@@ -204,7 +208,10 @@ export async function setupState(value = stateRoot(), options = {}) {
           "state_ownership_invalid",
           "This directory does not contain a supported codex-phone state.",
         );
-      await (options.protectDirectory || protectDirectory)(dir);
+      // Re-applying NTFS ACLs spawns PowerShell and icacls on every CLI call;
+      // only restrict permissions when the state directory is first created.
+      if (!existed || options.protectDirectory)
+        await (options.protectDirectory || protectDirectory)(dir);
       if (!config) {
         config = {
           application: "codex-phone",
