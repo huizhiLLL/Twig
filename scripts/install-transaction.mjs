@@ -115,6 +115,21 @@ async function prepareSource(sourceRoot, candidateRoot, io) {
     await io.mkdir(dirname(target), { recursive: true, mode: 0o700 });
     await io.copyFile(source, target);
   }
+  // Reuse the already downloaded upstream source archive when available; the
+  // build's prepare step still verifies its SHA-256 before extraction.
+  const cachedSource = join(sourceRoot, ".cache", "source.tar.gz");
+  if (
+    await io.stat(cachedSource).then(
+      (s) => s.isFile(),
+      () => false,
+    )
+  ) {
+    await io.mkdir(join(candidateRoot, ".cache"), { recursive: true });
+    await io.copyFile(
+      cachedSource,
+      join(candidateRoot, ".cache", "source.tar.gz"),
+    );
+  }
 }
 
 export async function performInstall(options) {

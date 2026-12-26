@@ -14,7 +14,7 @@
 - 界面与协议上游：`YusenDu/codex-remote-bridge`，固定在 **v0.1.101**（2026-08-06 后停更，3 个星标）。
 - 最早的上游 `friuns2/codexui` 原地址已 404。
 
-因此**不指望上游继续维护**。本 fork（`huizhiLLL/codex-phone`）由用户自行做长期二次开发与细节维护。上游源码包通过 `scripts/prepare-upstream.mjs` 固定下载并按 `upstream.lock.json` 的 SHA-256 校验，打包进本地构建产物，不依赖上游后续更新。
+因此**不指望上游继续维护**。本 fork（`huizhiLLL/codex-phone`）由用户自行做长期二次开发与细节维护。上游后端源码包通过 `scripts/prepare-upstream.mjs` 固定下载并按 `upstream.lock.json` 的 SHA-256 校验（构建时编译成 `dist/upstream/dist-cli/server.mjs`）；前端 Vue 源码已收编进仓库 `web/` 目录，由 Vite 直接编译，不再下载或使用上游预编译网页包（`web.zip`），不依赖上游后续更新。
 
 ## 2. 本机私有部署形态（与代码分离）
 
@@ -64,7 +64,7 @@
 - Node 要求 `>=24.16.0`（本机 `C:\nvm4w\nodejs\node.exe` 为 v24.19.0）。
 - 拉取依赖：`npm ci`（直连 npm 可用；若 esbuild/workerd 因 npm allow-scripts 警告缺平台二进制导致构建失败，再检查脚本权限）。
 - 上游源码包下载在直连下可能被 GitHub 连接重置。可复用已有缓存（SHA-256 校验一致即可）：
-  将旧激活目录 `.cache\source.tar.gz` 和 `.cache\web.zip` 复制到新仓库 `.cache\` 目录下，或临时给构建终端设置 `HTTPS_PROXY` 环境变量。
+  将旧激活目录 `.cache\source.tar.gz` 复制到新仓库 `.cache\` 目录下（源码仓库升级时安装事务也会自动复制该缓存到候选目录），或临时给构建终端设置 `HTTPS_PROXY` 环境变量。前端源码已在 `web/` 目录内，不依赖 `.cache/web.zip`。
 - 提交前必跑：
   ```powershell
   npm run build

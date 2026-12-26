@@ -7,7 +7,7 @@ codex-phone is MIT © 2026 SunS1eep1ng. It reuses code and assets under their or
 - Repository: https://github.com/YusenDu/codex-remote-bridge
 - Original: https://github.com/friuns2/codexui
 - Baseline: v0.1.101; exact archive URLs/hashes: upstream.lock.json.
-- Used: static web UI, exported Express server, Desktop Agent relay/protocol. The renderer bootstrap is adapted as readable source in src/renderer-bootstrap.ts; local-operation shapes follow local_ops.rs.
+- Used: Vue 3 web UI source (vendored under `web/`, including upstream `LICENSE` and MIT notice; `public/sw.js` is replaced by our own service worker and unused server/CLI code and tests are omitted), exported Express server source (compiled from pinned source archive), Desktop Agent relay/protocol. The renderer bootstrap is adapted as readable source in src/renderer-bootstrap.ts; local-operation shapes follow local_ops.rs.
 - New here: Node Agent/native manager discovery and canonical history, gateway auth/pairing/revocation, Windows lifecycle/CLI, relay providers, generic Android client/build tooling and documentation.
 
 Upstream license:

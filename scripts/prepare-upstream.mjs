@@ -72,11 +72,9 @@ export async function prepare() {
     lock.upstream.source,
     join(cache, "source.tar.gz"),
   );
-  const web = await downloadVerified(lock.upstream.web, join(cache, "web.zip"));
   const sourceDir = join(cache, "source");
-  const webDir = join(cache, "web");
   // Verify archive paths before extraction, including absolute and parent paths.
-  for (const archive of [source, web]) {
+  for (const archive of [source]) {
     const entries = execFileSync("tar", ["-tf", archive], {
       encoding: "utf8",
     }).split(/\r?\n/);
@@ -91,10 +89,8 @@ export async function prepare() {
       throw Error("UNSAFE_ARCHIVE");
   }
   await mkdir(sourceDir, { recursive: true });
-  await mkdir(webDir, { recursive: true });
   execFileSync("tar", ["-xf", source, "-C", sourceDir]);
-  execFileSync("tar", ["-xf", web, "-C", webDir]);
-  return { sourceDir, webDir };
+  return { sourceDir };
 }
 if (
   basename(fileURLToPath(import.meta.url)) === "prepare-upstream.mjs" &&

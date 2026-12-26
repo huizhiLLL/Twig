@@ -10,8 +10,9 @@ import {
 } from "node:fs/promises";
 import { parse, serialize, defaultTreeAdapter } from "parse5";
 import { join } from "node:path";
+import { build as viteBuild } from "vite";
 import { root, prepare } from "./prepare-upstream.mjs";
-const { sourceDir, webDir } = await prepare();
+const { sourceDir } = await prepare();
 async function find(dir, name) {
   for (const item of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, item.name);
@@ -24,14 +25,21 @@ async function find(dir, name) {
 }
 const entry = await find(sourceDir, "httpServer.ts");
 if (!entry) throw Error("UPSTREAM_LAYOUT_CHANGED");
-const index = await find(webDir, "index.html");
-if (!index) throw Error("UPSTREAM_WEB_MISSING");
 await mkdir(join(root, "dist/upstream/dist-cli"), { recursive: true });
-await cp(join(index, ".."), join(root, "dist/upstream/dist"), {
-  recursive: true,
+await viteBuild({
+  configFile: join(root, "web/vite.config.mjs"),
+  logLevel: "warn",
 });
-// Compose the licensed HTML document with an owned recovery script. No upstream
-// JavaScript/server bundle or official Desktop files are patched.
+const index = join(root, "dist/upstream/dist/index.html");
+if (
+  !(await access(index).then(
+    () => true,
+    () => false,
+  ))
+)
+  throw Error("SOURCE_WEB_BUILD_MISSING");
+// Compose the web entry with an owned recovery script. Neither the compiled
+// upstream bundles nor official Desktop files are patched.
 const document = parse(await readFile(index, "utf8"));
 const html = document.childNodes.find((node) => node.tagName === "html");
 const head = html?.childNodes.find((node) => node.tagName === "head");

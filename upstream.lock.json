@@ -7,10 +7,6 @@
     "source": {
       "url": "https://github.com/YusenDu/codex-remote-bridge/releases/download/v0.1.101/codex-web-v0.1.101-source.tar.gz",
       "sha256": "ec46b2ab33a3a48786268b87dc571c5cdf1b9bf4a303d514ad44e7ffd465aa03"
-    },
-    "web": {
-      "url": "https://github.com/YusenDu/codex-remote-bridge/releases/download/v0.1.101/codex-web-v0.1.101-prebuilt.zip",
-      "sha256": "a0390b4d99ba2205ea1e4053b62479554b54e61b832268c97b011de1c4e410d4"
     }
   },
   "cloudflared": {
