@@ -1,4 +1,8 @@
 import http from "node:http";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
+import { HttpsProxyAgent } from "https-proxy-agent";
 import { handoffPage } from "./pairing.mjs";
 import { equal } from "./auth.mjs";
 import { createThreadImages } from "./thread-images.mjs";
@@ -30,7 +34,106 @@ const allowedAPI = new Set([
   "thread-automations",
   "project-automations",
   "prompts",
+  "provider-models",
 ]);
+function parseTomlString(raw) {
+  const match = /"((?:\\.|[^"\\])*)"/.exec(raw || "");
+  return match ? match[1].replaceAll('\\"', '"').replaceAll("\\\\", "\\") : "";
+}
+// Read the user's real Codex config.toml (not the isolated upstream-state home)
+// to discover a custom model provider's /models endpoint. Credentials are only
+// used server-side and are never sent back to the phone.
+export function readCustomProviderConfig(codexHome) {
+  let toml;
+  try {
+    toml = readFileSync(join(codexHome, "config.toml"), "utf8");
+  } catch {
+    return null;
+  }
+  const provider = parseTomlString(
+    (/^\s*model_provider\s*=\s*("[^\r\n]+")/m.exec(toml) || [])[1],
+  );
+  const currentModel = parseTomlString(
+    (/^\s*model\s*=\s*("[^\r\n]+")/m.exec(toml) || [])[1],
+  );
+  if (!provider) return null;
+  const lines = toml.split(/\r?\n/);
+  const targetHeader = `[model_providers.${provider}]`;
+  const startIndex = lines.findIndex((line) => line.trim() === targetHeader);
+  if (startIndex < 0) return { provider, currentModel, baseUrl: "" };
+  let endIndex = lines.length;
+  for (let i = startIndex + 1; i < lines.length; i++) {
+    if (/^\s*\[.*\]\s*$/.test(lines[i])) {
+      endIndex = i;
+      break;
+    }
+  }
+  const section = lines.slice(startIndex + 1, endIndex).join("\n");
+  const headers = {};
+  const headerBlock = /http_headers\s*=\s*\{([^}]*)\}/.exec(section)?.[1] || "";
+  for (const part of headerBlock.split(",")) {
+    const kv = /^\s*([A-Za-z0-9-]+)\s*=\s*("[^\r\n]+")/.exec(part);
+    if (kv) headers[kv[1]] = parseTomlString(kv[2]);
+  }
+  return {
+    provider,
+    currentModel,
+    baseUrl: parseTomlString(
+      (/^\s*base_url\s*=\s*("[^\r\n]+")/m.exec(section) || [])[1],
+    ),
+    token: parseTomlString(
+      (/^\s*experimental_bearer_token\s*=\s*("[^\r\n]+")/m.exec(section) ||
+        [])[1],
+    ),
+    headers,
+  };
+}
+export async function listProviderModels({
+  codexHome,
+  nativeRPC,
+  fetchImpl = fetch,
+  proxy = "",
+}) {
+  const info = readCustomProviderConfig(codexHome);
+  const ids = [];
+  const push = (value) => {
+    const id = typeof value === "string" ? value.trim() : "";
+    if (id && !ids.includes(id)) ids.push(id);
+  };
+  if (info?.baseUrl) {
+    try {
+      const url = info.baseUrl.replace(/\/+$/, "") + "/models";
+      const local = /^https?:\/\/(127\.|localhost|\[::1\])/i.test(info.baseUrl);
+      const agent = !local && proxy ? new HttpsProxyAgent(proxy) : undefined;
+      const response = await fetchImpl(url, {
+        headers: {
+          ...(info.token ? { Authorization: `Bearer ${info.token}` } : {}),
+          ...(info.headers || {}),
+        },
+        ...(agent ? { agent } : {}),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const body = await response.json();
+        for (const item of Array.isArray(body?.data) ? body.data : []) {
+          push(typeof item === "string" ? item : item?.id || item?.slug);
+        }
+      }
+    } catch {}
+  }
+  if (!ids.length && nativeRPC) {
+    try {
+      const result = await nativeRPC("model/list", {});
+      for (const item of result?.data || []) push(item?.id || item?.model);
+    } catch {}
+  }
+  push(info?.currentModel);
+  return {
+    data: ids,
+    exclusive: Boolean(info?.baseUrl && ids.length),
+    ...(info?.provider ? { providerId: info.provider } : {}),
+  };
+}
 export const json = (res, status, value) => {
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
@@ -430,6 +533,21 @@ export function createGateway({
         path === "/codex-api/agent/ws"
       )
         return json(res, 404, { error: "not_found" });
+      if (path === "/codex-api/provider-models" && req.method === "GET") {
+        const codexHome =
+          config.codexHome ||
+          process.env.CODEX_PHONE_CODEX_HOME ||
+          join(homedir(), ".codex");
+        return json(
+          res,
+          200,
+          await listProviderModels({
+            codexHome,
+            nativeRPC,
+            proxy: config.proxy || "",
+          }),
+        );
+      }
       if (path.startsWith("/codex-api/") && !allowedAPI.has(path.slice(11)))
         return json(res, 403, {
           error: "feature_not_available",

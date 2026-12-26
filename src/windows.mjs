@@ -83,6 +83,47 @@ export async function freePort(preferred = 0) {
     });
   });
 }
+// MSIX Store apps resolve AppData through their package container. Launching
+// ChatGPT.exe directly from WindowsApps bypasses that container and reads a
+// different (often logged-out) profile, so Store installs must go through
+// Invoke-CommandInDesktopPackage to preserve the user's signed-in state.
+export function desktopLaunchSpec(path, port) {
+  const args = [
+    `--remote-debugging-port=${port}`,
+    "--remote-debugging-address=127.0.0.1",
+  ];
+  if (!/[\\/]WindowsApps[\\/]/i.test(path))
+    return {
+      command: path,
+      args,
+      options: { detached: true, stdio: "ignore", windowsHide: false },
+    };
+  const folder = /[\\/]WindowsApps[\\/]([^\\/]+)[\\/]/i.exec(path)?.[1] || "";
+  const parts = /^(.*)_([0-9.]+)_[^_]+__([^_]+)$/i.exec(folder);
+  const family = parts
+    ? `${parts[1]}_${parts[3]}`
+    : "OpenAI.Codex_2p2nqsd0c76g0";
+  const appId = "App";
+  const quote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+  const ps = [
+    "$ErrorActionPreference='Stop'",
+    `Invoke-CommandInDesktopPackage -PackageFamilyName ${quote(family)} -AppId ${quote(appId)} -Command ${quote(path)} -Args ${quote(args.join(" "))} | Out-Null`,
+  ].join("; ");
+  return {
+    command: "powershell.exe",
+    args: [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-WindowStyle",
+      "Hidden",
+      "-Command",
+      ps,
+    ],
+    options: { stdio: "ignore", windowsHide: true },
+    containerLaunch: true,
+  };
+}
 export async function ensureDesktop(
   config,
   { signal, checkCancelled = async () => {} } = {},
@@ -128,14 +169,17 @@ export async function ensureDesktop(
   signal?.throwIfAborted();
   await checkCancelled();
   // Desktop is intentionally visible because this action opens the user's interactive app.
-  const child = spawn(
-    path,
-    [`--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1"],
-    { detached: true, stdio: "ignore", windowsHide: false },
-  );
+  const spec = desktopLaunchSpec(path, port);
+  const child = spawn(spec.command, spec.args, spec.options);
   child.on("error", () => {});
   child.unref();
-  return { ok: true, launched: true, port, path };
+  return {
+    ok: true,
+    launched: true,
+    port,
+    path,
+    ...(spec.containerLaunch ? { containerLaunch: true } : {}),
+  };
 }
 export async function panelAvailable(root) {
   const file = join(root, "build", "RemoteVibe.exe");

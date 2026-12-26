@@ -101,6 +101,38 @@ test("CLI setup is idempotent and an offline status is structured user action", 
   assert.equal(status.json.status, "needs_user_action");
   assert.equal(status.json.code, "service_not_running");
 });
+test("CLI setup --proxy accepts none or empty string to clear a stale proxy", async (t) => {
+  const f = await fixture(t);
+  const proxyUrl = "http://proxy.example.invalid:8080";
+  const set = await run(f, [
+    "setup",
+    "--proxy",
+    proxyUrl,
+    "--no-shortcuts",
+    "--json",
+  ]);
+  assert.equal(set.code, 0, set.stdout + set.stderr);
+  assert.equal((await readJSON(join(f.state, "config.json"))).proxy, proxyUrl);
+  const cleared = await run(f, [
+    "setup",
+    "--proxy",
+    "none",
+    "--no-shortcuts",
+    "--json",
+  ]);
+  assert.equal(cleared.code, 0, cleared.stdout + cleared.stderr);
+  assert.equal((await readJSON(join(f.state, "config.json"))).proxy, "");
+  await run(f, ["setup", "--proxy", proxyUrl, "--no-shortcuts", "--json"]);
+  const clearedEmpty = await run(f, [
+    "setup",
+    "--proxy",
+    "",
+    "--no-shortcuts",
+    "--json",
+  ]);
+  assert.equal(clearedEmpty.code, 0, clearedEmpty.stdout + clearedEmpty.stderr);
+  assert.equal((await readJSON(join(f.state, "config.json"))).proxy, "");
+});
 test("an old CLI routes to the verified active generation without starting a real service", async (t) => {
   const f = await fixture(t);
   const generation = join(f.state, "install/generations/fixture");

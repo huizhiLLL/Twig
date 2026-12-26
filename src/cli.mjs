@@ -207,13 +207,20 @@ cli
   .option("--no-shortcuts")
   .action(async (options) => {
     const { config, dir } = await ctx();
-    if (options.endpoint || options.proxy) await requireStopped(config);
+    const clearProxy =
+      options.proxy !== undefined &&
+      (options.proxy.trim() === "" ||
+        options.proxy.trim().toLowerCase() === "none");
+    if (options.endpoint || options.proxy !== undefined)
+      await requireStopped(config);
     if (options.endpoint)
       config.relay = {
         provider: "provided",
         endpoint: httpsOrigin(options.endpoint),
       };
-    if (options.proxy) {
+    if (clearProxy) {
+      config.proxy = "";
+    } else if (options.proxy !== undefined) {
       const url = new URL(options.proxy);
       if (
         !["http:", "https:"].includes(url.protocol) ||
@@ -223,7 +230,7 @@ cli
         throw Error("INVALID_PROXY");
       config.proxy = url.origin;
     }
-    if (options.endpoint || options.proxy)
+    if (options.endpoint || options.proxy !== undefined)
       await saveJSON(join(dir, "config.json"), config);
     if (options.shortcuts) await createShortcuts(root, dir);
     output({
@@ -398,7 +405,11 @@ try {
   await cli.parseAsync();
 } catch (e) {
   if (forwarded || e.forwarded) {
-  } else if (e.code?.startsWith("commander.") && e.exitCode === 0)
+  } else if (
+    typeof e.code === "string" &&
+    e.code.startsWith("commander.") &&
+    e.exitCode === 0
+  )
     process.exitCode = 0;
   else {
     const parserCodes = {
@@ -415,7 +426,7 @@ try {
       message: e.message,
       next:
         e.next ||
-        (e.code?.startsWith("commander.")
+        (typeof e.code === "string" && e.code.startsWith("commander.")
           ? [
               "Run codex-phone --help to see valid commands and required arguments.",
             ]

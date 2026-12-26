@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import WebSocket, { WebSocketServer } from "ws";
 import { PhoneAuth } from "../src/auth.mjs";
 import { createGateway, listen } from "../src/gateway.mjs";
@@ -133,4 +136,59 @@ test("Host rewriting cannot bypass HTTP or WS; revocation closes existing WS", a
     wsOpen(base.replace("http", "ws") + "/codex-api/ws", { cookie }),
     /401/,
   );
+});
+test("provider-models serves custom provider /models without exposing credentials", async (t) => {
+  let authHeader = "";
+  const modelsServer = createServer((req, res) => {
+    authHeader = String(req.headers.authorization || "");
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ data: [{ id: "m/a" }, { id: "m/b" }] }));
+  });
+  await new Promise((r) => modelsServer.listen(0, "127.0.0.1", r));
+  t.after(() => modelsServer.close());
+  const modelPort = modelsServer.address().port;
+  const codexHome = await mkdtemp(join(tmpdir(), "codex-phone-models-"));
+  t.after(() => rm(codexHome, { recursive: true, force: true }));
+  await writeFile(
+    join(codexHome, "config.toml"),
+    [
+      'model_provider = "custom-local"',
+      'model = "m/current"',
+      "",
+      "[model_providers.custom-local]",
+      `base_url = "http://127.0.0.1:${modelPort}/v1"`,
+      'experimental_bearer_token = "secret-token-xyz"',
+      'http_headers = { "x-custom" = "yes" }',
+    ].join("\n"),
+  );
+  const a = auth();
+  const g = createGateway({
+    config: { ...config, codexHome },
+    auth: a,
+    upstream: {
+      app: (_req, res) => res.end("native-ui"),
+      attachWebSocket: () => {},
+    },
+    health: async () => ({ ok: true }),
+  });
+  const port = await listen(g.server, 0);
+  t.after(() => g.close());
+  const base = `http://127.0.0.1:${port}`;
+  assert.equal((await fetch(base + "/codex-api/provider-models")).status, 401);
+  const p = await a.pairCode();
+  const pairRes = await fetch(base + "/phone-api/pair", {
+    method: "POST",
+    body: JSON.stringify({ deviceId: "test-pc", code: p.code }),
+  });
+  const cookie = pairRes.headers.get("set-cookie").split(";")[0];
+  const res = await fetch(base + "/codex-api/provider-models", {
+    headers: { cookie },
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.data, ["m/a", "m/b", "m/current"]);
+  assert.equal(body.exclusive, true);
+  assert.equal(body.providerId, "custom-local");
+  assert.equal(authHeader, "Bearer secret-token-xyz");
+  assert(!JSON.stringify(body).includes("secret-token-xyz"));
 });
