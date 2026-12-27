@@ -718,7 +718,8 @@ function areCommandExecutionsEqual(
   return (
     first.status === second.status &&
     first.aggregatedOutput === second.aggregatedOutput &&
-    first.exitCode === second.exitCode
+    first.exitCode === second.exitCode &&
+    (first.durationMs ?? null) === (second.durationMs ?? null)
   );
 }
 
@@ -1106,13 +1107,12 @@ function buildTurnSummaryMessage(summary: TurnSummaryState): UiMessage {
   };
 }
 
-function findLastAssistantMessageIndex(messages: UiMessage[]): number {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (messages[index].role === "assistant") {
-      return index;
-    }
+function findTurnEndIndex(messages: UiMessage[], turnId: string): number {
+  let index = -1;
+  for (let i = 0; i < messages.length; i += 1) {
+    if (messages[i].turnId === turnId) index = i;
   }
-  return -1;
+  return index;
 }
 
 function insertTurnSummaryMessage(
@@ -1120,16 +1120,79 @@ function insertTurnSummaryMessage(
   summary: TurnSummaryState,
 ): UiMessage[] {
   const summaryMessage = buildTurnSummaryMessage(summary);
+  const lastTurnIndex = findTurnEndIndex(messages, summary.turnId);
   const sanitizedMessages = messages.filter(
     (message) => message.messageType !== WORKED_MESSAGE_TYPE,
   );
-  const insertIndex = findLastAssistantMessageIndex(sanitizedMessages);
-  if (insertIndex < 0) {
-    return [...sanitizedMessages, summaryMessage];
-  }
+  const insertIndex =
+    lastTurnIndex < 0 ? sanitizedMessages.length : lastTurnIndex + 1;
   const next = [...sanitizedMessages];
   next.splice(insertIndex, 0, summaryMessage);
   return next;
+}
+
+const liveItemOrderById = new Map<string, number>();
+let liveItemOrderCounter = 0;
+
+function trackLiveItemOrder(message: UiMessage): UiMessage {
+  if (!liveItemOrderById.has(message.id)) {
+    liveItemOrderCounter += 1;
+    liveItemOrderById.set(message.id, liveItemOrderCounter);
+  }
+  return message;
+}
+
+function tagLiveItemTurn(
+  message: UiMessage,
+  notification: RpcNotification,
+): UiMessage {
+  const params =
+    notification.params && typeof notification.params === "object"
+      ? (notification.params as Record<string, unknown>)
+      : undefined;
+  const nestedTurn =
+    params?.turn && typeof params.turn === "object"
+      ? (params.turn as Record<string, unknown>)
+      : undefined;
+  const pickId = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value : "";
+  const turnId =
+    pickId(params?.turnId) ||
+    pickId(params?.turn_id) ||
+    pickId(nestedTurn?.id) ||
+    message.turnId;
+  trackLiveItemOrder(message);
+  return turnId && message.turnId !== turnId
+    ? { ...message, turnId }
+    : message;
+}
+
+function mergeTurnTimelineMessages(
+  persisted: UiMessage[],
+  liveItems: UiMessage[],
+  turnSummary?: TurnSummaryState,
+): UiMessage[] {
+  const persistedIds = new Set(persisted.map((message) => message.id));
+  const pending = liveItems
+    .filter((message) => !persistedIds.has(message.id))
+    .sort(
+      (a, b) =>
+        (liveItemOrderById.get(a.id) ?? 0) -
+        (liveItemOrderById.get(b.id) ?? 0),
+    );
+  const result = [...persisted];
+  for (const message of pending) {
+    let insertIndex = -1;
+    if (message.turnId) {
+      for (let i = 0; i < result.length; i += 1) {
+        if (result[i].turnId === message.turnId) insertIndex = i;
+      }
+    }
+    result.splice(insertIndex >= 0 ? insertIndex + 1 : result.length, 0, message);
+  }
+  return turnSummary
+    ? insertTurnSummaryMessage(result, turnSummary)
+    : result;
 }
 
 function omitKey<TValue>(
@@ -2023,17 +2086,16 @@ export function useDesktopState() {
     const liveCommands = liveCommandsByThreadId.value[threadId] ?? [];
     const liveFileChanges =
       liveFileChangeMessagesByThreadId.value[threadId] ?? [];
-    const combined = [
-      ...persisted,
+    return mergeTurnTimelineMessages(
+      persisted,
+      [
       ...livePlan,
-      ...liveCommands,
-      ...liveFileChanges,
-      ...liveAgent,
-    ];
-
-    const summary = turnSummaryByThreadId.value[threadId];
-    if (!summary) return combined;
-    return insertTurnSummaryMessage(combined, summary);
+        ...liveCommands,
+        ...liveFileChanges,
+        ...liveAgent,
+      ],
+      turnSummaryByThreadId.value[threadId],
+    );
   });
   const hasMoreOlderMessages = computed(() => {
     const threadId = selectedThreadId.value;
@@ -4701,6 +4763,12 @@ export function useDesktopState() {
     };
   }
 
+  function readCommandDuration(item: Record<string, unknown>): number | null {
+    return typeof item.durationMs === "number" && Number.isFinite(item.durationMs)
+      ? item.durationMs
+      : null;
+  }
+
   function readCommandOutputDelta(
     notification: RpcNotification,
   ): { itemId: string; delta: string } | null {
@@ -4748,7 +4816,14 @@ export function useDesktopState() {
       role: "system",
       text: command,
       messageType: "commandExecution",
-      commandExecution: { command, cwd, status, aggregatedOutput, exitCode },
+      commandExecution: {
+        command,
+        cwd,
+        status,
+        aggregatedOutput,
+        exitCode,
+        durationMs: readCommandDuration(item),
+      },
       turnId: turnId || undefined,
       turnIndex: typeof turnIndex === "number" ? turnIndex : undefined,
     };
@@ -5083,7 +5158,10 @@ export function useDesktopState() {
 
     const planUpdate = readPlanUpdate(notification);
     if (planUpdate) {
-      upsertLivePlanMessage(planUpdate.threadId, planUpdate.message);
+      upsertLivePlanMessage(
+        planUpdate.threadId,
+        tagLiveItemTurn(planUpdate.message, notification),
+      );
       setTurnActivityForThread(planUpdate.threadId, {
         label: "Planning",
         details:
@@ -5094,7 +5172,10 @@ export function useDesktopState() {
 
     const planDelta = readPlanDelta(notification);
     if (planDelta) {
-      upsertLivePlanMessage(planDelta.threadId, planDelta.message);
+      upsertLivePlanMessage(
+        planDelta.threadId,
+        tagLiveItemTurn(planDelta.message, notification),
+      );
       setTurnActivityForThread(planDelta.threadId, {
         label: "Planning",
         details: [],
@@ -5118,17 +5199,26 @@ export function useDesktopState() {
         liveAgentMessagesByThreadId.value[notificationThreadId] ?? []
       ).find((message) => message.id === liveAgentMessageDelta.messageId);
       const nextText = `${existing?.text ?? ""}${liveAgentMessageDelta.delta}`;
-      upsertLiveAgentMessage(notificationThreadId, {
-        id: liveAgentMessageDelta.messageId,
-        role: "assistant",
-        text: nextText,
-        messageType: "agentMessage.live",
-      });
+      upsertLiveAgentMessage(
+        notificationThreadId,
+        tagLiveItemTurn(
+          {
+            id: liveAgentMessageDelta.messageId,
+            role: "assistant",
+            text: nextText,
+            messageType: "agentMessage.live",
+          },
+          notification,
+        ),
+      );
     }
 
     const completedAgentMessage = readAgentMessageCompleted(notification);
     if (completedAgentMessage) {
-      upsertLiveAgentMessage(notificationThreadId, completedAgentMessage);
+      upsertLiveAgentMessage(
+        notificationThreadId,
+        tagLiveItemTurn(completedAgentMessage, notification),
+      );
     }
 
     const completedImageView = readCompletedImageView(notification);
@@ -5184,7 +5274,10 @@ export function useDesktopState() {
 
     const commandStarted = readCommandExecutionStarted(notification);
     if (commandStarted) {
-      upsertLiveCommand(notificationThreadId, commandStarted);
+      upsertLiveCommand(
+        notificationThreadId,
+        tagLiveItemTurn(commandStarted, notification),
+      );
       setTurnActivityForThread(notificationThreadId, {
         label: "Running command",
         details: [commandStarted.commandExecution?.command ?? ""],
@@ -5209,29 +5302,33 @@ export function useDesktopState() {
 
     const commandCompleted = readCommandExecutionCompleted(notification);
     if (commandCompleted) {
-      upsertLiveCommand(notificationThreadId, commandCompleted);
+      upsertLiveCommand(
+        notificationThreadId,
+        tagLiveItemTurn(commandCompleted, notification),
+      );
     }
 
     const completedFileChange = readCompletedFileChange(notification);
     if (completedFileChange) {
-      upsertLiveFileChangeMessage(notificationThreadId, completedFileChange);
+      upsertLiveFileChangeMessage(
+        notificationThreadId,
+        tagLiveItemTurn(completedFileChange, notification),
+      );
     }
 
     if (isAgentContentEvent(notification)) {
       activeReasoningItemId = "";
-      clearLiveReasoningForThread(notificationThreadId);
+      liveReasoningTextByThreadId.value = omitKey(
+        liveReasoningTextByThreadId.value,
+        notificationThreadId,
+      );
+      lastReasoningItemIdByThreadId.delete(notificationThreadId);
     }
 
     if (notification.method === "turn/completed") {
       activeReasoningItemId = "";
       shouldAutoScrollOnNextAgentEvent = false;
       clearLiveReasoningForThread(notificationThreadId);
-      if (liveCommandsByThreadId.value[notificationThreadId]) {
-        liveCommandsByThreadId.value = omitKey(
-          liveCommandsByThreadId.value,
-          notificationThreadId,
-        );
-      }
       const completedThreadId = extractThreadIdFromNotification(notification);
       if (completedThreadId) {
         clearDelayedTurnSync(completedThreadId);

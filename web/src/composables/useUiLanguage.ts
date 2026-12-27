@@ -532,6 +532,8 @@ const zhCN: Record<string, string> = {
   "Select a thread to send a message": "选择一个线程后才能发送消息",
   "Loading models for plan mode...": "正在为规划模式加载模型...",
   "Type a message... (@ for files)": "输入消息...（@ 选择文件）",
+  "Work with Codex": "使用 Codex 工作",
+  "Add photos & files": "添加文件和图片",
   Hide: "隐藏",
   Terminal: "终端",
   "Terminal input failed": "终端输入失败",

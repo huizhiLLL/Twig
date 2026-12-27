@@ -55,8 +55,8 @@
       <template v-for="message in visibleMessages" :key="message.id">
         <li
           v-if="
-            !hiddenGroupedCommandIds.has(message.id) &&
-            !hiddenFileChangeMessageIds.has(message.id)
+            !hiddenFileChangeMessageIds.has(message.id) &&
+            message.messageType !== 'worked'
           "
           class="conversation-item"
           :data-role="message.role"
@@ -68,61 +68,55 @@
             data-role="system"
           >
             <div class="message-stack" data-role="system">
-              <template>
-                <button
-                  type="button"
-                  class="cmd-row"
-                  :class="[
-                    commandStatusClass(message),
-                    {
-                      'cmd-expanded': isCommandExpanded(message),
-                      'cmd-compact': isCommandCompact(message),
-                    },
-                  ]"
-                  @click="toggleCommandExpand(message)"
-                >
-                  <span class="cp-cmd-dot" aria-hidden="true" />
-                  <code
-                    class="cmd-label"
-                    :title="message.commandExecution?.command || ''"
-                    >{{
-                      cleanCommandLabel(message.commandExecution?.command || "")
-                    }}</code
+              <button
+                type="button"
+                class="cmd-row"
+                :class="[
+                  commandStatusClass(message),
+                  { 'cmd-expanded': isCommandExpanded(message) },
+                ]"
+                :aria-expanded="isCommandExpanded(message)"
+                :title="commandTooltip(message)"
+                @click="toggleCommandExpand(message)"
+              >
+                <span class="cmd-icon-slot" aria-hidden="true">
+                  <svg
+                    class="cmd-terminal-icon"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
                   >
-                  <span class="cmd-status">{{
-                    message.commandExecution?.status === "failed"
-                      ? t("Failed")
-                      : message.commandExecution?.exitCode &&
-                          message.commandExecution.exitCode !== 0
-                        ? "exit " + message.commandExecution.exitCode
-                        : ""
-                  }}</span>
-                  <span
-                    class="cmd-chevron"
-                    :class="{ 'cmd-chevron-open': isCommandExpanded(message) }"
-                    aria-hidden="true"
-                    >▸</span
-                  >
-                </button>
-                <div
-                  class="cmd-output-wrap cp-cmd-output-minimal"
-                  :class="{ 'cmd-output-visible': isCommandExpanded(message) }"
+                    <path
+                      d="M11 8.975c0.2875 0 0.525 0.2375 0.525 0.525 0 0.2875-0.2375 0.525-0.525 0.525h-2.3375c-0.2875 0-0.525-0.2375-0.525-0.525 0-0.2875 0.2375-0.525 0.525-0.525h2.3375z"
+                    />
+                    <path
+                      d="M4.8 6.125c0.2-0.2 0.5375-0.2 0.7375 0l1.3875 1.3875c0.2625 0.2625 0.2625 0.7125 0 0.975l-1.3875 1.3875c-0.2 0.2-0.5375 0.2-0.7375 0-0.2125-0.2125-0.2125-0.5375 0-0.75l1.125-1.125-1.125-1.125c-0.2125-0.2125-0.2125-0.5375 0-0.75z"
+                    />
+                    <path
+                      d="M11.1125 1.8125c0.375 0 0.625 0 0.8375 0.025 1.1375 0.1875 2.025 1.075 2.2125 2.2125 0.025 0.2125 0.025 0.4625 0.025 0.8375v6.225c0 0.375 0 0.625-0.025 0.8375-0.1875 1.1375-1.075 2.025-2.2125 2.2125-0.2125 0.025-0.4625 0.025-0.8375 0.025h-6.225c-0.375 0-0.625 0-0.8375-0.025-1.1375-0.1875-2.025-1.075-2.2125-2.2125-0.025-0.2125-0.025-0.4625-0.025-0.8375v-6.225c0-0.375 0-0.625 0.025-0.8375 0.1875-1.1375 1.075-2.025 2.2125-2.2125 0.2125-0.025 0.4625-0.025 0.8375-0.025h6.225zM4.8875 2.8625c-0.4125 0-0.5625 0-0.675 0.0125-0.6875 0.1125-1.225 0.65-1.3375 1.3375-0.0125 0.1125-0.0125 0.2625-0.0125 0.675v6.225c0 0.4125 0 0.5625 0.0125 0.675 0.1125 0.6875 0.65 1.225 1.3375 1.3375 0.1125 0.0125 0.2625 0.0125 0.675 0.0125h6.225c0.4125 0 0.5625 0 0.675-0.0125 0.6875-0.1125 1.225-0.65 1.3375-1.3375 0.0125-0.1125 0.0125-0.2625 0.0125-0.675v-6.225c0-0.4125 0-0.5625-0.0125-0.675-0.1125-0.6875-0.65-1.225-1.3375-1.3375-0.0125-0.1125-0.2625-0.0125-0.675-0.0125h-6.225z"
+                    />
+                  </svg>
+                </span>
+                <span class="cmd-label">{{ commandSummaryLabel(message) }}</span>
+                <span
+                  v-if="commandErrorBadge(message)"
+                  class="cmd-status"
+                  >{{ commandErrorBadge(message) }}</span
                 >
-                  <div class="cmd-output-inner">
-                    <pre
-                      class="cmd-output"
-                      :class="{
-                        'cmd-output-condensed':
-                          isCommandOutputCondensed(message),
-                      }"
-                      v-text="
-                        message.commandExecution?.aggregatedOutput ||
-                        '(no output)'
-                      "
-                    ></pre>
-                  </div>
+              </button>
+              <div
+                class="cmd-output-wrap cp-cmd-output-minimal"
+                :class="{ 'cmd-output-visible': isCommandExpanded(message) }"
+              >
+                <div class="cmd-output-inner">
+                  <pre
+                    class="cmd-output"
+                    :class="{
+                      'cmd-output-condensed': isCommandOutputCondensed(message),
+                    }"
+                    v-text="commandOutputText(message)"
+                  ></pre>
                 </div>
-              </template>
+              </div>
             </div>
           </div>
 
@@ -427,104 +421,6 @@
                     }}</code>
                   </div>
                   <div
-                    v-if="message.messageType === 'worked'"
-                    class="worked-separator-wrap"
-                    aria-live="polite"
-                  >
-                    <button
-                      type="button"
-                      class="worked-separator"
-                      @click="toggleWorkedExpand(message)"
-                    >
-                      <span class="worked-separator-line" aria-hidden="true" />
-                      <span
-                        class="worked-chevron"
-                        :class="{
-                          'worked-chevron-open': isWorkedExpanded(message),
-                        }"
-                        >▶</span
-                      >
-                      <p class="worked-separator-text">
-                        {{ formatWorkedLabel(message.text) }}
-                      </p>
-                      <span class="worked-separator-line" aria-hidden="true" />
-                    </button>
-                    <div
-                      v-if="isWorkedExpanded(message)"
-                      class="worked-details"
-                    >
-                      <div
-                        v-for="cmd in getCommandsForWorked(
-                          messages,
-                          messages.indexOf(message),
-                        )"
-                        :key="`worked-cmd-${cmd.id}`"
-                        class="worked-cmd-item cp-cmd-row-minimal"
-                      >
-                        <button
-                          type="button"
-                          class="cmd-row"
-                          :class="[
-                            commandStatusClass(cmd),
-                            {
-                              'cmd-expanded': isCommandExpanded(cmd),
-                              'cmd-compact': isCommandCompact(cmd),
-                            },
-                          ]"
-                          @click="toggleCommandExpand(cmd)"
-                        >
-                          <span class="cp-cmd-dot" aria-hidden="true" />
-                          <code
-                            class="cmd-label"
-                            :title="cmd.commandExecution?.command || ''"
-                            >{{
-                              cleanCommandLabel(
-                                cmd.commandExecution?.command || "",
-                              )
-                            }}</code
-                          >
-                          <span class="cmd-status">{{
-                            cmd.commandExecution?.status === "failed"
-                              ? t("Failed")
-                              : cmd.commandExecution?.exitCode &&
-                                  cmd.commandExecution.exitCode !== 0
-                                ? "exit " + cmd.commandExecution.exitCode
-                                : ""
-                          }}</span>
-                          <span
-                            class="cmd-chevron"
-                            :class="{
-                              'cmd-chevron-open': isCommandExpanded(cmd),
-                            }"
-                            aria-hidden="true"
-                            >▸</span
-                          >
-                        </button>
-                        <div
-                          class="cmd-output-wrap cp-cmd-output-minimal"
-                          :class="{
-                            'cmd-output-visible': isCommandExpanded(cmd),
-                          }"
-                        >
-                          <div class="cmd-output-inner">
-                            <pre
-                              class="cmd-output"
-                              :class="{
-                                'cmd-output-condensed':
-                                  isCommandOutputCondensed(cmd),
-                              }"
-                              v-text="
-                                cmd.commandExecution?.aggregatedOutput ||
-                                '(no output)'
-                              "
-                            ></pre>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    v-else
                     class="message-text-flow"
                     v-memo="[
                       message.id,
@@ -1364,13 +1260,14 @@
         <div class="message-row">
           <div class="message-stack">
             <article class="live-overlay-inline" aria-live="polite">
-              <p class="live-overlay-label">{{ localizedLiveActivityLabel }}</p>
               <details
                 v-if="localizedLiveReasoningText"
-                class="cp-reasoning-details"
+                class="cp-reasoning-details cp-live-thinking"
               >
                 <summary class="cp-reasoning-summary">
-                  {{ t("View reasoning") }}
+                  <span class="cp-shimmer-text">{{
+                    localizedLiveActivityLabel
+                  }}</span>
                 </summary>
                 <div
                   class="live-overlay-reasoning"
@@ -1380,6 +1277,9 @@
                   "
                 />
               </details>
+              <p v-else class="live-overlay-label cp-shimmer-text">
+                {{ localizedLiveActivityLabel }}
+              </p>
               <div v-if="liveOverlay.errorText" class="live-overlay-error">
                 <span>{{ liveOverlay.errorText }}</span>
                 <a
@@ -1718,7 +1618,6 @@ import IconTablerArrowUp from "../icons/IconTablerArrowUp.vue";
 import IconTablerCopy from "../icons/IconTablerCopy.vue";
 import IconTablerFilePencil from "../icons/IconTablerFilePencil.vue";
 import IconTablerGitFork from "../icons/IconTablerGitFork.vue";
-import IconTablerTerminal from "../icons/IconTablerTerminal.vue";
 import IconTablerX from "../icons/IconTablerX.vue";
 
 const { t, uiLanguage } = useUiLanguage();
@@ -1726,9 +1625,6 @@ const { t, uiLanguage } = useUiLanguage();
 type HighlightJsModule = (typeof import("highlight.js/lib/common"))["default"];
 
 const expandedCommandIds = ref<Set<string>>(new Set());
-const collapsedAutoCommandIds = ref<Set<string>>(new Set());
-const expandedCommandGroupIds = ref<Set<string>>(new Set());
-const expandedWorkedIds = ref<Set<string>>(new Set());
 const expandedFileChangeSummaryIds = ref<Set<string>>(new Set());
 const activeDiffViewerSummary = ref<TurnFileChangeSummary | null>(null);
 const activeDiffViewerChangeKey = ref("");
@@ -1836,58 +1732,9 @@ const isLiveTurnRuntime = computed(
     hasLiveAssistantText.value,
 );
 
-const groupedCommandsByLatestId = computed<Record<string, UiMessage[]>>(() => {
-  const next: Record<string, UiMessage[]> = {};
-  for (let index = 0; index < props.messages.length; ) {
-    const message = props.messages[index];
-    if (!isCommandMessage(message)) {
-      index += 1;
-      continue;
-    }
-
-    const block: UiMessage[] = [];
-    while (
-      index < props.messages.length &&
-      isCommandMessage(props.messages[index])
-    ) {
-      block.push(props.messages[index]);
-      index += 1;
-    }
-
-    if (block.length <= 1) continue;
-    const latest = block[block.length - 1];
-    next[latest.id] = block.slice(0, -1);
-  }
-  return next;
-});
-
-const hiddenGroupedCommandIds = computed(() => {
-  const next = new Set<string>();
-  for (const commands of Object.values(groupedCommandsByLatestId.value)) {
-    for (const command of commands) {
-      next.add(command.id);
-    }
-  }
-  return next;
-});
-
-function isCommandAutoExpanded(message: UiMessage): boolean {
-  return (
-    !hasLiveAssistantText.value && message.id === activeCommandMessageId.value
-  );
-}
-
 function isCommandExpanded(message: UiMessage): boolean {
   if (!isCommandMessage(message)) return false;
-  return (
-    expandedCommandIds.value.has(message.id) ||
-    (!collapsedAutoCommandIds.value.has(message.id) &&
-      isCommandAutoExpanded(message))
-  );
-}
-
-function isCommandCompact(message: UiMessage): boolean {
-  return isCommandMessage(message) && isLiveTurnRuntime.value;
+  return expandedCommandIds.value.has(message.id);
 }
 
 function isCommandOutputCondensed(message: UiMessage): boolean {
@@ -1902,107 +1749,9 @@ function toggleCommandExpand(message: UiMessage): void {
   if (!isCommandMessage(message)) return;
 
   const nextExpanded = new Set(expandedCommandIds.value);
-  const nextCollapsedAuto = new Set(collapsedAutoCommandIds.value);
-  const isAutoExpanded = isCommandAutoExpanded(message);
-  const isManuallyExpanded = nextExpanded.has(message.id);
-
-  if (isManuallyExpanded) {
-    nextExpanded.delete(message.id);
-    if (isAutoExpanded) nextCollapsedAuto.add(message.id);
-  } else if (isAutoExpanded && !nextCollapsedAuto.has(message.id)) {
-    nextCollapsedAuto.add(message.id);
-  } else {
-    nextExpanded.add(message.id);
-    nextCollapsedAuto.delete(message.id);
-  }
-
+  if (nextExpanded.has(message.id)) nextExpanded.delete(message.id);
+  else nextExpanded.add(message.id);
   expandedCommandIds.value = nextExpanded;
-  collapsedAutoCommandIds.value = nextCollapsedAuto;
-}
-
-function getGroupedCommandsForLatest(message: UiMessage): UiMessage[] {
-  return groupedCommandsByLatestId.value[message.id] ?? [];
-}
-
-function getCommandBlockForLatest(message: UiMessage): UiMessage[] {
-  if (!isCommandMessage(message)) return [];
-  return [...getGroupedCommandsForLatest(message), message];
-}
-
-function toggleCommandGroup(message: UiMessage): void {
-  const groupedCommands = getGroupedCommandsForLatest(message);
-  if (groupedCommands.length === 0) return;
-  const next = new Set(expandedCommandGroupIds.value);
-  if (next.has(message.id)) next.delete(message.id);
-  else next.add(message.id);
-  expandedCommandGroupIds.value = next;
-}
-
-function isCommandGroupExpanded(message: UiMessage): boolean {
-  return expandedCommandGroupIds.value.has(message.id);
-}
-
-function commandGroupCountLabel(message: UiMessage): string {
-  return `${getCommandBlockForLatest(message).length} 条`;
-}
-
-function commandGroupCompositionLabel(message: UiMessage): string {
-  return `Shell ${getCommandBlockForLatest(message).length}`;
-}
-
-function commandGroupStatus(
-  message: UiMessage,
-): "running" | "ok" | "error" | "stopped" {
-  const commands = getCommandBlockForLatest(message);
-  if (
-    commands.some(
-      (command) => command.commandExecution?.status === "inProgress",
-    )
-  )
-    return "running";
-  if (
-    commands.some((command) => {
-      const execution = command.commandExecution;
-      return (
-        execution?.status === "failed" ||
-        (execution?.status === "completed" &&
-          execution.exitCode != null &&
-          execution.exitCode !== 0)
-      );
-    })
-  )
-    return "error";
-  if (
-    commands.some((command) => {
-      const status = command.commandExecution?.status;
-      return status === "declined" || status === "interrupted";
-    })
-  )
-    return "stopped";
-  return "ok";
-}
-
-function commandGroupStatusLabel(message: UiMessage): string {
-  const status = commandGroupStatus(message);
-  if (status === "running") return "运行中";
-  if (status === "error") return "失败";
-  if (status === "stopped") return "已停止";
-  return "成功";
-}
-
-function commandGroupStatusClass(message: UiMessage): string {
-  return `command-activity-${commandGroupStatus(message)}`;
-}
-
-function toggleWorkedExpand(message: UiMessage): void {
-  const next = new Set(expandedWorkedIds.value);
-  if (next.has(message.id)) next.delete(message.id);
-  else next.add(message.id);
-  expandedWorkedIds.value = next;
-}
-
-function isWorkedExpanded(message: UiMessage): boolean {
-  return expandedWorkedIds.value.has(message.id);
 }
 
 function toggleFileChangeSummary(message: UiMessage): void {
@@ -2051,21 +1800,62 @@ function selectDiffViewerChange(change: UiFileChange): void {
   }
 }
 
-function formatWorkedLabel(text: string): string {
-  const trimmed = text.trim().replace(/^Worked for\s+/i, "");
-  if (trimmed === text.trim() && !/^\d/.test(trimmed)) return text.trim();
-  const normalized = trimmed
-    .replace(/分钟/g, "m ")
-    .replace(/秒/g, "s")
-    .replace(/\s+/g, " ")
-    .trim();
-  const ms = /^(?:(\d+)m\s*)?(?:(\d+)s)?$/i.exec(normalized);
-  if (ms && (ms[1] || ms[2])) {
-    const mins = Number(ms[1] || 0),
-      secs = Number(ms[2] || 0);
-    return mins > 0 ? `已执行 ${mins} 分 ${secs} 秒` : `已执行 ${secs} 秒`;
+function formatCompactDuration(durationMs: number | null | undefined): string {
+  if (typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 0) {
+    return "";
   }
-  return `已执行 ${trimmed}`;
+  const totalSeconds = Math.max(1, Math.round(durationMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
+
+function commandSummaryLabel(message: UiMessage): string {
+  const execution = message.commandExecution;
+  const status = execution?.status;
+  if (status === "inProgress") {
+    return "Running command…";
+  }
+  if (status === "declined") {
+    return "Declined command";
+  }
+  if (status === "interrupted") {
+    return "Command interrupted";
+  }
+  const duration = formatCompactDuration(execution?.durationMs);
+  const failed =
+    status === "failed" ||
+    (execution?.exitCode != null && execution.exitCode !== 0);
+  if (failed) {
+    return duration ? `Command failed in ${duration}` : "Command failed";
+  }
+  return duration ? `Ran command in ${duration}` : "Ran command";
+}
+
+function commandTooltip(message: UiMessage): string {
+  const raw = message.commandExecution?.command || "";
+  return `${cleanCommandLabel(raw)}\n\n${uiLanguage.value === "zh-CN" ? "点击展开/收起输出" : "Click to toggle output"}`;
+}
+
+function commandOutputText(message: UiMessage): string {
+  const command = message.commandExecution?.command || "";
+  const output = message.commandExecution?.aggregatedOutput || "";
+  const header = `$ ${cleanCommandLabel(command)}`;
+  return output.trim() ? `${header}\n\n${output}` : header;
+}
+
+function commandErrorBadge(message: UiMessage): string {
+  const execution = message.commandExecution;
+  if (!execution) return "";
+  if (
+    execution.status === "failed" ||
+    (execution.exitCode != null && execution.exitCode !== 0)
+  ) {
+    return execution.exitCode != null && execution.exitCode !== 0
+      ? `exit ${execution.exitCode}`
+      : t("Failed");
+  }
+  return "";
 }
 
 function cleanCommandLabel(raw: string): string {
@@ -2117,27 +1907,6 @@ function cleanCommandLabel(raw: string): string {
   return text || raw.trim();
 }
 
-function commandStatusLabel(message: UiMessage): string {
-  const ce = message.commandExecution;
-  if (!ce) return "";
-  switch (ce.status) {
-    case "inProgress":
-      return "运行中";
-    case "completed":
-      return ce.exitCode == null || ce.exitCode === 0
-        ? "成功"
-        : `退出码 ${ce.exitCode}`;
-    case "failed":
-      return "失败";
-    case "declined":
-      return "已拒绝";
-    case "interrupted":
-      return "已停止";
-    default:
-      return "";
-  }
-}
-
 function commandStatusClass(message: UiMessage): string {
   const s = message.commandExecution?.status;
   if (s === "inProgress") return "cmd-status-running";
@@ -2162,18 +1931,6 @@ function pruneCommandIdSet(
   return next.size === source.size ? source : next;
 }
 
-function getCommandsForWorked(
-  messages: UiMessage[],
-  workedIndex: number,
-): UiMessage[] {
-  const result: UiMessage[] = [];
-  for (let i = workedIndex - 1; i >= 0; i--) {
-    const m = messages[i];
-    if (m.messageType === "commandExecution") result.unshift(m);
-    else if (m.role === "user" || m.messageType === "worked") break;
-  }
-  return result;
-}
 
 const props = defineProps<{
   messages: UiMessage[];
@@ -5831,14 +5588,6 @@ watch(
       expandedCommandIds.value,
       commandIds,
     );
-    collapsedAutoCommandIds.value = pruneCommandIdSet(
-      collapsedAutoCommandIds.value,
-      commandIds,
-    );
-    expandedCommandGroupIds.value = pruneCommandIdSet(
-      expandedCommandGroupIds.value,
-      new Set(Object.keys(groupedCommandsByLatestId.value)),
-    );
     expandedFileChangeSummaryIds.value = pruneCommandIdSet(
       expandedFileChangeSummaryIds.value,
       new Set([
@@ -5876,14 +5625,6 @@ watch(
   },
   { immediate: true },
 );
-
-watch(activeCommandMessageId, (nextId, prevId) => {
-  if (!prevId || prevId === nextId) return;
-  if (!collapsedAutoCommandIds.value.has(prevId)) return;
-  const nextCollapsedAuto = new Set(collapsedAutoCommandIds.value);
-  nextCollapsedAuto.delete(prevId);
-  collapsedAutoCommandIds.value = nextCollapsedAuto;
-});
 
 watch(
   () => props.pendingRequests,

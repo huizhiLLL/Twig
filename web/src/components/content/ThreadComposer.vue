@@ -194,38 +194,11 @@
         :class="{ 'thread-composer-controls--recording': isDictationRecording }"
       >
         <div ref="attachMenuRootRef" class="thread-composer-attach">
-          <span
-            v-if="contextUsageView"
-            class="cp-context-ring-wrap"
-            :title="contextUsageTooltipText"
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 40 40" class="cp-context-ring-svg">
-              <circle cx="20" cy="20" r="13" class="cp-context-ring-track" />
-              <circle
-                cx="20"
-                cy="20"
-                r="13"
-                class="cp-context-ring-bar"
-                :class="{
-                  'is-high': contextUsageUsedPercent >= 75,
-                  'is-critical': contextUsageUsedPercent >= 90,
-                }"
-                :stroke-dasharray="81.68"
-                :stroke-dashoffset="81.68 * (1 - contextUsageUsedPercent / 100)"
-                transform="rotate(-90 20 20)"
-              />
-            </svg>
-          </span>
           <button
             class="thread-composer-attach-trigger"
             type="button"
-            :title="contextUsageView ? contextUsageTooltipText : undefined"
-            :aria-label="
-              contextUsageView
-                ? contextUsageTooltipText
-                : t('Add photos & files')
-            "
+            :title="t('Add photos & files')"
+            :aria-label="t('Add photos & files')"
             :disabled="isInteractionDisabled"
             @click="toggleAttachMenu"
           >
@@ -278,30 +251,54 @@
             'thread-composer-actions--recording': isDictationRecording,
           }"
         >
+          <span
+            v-if="contextUsageView && !isDictationRecording"
+            class="cp-context-ring-inline"
+            :title="contextUsageTooltipText"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 20 20" class="cp-context-ring-svg">
+              <circle cx="10" cy="10" r="7" class="cp-context-ring-track" />
+              <circle
+                cx="10"
+                cy="10"
+                r="7"
+                class="cp-context-ring-bar"
+                :class="{
+                  'is-high': contextUsageUsedPercent >= 75,
+                  'is-critical': contextUsageUsedPercent >= 90,
+                }"
+                :stroke-dasharray="43.98"
+                :stroke-dashoffset="
+                  43.98 * (1 - contextUsageUsedPercent / 100)
+                "
+                transform="rotate(-90 10 10)"
+              />
+            </svg>
+          </span>
           <template v-if="!isDictationRecording">
-            <ComposerDropdown
-              class="thread-composer-control composer-model-control"
-              :model-value="selectedModel"
-              :options="modelOptions"
-              :trigger-label="compactModelLabel"
-              :selected-prefix-icon="
-                showFastModeModelIcon ? IconTablerBolt : null
-              "
-              :placeholder="t('Model')"
-              open-direction="up"
-              :disabled="isComposerConfigDisabled || models.length === 0"
-              @update:model-value="onModelSelect"
-            />
-
-            <ComposerDropdown
-              class="thread-composer-control composer-reasoning-control"
-              :model-value="selectedReasoningEffort"
-              :options="reasoningOptions"
-              :placeholder="t('Thinking')"
-              open-direction="up"
-              :disabled="isComposerConfigDisabled"
-              @update:model-value="onReasoningEffortSelect"
-            />
+            <div class="cp-model-effort-pill">
+              <ComposerDropdown
+                class="thread-composer-control composer-model-control"
+                :model-value="selectedModel"
+                :options="modelOptions"
+                :trigger-label="compactModelLabel"
+                :placeholder="t('Model')"
+                open-direction="up"
+                :disabled="isComposerConfigDisabled || models.length === 0"
+                @update:model-value="onModelSelect"
+              />
+              <span class="cp-pill-divider" aria-hidden="true"></span>
+              <ComposerDropdown
+                class="thread-composer-control composer-reasoning-control"
+                :model-value="selectedReasoningEffort"
+                :options="reasoningOptions"
+                :placeholder="t('Thinking')"
+                open-direction="up"
+                :disabled="isComposerConfigDisabled"
+                @update:model-value="onReasoningEffortSelect"
+              />
+            </div>
           </template>
 
           <div
@@ -715,12 +712,6 @@ const isInteractionDisabled = computed(
 const isComposerConfigDisabled = computed(
   () => props.disabled || !props.activeThreadId,
 );
-const isFastModeSupported = computed(() =>
-  /^gpt-5\.(?:4|5)(?:$|-)/.test(props.selectedModel.trim()),
-);
-const showFastModeModelIcon = computed(
-  () => props.selectedSpeedMode === "fast" && isFastModeSupported.value,
-);
 const inProgressMode = computed<"steer" | "queue">(() =>
   props.inProgressSubmitMode === "steer" ? "steer" : "queue",
 );
@@ -779,7 +770,7 @@ const placeholderText = computed(() =>
     ? t("Select a thread to send a message")
     : isPlanModeWaitingForModel.value
       ? t("Loading models for plan mode...")
-      : t("Type a message... (@ for files)"),
+      : t("Work with Codex"),
 );
 const hasSubmitContent = computed(
   () =>

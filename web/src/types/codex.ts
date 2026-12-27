@@ -98,6 +98,7 @@ export type CommandExecutionData = {
   status: 'inProgress' | 'completed' | 'failed' | 'declined' | 'interrupted'
   aggregatedOutput: string
   exitCode: number | null
+  durationMs?: number | null
 }
 
 export type UiFileAttachment = { label: string; path: string }

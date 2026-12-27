@@ -1,5 +1,5 @@
 const ACTIVITY_LABELS: Readonly<Record<string, string>> = {
-  Thinking: '正在思考',
+  Thinking: 'Thinking',
   Planning: '正在规划',
   'Running command': '正在运行命令',
   'Writing response': '正在整理回复',
