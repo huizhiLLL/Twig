@@ -1,6 +1,6 @@
 # codex-phone agent instructions
 
-This is an unofficial, self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md and docs/agent-setup.md before installation; Chinese instructions are in README.zh-CN.md and docs/agent-setup.zh-CN.md.
+This is an unofficial, self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md (Chinese) and docs/agent-setup.md before installation; Chinese setup instructions are in docs/agent-setup.zh-CN.md.
 
 ## Installation requests
 
