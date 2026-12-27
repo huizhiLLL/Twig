@@ -6,16 +6,112 @@
     <template #sidebar>
       <section class="sidebar-root">
         <div v-if="isMobile && !isSidebarCollapsed" class="cp-drawer-topbar">
-          <span class="cp-drawer-topbar-title">{{ computerDisplayName }}</span>
+          <div class="cp-drawer-brand">
+            <span class="cp-drawer-brand-name">Codex</span>
+            <span class="cp-drawer-brand-host" :title="computerDisplayName">{{
+              computerDisplayName
+            }}</span>
+          </div>
           <button
             type="button"
             class="cp-drawer-close-btn"
             aria-label="关闭侧边栏"
             @click="setSidebarCollapsed(true)"
           >
-            <IconTablerX class="icon-svg" />
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M8.56 8l3.44-3.44c.2-.2.2-.53 0-.73s-.53-.2-.73 0L7.83 7.27 4.39 3.83c-.2-.2-.53-.2-.73 0s-.2.53 0 .73L7.1 8l-3.44 3.44c-.2.2-.2.53 0 .73s.53.2.73 0L7.83 8.73l3.44 3.44c.2.2.53.2.73 0s.2-.53 0-.73L8.56 8z"
+              />
+            </svg>
           </button>
         </div>
+        <nav
+          v-if="!isSidebarCollapsed"
+          class="cp-drawer-nav"
+          aria-label="Primary navigation"
+        >
+          <button
+            type="button"
+            class="cp-drawer-nav-row"
+            :class="{ 'is-active': isHomeRoute }"
+            @click="onStartProjectlessNewChat"
+          >
+            <span class="cp-drawer-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                <path
+                  d="M8.16675 2.50127C8.53391 2.50127 8.83161 2.7992 8.83179 3.16631C8.83179 3.53358 8.53402 3.83135 8.16675 3.83135H5.83374C4.72836 3.83135 3.83197 4.72797 3.83179 5.8333V14.1663C3.83179 15.2718 4.72825 16.1683 5.83374 16.1683H14.1667C15.2722 16.1683 16.1687 15.2718 16.1687 14.1663V11.8333C16.1689 11.4662 16.4666 11.1683 16.8337 11.1683C17.2007 11.1684 17.4986 11.4663 17.4988 11.8333V14.1663C17.4988 16.0063 16.0068 17.4983 14.1667 17.4983H5.83374C3.99371 17.4983 2.50171 16.0063 2.50171 14.1663V5.8333C2.50189 3.99343 3.99382 2.50127 5.83374 2.50127H8.16675Z"
+                />
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M13.4265 3.10381C14.3857 2.15908 15.9276 2.16466 16.8796 3.11651C17.8339 4.07106 17.8372 5.61827 16.8865 6.57647L11.7244 11.7786C11.3005 12.2058 10.7622 12.5027 10.1746 12.6321L7.78784 13.1565C7.20661 13.2842 6.6889 12.766 6.81714 12.1849L7.34253 9.80498C7.47294 9.21426 7.77197 8.67391 8.20288 8.24932L13.4265 3.10381ZM15.9392 4.05694C15.5038 3.62172 14.7988 3.61907 14.3601 4.05108L9.13647 9.19659C8.88861 9.44077 8.71644 9.75138 8.64136 10.0911L8.28979 11.6849L9.88843 11.3333C10.2265 11.2588 10.5362 11.0878 10.78 10.8421L15.9421 5.63897C16.3769 5.20075 16.3756 4.49352 15.9392 4.05694Z"
+                />
+              </svg>
+            </span>
+            <span class="cp-drawer-nav-label">{{ t("New thread") }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="cp-drawer-nav-row"
+            @click="openDrawerActivity"
+          >
+            <span class="cp-drawer-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                <path
+                  d="M2.5 9.25h2.2l1.3-4.5 3.2 8.5 1.4-4h3.1"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="cp-drawer-nav-label">{{ t("Activity") }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="cp-drawer-nav-row"
+            @click="openDrawerInbox"
+          >
+            <span class="cp-drawer-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                <path
+                  d="M3.5 3.5h9A1.5 1.5 0 0 1 14 5v4.2a1.5 1.5 0 0 1-1.5 1.5H7.2l-2.7 2v-2H3.5A1.5 1.5 0 0 1 2 9.2V5a1.5 1.5 0 0 1 1.5-1.5Z"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="cp-drawer-nav-label">{{ t("Inbox") }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="cp-drawer-nav-row"
+            :class="{ 'is-active': isSkillsRoute }"
+            @click="openDrawerSkills"
+          >
+            <span class="cp-drawer-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M10.3123 1.85547C15.2771 1.85547 18.391 5.73725 18.0809 10.1797C17.9647 11.8429 17.0564 13.0834 15.8231 13.5879C14.7326 14.0337 13.47 13.8674 12.4461 13.0293C11.7934 13.5786 11.0359 13.9386 10.2449 14.0049C9.32652 14.0816 8.42804 13.757 7.70197 13.0029L7.66389 12.9639C7.642 12.9408 7.61006 12.9054 7.57014 12.8633C7.49037 12.7791 7.3782 12.6616 7.24982 12.5264C6.99227 12.2551 6.66818 11.9143 6.40217 11.6367L6.34357 11.5684C6.06899 11.2168 6.099 10.707 6.42756 10.3906L6.63459 10.1904L5.89533 9.4209C5.64063 9.15629 5.64831 8.73517 5.91291 8.48047C6.17753 8.22606 6.59874 8.23452 6.85334 8.49902L7.59357 9.26758L9.38557 7.54297L8.64533 6.77344C8.39063 6.50883 8.39831 6.08771 8.66291 5.83301C8.92752 5.57835 9.34866 5.58697 9.60334 5.85156L10.3436 6.62012L10.5604 6.41309C10.9126 6.07453 11.4734 6.08657 11.8104 6.44043L13.1072 7.80371C13.8503 8.56878 14.1444 9.47864 14.0252 10.3955C13.9486 10.9833 13.7041 11.5416 13.3485 12.0479C13.9958 12.5468 14.7208 12.6019 15.3192 12.3574C16.0315 12.0661 16.6687 11.3039 16.7537 10.0869C17.0141 6.35655 14.4499 3.18555 10.3123 3.18555C6.6529 3.18579 3.49073 5.98227 3.24494 9.50195C2.97008 13.4404 5.75621 16.7634 9.99787 16.7637C11.4792 16.7637 12.9444 16.412 13.9949 15.668C14.2945 15.4561 14.7094 15.527 14.9217 15.8262C15.134 16.1259 15.0632 16.5416 14.7635 16.7539C13.4191 17.7061 11.6557 18.0938 9.99787 18.0938C4.9396 18.0934 1.5924 14.0706 1.91779 9.40918C2.21615 5.13666 6.01184 1.85571 10.3123 1.85547Z"
+                />
+              </svg>
+            </span>
+            <span class="cp-drawer-nav-label">{{ t("Skills") }}</span>
+          </button>
+        </nav>
         <div
           ref="sidebarScrollableRef"
           class="sidebar-scrollable"
@@ -69,6 +165,7 @@
             @reorder-project="onReorderProject"
             @automations-changed="onAutomationsChanged"
             @start-new-chat="onStartProjectlessNewChat"
+            @toggle-search="toggleSidebarSearch"
           />
         </div>
 
@@ -170,7 +267,18 @@
             type="button"
             @click.stop="isSettingsOpen = !isSettingsOpen"
           >
-            <IconTablerSettings class="sidebar-settings-icon" />
+            <span class="cp-sidebar-settings-user">
+              <span class="cp-sidebar-gear-wrap" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M8 5.275c1.5125 0 2.725 1.225 2.725 2.7375 0 1.5-1.2125 2.725-2.725 2.725-1.5 0-2.725-1.225-2.725-2.725 0-1.5125 1.225-2.7375 2.725-2.7375zM8 6.325c-0.925 0-1.675 0.75-1.675 1.6875 0 0.925 0.75 1.675 1.675 1.675 0.925 0 1.675-0.75 1.675-1.675 0-0.9375-0.75-1.6875-1.675-1.6875zM8.6 1.2375c0.475 0 0.925 0.2625 1.1625 0.675 0.2125 0.375 0.525 0.925 0.7875 1.375 0.05 0.0875 0.15 0.1375 0.25 0.1375l1.575 0c0.4875 0 0.925 0.2625 1.1625 0.675l0.5875 1.0125c0.2375 0.4125 0.2375 0.925 0.0125 1.3375l-0.8875 1.55 0.8875 1.55c0.225 0.4125 0.225 0.925-0.0125 1.3375l-0.5875 1.0125c-0.2375 0.4125-0.675 0.675-1.1625 0.675l-1.575 0c-0.1125 0-0.2 0.05-0.25 0.1375-0.2625 0.45-0.575 1-0.7875 1.375-0.2375 0.4125-0.6875 0.675-1.1625 0.675-0.425 0-0.7625 0-1.2 0-0.475 0-0.9125-0.2625-1.1625-0.675-0.2125-0.375-0.525-0.925-0.7875-1.375-0.05-0.0875-0.15-0.1375-0.25-0.1375h-1.575c-0.4875 0-0.925-0.2625-1.1625-0.675l-0.5875-1.0125c-0.2375-0.4125-0.2375-0.925-0.0125-1.3375l0.8875-1.55-0.8875-1.55c-0.225-0.4125-0.225-0.925 0.0125-1.3375l0.5875-1.0125c0.2375-0.4125 0.675-0.675 1.1625-0.675h1.575c0.1 0 0.2-0.05 0.25-0.1375 0.2625-0.45 0.575-1 0.7875-1.375 0.2375-0.4125 0.6875-0.675 1.1625-0.675 0.4375 0 0.775 0 1.2 0z"
+                  />
+                </svg>
+              </span>
+              <span class="cp-sidebar-settings-label">{{ t("Settings") }}</span>
+            </span>
           </button>
         </div>
       </section>
@@ -195,6 +303,27 @@
           :accent="isSkillsRoute || isAutomationsRoute"
         >
           <template #leading>
+            <button
+              type="button"
+              class="cp-header-sidebar-toggle"
+              :aria-label="t('Expand sidebar')"
+              :title="t('Expand sidebar')"
+              @click="setSidebarCollapsed(!isSidebarCollapsed)"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M11.5 2.3125c1.675 0 3.025 1.35 3.025 3.025v5.325c0 1.675-1.35 3.025-3.025 3.025h-7c-1.675 0-3.025-1.35-3.025-3.025v-5.325c0-1.675 1.35-3.025 3.025-3.025h7zM4.5 3.3625c-1.0875 0-1.975 0.875-1.975 1.975v5.325c0 1.1 0.8875 1.975 1.975 1.975h3.9V3.3625h-3.9zm5.95 0v9.275h1.05c1.0875 0 1.975-0.875 1.975-1.975v-5.325c0-1.1-0.8875-1.975-1.975-1.975h-1.05z"
+                />
+              </svg>
+            </button>
             <SidebarThreadControls
               v-if="false && (isSidebarCollapsed || isMobile)"
               class="sidebar-thread-controls-header-host"
@@ -1032,6 +1161,7 @@
                     :load-earlier-messages="loadOlderMessages"
                     @fork-thread="onForkThreadFromMessage"
                     @rollback="onRollback"
+                    @edit-user-message="onEditUserMessage"
                     @respond-server-request="onRespondServerRequest"
                   />
                 </div>
@@ -2931,6 +3061,21 @@ function onDrawerTouchEnd(): void {
 function openDrawerActivity(): void {
   setSidebarCollapsed(true);
   window.dispatchEvent(new Event("codex-phone-open-activity"));
+}
+
+function openDrawerInbox(): void {
+  setSidebarCollapsed(true);
+  const inbox = (
+    window as unknown as {
+      codexPhoneInbox?: { open?: (token?: string, inline?: boolean) => void };
+    }
+  ).codexPhoneInbox;
+  inbox?.open?.();
+}
+
+function openDrawerSkills(): void {
+  setSidebarCollapsed(true);
+  void router.push(appRoute("skills"));
 }
 
 function onSelectThread(threadId: string): void {
@@ -4930,6 +5075,18 @@ function onRollback(payload: { turnId: string }): void {
     }
   }
   void rollbackSelectedThread(payload.turnId);
+}
+
+function onEditUserMessage(text: string): void {
+  const value = text.trim();
+  if (!value || !threadComposerRef.value) return;
+  const payload: ComposerDraftPayload = {
+    text: value,
+    imageUrls: [],
+    fileAttachments: [],
+    skills: [],
+  };
+  threadComposerRef.value.hydrateDraft(payload);
 }
 
 function loadBoolPref(key: string, fallback: boolean): boolean {

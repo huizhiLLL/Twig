@@ -3935,7 +3935,7 @@ select {
 
 /* Codex native inline command rows: terminal icon + muted summary, interleaved in order */
 :root .conversation-list .conversation-item[data-message-type="commandExecution"] {
-  margin-block: 2px !important;
+  margin: 0 !important;
 }
 :root .conversation-list .cp-cmd-row-minimal .message-stack {
   gap: 0 !important;
@@ -4017,10 +4017,563 @@ select {
   color: #c0564f !important;
 }
 :root .conversation-list .cp-cmd-row-minimal .cp-cmd-output-minimal {
-  margin: 4px 0 8px !important;
+  margin: 0 !important;
   border: 0 !important;
   border-radius: 10px !important;
   background: #f7f7f8 !important;
+}
+:root .conversation-list .cp-cmd-row-minimal .cp-cmd-output-minimal.cmd-output-visible {
+  margin: 4px 0 8px !important;
+}
+
+/* Codex native sidebar & drawer: 30px rows, 10px radius, 15px/430 labels, native hover */
+.cp-header-sidebar-toggle {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(13, 13, 13, 0.7);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.cp-header-sidebar-toggle:hover {
+  background: rgba(13, 13, 13, 0.055);
+  color: #0d0d0d;
+}
+.cp-header-sidebar-toggle:active {
+  background: rgba(13, 13, 13, 0.12);
+}
+:root.dark .cp-header-sidebar-toggle {
+  color: rgba(236, 236, 236, 0.75);
+}
+:root.dark .cp-header-sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Content header native rhythm (46px bar, pill title, icon buttons) */
+:root .content-root .content-header {
+  min-height: 46px !important;
+  height: 46px !important;
+  padding: 0 12px !important;
+  border-bottom: 0 !important;
+  background: #ffffff !important;
+  gap: 8px !important;
+}
+:root.dark .content-root .content-header {
+  background: #161718 !important;
+}
+:root .content-root .content-header .content-title {
+  font-size: 15px !important;
+  line-height: 20px !important;
+  font-weight: 510 !important;
+  color: #0d0d0d !important;
+}
+:root.dark .content-root .content-header .content-title {
+  color: #ececec !important;
+}
+:root .cp-header-dots-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9999px !important;
+  color: rgba(13, 13, 13, 0.7) !important;
+}
+:root .cp-header-dots-btn:hover {
+  background: rgba(13, 13, 13, 0.055) !important;
+}
+
+/* Sidebar surface */
+:root .mobile-drawer,
+:root .desktop-sidebar,
+:root .sidebar-root,
+:root .mobile-drawer :is(.sidebar-root, .sidebar-scrollable, .sidebar-settings-area) {
+  background: #fdfdfd !important;
+  color: #0d0d0d !important;
+}
+:root.dark .mobile-drawer,
+:root.dark .desktop-sidebar,
+:root.dark .sidebar-root,
+:root.dark .mobile-drawer :is(.sidebar-root, .sidebar-scrollable, .sidebar-settings-area) {
+  background: #1c1d1f !important;
+  color: #ececec !important;
+}
+:root .mobile-drawer-backdrop {
+  background: rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: blur(2px);
+}
+:root .mobile-drawer {
+  width: min(86vw, 300px) !important;
+  border-radius: 0 20px 20px 0;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Top brand row like Codex */
+:root .cp-drawer-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 48px !important;
+  padding: 8px 12px 6px 18px !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+.cp-drawer-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.cp-drawer-brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0d0d0d;
+}
+:root.dark .cp-drawer-brand-name {
+  color: #ececec;
+}
+.cp-drawer-brand-host {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(13, 13, 13, 0.45);
+}
+:root .cp-drawer-close-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9999px !important;
+  color: rgba(13, 13, 13, 0.5) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:root .cp-drawer-close-btn:hover {
+  background: rgba(13, 13, 13, 0.055) !important;
+  color: rgba(13, 13, 13, 0.85) !important;
+}
+
+/* Primary nav rows */
+.cp-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px 8px;
+}
+.cp-drawer-nav-row {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(13, 13, 13, 0.8);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif !important;
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.cp-drawer-nav-row:hover {
+  background: rgba(13, 13, 13, 0.053);
+}
+.cp-drawer-nav-row:active {
+  background: rgba(13, 13, 13, 0.1);
+}
+.cp-drawer-nav-row.is-active {
+  background: rgba(13, 13, 13, 0.055);
+  color: #0d0d0d;
+}
+.cp-drawer-nav-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.cp-drawer-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root.dark .cp-drawer-nav-row {
+  color: rgba(236, 236, 236, 0.8);
+}
+:root.dark .cp-drawer-nav-row:hover,
+:root.dark .cp-drawer-nav-row.is-active {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ececec;
+}
+
+/* Sidebar scroll container */
+:root .sidebar-scrollable {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 0 8px 12px !important;
+  scrollbar-width: none;
+}
+:root .sidebar-scrollable::-webkit-scrollbar {
+  display: none;
+}
+:root .thread-tree-root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px !important;
+}
+
+/* Section headers: Projects / Pinned / Chats */
+:root .mobile-drawer .thread-tree-header-row,
+:root .mobile-drawer .chats-section > .sidebar-menu-row,
+:root .mobile-drawer .section-toggle-row {
+  display: flex !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 2px 8px !important;
+  margin: 4px 0 2px !important;
+  border-radius: 8px !important;
+  gap: 4px !important;
+}
+:root .mobile-drawer .thread-tree-header {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  color: rgba(13, 13, 13, 0.494) !important;
+}
+:root.dark .mobile-drawer .thread-tree-header {
+  color: rgba(236, 236, 236, 0.5) !important;
+}
+:root .mobile-drawer .section-toggle-row > .sidebar-menu-row-left {
+  display: none !important;
+}
+:root .mobile-drawer .section-toggle-row {
+  padding-left: 8px !important;
+}
+:root .project-section-search-trigger {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: 2px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(13, 13, 13, 0.494);
+  cursor: pointer;
+}
+:root .project-section-search-trigger:hover {
+  background: rgba(13, 13, 13, 0.055);
+  color: rgba(13, 13, 13, 0.8);
+}
+:root .organize-menu-trigger {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 9999px !important;
+}
+:root .organize-menu-trigger:hover {
+  background: rgba(13, 13, 13, 0.055) !important;
+}
+
+/* Project group & folder rows */
+:root .thread-tree-groups {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+}
+:root .mobile-drawer .project-group {
+  position: relative !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+:root .mobile-drawer .project-group > .sidebar-menu-row.project-header-row,
+:root .project-header-row {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 8px !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+:root .mobile-drawer .project-header-row:hover {
+  background: rgba(13, 13, 13, 0.053) !important;
+}
+:root .project-header-row > .sidebar-menu-row-left {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+}
+:root .project-header-row .cp-folder-stack {
+  width: 16px !important;
+  height: 16px !important;
+}
+:root .project-header-row .cp-folder-stack svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+:root .mobile-drawer .project-title {
+  font-size: 15px !important;
+  line-height: 22.5px !important;
+  font-weight: 430 !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+}
+:root.dark .mobile-drawer .project-title {
+  color: rgba(236, 236, 236, 0.8) !important;
+}
+:root .project-main-button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+}
+:root .project-hover-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+:root .project-menu-trigger,
+:root .thread-start-button {
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(13, 13, 13, 0.494) !important;
+}
+:root .project-menu-trigger:hover,
+:root .thread-start-button:hover {
+  background: rgba(13, 13, 13, 0.07) !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+}
+:root .project-header-row:not(:hover):not(:focus-within) .project-hover-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+:root .project-hover-controls {
+  opacity: 1;
+  transition: opacity 120ms ease;
+}
+
+/* Thread rows under folders and global lists */
+:root .thread-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+}
+:root .mobile-drawer .project-group > .thread-list {
+  margin: 0 0 2px 0 !important;
+  padding: 0 !important;
+}
+:root .thread-row-item {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+:root .mobile-drawer .thread-row,
+:root .thread-list .thread-row {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 8px !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+  position: relative;
+}
+:root .mobile-drawer .project-group > .thread-list .thread-row {
+  padding-left: 32px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+}
+:root .mobile-drawer .thread-row:hover {
+  background: rgba(13, 13, 13, 0.053) !important;
+}
+:root .mobile-drawer .thread-row[data-active="true"] {
+  background: rgba(13, 13, 13, 0.055) !important;
+  color: #0d0d0d !important;
+}
+:root .mobile-drawer .thread-row[data-active="true"] .thread-row-title {
+  color: #0d0d0d !important;
+}
+:root .mobile-drawer .thread-row > .sidebar-menu-row-left {
+  width: 12px !important;
+  margin: 0 !important;
+  margin-left: -12px !important;
+  pointer-events: none;
+}
+:root .mobile-drawer .thread-left-stack:empty {
+  display: none !important;
+}
+:root .mobile-drawer .thread-left-stack:empty + .thread-main-button {
+  margin-left: 0 !important;
+}
+:root .mobile-drawer .project-group > .thread-list .thread-row:has(.thread-left-stack:empty) {
+  padding-left: 32px !important;
+}
+:root .mobile-drawer .thread-main-button {
+  display: flex !important;
+  min-height: 0 !important;
+  height: 20px !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+:root .mobile-drawer .thread-row-title-wrap,
+:root .mobile-drawer .thread-row-title-line {
+  display: flex !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+:root .mobile-drawer .thread-row-title {
+  font-size: 14px !important;
+  font-weight: 430 !important;
+  line-height: 20px !important;
+  letter-spacing: normal !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+:root .mobile-drawer .thread-row-time {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: rgba(13, 13, 13, 0.4) !important;
+}
+:root .mobile-drawer .thread-menu-trigger {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 9999px !important;
+}
+:root .mobile-drawer .thread-menu-trigger:hover {
+  background: rgba(13, 13, 13, 0.08) !important;
+}
+:root .project-empty-row {
+  min-height: 28px !important;
+  padding-left: 32px !important;
+  font-size: 13px !important;
+  color: rgba(13, 13, 13, 0.4) !important;
+}
+:root .thread-show-more-button {
+  font-size: 13px !important;
+  color: rgba(13, 13, 13, 0.494) !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+:root .thread-show-more-row {
+  min-height: 28px !important;
+  padding-left: 32px !important;
+  border-radius: 8px !important;
+}
+
+/* Bottom settings bar */
+:root .sidebar-settings-area {
+  flex: none !important;
+  padding: 6px 8px 10px !important;
+  background: transparent !important;
+  border-top: 0 !important;
+  position: relative;
+}
+:root .sidebar-settings-button {
+  display: flex !important;
+  width: 100% !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 4px 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(13, 13, 13, 0.65) !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+:root .sidebar-settings-button:hover {
+  background: rgba(13, 13, 13, 0.055) !important;
+}
+.cp-sidebar-settings-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-sidebar-gear-wrap {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  color: rgba(13, 13, 13, 0.55);
+}
+.cp-sidebar-settings-label {
+  font-size: 14px !important;
+  font-weight: 430 !important;
+  color: rgba(13, 13, 13, 0.75);
+}
+:root.dark .sidebar-settings-button {
+  color: rgba(236, 236, 236, 0.7) !important;
+}
+:root.dark .sidebar-settings-button:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+:root .sidebar-settings-panel {
+  border-radius: 14px !important;
+  border-color: rgba(13, 13, 13, 0.08) !important;
+  box-shadow:
+    rgba(13, 13, 13, 0.08) 0 0 0 0.5px,
+    rgba(0, 0, 0, 0.12) 0 8px 20px -4px !important;
 }
 :root .conversation-list .cp-cmd-row-minimal .cp-cmd-output-minimal .cmd-output {
   color: #52525b !important;
@@ -4423,6 +4976,193 @@ select {
 :root .thread-composer .thread-composer-input::placeholder {
   color: rgba(13, 13, 13, 0.494) !important;
   opacity: 1 !important;
+}
+
+/* Codex native turn action bars: inline compact icon buttons, no flow-height inflation on hidden rows */
+:root .conversation-list .message-body {
+  width: 100% !important;
+}
+:root .conversation-list .message-body[data-role="user"] {
+  position: relative !important;
+  align-self: flex-end !important;
+  margin-left: auto !important;
+  width: fit-content !important;
+  max-width: min(88%, 520px) !important;
+}
+:root .conversation-list .message-card[data-role="user"] {
+  width: fit-content !important;
+  margin-left: 0 !important;
+  background: #f3f3f4 !important;
+  border-radius: 22px !important;
+  padding: 10px 16px !important;
+}
+:root .conversation-list .message-card[data-role="user"] .message-text {
+  font-size: 15px !important;
+  line-height: 24.375px !important;
+  font-weight: 430 !important;
+  color: #0d0d0d !important;
+}
+:root.dark .conversation-list .message-card[data-role="user"] {
+  background: #2c2d2f !important;
+}
+:root.dark .conversation-list .message-card[data-role="user"] .message-text {
+  color: #ececec !important;
+}
+:root .conversation-list .message-body > .message-toolbar {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 150ms ease !important;
+  z-index: 5;
+}
+:root .conversation-list .message-row:hover > .message-body > .message-toolbar,
+:root .conversation-list .message-row:focus-within > .message-body > .message-toolbar,
+:root .conversation-list .message-body:hover > .message-toolbar,
+:root .conversation-list .message-body:focus-within > .message-toolbar,
+:root .conversation-list .message-body > .message-toolbar.cp-toolbar-latest,
+:root .conversation-list .message-body > .message-toolbar:has(.message-copy-button[data-copied="true"]) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+@media (hover: none) {
+  :root .conversation-list .message-body > .message-toolbar.cp-toolbar-latest,
+  :root .conversation-list .message-body[data-role="user"] > .message-toolbar {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}
+:root .conversation-list .message-toolbar button {
+  display: inline-flex !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(13, 13, 13, 0.494) !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+:root .conversation-list .message-toolbar button:hover {
+  background: rgba(13, 13, 13, 0.053) !important;
+  color: rgba(13, 13, 13, 0.8) !important;
+}
+:root .conversation-list .message-toolbar button:active {
+  background: rgba(13, 13, 13, 0.12) !important;
+}
+:root .conversation-list .message-toolbar button[data-copied="true"] {
+  color: #0285ff !important;
+}
+:root .conversation-list .message-toolbar button[data-copied="true"] .message-copy-label {
+  display: none !important;
+}
+:root .conversation-list .message-toolbar :is(.message-copy-label, .message-edit-label, .message-fork-label) {
+  display: none !important;
+}
+:root.dark .conversation-list .message-toolbar button {
+  color: rgba(236, 236, 236, 0.5) !important;
+}
+:root.dark .conversation-list .message-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(236, 236, 236, 0.85) !important;
+}
+.cp-message-actions-menu {
+  position: fixed;
+  z-index: 1300;
+  min-width: 184px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    rgba(13, 13, 13, 0.08) 0 0 0 0.5px,
+    rgba(0, 0, 0, 0.12) 0 8px 16px -4px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+.cp-message-actions-item {
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #0d0d0d;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-message-actions-item:hover {
+  background: rgba(13, 13, 13, 0.053);
+}
+:root.dark .cp-message-actions-menu {
+  background: rgba(32, 33, 36, 0.96);
+  box-shadow:
+    rgba(255, 255, 255, 0.1) 0 0 0 0.5px,
+    rgba(0, 0, 0, 0.4) 0 8px 24px -4px;
+}
+:root.dark .cp-message-actions-item {
+  color: #ececec;
+}
+:root.dark .cp-message-actions-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Codex native flow rhythm: 16px vertical rhythm, tight command rows, no extra list gap stacking */
+:root .conversation-list,
+:root .content-thread .conversation-list {
+  gap: 0 !important;
+  row-gap: 0 !important;
+  padding: 16px var(--cp-pad, 16px) 24px !important;
+}
+:root .conversation-list .conversation-item {
+  padding-top: 16px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+:root .conversation-list .conversation-item[data-role="user"]:not([data-message-type="commandExecution"]) {
+  padding-top: 24px !important;
+}
+:root .conversation-list .message-body[data-role="assistant"] {
+  padding-bottom: 0 !important;
+}
+:root .conversation-list .message-toolbar[data-role="assistant"] {
+  height: 26px !important;
+  margin-top: 4px !important;
+}
+:root .conversation-list .message-body[data-role="assistant"]:not(:has(> .message-toolbar)) {
+  padding-bottom: 0 !important;
+}
+.cp-message-actions-item {
+  gap: 8px !important;
+}
+:root .conversation-list .message-row {
+  width: 100% !important;
+}
+:root .conversation-item[data-message-type="commandExecution"] .message-row {
+  min-height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
 }
 :root .composer-dropdown-menu {
   border-radius: 16px !important;

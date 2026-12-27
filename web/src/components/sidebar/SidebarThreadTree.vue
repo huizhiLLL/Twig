@@ -140,6 +140,19 @@
         </template>
         <span class="thread-tree-header">{{ t("Projects") }}</span>
         <template #right>
+          <button
+            type="button"
+            class="project-section-search-trigger"
+            :aria-label="t('Search')"
+            :title="t('Search')"
+            @click.stop="emit('toggleSearch')"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M7.2 2.25a4.95 4.95 0 1 1 0 9.9 4.95 4.95 0 0 1 0-9.9zm0 1.05a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8zM10.8 10.8l2.95 2.95c.2.2.2.53 0 .73s-.53.2-.73 0l-2.95-2.95c.2-.2.53-.2.73 0z"
+              />
+            </svg>
+          </button>
           <div ref="organizeMenuWrapRef" class="organize-menu-wrap">
             <button
               class="organize-menu-trigger"
@@ -1318,6 +1331,7 @@ const emit = defineEmits<{
   "fork-thread": [threadId: string];
   "start-new-chat": [];
   "automations-changed": [];
+  toggleSearch: [];
 }>();
 
 type PendingProjectDrag = {

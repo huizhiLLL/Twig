@@ -1199,32 +1199,12 @@
                     showEditMessageButton(message)
                   "
                   class="message-toolbar"
+                  :class="{
+                    'cp-toolbar-latest':
+                      isLatestAnchorInGroup(message.id),
+                  }"
                   :data-role="message.role"
                 >
-                  <button
-                    v-if="showEditMessageButton(message)"
-                    type="button"
-                    class="message-edit-button"
-                    aria-label="Edit this message"
-                    title="Edit this message"
-                    @click="editMessage(message.id)"
-                  >
-                    <IconTablerFilePencil class="icon-svg message-edit-icon" />
-                    <span class="message-edit-label">{{
-                      t("Edit message")
-                    }}</span>
-                  </button>
-                  <button
-                    v-if="showForkResponseButton(message)"
-                    type="button"
-                    class="message-fork-button"
-                    aria-label="Fork thread from this response"
-                    title="Fork thread from this response"
-                    @click="forkResponse(message.id)"
-                  >
-                    <IconTablerGitFork class="icon-svg message-fork-icon" />
-                    <span class="message-fork-label">Fork</span>
-                  </button>
                   <button
                     v-if="showCopyResponseButton(message)"
                     type="button"
@@ -1232,22 +1212,162 @@
                     :data-copied="copiedResponseAnchorId === message.id"
                     :aria-label="
                       copiedResponseAnchorId === message.id
-                        ? 'Response copied'
-                        : 'Copy response'
+                        ? 'Copied'
+                        : 'Copy'
                     "
                     :title="
                       copiedResponseAnchorId === message.id
-                        ? 'Response copied'
-                        : 'Copy response'
+                        ? t('Copied')
+                        : t('Copy')
                     "
                     @click="copyResponse(message.id)"
                   >
-                    <IconTablerCopy class="icon-svg message-copy-icon" />
-                    <span class="message-copy-label">{{
-                      copiedResponseAnchorId === message.id ? "Copied" : "Copy"
-                    }}</span>
+                    <svg
+                      v-if="copiedResponseAnchorId !== message.id"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x="5.25"
+                        y="5.25"
+                        width="8.5"
+                        height="8.5"
+                        rx="2.25"
+                        stroke="currentColor"
+                        stroke-width="1.35"
+                      />
+                      <path
+                        d="M10.75 5.25V4.5a2.25 2.25 0 0 0-2.25-2.25H4.5a2.25 2.25 0 0 0-2.25 2.25v4c0 1.243 1.007 2.25 2.25 2.25h.75"
+                        stroke="currentColor"
+                        stroke-width="1.35"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <svg
+                      v-else
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m3.2 8.3 3.1 3.1 6.5-6.6"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+
+                  <button
+                    v-if="showForkResponseButton(message)"
+                    type="button"
+                    class="message-more-button"
+                    :class="{ 'is-open': isMessageActionsMenuOpen(message.id) }"
+                    :aria-label="t('More actions')"
+                    :aria-expanded="isMessageActionsMenuOpen(message.id)"
+                    aria-haspopup="menu"
+                    @click.stop="toggleMessageActionsMenu(message.id, $event)"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3.34 6.81c.65 0 1.19.53 1.19 1.19s-.54 1.19-1.19 1.19C2.68 9.19 2.14 8.65 2.14 8s.54-1.19 1.2-1.19zM8 6.81c.66 0 1.19.53 1.19 1.19S8.66 9.19 8 9.19 6.81 8.66 6.81 8 7.34 6.81 8 6.81zm4.66 0c.66 0 1.2.53 1.2 1.19s-.54 1.19-1.2 1.19c-.66 0-1.19-.54-1.19-1.19s.53-1.19 1.19-1.19z"
+                      />
+                    </svg>
+                  </button>
+
+                  <button
+                    v-if="showEditMessageButton(message)"
+                    type="button"
+                    class="message-edit-button"
+                    :aria-label="t('Edit message')"
+                    :title="t('Edit message')"
+                    @click="editMessage(message.id)"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="15"
+                      height="15"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M11.25 2.2a1.55 1.55 0 0 1 2.2 2.2L5.85 12H3.65V9.8l7.6-7.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
                   </button>
                 </div>
+
+                <Teleport to="body">
+                  <div
+                    v-if="isMessageActionsMenuOpen(message.id)"
+                    class="cp-message-actions-menu"
+                    :style="messageActionsMenuStyle"
+                    role="menu"
+                    @click.stop
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="cp-message-actions-item"
+                      @click="
+                        forkResponse(message.id);
+                        closeMessageActionsMenu()
+                      "
+                    >
+                      <svg
+                        viewBox="0 0 16 16"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="4.25"
+                          cy="3.75"
+                          r="1.85"
+                          stroke="currentColor"
+                          stroke-width="1.35"
+                        />
+                        <circle
+                          cx="11.75"
+                          cy="3.75"
+                          r="1.85"
+                          stroke="currentColor"
+                          stroke-width="1.35"
+                        />
+                        <circle
+                          cx="4.25"
+                          cy="12.25"
+                          r="1.85"
+                          stroke="currentColor"
+                          stroke-width="1.35"
+                        />
+                        <path
+                          d="M4.25 5.6v4.8M11.75 5.6v1.6c0 1.8-1.4 3-3.2 3h-1.6"
+                          stroke="currentColor"
+                          stroke-width="1.35"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                      {{ t("Branch in new chat") }}
+                    </button>
+                  </div>
+                </Teleport>
               </article>
             </div>
           </div>
@@ -1949,6 +2069,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   forkThread: [payload: { threadId: string; turnIndex: number }];
   rollback: [payload: { turnId: string }];
+  editUserMessage: [text: string];
   respondServerRequest: [
     payload: {
       id: number;
@@ -2487,7 +2608,9 @@ const copyableResponseContentByAnchorId = computed<Record<string, string>>(
       if (!content) continue;
 
       const responseKey =
-        typeof message.turnIndex === "number"
+        message.turnId && message.turnId.trim().length > 0
+          ? `turnId:${message.turnId}`
+          : typeof message.turnIndex === "number"
           ? `turn:${message.turnIndex}`
           : `message:${message.id}`;
       const existing = groupedResponses.get(responseKey);
@@ -2528,39 +2651,75 @@ const copyableResponseContentByAnchorId = computed<Record<string, string>>(
 const forkableTurnIndexByAnchorId = computed<Record<string, number>>(() => {
   const groupedTurns = new Map<
     string,
-    { anchorMessageId: string; turnIndex: number }
+    { anchorMessageId: string; turnIndex: number | undefined }
   >();
 
   for (const message of props.messages) {
     if (
       !isCopyableAssistantMessage(message) ||
-      isTurnStillActive(message) ||
-      typeof message.turnIndex !== "number"
+      isTurnStillActive(message)
     )
       continue;
 
-    const responseKey = `turn:${message.turnIndex}`;
+    const responseKey =
+      message.turnId && message.turnId.trim().length > 0
+        ? `turnId:${message.turnId}`
+        : typeof message.turnIndex === "number"
+          ? `turn:${message.turnIndex}`
+          : `message:${message.id}`;
     const existing = groupedTurns.get(responseKey);
     if (existing) {
       existing.anchorMessageId = message.id;
-      existing.turnIndex = message.turnIndex;
+      if (typeof message.turnIndex === "number")
+        existing.turnIndex = message.turnIndex;
       continue;
     }
 
     groupedTurns.set(responseKey, {
       anchorMessageId: message.id,
-      turnIndex: message.turnIndex,
+      turnIndex:
+        typeof message.turnIndex === "number"
+          ? message.turnIndex
+          : undefined,
     });
   }
 
   const next: Record<string, number> = {};
-  for (const groupedTurn of groupedTurns.values()) {
-    next[groupedTurn.anchorMessageId] = groupedTurn.turnIndex;
+  const userTurnIndexByTurnId = new Map<string, number>();
+  for (const message of props.messages) {
+    if (
+      message.role === "user" &&
+      message.turnId &&
+      typeof message.turnIndex === "number" &&
+      !userTurnIndexByTurnId.has(message.turnId)
+    ) {
+      userTurnIndexByTurnId.set(message.turnId, message.turnIndex);
+    }
+  }
+  for (const message of props.messages) {
+    const key =
+      message.turnId && message.turnId.trim().length > 0
+        ? `turnId:${message.turnId}`
+        : typeof message.turnIndex === "number"
+          ? `turn:${message.turnIndex}`
+          : `message:${message.id}`;
+    const grouped = groupedTurns.get(key);
+    if (!grouped || grouped.anchorMessageId !== message.id) continue;
+    let turnIndex = grouped.turnIndex;
+    if (typeof turnIndex !== "number" && message.turnId) {
+      turnIndex = userTurnIndexByTurnId.get(message.turnId);
+    }
+    if (typeof turnIndex === "number") {
+      next[message.id] = turnIndex;
+    }
   }
   return next;
 });
 
 function showCopyResponseButton(message: UiMessage): boolean {
+  if (message.role === "user") {
+    return typeof userCopyTextByMessageId.value[message.id] === "string";
+  }
   return (
     typeof copyableResponseContentByAnchorId.value[message.id] === "string"
   );
@@ -3187,7 +3346,9 @@ function diffViewerMarker(line: DiffViewerLine): string {
 
 async function copyResponse(anchorMessageId: string): Promise<void> {
   const content =
-    copyableResponseContentByAnchorId.value[anchorMessageId] ?? "";
+    copyableResponseContentByAnchorId.value[anchorMessageId] ??
+    userCopyTextByMessageId.value[anchorMessageId] ??
+    "";
   if (!content) return;
 
   let copied = false;
@@ -3228,11 +3389,21 @@ function forkResponse(anchorMessageId: string): void {
 
 const editableTurnIdByMessageId = computed<Record<string, string>>(() => {
   const next: Record<string, string> = {};
+  let latestUserTurnId = "";
+  for (let i = props.messages.length - 1; i >= 0; i -= 1) {
+    const message = props.messages[i];
+    if (message.role !== "user") continue;
+    const turnId = message.turnId?.trim() || "";
+    if (turnId) {
+      latestUserTurnId = turnId;
+      break;
+    }
+  }
   for (const message of props.messages) {
     if (
       message.role !== "user" ||
       isTurnStillActive(message) ||
-      typeof message.turnIndex !== "number"
+      message.turnId !== latestUserTurnId
     )
       continue;
     const turnId =
@@ -3249,10 +3420,71 @@ function showEditMessageButton(message: UiMessage): boolean {
   return typeof editableTurnIdByMessageId.value[message.id] === "string";
 }
 
+const latestAssistantAnchorIds = computed<Set<string>>(() => {
+  const ids = new Set<string>();
+  const anchors = Object.keys(copyableResponseContentByAnchorId.value);
+  if (anchors.length > 0) ids.add(anchors[anchors.length - 1]);
+  return ids;
+});
+
+const userCopyTextByMessageId = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {};
+  for (const message of props.messages) {
+    if (message.role !== "user" || message.text.trim().length === 0)
+      continue;
+    map[message.id] = message.text;
+  }
+  return map;
+});
+
+function isLatestAnchorInGroup(anchorId: string): boolean {
+  return latestAssistantAnchorIds.value.has(anchorId);
+}
+
+const openMessageActionsId = ref("");
+const messageActionsMenuStyle = ref<Record<string, string>>({});
+
+function isMessageActionsMenuOpen(id: string): boolean {
+  return openMessageActionsId.value === id;
+}
+
+function closeMessageActionsMenu(): void {
+  openMessageActionsId.value = "";
+}
+
+function onMessageActionsOutside(event: Event): void {
+  if (!openMessageActionsId.value) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (target.closest(".cp-message-actions-menu, .message-more-button"))
+    return;
+  closeMessageActionsMenu();
+}
+
+function onMessageActionsKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape") closeMessageActionsMenu();
+}
+
+function toggleMessageActionsMenu(id: string, event: MouseEvent): void {
+  if (openMessageActionsId.value === id) {
+    closeMessageActionsMenu();
+    return;
+  }
+  const button = event.currentTarget as HTMLElement | null;
+  const rect = button?.getBoundingClientRect();
+  const left = rect ? Math.min(Math.max(8, rect.left - 16), window.innerWidth - 192) : 16;
+  const top = rect ? rect.bottom + 4 : 16;
+  messageActionsMenuStyle.value = {
+    left: `${Math.round(left)}px`,
+    top: `${Math.round(top)}px`,
+  };
+  openMessageActionsId.value = id;
+}
+
 function editMessage(messageId: string): void {
-  const turnId = editableTurnIdByMessageId.value[messageId];
-  if (!turnId) return;
-  emit("rollback", { turnId });
+  const target = props.messages.find((m) => m.id === messageId);
+  if (!target || target.role !== "user") return;
+  emit("editUserMessage", target.text);
 }
 
 function splitPlainTextByLinks(
@@ -5725,11 +5957,15 @@ onMounted(() => {
     "pointerdown",
     onWindowPointerDownForFileLinkContextMenu,
   );
+  window.addEventListener("pointerdown", onMessageActionsOutside);
+  window.addEventListener("keydown", onMessageActionsKeydown);
   window.addEventListener("blur", onWindowBlurForFileLinkContextMenu);
   window.addEventListener("keydown", onWindowKeydownForFileLinkContextMenu);
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("pointerdown", onMessageActionsOutside);
+  window.removeEventListener("keydown", onMessageActionsKeydown);
   copiedCodeTimerIds.forEach((timer) => clearTimeout(timer));
   copiedCodeTimerIds.clear();
   clearRenderCaches();
