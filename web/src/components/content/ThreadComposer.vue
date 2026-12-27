@@ -231,10 +231,40 @@
         :class="{ 'thread-composer-controls--recording': isDictationRecording }"
       >
         <div ref="attachMenuRootRef" class="thread-composer-attach">
+          <span
+            v-if="contextUsageView"
+            class="cp-context-ring-wrap"
+            :title="contextUsageTooltipText"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 40 40" class="cp-context-ring-svg">
+              <circle cx="20" cy="20" r="17.5" class="cp-context-ring-track" />
+              <circle
+                cx="20"
+                cy="20"
+                r="17.5"
+                class="cp-context-ring-bar"
+                :class="{
+                  'is-high': contextUsageUsedPercent >= 75,
+                  'is-critical': contextUsageUsedPercent >= 90,
+                }"
+                :stroke-dasharray="109.96"
+                :stroke-dashoffset="
+                  109.96 * (1 - contextUsageUsedPercent / 100)
+                "
+                transform="rotate(-90 20 20)"
+              />
+            </svg>
+          </span>
           <button
             class="thread-composer-attach-trigger"
             type="button"
-            :aria-label="t('Add photos & files')"
+            :title="contextUsageView ? contextUsageTooltipText : undefined"
+            :aria-label="
+              contextUsageView
+                ? contextUsageTooltipText
+                : t('Add photos & files')
+            "
             :disabled="isInteractionDisabled"
             @click="toggleAttachMenu"
           >
@@ -915,6 +945,9 @@ const quotaTooltipText = computed(() =>
 );
 const contextUsageView = computed(() =>
   buildContextUsageView(props.threadTokenUsage ?? null),
+);
+const contextUsageUsedPercent = computed(() =>
+  Math.max(0, Math.min(100, 100 - contextUsageRemainingPercent.value)),
 );
 const contextUsageSummaryText = computed(
   () => contextUsageView.value?.summaryText ?? "",
@@ -2647,4 +2680,3 @@ watch(inProgressMode, (nextMode) => {
   @apply hidden;
 }
 </style>
-

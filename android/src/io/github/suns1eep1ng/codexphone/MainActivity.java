@@ -859,6 +859,20 @@ public class MainActivity extends Activity {
                 menu.performClick();
               return true;
             }
+            if (value.startsWith("phone-ui://reconnect") || value.startsWith("phone-ui://clear-cache")
+                || value.startsWith("phone-ui://unpair")) {
+              if (request.isForMainFrame() && request.hasGesture() && sameOrigin(view.getUrl())) {
+                if (value.startsWith("phone-ui://reconnect")) {
+                  renewSilently(false);
+                  renewSilently(true);
+                } else if (value.startsWith("phone-ui://clear-cache")) {
+                  doClearImages();
+                } else {
+                  doUnpair();
+                }
+              }
+              return true;
+            }
             if (sameOrigin(value) || "about:blank".equals(value)) return false;
             if (request.isForMainFrame()
                 && request.hasGesture()
@@ -976,6 +990,25 @@ public class MainActivity extends Activity {
     web.loadUrl(last.isEmpty() ? gateway + "/#/device/" + device : last);
   }
 
+  private void doClearImages() {
+    final ImageSession session = images;
+    final WebView current = web;
+    if (!currentView(current) || session == null) return;
+    current.evaluateJavascript(
+        "window.codexPhonePictures?.pause?.()",
+        ignored -> {
+          if (images != session || network.isShutdown()) return;
+          network.execute(
+              () -> {
+                session.clear();
+                runOnUiThread(
+                    () -> {
+                      if (images == session) toast(t("图片缓存已清除", "Image cache cleared"));
+                    });
+              });
+        });
+  }
+
   private void confirmClearImages() {
     final ImageSession session = images;
     final WebView current = web;
@@ -990,36 +1023,14 @@ public class MainActivity extends Activity {
         .setPositiveButton(
             t("清除", "Clear"),
             (d, w) -> {
-              if (!currentView(current) || images != session || session == null) return;
-              current.evaluateJavascript(
-                  "window.codexPhonePictures?.pause?.()",
-                  ignored -> {
-                    if (images != session || network.isShutdown()) return;
-                    network.execute(
-                        () -> {
-                          session.clear();
-                          runOnUiThread(
-                              () -> {
-                                if (images == session) toast(t("图片缓存已清除", "Image cache cleared"));
-                              });
-                        });
-                  });
+              doClearImages();
             })
         .show();
   }
 
-  private void confirmUnpair() {
+  private void doUnpair() {
     final long dialogGeneration = connectionGeneration;
-    new AlertDialog.Builder(this)
-        .setTitle(t("解除手机绑定？", "Unpair this phone?"))
-        .setMessage(
-            t(
-                "解除后需要重新使用电脑上的配对码。电脑会话会保留。",
-                "You will need a new pairing code. Desktop conversations are kept."))
-        .setNegativeButton(t("取消", "Cancel"), null)
-        .setPositiveButton(
-            t("解除绑定", "Unpair"),
-            (dialog, which) -> {
+
               if (!current(dialogGeneration)) return;
               final long generation = ++connectionGeneration;
               final SavedConnection connection = savedConnection();
@@ -1064,7 +1075,20 @@ public class MainActivity extends Activity {
                           });
                     }
                   });
-            })
+  }
+
+  private void confirmUnpair() {
+    final long dialogGeneration = connectionGeneration;
+    new AlertDialog.Builder(this)
+        .setTitle(t("解除手机绑定？", "Unpair this phone?"))
+        .setMessage(
+            t(
+                "解除后需要重新使用电脑上的配对码。电脑会话会保留。",
+                "You will need a new pairing code. Desktop conversations are kept."))
+        .setNegativeButton(t("取消", "Cancel"), null)
+        .setPositiveButton(
+            t("解除绑定", "Unpair"),
+            (dialog, which) -> doUnpair())
         .show();
   }
 

@@ -194,23 +194,6 @@
                 }}</span>
                 <span class="sidebar-settings-value">{{ chatWidthLabel }}</span>
               </button>
-              <div
-                v-if="showThreadContextBadge"
-                class="sidebar-settings-row sidebar-settings-context-row"
-                :data-state="threadContextBadgeState"
-                :title="threadContextTooltip"
-              >
-                <span class="sidebar-settings-label">{{ t("Context") }}</span>
-                <span
-                  class="sidebar-settings-context-value"
-                  :data-state="threadContextBadgeState"
-                >
-                  {{ threadContextPrimaryText }}
-                  <span class="sidebar-settings-context-meta">{{
-                    threadContextSecondaryText
-                  }}</span>
-                </span>
-              </div>
               <div class="sidebar-settings-rate-limits">
                 <RateLimitStatus :snapshots="accountRateLimitSnapshots" />
               </div>
@@ -316,58 +299,201 @@
               @load-commit-files="loadThreadCommitFiles"
               @open-commit-file="onOpenContentHeaderCommitFile"
             />
-            <a
-              v-if="isMobile && phoneMenuVisible"
-              href="phone-ui://connection"
-              class="cp-connection"
-              :aria-label="t('Computer connection settings')"
-              >•••</a
+            <button
+              v-if="isMobile"
+              type="button"
+              class="cp-header-dots-btn"
+              aria-label="菜单与连接"
+              @click.stop="openConnectionSheet"
             >
-
-            <div
-              v-if="isMobile && isThreadRoute && selectedThreadId"
-              ref="headerMenuRootRef"
-              class="cp-header-menu-wrap"
-            >
-              <button
-                type="button"
-                class="cp-header-more-btn"
-                :aria-expanded="isHeaderMenuOpen"
-                :aria-label="t('Thread actions')"
-                @click.stop="isHeaderMenuOpen = !isHeaderMenuOpen"
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                ⌄
-              </button>
-              <div
-                v-if="isHeaderMenuOpen"
-                class="cp-header-menu-panel"
-                @click.stop
-              >
-                <button
-                  type="button"
-                  class="cp-header-menu-item"
-                  @click="onHeaderMenuAction('rename')"
-                >
-                  {{ t("Rename thread") }}
-                </button>
-                <button
-                  type="button"
-                  class="cp-header-menu-item"
-                  @click="onHeaderMenuAction('fork')"
-                >
-                  {{ t("Fork thread") }}
-                </button>
-                <button
-                  type="button"
-                  class="cp-header-menu-item cp-danger-text"
-                  @click="onHeaderMenuAction('archive')"
-                >
-                  {{ t("Archive thread") }}
-                </button>
-              </div>
-            </div>
+                <circle cx="5" cy="12" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="19" cy="12" r="1.7" />
+              </svg>
+            </button>
           </template>
         </ContentHeader>
+
+        <Teleport to="body">
+          <Transition name="cp-sheet">
+            <div
+              v-if="isConnectionSheetOpen"
+              class="cp-sheet-backdrop"
+              @click.self="closeConnectionSheet"
+              @click="closeConnectionSheet"
+            >
+              <div
+                class="cp-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="菜单"
+                @click.stop
+              >
+                <div class="cp-sheet-handle" aria-hidden="true" />
+                <template v-if="sheetConfirmKind === ''">
+                  <div class="cp-sheet-header">
+                    <div class="cp-sheet-title-wrap">
+                      <p class="cp-sheet-title">
+                        {{ deviceDisplayName || "我的电脑" }}
+                      </p>
+                      <p class="cp-sheet-subtitle">
+                        {{ currentGatewayOrigin }}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="cp-sheet-copy-btn"
+                      @click="copyGatewayAddress"
+                    >
+                      {{ sheetCopied ? "已复制" : "复制地址" }}
+                    </button>
+                  </div>
+
+                  <div
+                    v-if="isThreadRoute && selectedThreadId"
+                    class="cp-sheet-group"
+                  >
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="openRenameSheet"
+                    >
+                      重命名会话
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="onSheetThreadAction('fork')"
+                    >
+                      分叉会话
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="onSheetThreadAction('archive')"
+                    >
+                      归档会话
+                    </button>
+                  </div>
+
+                  <div class="cp-sheet-group">
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="onOpenAllPictures"
+                    >
+                      全部图片
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="onSheetReconnect"
+                    >
+                      重新连接
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-item"
+                      @click="sheetConfirmKind = 'clear'"
+                    >
+                      清除图片缓存
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-item cp-danger-text"
+                      @click="sheetConfirmKind = 'unpair'"
+                    >
+                      解除手机绑定
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="cp-sheet-cancel"
+                    @click="closeConnectionSheet"
+                  >
+                    取消
+                  </button>
+                </template>
+
+                <template v-else-if="sheetConfirmKind === 'rename'">
+                  <div class="cp-sheet-header">
+                    <p class="cp-sheet-title">重命名会话</p>
+                  </div>
+                  <div class="cp-sheet-body-pad">
+                    <input
+                      v-model="sheetRenameValue"
+                      class="cp-sheet-input"
+                      type="text"
+                      placeholder="会话名称"
+                      @keydown.enter.prevent="submitSheetRename"
+                    />
+                  </div>
+                  <div class="cp-sheet-footer-btns">
+                    <button
+                      type="button"
+                      class="cp-sheet-cancel flex-1"
+                      @click="sheetConfirmKind = ''"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-confirm flex-1"
+                      @click="submitSheetRename"
+                    >
+                      保存
+                    </button>
+                  </div>
+                </template>
+
+                <template v-else>
+                  <div class="cp-sheet-header">
+                    <p class="cp-sheet-title">
+                      {{
+                        sheetConfirmKind === "clear"
+                          ? "清除图片缓存？"
+                          : "解除手机绑定？"
+                      }}
+                    </p>
+                  </div>
+                  <div class="cp-sheet-body-pad">
+                    <p class="cp-sheet-note">
+                      {{
+                        sheetConfirmKind === "clear"
+                          ? "仅删除手机上已保存的图片副本，电脑上的原图和会话保留。"
+                          : "解除后需要重新输入电脑上的配对码才能连接。电脑上的会话会保留。"
+                      }}
+                    </p>
+                  </div>
+                  <div class="cp-sheet-footer-btns">
+                    <button
+                      type="button"
+                      class="cp-sheet-cancel flex-1"
+                      @click="sheetConfirmKind = ''"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      class="cp-sheet-confirm cp-danger-btn flex-1"
+                      @click="confirmSheetDanger"
+                    >
+                      {{ sheetConfirmKind === "clear" ? "清除" : "解除绑定" }}
+                    </button>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </Transition>
+        </Teleport>
 
         <section class="content-body">
           <template v-if="isSkillsRoute">
@@ -453,7 +579,7 @@
                             type="button"
                             @click="onCloseExistingFolderPanel"
                           >
-                            {{ t("Cancel") }}
+                            {{ t(t("Cancel")) }}
                           </button>
                         </div>
                         <p class="new-thread-open-folder-label">
@@ -679,7 +805,7 @@
                             :disabled="isProjectSetupSubmitting"
                             @click="onCloseProjectSetupModal"
                           >
-                            {{ t("Cancel") }}
+                            {{ t(t("Cancel")) }}
                           </button>
                         </div>
                         <div
@@ -781,7 +907,7 @@
                             :disabled="isProjectSetupSubmitting"
                             @click="onCloseProjectSetupModal"
                           >
-                            {{ t("Cancel") }}
+                            {{ t(t("Cancel")) }}
                           </button>
                           <button
                             class="new-thread-folder-action new-thread-folder-action-primary"
@@ -1046,7 +1172,7 @@
       @click.stop
     >
       <div class="project-zip-modal-header">
-        <h2 class="project-zip-modal-title">{{ t("Export Project") }}</h2>
+        <h2 class="project-zip-modal-title">{{ t(t("Export Project")) }}</h2>
         <button
           class="project-zip-modal-close"
           type="button"
@@ -1183,7 +1309,7 @@
           :disabled="isCompletingCodexLogin"
           @click="onCancelCodexLoginModal"
         >
-          {{ t("Cancel") }}
+          {{ t(t("Cancel")) }}
         </button>
         <button
           class="codex-login-modal-submit"
@@ -1327,6 +1453,70 @@ const AutomationsPanel = defineAsyncComponent(
 );
 const { t, uiLanguage, uiLanguageOptions, setUiLanguage } = useUiLanguage();
 const { menuVisible: phoneMenuVisible } = usePhoneMenuBridge();
+const isConnectionSheetOpen = ref(false);
+const sheetConfirmKind = ref<"" | "clear" | "unpair" | "rename">("");
+const sheetRenameValue = ref("");
+const sheetCopied = ref(false);
+let sheetCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+const deviceDisplayName = computed(() => "电脑连接");
+const currentGatewayOrigin = computed(() =>
+  typeof window !== "undefined" ? window.location.origin : "",
+);
+
+function openConnectionSheet(): void {
+  sheetConfirmKind.value = "";
+  sheetCopied.value = false;
+  isConnectionSheetOpen.value = true;
+  isHeaderMenuOpen.value = false;
+}
+function closeConnectionSheet(): void {
+  isConnectionSheetOpen.value = false;
+  sheetConfirmKind.value = "";
+}
+function openRenameSheet(): void {
+  sheetRenameValue.value = selectedThread.value?.title || "";
+  sheetConfirmKind.value = "rename";
+}
+async function submitSheetRename(): Promise<void> {
+  const threadId = selectedThreadId.value;
+  const title = sheetRenameValue.value.trim();
+  closeConnectionSheet();
+  if (threadId && title) await renameThreadById(threadId, title);
+}
+async function onSheetThreadAction(kind: "fork" | "archive"): Promise<void> {
+  const threadId = selectedThreadId.value;
+  closeConnectionSheet();
+  if (!threadId) return;
+  if (kind === "fork") await onForkThread(threadId);
+  else onArchiveThread(threadId);
+}
+function onOpenAllPictures(): void {
+  closeConnectionSheet();
+  const w = window as unknown as {
+    codexPhonePictures?: { open?: () => boolean };
+  };
+  const opened = w.codexPhonePictures?.open?.();
+  if (opened === false)
+    window.dispatchEvent(new Event("codex-phone-show-toast"));
+}
+function onSheetReconnect(): void {
+  closeConnectionSheet();
+  window.location.href = "phone-ui://reconnect";
+}
+function confirmSheetDanger(): void {
+  const kind = sheetConfirmKind.value;
+  closeConnectionSheet();
+  if (kind === "clear") window.location.href = "phone-ui://clear-cache";
+  else if (kind === "unpair") window.location.href = "phone-ui://unpair";
+}
+function copyGatewayAddress(): void {
+  void copyTextToClipboard(currentGatewayOrigin.value).catch(() => {});
+  sheetCopied.value = true;
+  if (sheetCopiedTimer) clearTimeout(sheetCopiedTimer);
+  sheetCopiedTimer = setTimeout(() => {
+    sheetCopied.value = false;
+  }, 1800);
+}
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "codex-web-local.sidebar-collapsed.v1";
 const ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY =
@@ -1967,8 +2157,9 @@ const canShowTerminalToggle = computed(
 );
 const canShowContentHeaderBranchDropdown = computed(
   () =>
-    (isThreadRoute.value && selectedThreadId.value.length > 0) ||
-    (isHomeRoute.value && isNewThreadCwdGitRepo.value),
+    !isMobile.value &&
+    ((isThreadRoute.value && selectedThreadId.value.length > 0) ||
+      (isHomeRoute.value && isNewThreadCwdGitRepo.value)),
 );
 const isComposerTerminalOpen = computed(() =>
   isHomeRoute.value ? homeTerminalOpen.value : selectedThreadTerminalOpen.value,
@@ -2427,6 +2618,14 @@ onMounted(() => {
       setSidebarCollapsed(false);
     }
   }
+  (window as unknown as Record<string, unknown>).__cpCloseConnectionSheet =
+    () => {
+      if (isConnectionSheetOpen.value) {
+        closeConnectionSheet();
+        return true;
+      }
+      return false;
+    };
   document.addEventListener("pointerdown", onDocumentPointerDown);
   document.addEventListener("click", closeHeaderMenuOnOutside);
   window.addEventListener("touchstart", onDrawerTouchStart, { passive: true });

@@ -33,7 +33,7 @@
 
         <div v-if="statusMessage" class="header-git-status" :class="{ 'is-error': statusKind === 'error' }">
           <span>{{ statusMessage }}</span>
-          <a v-if="statusKind === 'error'" class="header-git-feedback" :href="feedbackMailto" @click="prepareHeaderFeedback($event, statusMessage)">Send feedback</a>
+          <a v-if="statusKind === 'error'" class="header-git-feedback" :href="feedbackMailto" @click="prepareHeaderFeedback($event, statusMessage)">{{ t("Send feedback") }}</a>
         </div>
 
         <div class="header-git-columns" :class="{ 'has-commit-files': Boolean(selectedCommit) }">
@@ -188,6 +188,8 @@
 </template>
 
 <script setup lang="ts">
+import { t } from "../../composables/useUiLanguage";
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { GitCommitFileChange, GitCommitOption, WorktreeBranchOption } from '../../api/codexGateway'
 import IconTablerChevronDown from '../icons/IconTablerChevronDown.vue'

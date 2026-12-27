@@ -111,7 +111,7 @@
                 <button
                   class="thread-menu-trigger"
                   type="button"
-                  title="thread_menu"
+                  :title="t('thread_menu')"
                   @click.stop="toggleThreadMenu(thread.id)"
                 >
                   <IconTablerDots class="thread-icon" />
@@ -340,7 +340,7 @@
                   <button
                     class="thread-menu-trigger"
                     type="button"
-                    title="thread_menu"
+                    :title="t('thread_menu')"
                     @click.stop="toggleThreadMenu(thread.id)"
                   >
                     <IconTablerDots class="thread-icon" />
@@ -464,8 +464,8 @@
                         >
                           {{
                             projectHasAutomation(group.projectName)
-                              ? "Manage automations…"
-                              : "Add automation…"
+                              ? t("Manage automations…")
+                              : t("Add automation…")
                           }}
                         </button>
                         <button
@@ -616,7 +616,7 @@
                       <button
                         class="thread-menu-trigger"
                         type="button"
-                        title="thread_menu"
+                        :title="t('thread_menu')"
                         @click.stop="toggleThreadMenu(thread.id)"
                       >
                         <IconTablerDots class="thread-icon" />
@@ -650,7 +650,11 @@
                 type="button"
                 @click="toggleProjectExpansion(group.projectName)"
               >
-                {{ isExpanded(group.projectName) ? "Show less" : "Show more" }}
+                {{
+                  isExpanded(group.projectName)
+                    ? t("Show less")
+                    : t("Show more")
+                }}
               </button>
             </SidebarMenuRow>
           </article>
@@ -791,7 +795,7 @@
                 <button
                   class="thread-menu-trigger"
                   type="button"
-                  title="thread_menu"
+                  :title="t('thread_menu')"
                   @click.stop="toggleThreadMenu(thread.id)"
                 >
                   <IconTablerDots class="thread-icon" />
@@ -814,7 +818,7 @@
           type="button"
           @click="toggleChatsListExpansion"
         >
-          {{ isChatsListExpanded ? "Show less" : "Show more" }}
+          {{ isChatsListExpanded ? t("Show less") : t("Show more") }}
         </button>
       </SidebarMenuRow>
     </section>
@@ -835,8 +839,8 @@
         >
           {{
             threadHasAutomation(openThreadMenuThread.id)
-              ? "Manage automations…"
-              : "Add automation…"
+              ? t("Manage automations…")
+              : t("Add automation…")
           }}
         </button>
         <button
@@ -886,7 +890,9 @@
           @click="onTogglePinFromMenu(openThreadMenuThread.id)"
         >
           {{
-            isPinned(openThreadMenuThread.id) ? "Unpin thread" : "Pin thread"
+            isPinned(openThreadMenuThread.id)
+              ? t("Unpin thread")
+              : t("Pin thread")
           }}
         </button>
         <button
@@ -926,16 +932,18 @@
           class="rename-thread-panel"
           role="dialog"
           aria-modal="true"
-          aria-label="Thread title"
+          :aria-label="t('Thread title')"
         >
           <h3 class="rename-thread-title">{{ t("Rename thread") }}</h3>
-          <p class="rename-thread-subtitle">Make it short and recognizable.</p>
+          <p class="rename-thread-subtitle">
+            {{ t("Make it short and recognizable.") }}
+          </p>
           <input
             ref="renameThreadInputRef"
             v-model="renameThreadDraft"
             class="rename-thread-input"
             type="text"
-            placeholder="Add title..."
+            :placeholder="t('Add title...')"
             @keydown.enter.prevent="submitRenameThread"
             @keydown.esc.prevent="closeRenameThreadDialog"
           />
@@ -945,7 +953,7 @@
               type="button"
               @click="closeRenameThreadDialog"
             >
-              {{ t("Cancel") }}
+              {{ t(t("Cancel")) }}
             </button>
             <button
               class="rename-thread-button rename-thread-button-primary"
@@ -969,24 +977,24 @@
           class="rename-thread-panel"
           role="dialog"
           aria-modal="true"
-          aria-label="Delete thread"
+          :aria-label="t('Delete thread')"
         >
           <h3 class="rename-thread-title">
             {{
               deleteThreadHasAutomation
-                ? "Archive chat and remove automations?"
-                : "Delete thread?"
+                ? t("Archive chat and remove automations?")
+                : t("Delete thread?")
             }}
           </h3>
           <p class="rename-thread-subtitle">
             <template v-if="deleteThreadHasAutomation">
-              This will archive the thread "{{ deleteThreadTitle }}" and remove
-              the attached heartbeat automations.
+              将归档会话「{{ deleteThreadTitle }}」并移除关联的自动化任务。
             </template>
-            <template v-else>
-              This will archive the thread "{{ deleteThreadTitle }}". You can
-              find it later in archived threads.
-            </template>
+            <template v-else
+              >将归档会话「{{
+                deleteThreadTitle
+              }}」，之后可在已归档会话中找回。</template
+            >
           </p>
           <div class="rename-thread-actions">
             <button
@@ -1001,7 +1009,11 @@
               type="button"
               @click="submitDeleteThread"
             >
-              {{ deleteThreadHasAutomation ? "Archive and remove" : "Delete" }}
+              {{
+                deleteThreadHasAutomation
+                  ? t("Archive and remove")
+                  : t("Delete")
+              }}
             </button>
           </div>
         </div>
@@ -1027,8 +1039,8 @@
           <h3 class="rename-thread-title">
             {{
               automationDialogMode === "edit"
-                ? "Edit automation"
-                : "Add automation"
+                ? t("Edit automation")
+                : t("Add automation")
             }}
           </h3>
           <p class="rename-thread-subtitle">{{ automationDialogSubtitle }}</p>
@@ -1275,7 +1287,7 @@
               :disabled="isSavingAutomation || isRunningAutomation"
               @click="closeAutomationDialog"
             >
-              {{ t("Cancel") }}
+              {{ t(t("Cancel")) }}
             </button>
             <button
               class="rename-thread-button rename-thread-button-primary"
@@ -2041,16 +2053,13 @@ function formatRelative(timestamp: number): string {
   if (Number.isNaN(timestamp)) return "n/a";
 
   const diffMs = Math.abs(Date.now() - timestamp);
-  if (diffMs < 60000) return "now";
-
+  if (diffMs < 60000) return "刚刚";
   const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 60) return `${minutes}m`;
-
+  if (minutes < 60) return `${minutes}分钟前`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-
+  if (hours < 24) return `${hours}小时前`;
   const days = Math.floor(hours / 24);
-  return `${days}d`;
+  return `${days}天前`;
 }
 
 function formatRelativeThread(thread: UiThread): string {

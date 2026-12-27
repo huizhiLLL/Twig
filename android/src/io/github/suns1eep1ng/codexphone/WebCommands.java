@@ -24,10 +24,12 @@ final class WebCommands {
   }
 
   static String pictures(String gatewayJson) {
-    return "(()=>{" + guard(gatewayJson) + "return window.codexPhonePictures?.open?.()===true})()";
+    return "(()=>{" + guard(gatewayJson)
+        + "if(typeof window.__cpCloseConnectionSheet==='function'&&window.__cpCloseConnectionSheet())return 'handled';" + "return window.codexPhonePictures?.open?.()===true})()";
   }
 
   static String back(String gatewayJson) {
+    // Handled first so custom bottom sheets dismiss before page navigation.
     return "(()=>{"
         + guard(gatewayJson)
         + "if(window.codexPhoneInbox?.back?.()===true)return 'handled';"
