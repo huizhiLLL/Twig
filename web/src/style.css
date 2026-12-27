@@ -2469,25 +2469,21 @@
 
 /* Codex-style inline command rows: minimal text rows, no outer card or status badges. */
 .cp-cmd-row-minimal .message-stack {
-  gap: 0;
+  gap: 0 !important;
 }
-.cp-cmd-row-minimal .message-stack > template {
-  display: contents;
+.cp-cmd-row-minimal .message-stack > .cmd-row,
+.conversation-list .cp-cmd-row-minimal .message-stack .cmd-row {
+  display: flex !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 3px 0 !important;
+  gap: 8px !important;
+  min-height: 26px !important;
+  border-radius: 6px !important;
 }
-.cp-cmd-row-minimal .cmd-row {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 4px 0;
-  gap: 8px;
-  min-height: 28px;
-  border-radius: 6px;
-}
-.cp-cmd-row-minimal .cmd-row:hover {
-  background: rgba(127, 127, 127, 0.07);
-}
-.cp-cmd-row-minimal .cmd-row.cmd-expanded {
-  border-radius: 6px 6px 0 0;
+.cp-cmd-row-minimal .message-stack .cmd-row:hover {
+  background: rgba(127, 127, 127, 0.07) !important;
 }
 .cp-cmd-row-minimal .cp-cmd-dot {
   width: 6px;
@@ -2496,11 +2492,11 @@
   flex: none;
   background: #10a37f;
 }
-.cp-cmd-row-minimal .cmd-status-inProgress .cp-cmd-dot {
+.cp-cmd-row-minimal .cmd-row.cmd-status-running .cp-cmd-dot {
   background: #f59e0b;
   animation: cp-cmd-pulse 1.2s ease-in-out infinite;
 }
-.cp-cmd-row-minimal .cmd-status-error .cp-cmd-dot {
+.cp-cmd-row-minimal .cmd-row.cmd-status-error .cp-cmd-dot {
   background: #ef4444;
 }
 @keyframes cp-cmd-pulse {
@@ -2508,33 +2504,36 @@
     opacity: 0.35;
   }
 }
-.cp-cmd-row-minimal .cmd-label {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--cp-ink, #52525b);
-  opacity: 0.85;
+.conversation-list .cp-cmd-row-minimal .cmd-row .cmd-label {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  color: #52525b !important;
 }
-.cp-cmd-row-minimal .cmd-status {
-  font-size: 11px;
-  color: #ef4444;
-  max-width: none;
+:root.dark .conversation-list .cp-cmd-row-minimal .cmd-row .cmd-label {
+  color: #c4c4c8 !important;
 }
-.cp-cmd-row-minimal .cmd-chevron {
-  font-size: 11px;
-  opacity: 0.45;
+.cp-cmd-row-minimal .cmd-row .cmd-status {
+  font-size: 11px !important;
+  color: #ef4444 !important;
+  max-width: none !important;
+  background: transparent !important;
 }
-.cp-cmd-output-minimal {
-  background: rgba(127, 127, 127, 0.07);
-  border: 0;
-  border-radius: 8px;
+.cp-cmd-row-minimal .cmd-row .cmd-chevron {
+  font-size: 11px !important;
+  opacity: 0.4 !important;
 }
-.cp-cmd-output-minimal.cmd-output-visible {
-  border-color: transparent;
-  margin-bottom: 4px;
+.conversation-list .cp-cmd-row-minimal .cp-cmd-output-minimal,
+.conversation-list
+  .cp-cmd-row-minimal
+  .cp-cmd-output-minimal.cmd-output-visible {
+  background: rgba(127, 127, 127, 0.06) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  margin: 2px 0 6px 12px !important;
 }
 .cp-cmd-output-minimal .cmd-output {
-  color: inherit;
-  background: transparent;
-  font-size: 12px;
-  line-height: 1.5;
+  color: inherit !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
 }

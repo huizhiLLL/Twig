@@ -440,7 +440,7 @@
                           messages.indexOf(message),
                         )"
                         :key="`worked-cmd-${cmd.id}`"
-                        class="worked-cmd-item"
+                        class="worked-cmd-item cp-cmd-row-minimal"
                       >
                         <button
                           type="button"
@@ -454,22 +454,35 @@
                           ]"
                           @click="toggleCommandExpand(cmd)"
                         >
+                          <span class="cp-cmd-dot" aria-hidden="true" />
+                          <code
+                            class="cmd-label"
+                            :title="cmd.commandExecution?.command || ''"
+                            >{{
+                              cleanCommandLabel(
+                                cmd.commandExecution?.command || "",
+                              )
+                            }}</code
+                          >
+                          <span class="cmd-status">{{
+                            cmd.commandExecution?.status === "failed"
+                              ? t("Failed")
+                              : cmd.commandExecution?.exitCode &&
+                                  cmd.commandExecution.exitCode !== 0
+                                ? "exit " + cmd.commandExecution.exitCode
+                                : ""
+                          }}</span>
                           <span
                             class="cmd-chevron"
                             :class="{
                               'cmd-chevron-open': isCommandExpanded(cmd),
                             }"
-                            >▶</span
+                            aria-hidden="true"
+                            >▸</span
                           >
-                          <code class="cmd-label">{{
-                            cmd.commandExecution?.command || "(command)"
-                          }}</code>
-                          <span class="cmd-status">{{
-                            commandStatusLabel(cmd)
-                          }}</span>
                         </button>
                         <div
-                          class="cmd-output-wrap"
+                          class="cmd-output-wrap cp-cmd-output-minimal"
                           :class="{
                             'cmd-output-visible': isCommandExpanded(cmd),
                           }"
@@ -1886,25 +1899,48 @@ function selectDiffViewerChange(change: UiFileChange): void {
 }
 
 function cleanCommandLabel(raw: string): string {
-  let text = raw.trim();
-  for (let pass = 0; pass < 3; pass += 1) {
+  // Normalize doubled backslashes from Windows command strings.
+  let text = raw.split("\\\\").join("\\").trim();
+  for (let pass = 0; pass < 4; pass += 1) {
     const before = text;
-    const cmdMatch =
-      /^"?[A-Za-z0-9_:-]*cmd(?:\.exe)?"?\s+\/c\s+([\s\S]*)$/i.exec(text);
-    const psMatch = cmdMatch
-      ? null
-      : /^"?[A-Za-z0-9_:-]*(?:powershell|pwsh)(?:\.exe)?"?\s+(?:-[A-Za-z]+(?:\s+[^\s]+)?\s+)*?-(?:Command|c)\s+([\s\S]*)$/i.exec(
-          text,
-        );
-    const inner = (cmdMatch ?? psMatch)?.[1]?.trim();
-    if (inner) {
-      text =
-        inner.length >= 2 &&
-        inner.startsWith('"') &&
-        inner.endsWith('"') &&
-        !inner.slice(1, -1).includes('"')
-          ? inner.slice(1, -1)
-          : inner;
+    const exePrefix =
+      /^(?:"[^"]*?(?:cmd|powershell|pwsh)(?:\.exe)?"|[^\s"]*?(?:cmd|powershell|pwsh)(?:\.exe)?)\s+/i;
+    const m = exePrefix.exec(text);
+    if (m) {
+      let rest = text.slice(m[0].length).trim();
+      for (let f = 0; f < 8; f += 1) {
+        const flagOnly =
+          /^-(?:NoLogo|NoProfile|NonInteractive|MTA|STA|NoExit|WindowStyle\s+\S+|ExecutionPolicy\s+\S+|OutputFormat\s+\S+)\b\s*/i.exec(
+            rest,
+          );
+        if (flagOnly) {
+          rest = rest.slice(flagOnly[0].length).trim();
+          continue;
+        }
+        const cmdFlag = /^\/(?:c|k|s|d)\s+/i.exec(rest);
+        if (cmdFlag) {
+          rest = rest.slice(cmdFlag[0].length).trim();
+          continue;
+        }
+        break;
+      }
+      const cFlag = /^(?:-(?:Command|c)|\/(?:c|k))\s+([\s\S]*)$/i.exec(rest);
+      text = cFlag ? cFlag[1].trim() : rest;
+    }
+    if (
+      text.length >= 2 &&
+      text.startsWith('"') &&
+      text.endsWith('"') &&
+      !text.slice(1, -1).includes('"')
+    ) {
+      text = text.slice(1, -1);
+    } else if (
+      text.length >= 2 &&
+      text.startsWith("'") &&
+      text.endsWith("'") &&
+      !text.slice(1, -1).includes("'")
+    ) {
+      text = text.slice(1, -1);
     }
     if (text === before) break;
   }
