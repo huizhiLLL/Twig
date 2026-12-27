@@ -61,6 +61,7 @@
 
 - 手机聊天网页已从上游预编译包切换为仓库内 `web/` 目录的 Vue 源码直编（`scripts/build.mjs` 调用 `vue-tsc` 类型检查和 Vite 构建），不再使用 `web.zip`。
 - 原 `src/mobile.js` 与 `src/mobile.css` 已合并进 `web/src/`（`App.vue`、`ThreadConversation.vue`、`useUiLanguage.ts`、`usePhoneMenuBridge.ts` 与 `style.css`）并删除。APK 构建不再注入 `mobile.js`/`mobile.css`，仅按需注入 `activity`/`inbox`/`live`/`pictures` 兜底脚本（`assets/inject.js`），需要配合更新后的 APK 使用。
+- Windows 托盘面板界面按 Codex 桌面端设计规范重做（`windows/Main.xaml` + `windows/PanelTheme.xaml` + `windows/Theme.cs`）：去掉原蓝色渐变插画横幅与 Viewbox 拉伸缩放，统一字体栈（Segoe UI + 微软雅黑 UI）、字号行高（14/13/12px，20/21px 行高）、间距、圆角、细描边与近黑主按钮；支持浅色/深色主题（默认跟随 Windows，顶栏月亮/太阳按钮手动切换并保存在 `HKCU\Software\RemoteVibe\Theme`）。界面资源仍全部内嵌在单个 `build/RemoteVibe.exe` 中，安装与升级打包流程不变。
 
 ## 4. 二次开发、测试与部署升级流程
 
