@@ -10,32 +10,40 @@
         <button
           class="automations-create"
           type="button"
-          title="Create a new automation"
+          :title="t('Create a new automation')"
           @click="emitCreateAutomation"
         >
-          New automation
+          {{ t("New automation") }}
         </button>
-        <button class="automations-refresh" type="button" :disabled="isLoading" @click="loadAutomations">
-          {{ isLoading ? 'Refreshing...' : 'Refresh' }}
+        <button
+          class="automations-refresh"
+          type="button"
+          :disabled="isLoading"
+          @click="loadAutomations"
+        >
+          {{ isLoading ? "Refreshing..." : "Refresh" }}
         </button>
       </div>
     </div>
 
     <p v-if="loadError" class="automations-error">{{ loadError }}</p>
 
-    <div v-if="isLoading && automationRows.length === 0" class="automations-empty">
+    <div
+      v-if="isLoading && automationRows.length === 0"
+      class="automations-empty"
+    >
       <IconTablerBolt class="automations-empty-icon" />
-      <p>Loading automations...</p>
+      <p>{{ t("Loading automations...") }}</p>
     </div>
 
     <div v-else-if="automationRows.length === 0" class="automations-empty">
       <IconTablerBolt class="automations-empty-icon" />
-      <p>No automations yet</p>
-      <span>Use a thread or project menu to add an automation.</span>
+      <p>{{ t("No automations yet") }}</p>
+      <span>{{ t("Use a thread or project menu to add an automation.") }}</span>
     </div>
 
     <div v-else class="automations-layout">
-      <section class="automations-list" aria-label="Automations">
+      <section class="automations-list" :aria-label="t('Automations')">
         <div
           v-for="row in automationRows"
           :key="row.rowKey"
@@ -47,35 +55,63 @@
           @keydown.enter.prevent="selectAutomationRow(row)"
           @keydown.space.prevent="selectAutomationRow(row)"
         >
-          <span class="automation-row-icon" :data-status="row.automation.status">
-            <IconTablerPlayerStopFilled v-if="row.automation.status === 'PAUSED'" />
+          <span
+            class="automation-row-icon"
+            :data-status="row.automation.status"
+          >
+            <IconTablerPlayerStopFilled
+              v-if="row.automation.status === 'PAUSED'"
+            />
             <IconTablerBolt v-else />
           </span>
           <span class="automation-row-main">
             <span class="automation-row-title">{{ row.automation.name }}</span>
-            <span class="automation-row-meta">{{ row.scopeLabel }} • {{ row.targetLabel }}</span>
+            <span class="automation-row-meta"
+              >{{ row.scopeLabel }} • {{ row.targetLabel }}</span
+            >
           </span>
           <span class="automation-row-side">
-            <span class="automation-row-status" :data-status="row.automation.status">{{ statusLabel(row.automation.status) }}</span>
+            <span
+              class="automation-row-status"
+              :data-status="row.automation.status"
+              >{{ statusLabel(row.automation.status) }}</span
+            >
             <span class="automation-row-schedule">{{ row.scheduleLabel }}</span>
           </span>
-          <button class="automation-edit-button" type="button" @click.stop="emitEditAutomation(row)">
+          <button
+            class="automation-edit-button"
+            type="button"
+            @click.stop="emitEditAutomation(row)"
+          >
             Edit
           </button>
         </div>
       </section>
 
-      <aside v-if="selectedRow" class="automation-detail" aria-label="Automation details">
+      <aside
+        v-if="selectedRow"
+        class="automation-detail"
+        aria-label="Automation details"
+      >
         <div class="automation-detail-heading">
-          <span class="automation-detail-icon" :data-status="selectedRow.automation.status">
-            <IconTablerPlayerStopFilled v-if="selectedRow.automation.status === 'PAUSED'" />
+          <span
+            class="automation-detail-icon"
+            :data-status="selectedRow.automation.status"
+          >
+            <IconTablerPlayerStopFilled
+              v-if="selectedRow.automation.status === 'PAUSED'"
+            />
             <IconTablerBolt v-else />
           </span>
           <div class="automation-detail-title-wrap">
             <h2>{{ selectedRow.automation.name }}</h2>
             <span>{{ selectedRow.scopeLabel }}</span>
           </div>
-          <button class="automation-detail-edit" type="button" @click="emitEditAutomation(selectedRow)">
+          <button
+            class="automation-detail-edit"
+            type="button"
+            @click="emitEditAutomation(selectedRow)"
+          >
             Edit
           </button>
         </div>
@@ -91,7 +127,9 @@
           </div>
           <div>
             <dt>Target</dt>
-            <dd :title="selectedRow.targetTitle">{{ selectedRow.targetLabel }}</dd>
+            <dd :title="selectedRow.targetTitle">
+              {{ selectedRow.targetLabel }}
+            </dd>
           </div>
           <div>
             <dt>ID</dt>
@@ -109,234 +147,280 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { getProjectAutomationMap, getThreadAutomationMap } from '../../api/codexGateway'
-import type { UiProjectGroup, UiThreadAutomation, UiThreadAutomationStatus } from '../../types/codex'
-import IconTablerBolt from '../icons/IconTablerBolt.vue'
-import IconTablerPlayerStopFilled from '../icons/IconTablerPlayerStopFilled.vue'
+import { t } from "../../composables/useUiLanguage";
+
+import { computed, onMounted, ref, watch } from "vue";
+import {
+  getProjectAutomationMap,
+  getThreadAutomationMap,
+} from "../../api/codexGateway";
+import type {
+  UiProjectGroup,
+  UiThreadAutomation,
+  UiThreadAutomationStatus,
+} from "../../types/codex";
+import IconTablerBolt from "../icons/IconTablerBolt.vue";
+import IconTablerPlayerStopFilled from "../icons/IconTablerPlayerStopFilled.vue";
 
 const props = defineProps<{
-  groups: UiProjectGroup[]
-  projectCwdByName: Record<string, string>
-  projectDisplayNameById: Record<string, string>
-  selectedAutomationId?: string
-}>()
+  groups: UiProjectGroup[];
+  projectCwdByName: Record<string, string>;
+  projectDisplayNameById: Record<string, string>;
+  selectedAutomationId?: string;
+}>();
 
 const emit = defineEmits<{
-  (event: 'select-automation', id: string): void
-  (event: 'edit-automation', payload: AutomationEditRequest): void
-  (event: 'create-automation'): void
-}>()
+  (event: "select-automation", id: string): void;
+  (event: "edit-automation", payload: AutomationEditRequest): void;
+  (event: "create-automation"): void;
+}>();
 
 type AutomationRow = {
-  rowKey: string
-  automation: UiThreadAutomation
-  scope: 'thread' | 'project'
-  scopeLabel: string
-  targetLabel: string
-  targetTitle: string
-  scheduleLabel: string
-}
+  rowKey: string;
+  automation: UiThreadAutomation;
+  scope: "thread" | "project";
+  scopeLabel: string;
+  targetLabel: string;
+  targetTitle: string;
+  scheduleLabel: string;
+};
 
 type AutomationEditRequest = {
-  scope: 'thread' | 'project'
-  target: string
-  automation: UiThreadAutomation
-}
+  scope: "thread" | "project";
+  target: string;
+  automation: UiThreadAutomation;
+};
 
-const threadAutomations = ref<Record<string, UiThreadAutomation[]>>({})
-const projectAutomations = ref<Record<string, UiThreadAutomation[]>>({})
-const isLoading = ref(false)
-const loadError = ref('')
-const selectedAutomationId = ref(props.selectedAutomationId ?? '')
-const selectedRowKey = ref('')
+const threadAutomations = ref<Record<string, UiThreadAutomation[]>>({});
+const projectAutomations = ref<Record<string, UiThreadAutomation[]>>({});
+const isLoading = ref(false);
+const loadError = ref("");
+const selectedAutomationId = ref(props.selectedAutomationId ?? "");
+const selectedRowKey = ref("");
 
 const threadTitleById = computed(() => {
-  const map = new Map<string, string>()
+  const map = new Map<string, string>();
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      map.set(thread.id, thread.title)
+      map.set(thread.id, thread.title);
     }
   }
-  return map
-})
+  return map;
+});
 
 const projectLabelByCwd = computed(() => {
-  const map = new Map<string, string>()
+  const map = new Map<string, string>();
   for (const group of props.groups) {
-    const cwd = props.projectCwdByName[group.projectName]?.trim()
-    const label = props.projectDisplayNameById[group.projectName]?.trim() || group.projectName
-    if (cwd) map.set(cwd, label)
+    const cwd = props.projectCwdByName[group.projectName]?.trim();
+    const label =
+      props.projectDisplayNameById[group.projectName]?.trim() ||
+      group.projectName;
+    if (cwd) map.set(cwd, label);
   }
-  return map
-})
+  return map;
+});
 
 const automationRows = computed<AutomationRow[]>(() => {
-  const rows: AutomationRow[] = []
-  for (const [threadId, automations] of Object.entries(threadAutomations.value)) {
-    const threadTitle = threadTitleById.value.get(threadId) ?? threadId
+  const rows: AutomationRow[] = [];
+  for (const [threadId, automations] of Object.entries(
+    threadAutomations.value,
+  )) {
+    const threadTitle = threadTitleById.value.get(threadId) ?? threadId;
     for (const automation of automations) {
       rows.push({
-        rowKey: getAutomationRowKey('thread', threadId, automation.id),
+        rowKey: getAutomationRowKey("thread", threadId, automation.id),
         automation,
-        scope: 'thread',
-        scopeLabel: 'Heartbeat',
+        scope: "thread",
+        scopeLabel: "Heartbeat",
         targetLabel: threadTitle,
         targetTitle: threadId,
         scheduleLabel: describeAutomationSchedule(automation),
-      })
+      });
     }
   }
   for (const [cwd, automations] of Object.entries(projectAutomations.value)) {
-    const projectLabel = projectLabelByCwd.value.get(cwd) ?? getPathLeaf(cwd)
+    const projectLabel = projectLabelByCwd.value.get(cwd) ?? getPathLeaf(cwd);
     for (const automation of automations) {
       rows.push({
-        rowKey: getAutomationRowKey('project', cwd, automation.id),
+        rowKey: getAutomationRowKey("project", cwd, automation.id),
         automation,
-        scope: 'project',
-        scopeLabel: 'Project',
+        scope: "project",
+        scopeLabel: "Project",
         targetLabel: projectLabel,
         targetTitle: cwd,
         scheduleLabel: describeAutomationSchedule(automation),
-      })
+      });
     }
   }
   return rows.sort((first, second) => {
-    const firstStatusRank = first.automation.status === 'ACTIVE' ? 0 : 1
-    const secondStatusRank = second.automation.status === 'ACTIVE' ? 0 : 1
-    if (firstStatusRank !== secondStatusRank) return firstStatusRank - secondStatusRank
-    const firstCreated = first.automation.createdAtMs ?? 0
-    const secondCreated = second.automation.createdAtMs ?? 0
-    if (firstCreated !== secondCreated) return secondCreated - firstCreated
-    const firstUpdated = first.automation.updatedAtMs ?? 0
-    const secondUpdated = second.automation.updatedAtMs ?? 0
-    if (firstUpdated !== secondUpdated) return secondUpdated - firstUpdated
-    return first.automation.name.localeCompare(second.automation.name)
-  })
-})
+    const firstStatusRank = first.automation.status === "ACTIVE" ? 0 : 1;
+    const secondStatusRank = second.automation.status === "ACTIVE" ? 0 : 1;
+    if (firstStatusRank !== secondStatusRank)
+      return firstStatusRank - secondStatusRank;
+    const firstCreated = first.automation.createdAtMs ?? 0;
+    const secondCreated = second.automation.createdAtMs ?? 0;
+    if (firstCreated !== secondCreated) return secondCreated - firstCreated;
+    const firstUpdated = first.automation.updatedAtMs ?? 0;
+    const secondUpdated = second.automation.updatedAtMs ?? 0;
+    if (firstUpdated !== secondUpdated) return secondUpdated - firstUpdated;
+    return first.automation.name.localeCompare(second.automation.name);
+  });
+});
 
-const activeCount = computed(() => automationRows.value.filter((row) => row.automation.status === 'ACTIVE').length)
-const pausedCount = computed(() => automationRows.value.filter((row) => row.automation.status === 'PAUSED').length)
-const selectedRow = computed(() =>
-  automationRows.value.find((row) => row.rowKey === selectedRowKey.value)
-    ?? automationRows.value.find((row) => row.automation.id === selectedAutomationId.value)
-    ?? automationRows.value[0]
-    ?? null,
-)
+const activeCount = computed(
+  () =>
+    automationRows.value.filter((row) => row.automation.status === "ACTIVE")
+      .length,
+);
+const pausedCount = computed(
+  () =>
+    automationRows.value.filter((row) => row.automation.status === "PAUSED")
+      .length,
+);
+const selectedRow = computed(
+  () =>
+    automationRows.value.find((row) => row.rowKey === selectedRowKey.value) ??
+    automationRows.value.find(
+      (row) => row.automation.id === selectedAutomationId.value,
+    ) ??
+    automationRows.value[0] ??
+    null,
+);
 
 watch(
   () => props.selectedAutomationId,
   (id) => {
-    if (!id) return
-    selectedAutomationId.value = id
-    selectedRowKey.value = resolveRowKeyForAutomationId(id)
+    if (!id) return;
+    selectedAutomationId.value = id;
+    selectedRowKey.value = resolveRowKeyForAutomationId(id);
   },
-)
+);
 
 watch(selectedAutomationId, (id) => {
-  if (id) emit('select-automation', id)
-})
+  if (id) emit("select-automation", id);
+});
 
 watch(automationRows, (rows) => {
   if (rows.length === 0) {
-    selectedAutomationId.value = ''
-    selectedRowKey.value = ''
-    return
+    selectedAutomationId.value = "";
+    selectedRowKey.value = "";
+    return;
   }
-  if (selectedRowKey.value && rows.some((row) => row.rowKey === selectedRowKey.value)) return
-  if (selectedAutomationId.value && rows.some((row) => row.automation.id === selectedAutomationId.value)) {
-    selectedRowKey.value = resolveRowKeyForAutomationId(selectedAutomationId.value)
-    return
+  if (
+    selectedRowKey.value &&
+    rows.some((row) => row.rowKey === selectedRowKey.value)
+  )
+    return;
+  if (
+    selectedAutomationId.value &&
+    rows.some((row) => row.automation.id === selectedAutomationId.value)
+  ) {
+    selectedRowKey.value = resolveRowKeyForAutomationId(
+      selectedAutomationId.value,
+    );
+    return;
   }
-  if (!selectedAutomationId.value || !rows.some((row) => row.automation.id === selectedAutomationId.value)) {
-    selectedAutomationId.value = rows[0].automation.id
-    selectedRowKey.value = rows[0].rowKey
+  if (
+    !selectedAutomationId.value ||
+    !rows.some((row) => row.automation.id === selectedAutomationId.value)
+  ) {
+    selectedAutomationId.value = rows[0].automation.id;
+    selectedRowKey.value = rows[0].rowKey;
   }
-})
+});
 
 onMounted(() => {
-  void loadAutomations()
-})
+  void loadAutomations();
+});
 
 defineExpose({
   loadAutomations,
-})
+});
 
 async function loadAutomations(): Promise<void> {
-  isLoading.value = true
-  loadError.value = ''
+  isLoading.value = true;
+  loadError.value = "";
   try {
     const [threadMap, projectMap] = await Promise.all([
       getThreadAutomationMap(),
       getProjectAutomationMap(),
-    ])
-    threadAutomations.value = threadMap
-    projectAutomations.value = projectMap
+    ]);
+    threadAutomations.value = threadMap;
+    projectAutomations.value = projectMap;
   } catch (error) {
-    loadError.value = error instanceof Error ? error.message : 'Failed to load automations'
+    loadError.value =
+      error instanceof Error ? error.message : "Failed to load automations";
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
 }
 
 function statusLabel(status: UiThreadAutomationStatus): string {
-  return status === 'PAUSED' ? 'Paused' : 'Active'
+  return status === "PAUSED" ? "Paused" : "Active";
 }
 
 function emitEditAutomation(row: AutomationRow): void {
-  emit('edit-automation', {
+  emit("edit-automation", {
     scope: row.scope,
     target: row.targetTitle,
     automation: row.automation,
-  })
+  });
 }
 
 function emitCreateAutomation(): void {
-  emit('create-automation')
+  emit("create-automation");
 }
 
 function selectAutomationRow(row: AutomationRow): void {
-  selectedRowKey.value = row.rowKey
-  selectedAutomationId.value = row.automation.id
+  selectedRowKey.value = row.rowKey;
+  selectedAutomationId.value = row.automation.id;
 }
 
 function resolveRowKeyForAutomationId(automationId: string): string {
-  return automationRows.value.find((row) => row.automation.id === automationId)?.rowKey ?? ''
+  return (
+    automationRows.value.find((row) => row.automation.id === automationId)
+      ?.rowKey ?? ""
+  );
 }
 
-function getAutomationRowKey(scope: 'thread' | 'project', target: string, automationId: string): string {
-  return `${scope}:${target}:${automationId}`
+function getAutomationRowKey(
+  scope: "thread" | "project",
+  target: string,
+  automationId: string,
+): string {
+  return `${scope}:${target}:${automationId}`;
 }
 
 function describeAutomationSchedule(automation: UiThreadAutomation): string {
-  if (automation.status === 'PAUSED') return 'Paused'
-  if (automation.nextRunAtMs) return `Next ${formatDateTime(automation.nextRunAtMs)}`
-  const rrule = automation.rrule.trim()
+  if (automation.status === "PAUSED") return "Paused";
+  if (automation.nextRunAtMs)
+    return `Next ${formatDateTime(automation.nextRunAtMs)}`;
+  const rrule = automation.rrule.trim();
   if (/FREQ=MINUTELY/i.test(rrule)) {
-    const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? '1'
-    return interval === '1' ? 'Every minute' : `Every ${interval} minutes`
+    const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? "1";
+    return interval === "1" ? "Every minute" : `Every ${interval} minutes`;
   }
   if (/FREQ=HOURLY/i.test(rrule)) {
-    const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? '1'
-    return interval === '1' ? 'Hourly' : `Every ${interval} hours`
+    const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? "1";
+    return interval === "1" ? "Hourly" : `Every ${interval} hours`;
   }
-  if (/FREQ=DAILY/i.test(rrule)) return 'Daily'
-  if (/FREQ=WEEKLY/i.test(rrule)) return 'Weekly'
-  return 'Custom schedule'
+  if (/FREQ=DAILY/i.test(rrule)) return "Daily";
+  if (/FREQ=WEEKLY/i.test(rrule)) return "Weekly";
+  return "Custom schedule";
 }
 
 function formatDateTime(value: number): string {
   return new Date(value).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function getPathLeaf(path: string): string {
-  const normalized = path.replace(/\/+$/, '')
-  return normalized.split('/').filter(Boolean).pop() ?? path
+  const normalized = path.replace(/\/+$/, "");
+  return normalized.split("/").filter(Boolean).pop() ?? path;
 }
 </script>
 
@@ -393,8 +477,8 @@ function getPathLeaf(path: string): string {
   @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700;
 }
 
-.automation-row-icon[data-status='PAUSED'],
-.automation-detail-icon[data-status='PAUSED'] {
+.automation-row-icon[data-status="PAUSED"],
+.automation-detail-icon[data-status="PAUSED"] {
   @apply bg-zinc-100 text-zinc-500;
 }
 
@@ -423,7 +507,7 @@ function getPathLeaf(path: string): string {
   @apply text-xs font-medium text-emerald-700;
 }
 
-.automation-row-status[data-status='PAUSED'] {
+.automation-row-status[data-status="PAUSED"] {
   @apply text-zinc-500;
 }
 
@@ -503,5 +587,4 @@ function getPathLeaf(path: string): string {
 .automations-empty span {
   @apply text-sm;
 }
-
 </style>

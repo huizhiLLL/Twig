@@ -65,6 +65,8 @@
 </template>
 
 <script setup lang="ts">
+import { t } from "../../composables/useUiLanguage";
+
 import {
   computed,
   nextTick,

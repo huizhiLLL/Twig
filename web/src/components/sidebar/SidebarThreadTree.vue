@@ -445,16 +445,12 @@
                           class="project-menu-item"
                           type="button"
                           @click="onBrowseProjectFiles(group.projectName)"
-                        >
-                          Browse files
-                        </button>
+                        >{{ t("Browse files") }}</button>
                         <button
                           class="project-menu-item"
                           type="button"
                           @click="onSaveProject(group.projectName)"
-                        >
-                          Export Project
-                        </button>
+                        >{{ t("Export Project") }}</button>
                         <button
                           class="project-menu-item"
                           type="button"
@@ -473,16 +469,12 @@
                           class="project-menu-item"
                           type="button"
                           @click="onCreateProjectWorktree(group.projectName)"
-                        >
-                          New worktree
-                        </button>
+                        >{{ t("New worktree") }}</button>
                         <button
                           class="project-menu-item"
                           type="button"
                           @click="openRenameProjectMenu(group)"
-                        >
-                          Rename project
-                        </button>
+                        >{{ t("Rename project") }}</button>
                         <button
                           class="project-menu-item project-menu-item-danger"
                           type="button"
@@ -847,23 +839,17 @@
           class="thread-menu-item"
           type="button"
           @click="onBrowseThreadFiles(openThreadMenuThread.id)"
-        >
-          Browse files
-        </button>
+        >{{ t("Browse files") }}</button>
         <button
           class="thread-menu-item"
           type="button"
           @click="onSaveThreadProject(openThreadMenuThread.id)"
-        >
-          Export Project
-        </button>
+        >{{ t("Export Project") }}</button>
         <button
           class="thread-menu-item"
           type="button"
           @click="onCopyThreadPath(openThreadMenuThread.id)"
-        >
-          Copy path
-        </button>
+        >{{ t("Copy path") }}</button>
         <button
           class="thread-menu-item"
           type="button"
@@ -874,16 +860,12 @@
               : 'Open this chat before copying'
           "
           @click="onCopyThreadChat(openThreadMenuThread.id)"
-        >
-          Copy chat
-        </button>
+        >{{ t("Copy chat") }}</button>
         <button
           class="thread-menu-item"
           type="button"
           @click="onForkThread(openThreadMenuThread.id)"
-        >
-          Create chat fork
-        </button>
+        >{{ t("Create chat fork") }}</button>
         <button
           class="thread-menu-item"
           type="button"
@@ -1062,9 +1044,7 @@
                 :class="{ 'is-active': automationTargetMode === 'thread' }"
                 type="button"
                 @click="setAutomationTargetMode('thread')"
-              >
-                Existing chat
-              </button>
+              >{{ t("Existing chat") }}</button>
               <button
                 class="automation-target-mode"
                 :class="{ 'is-active': automationTargetMode === 'project' }"
@@ -1123,9 +1103,7 @@
               class="automation-thread-list-item automation-thread-list-add"
               type="button"
               @click="startNewAutomationDraft"
-            >
-              Add another automation
-            </button>
+            >{{ t("Add another automation") }}</button>
           </div>
 
           <label class="automation-thread-field">
@@ -1191,7 +1169,7 @@
               v-if="automationScheduleDraft.mode === 'daily'"
               class="automation-schedule-row"
             >
-              <span class="automation-schedule-copy">Run every day at</span>
+              <span class="automation-schedule-copy">{{ t("Run every day at") }}</span>
               <input
                 v-model="automationScheduleDraft.dailyTime"
                 class="automation-schedule-time"
@@ -1204,7 +1182,7 @@
               v-else-if="automationScheduleDraft.mode === 'interval'"
               class="automation-schedule-row"
             >
-              <span class="automation-schedule-copy">Run every</span>
+              <span class="automation-schedule-copy">{{ t("Run every") }}</span>
               <input
                 v-model.number="automationScheduleDraft.interval"
                 class="automation-schedule-number"

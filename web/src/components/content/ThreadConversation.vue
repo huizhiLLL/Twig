@@ -421,7 +421,7 @@
                     v-if="message.isAutomationRun"
                     class="automation-message-label"
                   >
-                    <span>Sent via automation</span>
+                    <span>{{ t("Sent via automation") }}</span>
                     <code v-if="message.automationDisplayName">{{
                       message.automationDisplayName
                     }}</code>
@@ -1048,9 +1048,7 @@
                     class="turn-error-feedback"
                     :href="feedbackMailto"
                     @click="prepareTurnErrorFeedback($event, message.text)"
-                  >
-                    Send feedback
-                  </a>
+                  >{{ t("Send feedback") }}</a>
                 </article>
 
                 <section
@@ -1257,7 +1255,7 @@
                     @click="editMessage(message.id)"
                   >
                     <IconTablerFilePencil class="icon-svg message-edit-icon" />
-                    <span class="message-edit-label">Edit message</span>
+                    <span class="message-edit-label">{{ t("Edit message") }}</span>
                   </button>
                   <button
                     v-if="showForkResponseButton(message)"
@@ -1329,7 +1327,7 @@
                   @click="
                     prepareLiveErrorFeedback($event, liveOverlay.errorText)
                   "
-                  >Send feedback</a
+                  >{{ t("Send feedback") }}</a
                 >
               </div>
             </article>
@@ -1385,24 +1383,18 @@
         type="button"
         class="file-link-context-menu-item"
         @click="openFileLinkContextBrowse"
-      >
-        Open link
-      </button>
+      >{{ t("Open link") }}</button>
       <button
         type="button"
         class="file-link-context-menu-item"
         @click="copyFileLinkContextLink"
-      >
-        Copy link
-      </button>
+      >{{ t("Copy link") }}</button>
       <button
         v-if="fileLinkContextEditUrl"
         type="button"
         class="file-link-context-menu-item"
         @click="openFileLinkContextEdit"
-      >
-        Edit file
-      </button>
+      >{{ t("Edit file") }}</button>
     </div>
 
     <div
@@ -1413,7 +1405,7 @@
       <div class="diff-viewer-shell" @click.stop>
         <aside v-if="!isMobile" class="diff-viewer-sidebar">
           <div class="diff-viewer-sidebar-header">
-            <p class="diff-viewer-sidebar-title">Changed files</p>
+            <p class="diff-viewer-sidebar-title">{{ t("Changed files") }}</p>
             <p class="diff-viewer-sidebar-count">
               {{ formatFileChangeCountLabel(diffViewerChanges.length) }}
             </p>
@@ -1514,7 +1506,7 @@
             v-if="!hasDiffViewerContent(activeDiffViewerChange)"
             class="diff-viewer-empty"
           >
-            <p class="diff-viewer-empty-title">No diff available</p>
+            <p class="diff-viewer-empty-title">{{ t("No diff available") }}</p>
             <p class="diff-viewer-empty-text">
               This summary was restored from the final answer text, but the
               thread history does not include patch diff content for this file.
@@ -1577,7 +1569,7 @@
                 aria-hidden="true"
               ></div>
               <div class="diff-viewer-mobile-sheet-header">
-                <p class="diff-viewer-sidebar-title">Changed files</p>
+                <p class="diff-viewer-sidebar-title">{{ t("Changed files") }}</p>
                 <p class="diff-viewer-sidebar-count">
                   {{ formatFileChangeCountLabel(diffViewerChanges.length) }}
                 </p>

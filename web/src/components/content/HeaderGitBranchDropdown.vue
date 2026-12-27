@@ -62,7 +62,7 @@
             </div>
 
             <div class="header-git-file-list">
-              <div v-if="commitFilesLoadingFor === selectedCommit.sha" class="header-git-files-empty">Loading files...</div>
+              <div v-if="commitFilesLoadingFor === selectedCommit.sha" class="header-git-files-empty">{{ t("Loading files...") }}</div>
               <div v-else-if="commitFilesError" class="header-git-files-empty is-error">{{ commitFilesError }}</div>
               <template v-else>
                 <button
@@ -83,7 +83,7 @@
                   <span class="header-git-file-path">{{ file.path }}</span>
                   <span v-if="file.previousPath" class="header-git-file-previous-path">← {{ file.previousPath }}</span>
                 </button>
-                <div v-if="selectedCommitFiles.length === 0" class="header-git-files-empty">No file changes.</div>
+                <div v-if="selectedCommitFiles.length === 0" class="header-git-files-empty">{{ t("No file changes.") }}</div>
               </template>
             </div>
           </section>
@@ -100,11 +100,11 @@
             </div>
             <label class="header-git-toggle-row">
               <input v-model="showResetHistoryRefs" type="checkbox" @change="reloadSelectedBranchCommits" />
-              <span>Reset-history refs</span>
+              <span>{{ t("Reset-history refs") }}</span>
             </label>
             <div class="header-git-commit-list">
-              <div v-if="!selectedBranch" class="header-git-commits-empty">Select a branch.</div>
-              <div v-else-if="commitsLoadingFor === selectedBranchCommitsKey" class="header-git-commits-empty">Loading commits...</div>
+              <div v-if="!selectedBranch" class="header-git-commits-empty">{{ t("Select a branch.") }}</div>
+              <div v-else-if="commitsLoadingFor === selectedBranchCommitsKey" class="header-git-commits-empty">{{ t("Loading commits...") }}</div>
               <div v-else-if="commitsError" class="header-git-commits-empty is-error">{{ commitsError }}</div>
               <template v-else>
                 <button
@@ -136,7 +136,7 @@
                   </span>
                   <span class="header-git-commit-subject">{{ commit.subject }}</span>
                 </button>
-                <div v-if="filteredSelectedBranchCommits.length === 0" class="header-git-commits-empty">No commits found.</div>
+                <div v-if="filteredSelectedBranchCommits.length === 0" class="header-git-commits-empty">{{ t("No commits found.") }}</div>
               </template>
             </div>
           </section>
@@ -178,7 +178,7 @@
                   </button>
                 </div>
               </li>
-              <li v-if="filteredBranches.length === 0" class="header-git-empty">No branches found.</li>
+              <li v-if="filteredBranches.length === 0" class="header-git-empty">{{ t("No branches found.") }}</li>
             </ul>
           </section>
         </div>

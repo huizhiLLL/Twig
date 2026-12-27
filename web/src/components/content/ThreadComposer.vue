@@ -144,7 +144,7 @@
           aria-hidden="true"
         >
           <span class="thread-composer-drop-overlay-copy"
-            >Drop images or files</span
+            >{{ t("Drop images or files") }}</span
           >
         </div>
         <div v-if="isFileMentionOpen" class="thread-composer-file-mentions">

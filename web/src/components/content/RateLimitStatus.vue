@@ -1,5 +1,9 @@
 <template>
-  <aside v-if="snapshots.length > 0" class="rate-limit-status" aria-live="polite">
+  <aside
+    v-if="snapshots.length > 0"
+    class="rate-limit-status"
+    aria-live="polite"
+  >
     <div
       v-for="snapshot in snapshots"
       :key="getSnapshotKey(snapshot)"
@@ -7,8 +11,12 @@
       :title="buildTooltip(snapshot)"
     >
       <div class="rate-limit-card-header">
-        <span class="rate-limit-card-title">{{ getSnapshotTitle(snapshot) }}</span>
-        <span v-if="snapshot.planType" class="rate-limit-card-plan">{{ formatPlanType(snapshot.planType) }}</span>
+        <span class="rate-limit-card-title">{{
+          getSnapshotTitle(snapshot)
+        }}</span>
+        <span v-if="snapshot.planType" class="rate-limit-card-plan">{{
+          formatPlanType(snapshot.planType)
+        }}</span>
       </div>
 
       <div class="rate-limit-card-metrics">
@@ -21,143 +29,164 @@
         </span>
       </div>
 
-      <div v-if="getFooterParts(snapshot).length > 0" class="rate-limit-card-footer">
-        {{ getFooterParts(snapshot).join(' | ') }}
+      <div
+        v-if="getFooterParts(snapshot).length > 0"
+        class="rate-limit-card-footer"
+      >
+        {{ getFooterParts(snapshot).join(" | ") }}
       </div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import type { UiRateLimitSnapshot, UiRateLimitWindow } from '../../types/codex'
+import { t } from "../../composables/useUiLanguage";
+
+import type { UiRateLimitSnapshot, UiRateLimitWindow } from "../../types/codex";
 
 defineProps<{
-  snapshots: UiRateLimitSnapshot[]
-}>()
+  snapshots: UiRateLimitSnapshot[];
+}>();
 
 type RateLimitMetric = {
-  key: string
-  label: string
-}
+  key: string;
+  label: string;
+};
 
 function getSnapshotKey(snapshot: UiRateLimitSnapshot): string {
-  return snapshot.limitId?.trim() || snapshot.limitName?.trim() || '__default__'
+  return (
+    snapshot.limitId?.trim() || snapshot.limitName?.trim() || "__default__"
+  );
 }
 
 function getSnapshotTitle(snapshot: UiRateLimitSnapshot): string {
-  return snapshot.limitName?.trim() || snapshot.limitId?.trim() || 'Rate limits'
+  return (
+    snapshot.limitName?.trim() || snapshot.limitId?.trim() || "Rate limits"
+  );
 }
 
 function formatPlanType(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
+  const trimmed = value.trim();
+  if (!trimmed) return "";
   return trimmed
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function formatWindowDuration(windowDurationMins: number | null): string {
-  if (!windowDurationMins || windowDurationMins <= 0) return 'Window'
-  if (windowDurationMins % 1440 === 0) return `${windowDurationMins / 1440}d`
-  if (windowDurationMins % 60 === 0) return `${windowDurationMins / 60}h`
-  if (windowDurationMins < 60) return `${windowDurationMins}m`
-  return `${Math.round((windowDurationMins / 60) * 10) / 10}h`
+  if (!windowDurationMins || windowDurationMins <= 0) return "Window";
+  if (windowDurationMins % 1440 === 0) return `${windowDurationMins / 1440}d`;
+  if (windowDurationMins % 60 === 0) return `${windowDurationMins / 60}h`;
+  if (windowDurationMins < 60) return `${windowDurationMins}m`;
+  return `${Math.round((windowDurationMins / 60) * 10) / 10}h`;
 }
 
 function formatRemainingPercent(value: number): string {
-  const remaining = Math.max(0, Math.min(100, 100 - value))
-  return `${Math.round(remaining)}% left`
+  const remaining = Math.max(0, Math.min(100, 100 - value));
+  return `${Math.round(remaining)}% left`;
 }
 
 function formatUsedPercent(value: number): string {
-  return `${Math.round(value)}%`
+  return `${Math.round(value)}%`;
 }
 
-function formatWindowMetric(window: UiRateLimitWindow, key: string): RateLimitMetric {
+function formatWindowMetric(
+  window: UiRateLimitWindow,
+  key: string,
+): RateLimitMetric {
   return {
     key,
     label: `${formatWindowDuration(window.windowDurationMins)} ${formatRemainingPercent(window.usedPercent)}`,
-  }
+  };
 }
 
 function getWindowMetrics(snapshot: UiRateLimitSnapshot): RateLimitMetric[] {
-  const metrics: RateLimitMetric[] = []
-  if (snapshot.primary) metrics.push(formatWindowMetric(snapshot.primary, 'primary'))
-  if (snapshot.secondary) metrics.push(formatWindowMetric(snapshot.secondary, 'secondary'))
-  return metrics
+  const metrics: RateLimitMetric[] = [];
+  if (snapshot.primary)
+    metrics.push(formatWindowMetric(snapshot.primary, "primary"));
+  if (snapshot.secondary)
+    metrics.push(formatWindowMetric(snapshot.secondary, "secondary"));
+  return metrics;
 }
 
 function formatAbsoluteResetDate(resetsAt: number | null): string {
-  if (!resetsAt) return ''
+  if (!resetsAt) return "";
 
-  const resetDate = new Date(resetsAt * 1000)
-  const month = resetDate.getMonth() + 1
-  const day = String(resetDate.getDate()).padStart(2, '0')
-  const hours = String(resetDate.getHours()).padStart(2, '0')
-  const minutes = String(resetDate.getMinutes()).padStart(2, '0')
-  return `${month}.${day} ${hours}:${minutes}`
+  const resetDate = new Date(resetsAt * 1000);
+  const month = resetDate.getMonth() + 1;
+  const day = String(resetDate.getDate()).padStart(2, "0");
+  const hours = String(resetDate.getHours()).padStart(2, "0");
+  const minutes = String(resetDate.getMinutes()).padStart(2, "0");
+  return `${month}.${day} ${hours}:${minutes}`;
 }
 
 function formatRelativeResetText(window: UiRateLimitWindow | null): string {
-  if (!window?.resetsAt) return ''
+  if (!window?.resetsAt) return "";
 
-  const diffMs = window.resetsAt * 1000 - Date.now()
-  if (diffMs <= 0) return 'Resetting now'
+  const diffMs = window.resetsAt * 1000 - Date.now();
+  if (diffMs <= 0) return "Resetting now";
 
-  const diffMinutes = Math.round(diffMs / 60000)
+  const diffMinutes = Math.round(diffMs / 60000);
   if (diffMinutes < 60) {
-    return `Resets in ${diffMinutes}m`
+    return `Resets in ${diffMinutes}m`;
   }
 
-  const diffHours = Math.round(diffMinutes / 60)
+  const diffHours = Math.round(diffMinutes / 60);
   if (diffHours < 24) {
-    return `Resets in ${diffHours}h`
+    return `Resets in ${diffHours}h`;
   }
 
-  const diffDays = Math.round(diffHours / 24)
-  return `Resets in ${diffDays}d`
+  const diffDays = Math.round(diffHours / 24);
+  return `Resets in ${diffDays}d`;
 }
 
 function getResetWindows(snapshot: UiRateLimitSnapshot): UiRateLimitWindow[] {
-  return [snapshot.primary, snapshot.secondary].filter((window): window is UiRateLimitWindow => window !== null)
+  return [snapshot.primary, snapshot.secondary].filter(
+    (window): window is UiRateLimitWindow => window !== null,
+  );
 }
 
-function getPrimaryResetWindow(snapshot: UiRateLimitSnapshot): UiRateLimitWindow | null {
-  const windows = getResetWindows(snapshot)
-  if (windows.length === 0) return null
+function getPrimaryResetWindow(
+  snapshot: UiRateLimitSnapshot,
+): UiRateLimitWindow | null {
+  const windows = getResetWindows(snapshot);
+  if (windows.length === 0) return null;
 
   return [...windows].sort((first, second) => {
-    const firstDuration = first.windowDurationMins ?? Number.MAX_SAFE_INTEGER
-    const secondDuration = second.windowDurationMins ?? Number.MAX_SAFE_INTEGER
-    if (firstDuration !== secondDuration) return firstDuration - secondDuration
-    return (first.resetsAt ?? Number.MAX_SAFE_INTEGER) - (second.resetsAt ?? Number.MAX_SAFE_INTEGER)
-  })[0]
+    const firstDuration = first.windowDurationMins ?? Number.MAX_SAFE_INTEGER;
+    const secondDuration = second.windowDurationMins ?? Number.MAX_SAFE_INTEGER;
+    if (firstDuration !== secondDuration) return firstDuration - secondDuration;
+    return (
+      (first.resetsAt ?? Number.MAX_SAFE_INTEGER) -
+      (second.resetsAt ?? Number.MAX_SAFE_INTEGER)
+    );
+  })[0];
 }
 
 function getWeeklyResetText(snapshot: UiRateLimitSnapshot): string {
-  const windows = getResetWindows(snapshot)
-  if (windows.length === 0) return ''
+  const windows = getResetWindows(snapshot);
+  if (windows.length === 0) return "";
 
   const weeklyWindow = [...windows].sort((first, second) => {
-    const firstDuration = first.windowDurationMins ?? -1
-    const secondDuration = second.windowDurationMins ?? -1
-    if (firstDuration !== secondDuration) return secondDuration - firstDuration
-    return (second.resetsAt ?? -1) - (first.resetsAt ?? -1)
-  })[0]
+    const firstDuration = first.windowDurationMins ?? -1;
+    const secondDuration = second.windowDurationMins ?? -1;
+    if (firstDuration !== secondDuration) return secondDuration - firstDuration;
+    return (second.resetsAt ?? -1) - (first.resetsAt ?? -1);
+  })[0];
 
-  const absoluteText = formatAbsoluteResetDate(weeklyWindow.resetsAt)
-  if (!absoluteText) return ''
+  const absoluteText = formatAbsoluteResetDate(weeklyWindow.resetsAt);
+  if (!absoluteText) return "";
 
-  return absoluteText
+  return absoluteText;
 }
 
 function getCreditsText(snapshot: UiRateLimitSnapshot): string {
-  const credits = snapshot.credits
-  if (!credits) return ''
-  if (credits.unlimited) return 'Unlimited credits'
-  if (credits.balance) return `Credits ${credits.balance}`
-  if (credits.hasCredits) return 'Credits available'
-  return ''
+  const credits = snapshot.credits;
+  if (!credits) return "";
+  if (credits.unlimited) return "Unlimited credits";
+  if (credits.balance) return `Credits ${credits.balance}`;
+  if (credits.hasCredits) return "Credits available";
+  return "";
 }
 
 function getFooterParts(snapshot: UiRateLimitSnapshot): string[] {
@@ -165,21 +194,23 @@ function getFooterParts(snapshot: UiRateLimitSnapshot): string[] {
     formatRelativeResetText(getPrimaryResetWindow(snapshot)),
     getWeeklyResetText(snapshot),
     getCreditsText(snapshot),
-  ].filter((value) => value.length > 0)
+  ].filter((value) => value.length > 0);
 }
 
 function buildTooltip(snapshot: UiRateLimitSnapshot): string {
-  const lines = [getSnapshotTitle(snapshot)]
+  const lines = [getSnapshotTitle(snapshot)];
   for (const metric of getWindowMetrics(snapshot)) {
-    lines.push(metric.label)
+    lines.push(metric.label);
   }
   for (const window of getResetWindows(snapshot)) {
-    lines.push(`${formatWindowDuration(window.windowDurationMins)} used ${formatUsedPercent(window.usedPercent)}`)
+    lines.push(
+      `${formatWindowDuration(window.windowDurationMins)} used ${formatUsedPercent(window.usedPercent)}`,
+    );
   }
   for (const footer of getFooterParts(snapshot)) {
-    lines.push(footer)
+    lines.push(footer);
   }
-  return lines.join('\n')
+  return lines.join("\n");
 }
 </script>
 

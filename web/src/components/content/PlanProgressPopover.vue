@@ -15,17 +15,31 @@
       role="status"
       aria-live="polite"
     >
-      <p v-if="progress.explanation" class="plan-progress-title">{{ progress.explanation }}</p>
+      <p v-if="progress.explanation" class="plan-progress-title">
+        {{ progress.explanation }}
+      </p>
       <ol class="plan-progress-steps">
         <li
           v-for="(step, index) in progress.steps"
           :key="`${progress.messageId}:${index}`"
           class="plan-progress-step"
           :data-status="step.status"
-          :aria-current="index === progress.currentStepIndex ? 'step' : undefined"
+          :aria-current="
+            index === progress.currentStepIndex ? 'step' : undefined
+          "
         >
-          <span class="plan-progress-step-icon" :data-status="step.status" aria-hidden="true">
-            {{ step.status === 'completed' ? '✓' : index === progress.currentStepIndex ? '' : '·' }}
+          <span
+            class="plan-progress-step-icon"
+            :data-status="step.status"
+            aria-hidden="true"
+          >
+            {{
+              step.status === "completed"
+                ? "✓"
+                : index === progress.currentStepIndex
+                  ? ""
+                  : "·"
+            }}
           </span>
           <span class="plan-progress-step-copy">{{ step.step }}</span>
         </li>
@@ -59,68 +73,75 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import type { PlanProgressState } from '../../utils/planProgress'
+import { t } from "../../composables/useUiLanguage";
+
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import type { PlanProgressState } from "../../utils/planProgress";
 
 const props = defineProps<{
-  progress: PlanProgressState | null
-}>()
+  progress: PlanProgressState | null;
+}>();
 
-const rootRef = ref<HTMLElement | null>(null)
-const isOpen = ref(false)
-const lastPointerType = ref('')
-const popoverId = `${useId()}-plan-progress`
+const rootRef = ref<HTMLElement | null>(null);
+const isOpen = ref(false);
+const lastPointerType = ref("");
+const popoverId = `${useId()}-plan-progress`;
 
 const progressLabel = computed(() => {
-  if (!props.progress) return 'Plan progress'
-  return `Step ${props.progress.currentStepNumber} of ${props.progress.totalSteps}`
-})
+  if (!props.progress) return "Plan progress";
+  return `Step ${props.progress.currentStepNumber} of ${props.progress.totalSteps}`;
+});
 
 const ringStyle = computed(() => {
-  const total = props.progress?.totalSteps ?? 0
-  const completed = props.progress?.completedStepCount ?? 0
-  const angle = total > 0 ? Math.round((completed / total) * 360) : 0
-  return { '--plan-progress-angle': `${angle}deg` }
-})
+  const total = props.progress?.totalSteps ?? 0;
+  const completed = props.progress?.completedStepCount ?? 0;
+  const angle = total > 0 ? Math.round((completed / total) * 360) : 0;
+  return { "--plan-progress-angle": `${angle}deg` };
+});
 
 function openPopover(event?: Event): void {
-  if (event && 'pointerType' in event && event.pointerType === 'touch') return
-  isOpen.value = true
+  if (event && "pointerType" in event && event.pointerType === "touch") return;
+  isOpen.value = true;
 }
 
 function closePopover(): void {
-  isOpen.value = false
+  isOpen.value = false;
 }
 
 function rememberPointerType(event: PointerEvent): void {
-  lastPointerType.value = event.pointerType
+  lastPointerType.value = event.pointerType;
 }
 
 function togglePopover(event: MouseEvent): void {
-  if (lastPointerType.value === 'mouse' && event.detail > 0) return
-  isOpen.value = !isOpen.value
+  if (lastPointerType.value === "mouse" && event.detail > 0) return;
+  isOpen.value = !isOpen.value;
 }
 
 function onPointerLeave(): void {
-  if (rootRef.value?.contains(document.activeElement)) return
-  closePopover()
+  if (rootRef.value?.contains(document.activeElement)) return;
+  closePopover();
 }
 
 function onFocusOut(event: FocusEvent): void {
-  const nextTarget = event.relatedTarget
-  if (nextTarget instanceof Node && rootRef.value?.contains(nextTarget)) return
-  closePopover()
+  const nextTarget = event.relatedTarget;
+  if (nextTarget instanceof Node && rootRef.value?.contains(nextTarget)) return;
+  closePopover();
 }
 
 function onDocumentPointerDown(event: PointerEvent): void {
-  if (!(event.target instanceof Node) || rootRef.value?.contains(event.target)) return
-  closePopover()
+  if (!(event.target instanceof Node) || rootRef.value?.contains(event.target))
+    return;
+  closePopover();
 }
 
-watch(() => props.progress?.messageId, closePopover)
+watch(() => props.progress?.messageId, closePopover);
 
-onMounted(() => document.addEventListener('pointerdown', onDocumentPointerDown, true))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointerDown, true))
+onMounted(() =>
+  document.addEventListener("pointerdown", onDocumentPointerDown, true),
+);
+onBeforeUnmount(() =>
+  document.removeEventListener("pointerdown", onDocumentPointerDown, true),
+);
 </script>
 
 <style scoped>
@@ -137,7 +158,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 .plan-progress-ring {
   --plan-progress-angle: 0deg;
   @apply relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full;
-  background: conic-gradient(rgb(14 165 233) var(--plan-progress-angle), rgb(203 213 225) 0deg);
+  background: conic-gradient(
+    rgb(14 165 233) var(--plan-progress-angle),
+    rgb(203 213 225) 0deg
+  );
 }
 
 .plan-progress-ring-core {
@@ -171,12 +195,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
   @apply flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-sm leading-5 text-slate-500 dark:text-slate-400;
 }
 
-.plan-progress-step[data-status='completed'] {
+.plan-progress-step[data-status="completed"] {
   @apply text-slate-600 dark:text-slate-300;
 }
 
-.plan-progress-step[data-status='inProgress'],
-.plan-progress-step[aria-current='step'] {
+.plan-progress-step[data-status="inProgress"],
+.plan-progress-step[aria-current="step"] {
   @apply bg-slate-100 font-medium text-slate-900 dark:bg-slate-700 dark:text-white;
 }
 
@@ -184,17 +208,21 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
   @apply mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[10px] leading-none dark:border-slate-600;
 }
 
-.plan-progress-step-icon[data-status='completed'] {
+.plan-progress-step-icon[data-status="completed"] {
   @apply border-emerald-500 bg-emerald-500 font-bold text-white;
 }
 
-.plan-progress-step-icon[data-status='inProgress'] {
+.plan-progress-step-icon[data-status="inProgress"] {
   @apply border-sky-500;
-  box-shadow: inset 0 0 0 3px rgb(255 255 255), inset 0 0 0 8px rgb(14 165 233);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 255),
+    inset 0 0 0 8px rgb(14 165 233);
 }
 
-:global(.dark) .plan-progress-step-icon[data-status='inProgress'] {
-  box-shadow: inset 0 0 0 3px rgb(51 65 85), inset 0 0 0 8px rgb(14 165 233);
+:global(.dark) .plan-progress-step-icon[data-status="inProgress"] {
+  box-shadow:
+    inset 0 0 0 3px rgb(51 65 85),
+    inset 0 0 0 8px rgb(14 165 233);
 }
 
 .plan-progress-step-copy {

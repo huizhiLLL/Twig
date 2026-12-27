@@ -1,8 +1,16 @@
 <template>
-  <div class="desktop-layout" :class="{ 'is-mobile': isMobile }" :style="layoutStyle">
+  <div
+    class="desktop-layout"
+    :class="{ 'is-mobile': isMobile }"
+    :style="layoutStyle"
+  >
     <Teleport v-if="isMobile" to="body">
       <Transition name="drawer">
-        <div v-if="!isSidebarCollapsed" class="mobile-drawer-backdrop" @click="$emit('close-sidebar')">
+        <div
+          v-if="!isSidebarCollapsed"
+          class="mobile-drawer-backdrop"
+          @click="$emit('close-sidebar')"
+        >
           <aside class="mobile-drawer" @click.stop>
             <slot name="sidebar" />
           </aside>
@@ -30,79 +38,81 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useMobile } from '../../composables/useMobile'
+import { t } from "../../composables/useUiLanguage";
+
+import { computed, ref } from "vue";
+import { useMobile } from "../../composables/useMobile";
 
 const props = withDefaults(
   defineProps<{
-    isSidebarCollapsed?: boolean
+    isSidebarCollapsed?: boolean;
   }>(),
   {
     isSidebarCollapsed: false,
   },
-)
+);
 
 defineEmits<{
-  'close-sidebar': []
-}>()
+  "close-sidebar": [];
+}>();
 
-const { isMobile } = useMobile()
+const { isMobile } = useMobile();
 
-const SIDEBAR_WIDTH_KEY = 'codex-web-local.sidebar-width.v1'
-const MIN_SIDEBAR_WIDTH = 260
-const MAX_SIDEBAR_WIDTH = 620
-const DEFAULT_SIDEBAR_WIDTH = 320
+const SIDEBAR_WIDTH_KEY = "codex-web-local.sidebar-width.v1";
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 620;
+const DEFAULT_SIDEBAR_WIDTH = 320;
 
 function clampSidebarWidth(value: number): number {
-  return Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, value))
+  return Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, value));
 }
 
 function loadSidebarWidth(): number {
-  if (typeof window === 'undefined') return DEFAULT_SIDEBAR_WIDTH
-  const raw = window.localStorage.getItem(SIDEBAR_WIDTH_KEY)
-  const parsed = Number(raw)
-  if (!Number.isFinite(parsed)) return DEFAULT_SIDEBAR_WIDTH
-  return clampSidebarWidth(parsed)
+  if (typeof window === "undefined") return DEFAULT_SIDEBAR_WIDTH;
+  const raw = window.localStorage.getItem(SIDEBAR_WIDTH_KEY);
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return DEFAULT_SIDEBAR_WIDTH;
+  return clampSidebarWidth(parsed);
 }
 
-const sidebarWidth = ref(loadSidebarWidth())
+const sidebarWidth = ref(loadSidebarWidth());
 
 const layoutStyle = computed(() => {
   if (isMobile.value || props.isSidebarCollapsed) {
     return {
-      '--sidebar-width': '0px',
-      '--layout-columns': 'minmax(0, 1fr)',
-    }
+      "--sidebar-width": "0px",
+      "--layout-columns": "minmax(0, 1fr)",
+    };
   }
   return {
-    '--sidebar-width': `${sidebarWidth.value}px`,
-    '--layout-columns': 'var(--sidebar-width) 1px minmax(0, 1fr)',
-  }
-})
+    "--sidebar-width": `${sidebarWidth.value}px`,
+    "--layout-columns": "var(--sidebar-width) 1px minmax(0, 1fr)",
+  };
+});
 
 function saveSidebarWidth(value: number): void {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(value))
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(value));
 }
 
 function onResizeHandleMouseDown(event: MouseEvent): void {
-  event.preventDefault()
-  const startX = event.clientX
-  const startWidth = sidebarWidth.value
+  event.preventDefault();
+  const startX = event.clientX;
+  const startWidth = sidebarWidth.value;
 
   const onMouseMove = (moveEvent: MouseEvent) => {
-    const delta = moveEvent.clientX - startX
-    sidebarWidth.value = clampSidebarWidth(startWidth + delta)
-  }
+    const delta = moveEvent.clientX - startX;
+    sidebarWidth.value = clampSidebarWidth(startWidth + delta);
+  };
 
   const onMouseUp = () => {
-    saveSidebarWidth(sidebarWidth.value)
-    window.removeEventListener('mousemove', onMouseMove)
-    window.removeEventListener('mouseup', onMouseUp)
-  }
+    saveSidebarWidth(sidebarWidth.value);
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+  };
 
-  window.addEventListener('mousemove', onMouseMove)
-  window.addEventListener('mouseup', onMouseUp)
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
 }
 </script>
 
@@ -125,7 +135,7 @@ function onResizeHandleMouseDown(event: MouseEvent): void {
 }
 
 .desktop-resize-handle::before {
-  content: '';
+  content: "";
   @apply absolute -left-2 -right-2 top-0 bottom-0;
 }
 

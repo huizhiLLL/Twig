@@ -1,8 +1,12 @@
 <template>
   <div ref="rootRef" class="account-menu">
-    <button class="account-menu-trigger" type="button" @click="isOpen = !isOpen">
+    <button
+      class="account-menu-trigger"
+      type="button"
+      @click="isOpen = !isOpen"
+    >
       <span class="account-menu-trigger-label">{{ activeLabel }}</span>
-      <span class="account-menu-trigger-chevron">{{ isOpen ? '▴' : '▾' }}</span>
+      <span class="account-menu-trigger-chevron">{{ isOpen ? "▴" : "▾" }}</span>
     </button>
 
     <div v-if="isOpen" class="account-menu-panel">
@@ -13,7 +17,7 @@
       <p v-if="error" class="account-menu-error">{{ error }}</p>
 
       <p v-if="accounts.length === 0" class="account-menu-empty">
-        No saved accounts yet. Run `codex login`, then click reload.
+        {{ t("No saved accounts yet. Run `codex login`, then click reload.") }}
       </p>
 
       <div v-else class="account-menu-list">
@@ -24,7 +28,9 @@
           :class="{ 'is-active': account.isActive }"
         >
           <div class="account-menu-item-main">
-            <p class="account-menu-item-email">{{ account.email || 'Account' }}</p>
+            <p class="account-menu-item-email">
+              {{ account.email || "Account" }}
+            </p>
             <p class="account-menu-item-meta">
               {{ formatMeta(account) }}
             </p>
@@ -35,7 +41,13 @@
             :disabled="isSwitching || account.isActive"
             @click="emit('switch', account.storageId)"
           >
-            {{ account.isActive ? 'Active' : isSwitching ? 'Switching…' : 'Switch' }}
+            {{
+              account.isActive
+                ? "Active"
+                : isSwitching
+                  ? "Switching…"
+                  : "Switch"
+            }}
           </button>
         </article>
       </div>
@@ -44,58 +56,63 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { UiAccountEntry } from '../../types/codex'
+import { t } from "../../composables/useUiLanguage";
+
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import type { UiAccountEntry } from "../../types/codex";
 
 const props = defineProps<{
-  accounts: UiAccountEntry[]
-  isRefreshing: boolean
-  isSwitching: boolean
-  error: string
-}>()
+  accounts: UiAccountEntry[];
+  isRefreshing: boolean;
+  isSwitching: boolean;
+  error: string;
+}>();
 
 const emit = defineEmits<{
-  switch: [storageId: string]
-}>()
+  switch: [storageId: string];
+}>();
 
-const rootRef = ref<HTMLElement | null>(null)
-const isOpen = ref(false)
+const rootRef = ref<HTMLElement | null>(null);
+const isOpen = ref(false);
 
 const activeLabel = computed(() => {
-  const active = props.accounts.find((account) => account.isActive) ?? null
-  if (!active) return 'Accounts'
-  return active.email || shortAccountId(active.accountId)
-})
+  const active = props.accounts.find((account) => account.isActive) ?? null;
+  if (!active) return "Accounts";
+  return active.email || shortAccountId(active.accountId);
+});
 
 function shortAccountId(accountId: string): string {
-  return accountId.length > 8 ? accountId.slice(-8) : accountId
+  return accountId.length > 8 ? accountId.slice(-8) : accountId;
 }
 
 function formatMeta(account: UiAccountEntry): string {
-  const segments = [account.planType || 'unknown', shortAccountId(account.accountId)]
+  const segments = [
+    account.planType || "unknown",
+    shortAccountId(account.accountId),
+  ];
   if (account.authMode) {
-    segments.unshift(account.authMode)
+    segments.unshift(account.authMode);
   }
-  return segments.join(' · ')
+  return segments.join(" · ");
 }
 
 function onWindowPointerDown(event: PointerEvent): void {
-  if (!isOpen.value) return
-  const root = rootRef.value
-  if (!root) return
-  const target = event.target
-  if (!(target instanceof Node)) return
-  if (root.contains(target)) return
-  isOpen.value = false
+  if (!isOpen.value) return;
+  const root = rootRef.value;
+  if (!root) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (root.contains(target)) return;
+  isOpen.value = false;
 }
 
 onMounted(() => {
-  window.addEventListener('pointerdown', onWindowPointerDown)
-})
+  window.addEventListener("pointerdown", onWindowPointerDown);
+});
 
 onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', onWindowPointerDown)
-})
+  window.removeEventListener("pointerdown", onWindowPointerDown);
+});
 </script>
 
 <style scoped>
