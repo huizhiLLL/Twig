@@ -3839,7 +3839,11 @@ function splitTextByFileUrls(
   return segments;
 }
 
-function parseInlineSegmentsUncached(text: string, depth = 0): InlineSegment[] {
+function parseInlineSegmentsUncached(
+  text: string,
+  depth = 0,
+  codeTokens: InlineSegment[] = [],
+): InlineSegment[] {
   if (depth > 6 || !text) return text ? [{ kind: "text", value: text }] : [];
 
   // 1. Split out inline code spans so emphasis inside `...` never triggers.
@@ -3861,7 +3865,6 @@ function parseInlineSegmentsUncached(text: string, depth = 0): InlineSegment[] {
   // 2. Join non-code pieces with a private sentinel, and use index markers that ARE resolved recursively.
   // Better: run emphasis matching on the text with code replaced by alphanumeric-free marker strings,
   // then substitute markers via a token map using split() (exact string matching, never regex-eaten).
-  const codeTokens: InlineSegment[] = [];
   let masked = "";
   for (const p of pieces) {
     if (p.isCode) {
@@ -3898,12 +3901,14 @@ function parseInlineSegmentsUncached(text: string, depth = 0): InlineSegment[] {
       if (!inner || !inner.trim() || /^\s/.test(inner) || /\s$/.test(inner))
         continue;
       parts.push({ raw: masked.slice(last, m.index) });
+      const children = parseInlineSegmentsUncached(
+        inner,
+        depth + 1,
+        codeTokens,
+      );
+      const plainValue = children.map((c) => c.value).join("");
       parts.push({
-        seg: {
-          kind: rule.kind,
-          value: inner,
-          children: parseInlineSegmentsUncached(inner, depth + 1),
-        } as InlineSegment,
+        seg: { kind: rule.kind, value: plainValue, children } as InlineSegment,
       });
       last = m.index + m[0].length;
       found = true;
@@ -3914,7 +3919,9 @@ function parseInlineSegmentsUncached(text: string, depth = 0): InlineSegment[] {
       for (const p of parts) {
         if (p.seg) out.push(p.seg);
         else if (p.raw)
-          out.push(...parseInlineSegmentsUncached(p.raw, depth + 1));
+          out.push(
+            ...parseInlineSegmentsUncached(p.raw, depth + 1, codeTokens),
+          );
       }
       // Restore code tokens inside children recursively
       return restoreCodeTokens(out, codeTokens);
