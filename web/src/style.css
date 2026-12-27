@@ -389,11 +389,13 @@
 }
 
 :root.dark .thread-composer-attach-item {
-  @apply text-zinc-300 hover:bg-zinc-700;
+  @apply text-zinc-300 active:bg-zinc-700;
 }
 
-:root.dark .thread-composer-attach-item.is-active {
-  @apply bg-zinc-700 text-zinc-100;
+:root.dark .thread-composer-attach-item.is-active,
+:root.dark .thread-composer-attach-item.is-active:hover,
+:root.dark .thread-composer-attach-item.is-active:active {
+  @apply border-emerald-400/40 bg-emerald-500/20 text-emerald-300;
 }
 
 :root.dark .thread-composer-file-mentions {
@@ -3493,4 +3495,440 @@
   justify-content: center;
 }
 
-:root .thread-composer .thread-composer-attach-trigger { padding: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+:root .thread-composer .thread-composer-attach-trigger {
+  padding: 0 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Unified Codex-like inline typography for both wide and narrow screens */
+:root .conversation-list .message-text,
+:root .conversation-list .message-list,
+:root .conversation-list .message-list-item-text,
+:root .conversation-list .message-blockquote {
+  font-size: 15px !important;
+  line-height: 1.68 !important;
+  letter-spacing: 0 !important;
+  color: var(--ds-text, #202124) !important;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif !important;
+}
+:root.dark .conversation-list .message-text,
+:root.dark .conversation-list .message-list,
+:root.dark .conversation-list .message-list-item-text,
+:root.dark .conversation-list .message-blockquote {
+  color: #e6e6e8 !important;
+}
+:root .conversation-list .message-text-flow {
+  gap: 10px !important;
+}
+
+/* Inline code: light pill + monospace, identical on all screen sizes */
+:root .conversation-list .message-inline-code {
+  font-family:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+    monospace !important;
+  font-size: 0.87em !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  background: #f1f1f3 !important;
+  color: #27272a !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  border: 0 !important;
+}
+:root.dark .conversation-list .message-inline-code {
+  background: #2a2b2e !important;
+  color: #e4e4e7 !important;
+}
+:root .conversation-list .message-bold-text .message-inline-code {
+  font-weight: 500 !important;
+}
+
+/* Links: blue in both wide and narrow screens, underline on hover, compact weight */
+:root .conversation-list a.message-file-link,
+:root .conversation-list .message-text a,
+:root .conversation-list .message-list a,
+:root .conversation-list a[href^="http"] {
+  color: #2563eb !important;
+  text-decoration: none !important;
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  line-height: inherit !important;
+  text-underline-offset: 3px;
+}
+:root .conversation-list a.message-file-link:hover,
+:root .conversation-list a[href^="http"]:hover {
+  color: #1d4ed8 !important;
+  text-decoration: underline !important;
+}
+:root .conversation-list .message-bold-text a.message-file-link {
+  color: #2563eb !important;
+  font-weight: 500 !important;
+}
+:root.dark .conversation-list a.message-file-link,
+:root.dark .conversation-list a[href^="http"] {
+  color: #60a5fa !important;
+}
+:root.dark .conversation-list a.message-file-link:hover {
+  color: #93c5fd !important;
+}
+
+/* Bold text weight consistent with Codex (600, not heavy) */
+:root .conversation-list .message-bold-text {
+  font-weight: 600 !important;
+  color: inherit !important;
+}
+:root .conversation-list :is(.message-heading) {
+  color: var(--ds-text, #18181b) !important;
+}
+
+/* Codex-like composer bar: left = context/attach +, right = model, effort, activity, send */
+@media (max-width: 767px) {
+  .thread-composer .thread-composer-controls {
+    justify-content: space-between;
+    gap: 8px !important;
+    margin-top: 4px !important;
+  }
+  .thread-composer .thread-composer-controls > .thread-composer-attach {
+    flex: none;
+    order: 0;
+  }
+  .thread-composer .thread-composer-controls > .thread-composer-actions {
+    margin-left: auto !important;
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 2px !important;
+    order: 1;
+  }
+  .thread-composer .thread-composer-actions .thread-composer-control {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .thread-composer .thread-composer-actions .composer-model-control {
+    max-width: min(42vw, 180px) !important;
+  }
+  .thread-composer
+    .thread-composer-actions
+    .composer-model-control
+    .composer-dropdown-value {
+    max-width: calc(min(42vw, 180px) - 26px) !important;
+  }
+  .thread-composer .thread-composer-actions .composer-reasoning-control {
+    flex: none !important;
+  }
+  .thread-composer .thread-composer-actions .composer-dropdown-trigger {
+    min-height: 36px;
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ds-text-secondary, #63666b);
+  }
+  .thread-composer .thread-composer-actions .composer-dropdown-chevron {
+    width: 12px;
+    height: 12px;
+    opacity: 0.65;
+  }
+  .thread-composer .thread-composer-actions .cp-act-inline {
+    width: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    margin: 0 2px;
+  }
+  .thread-composer .thread-composer-actions .thread-composer-submit,
+  .thread-composer .thread-composer-actions .thread-composer-stop {
+    width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin-left: 4px;
+  }
+  .thread-composer .thread-composer-input {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    letter-spacing: 0 !important;
+    font-family:
+      "Segoe UI Variable Text",
+      "Segoe UI",
+      system-ui,
+      -apple-system,
+      "PingFang SC",
+      "Microsoft YaHei UI",
+      "Microsoft YaHei",
+      sans-serif !important;
+  }
+}
+
+/* Align Chinese font stack, letter spacing and line height with Codex Desktop across screens */
+:root .conversation-list .message-text,
+:root .conversation-list .message-list,
+:root .conversation-list .message-list-item-text,
+:root .conversation-list .message-list-item-content,
+:root .conversation-list .message-blockquote {
+  font-family:
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    "Microsoft YaHei",
+    sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0 !important;
+}
+:root .conversation-list .message-list {
+  gap: 4px !important;
+}
+:root .conversation-list .message-list-item {
+  padding-left: 2px !important;
+}
+:root .conversation-list .message-list-item-content {
+  gap: 4px !important;
+}
+:root .conversation-list .message-text-flow {
+  gap: 8px !important;
+}
+:root .conversation-list :is(.message-heading) {
+  letter-spacing: 0 !important;
+  line-height: 1.4 !important;
+}
+
+/* Exact Codex Desktop typography measured from app:// renderer */
+:root .conversation-list,
+:root .conversation-list .message-text,
+:root .conversation-list .message-list,
+:root .conversation-list .message-list-item-text,
+:root .conversation-list .message-list-item-content,
+:root .conversation-list .message-blockquote {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  font-size: 15px !important;
+  line-height: 24.375px !important;
+  font-weight: 430 !important;
+  letter-spacing: normal !important;
+  color: #0d0d0d !important;
+}
+:root.dark .conversation-list .message-text,
+:root.dark .conversation-list .message-list,
+:root.dark .conversation-list .message-list-item-text,
+:root.dark .conversation-list .message-list-item-content,
+:root.dark .conversation-list .message-blockquote {
+  color: #ececec !important;
+}
+:root .conversation-list .message-bold-text {
+  font-weight: 600 !important;
+  color: inherit !important;
+}
+/* Official Codex external links: body color, underline on hover */
+:root .conversation-list a.message-file-link,
+:root .conversation-list .message-text a,
+:root .conversation-list .message-list a,
+:root .conversation-list a[href^="http"],
+:root .conversation-list .message-bold-text a.message-file-link {
+  color: #0d0d0d !important;
+  font-weight: 430 !important;
+  text-decoration: none !important;
+}
+:root.dark .conversation-list a.message-file-link,
+:root.dark .conversation-list a[href^="http"] {
+  color: #ececec !important;
+}
+:root .conversation-list a.message-file-link:hover,
+:root .conversation-list a[href^="http"]:hover {
+  text-decoration: underline !important;
+}
+.thread-composer .thread-composer-input {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  font-weight: 430 !important;
+  letter-spacing: normal !important;
+}
+
+/* Global font unification with Codex Desktop across all pages, drawers, modals, buttons & inputs */
+body,
+button,
+input,
+textarea,
+select {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: normal;
+}
+
+.content-root,
+.content-header,
+.content-title,
+.mobile-drawer,
+.mobile-drawer button,
+.mobile-drawer input,
+.sidebar-root,
+.sidebar-settings-panel,
+.sidebar-settings-row,
+.sidebar-settings-value,
+.sidebar-settings-label,
+.sidebar-settings-input,
+.sidebar-settings-textarea,
+.new-thread-empty,
+.new-thread-hero,
+.new-thread-open-folder,
+.new-thread-open-folder *:not(code):not(pre),
+.new-thread-project-modal,
+.new-thread-project-modal *:not(code):not(pre),
+.project-zip-modal,
+.codex-login-modal,
+.rename-thread-panel,
+.rename-thread-panel *:not(code),
+.composer-dropdown-menu,
+.composer-dropdown-option,
+.thread-composer-attach-menu,
+.thread-composer-attach-item,
+.cp-sheet,
+.cp-inbox,
+.cp-inbox-banner,
+.cp-act {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+    sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: normal !important;
+}
+
+/* Header & dialog titles */
+:root .content-header .content-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 24px !important;
+  color: var(--ds-text, #0d0d0d) !important;
+}
+:root .content-header .content-title.is-accent {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+:root .mobile-drawer .thread-tree-header,
+:root .mobile-drawer .project-title,
+:root .mobile-drawer .thread-row-title {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+    sans-serif !important;
+  letter-spacing: normal !important;
+}
+:root .mobile-drawer .project-title {
+  font-size: 14px !important;
+  font-weight: 430 !important;
+}
+:root .mobile-drawer .thread-row-title {
+  font-size: 14px !important;
+  font-weight: 430 !important;
+}
+:root .mobile-drawer .thread-tree-header {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+:root .mobile-drawer .thread-row-time {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+:root .cp-drawer-topbar-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--ds-text, #0d0d0d) !important;
+}
+
+/* Settings & panel rows */
+:root .sidebar-settings-button,
+:root .sidebar-settings-row,
+:root .sidebar-settings-label,
+:root .sidebar-settings-value {
+  font-size: 13px !important;
+  font-weight: 430 !important;
+}
+
+/* Dialog typography */
+:root .new-thread-open-folder-title,
+:root .project-zip-modal-title,
+:root .codex-login-modal-title,
+:root .rename-thread-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+:root .new-thread-open-folder-label,
+:root .new-thread-project-field .new-thread-open-folder-label {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+:root .new-thread-open-folder :is(input, textarea, button),
+:root .rename-thread-panel :is(input, textarea, button),
+:root .cp-sheet :is(input, button) {
+  font-size: 14px !important;
+}
+
+/* Composer & dropdown controls */
+:root .thread-composer .composer-dropdown-trigger,
+:root .thread-composer .thread-composer-attach-item,
+:root .thread-composer-attach-menu .thread-composer-attach-item {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+    sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 430 !important;
+  letter-spacing: normal !important;
+}
+:root .composer-dropdown-option {
+  font-size: 14px !important;
+  font-weight: 430 !important;
+}
+
+/* Inbox & activity panels font family override (they use font shorthand) */
+:root .cp-inbox,
+:root .cp-act,
+:root .cp-inbox-banner,
+:root button.cp-inbox-banner {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI",
+    sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  letter-spacing: normal !important;
+}
+:root .cp-inbox button,
+:root .cp-act button,
+:root .cp-inbox p,
+:root .cp-act-row {
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+}
+:root .cp-inbox h2,
+:root .cp-act-top h2 {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+/* Code blocks & inline code stay monospace with clean antialiasing */
+.message-code-pre,
+.message-code-pre code {
+  font-family:
+    ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace !important;
+}

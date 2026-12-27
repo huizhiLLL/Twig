@@ -58,7 +58,10 @@
   background: var(--reply-bg);
   color: var(--reply-accent);
   font:
-    14px/1.4 system-ui,
+    14px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Microsoft YaHei UI",
     sans-serif;
   cursor: pointer;
 }
@@ -109,8 +112,10 @@
   background: var(--cp-page);
   text-align: left;
   font:
-    15px/1.55 system-ui,
-    "Noto Sans CJK SC",
+    15px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Microsoft YaHei UI",
     sans-serif;
   overflow-wrap: anywhere;
 }

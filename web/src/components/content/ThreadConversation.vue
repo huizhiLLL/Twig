@@ -2052,14 +2052,20 @@ function selectDiffViewerChange(change: UiFileChange): void {
 }
 
 function formatWorkedLabel(text: string): string {
-  const trimmed = text.trim();
-  const m = /^Worked for (\d+)s$/i.exec(trimmed);
-  if (m) return `已执行 ${m[1]} 秒`;
-  const m2 = /^(\d+)m\s*(\d+)s$/i.exec(trimmed);
-  if (m2) return `已执行 ${m2[1]} 分 ${m2[2]} 秒`;
-  if (/^Worked for /i.test(trimmed))
-    return trimmed.replace(/^Worked for /i, "已执行 ");
-  return trimmed;
+  const trimmed = text.trim().replace(/^Worked for\s+/i, "");
+  if (trimmed === text.trim() && !/^\d/.test(trimmed)) return text.trim();
+  const normalized = trimmed
+    .replace(/分钟/g, "m ")
+    .replace(/秒/g, "s")
+    .replace(/\s+/g, " ")
+    .trim();
+  const ms = /^(?:(\d+)m\s*)?(?:(\d+)s)?$/i.exec(normalized);
+  if (ms && (ms[1] || ms[2])) {
+    const mins = Number(ms[1] || 0),
+      secs = Number(ms[2] || 0);
+    return mins > 0 ? `已执行 ${mins} 分 ${secs} 秒` : `已执行 ${secs} 秒`;
+  }
+  return `已执行 ${trimmed}`;
 }
 
 function cleanCommandLabel(raw: string): string {

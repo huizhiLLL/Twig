@@ -106,9 +106,9 @@
           class="thread-composer-drop-overlay"
           aria-hidden="true"
         >
-          <span class="thread-composer-drop-overlay-copy"
-            >{{ t("Drop images or files") }}</span
-          >
+          <span class="thread-composer-drop-overlay-copy">{{
+            t("Drop images or files")
+          }}</span>
         </div>
         <div v-if="isFileMentionOpen" class="thread-composer-file-mentions">
           <template v-if="fileMentionSuggestions.length > 0">
@@ -261,7 +261,7 @@
                 :aria-label="t('规划')"
                 :aria-pressed="isPlanModeSelected"
                 :disabled="isComposerConfigDisabled"
-                @click="enablePlanModeFromMenu"
+                @click="togglePlanModeFromMenu"
               >
                 <IconTablerClipboardList
                   class="thread-composer-attach-item-icon"
@@ -272,38 +272,38 @@
           </div>
         </div>
 
-        <template v-if="!isDictationRecording">
-          <ComposerDropdown
-            class="thread-composer-control composer-model-control"
-            :model-value="selectedModel"
-            :options="modelOptions"
-            :trigger-label="compactModelLabel"
-            :selected-prefix-icon="
-              showFastModeModelIcon ? IconTablerBolt : null
-            "
-            :placeholder="t('Model')"
-            open-direction="up"
-            :disabled="isComposerConfigDisabled || models.length === 0"
-            @update:model-value="onModelSelect"
-          />
-
-          <ComposerDropdown
-            class="thread-composer-control"
-            :model-value="selectedReasoningEffort"
-            :options="reasoningOptions"
-            :placeholder="t('Thinking')"
-            open-direction="up"
-            :disabled="isComposerConfigDisabled"
-            @update:model-value="onReasoningEffortSelect"
-          />
-        </template>
-
         <div
           class="thread-composer-actions"
           :class="{
             'thread-composer-actions--recording': isDictationRecording,
           }"
         >
+          <template v-if="!isDictationRecording">
+            <ComposerDropdown
+              class="thread-composer-control composer-model-control"
+              :model-value="selectedModel"
+              :options="modelOptions"
+              :trigger-label="compactModelLabel"
+              :selected-prefix-icon="
+                showFastModeModelIcon ? IconTablerBolt : null
+              "
+              :placeholder="t('Model')"
+              open-direction="up"
+              :disabled="isComposerConfigDisabled || models.length === 0"
+              @update:model-value="onModelSelect"
+            />
+
+            <ComposerDropdown
+              class="thread-composer-control composer-reasoning-control"
+              :model-value="selectedReasoningEffort"
+              :options="reasoningOptions"
+              :placeholder="t('Thinking')"
+              open-direction="up"
+              :disabled="isComposerConfigDisabled"
+              @update:model-value="onReasoningEffortSelect"
+            />
+          </template>
+
           <div
             v-if="dictationState === 'recording'"
             class="thread-composer-dictation-waveform-wrap"
@@ -323,7 +323,7 @@
           </span>
 
           <button
-            v-if="isDictationSupported"
+            v-if="false && isDictationSupported"
             class="thread-composer-mic"
             :class="{
               'thread-composer-mic--active': dictationState === 'recording',
@@ -1297,11 +1297,11 @@ function onModelSelect(value: string): void {
   emit("update:selected-model", value);
 }
 
-function enablePlanModeFromMenu(): void {
-  if (!isPlanModeSelected.value) {
-    emit("update:selected-collaboration-mode", "plan");
-  }
-  isAttachMenuOpen.value = false;
+function togglePlanModeFromMenu(): void {
+  emit(
+    "update:selected-collaboration-mode",
+    isPlanModeSelected.value ? "default" : "plan",
+  );
 }
 
 function onReasoningEffortSelect(value: string): void {
@@ -2279,11 +2279,13 @@ watch(inProgressMode, (nextMode) => {
 }
 
 .thread-composer-attach-item {
-  @apply flex flex-1 flex-col items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-2 py-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400;
+  @apply flex flex-1 flex-col items-center justify-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2 py-2.5 text-xs font-medium text-zinc-600 transition active:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400;
 }
 
-.thread-composer-attach-item.is-active {
-  @apply bg-zinc-100 text-zinc-900;
+.thread-composer-attach-item.is-active,
+.thread-composer-attach-item.is-active:hover,
+.thread-composer-attach-item.is-active:active {
+  @apply border-emerald-500/40 bg-emerald-500/15 text-emerald-700;
 }
 
 .thread-composer-attach-item-icon {

@@ -196,7 +196,7 @@
         >
           <template #leading>
             <SidebarThreadControls
-              v-if="isSidebarCollapsed || isMobile"
+              v-if="false && (isSidebarCollapsed || isMobile)"
               class="sidebar-thread-controls-header-host"
               :is-sidebar-collapsed="isSidebarCollapsed"
               :show-new-thread-button="true"
