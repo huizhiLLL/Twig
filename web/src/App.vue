@@ -116,153 +116,6 @@
               class="sidebar-settings-panel"
               @click.stop
             >
-              <div class="sidebar-settings-account-section">
-                <div class="sidebar-settings-account-header">
-                  <div class="sidebar-settings-account-header-main">
-                    <button
-                      class="sidebar-settings-account-collapse"
-                      type="button"
-                      :aria-expanded="!isAccountsSectionCollapsed"
-                      :title="
-                        isAccountsSectionCollapsed
-                          ? t('Expand accounts')
-                          : t('Collapse accounts')
-                      "
-                      @click="toggleAccountsSectionCollapsed"
-                    >
-                      <span class="sidebar-settings-account-collapse-icon">{{
-                        isAccountsSectionCollapsed ? "▸" : "▾"
-                      }}</span>
-                    </button>
-                    <span class="sidebar-settings-account-title">{{
-                      t("Accounts")
-                    }}</span>
-                    <span class="sidebar-settings-account-count">{{
-                      accounts.length
-                    }}</span>
-                  </div>
-                  <button
-                    class="sidebar-settings-account-refresh"
-                    type="button"
-                    :disabled="
-                      isRefreshingAccounts ||
-                      isSwitchingAccounts ||
-                      isStartingCodexLogin ||
-                      isCompletingCodexLogin
-                    "
-                    @click="onRefreshAccounts"
-                  >
-                    {{ isRefreshingAccounts ? t("Reloading…") : t("Reload") }}
-                  </button>
-                </div>
-                <template v-if="!isAccountsSectionCollapsed">
-                  <div
-                    v-if="accountActionError"
-                    class="sidebar-settings-account-error visible-error-with-feedback"
-                  >
-                    <span>{{ accountActionError }}</span>
-                    <a
-                      class="visible-error-feedback"
-                      :href="feedbackMailto"
-                      @click="prepareFeedbackLink($event, accountActionError)"
-                      >{{ t("Send feedback") }}</a
-                    >
-                  </div>
-                  <div class="sidebar-settings-account-login">
-                    <button
-                      class="sidebar-settings-account-login-button"
-                      type="button"
-                      :disabled="
-                        isRefreshingAccounts ||
-                        isSwitchingAccounts ||
-                        isStartingCodexLogin ||
-                        isCompletingCodexLogin
-                      "
-                      @click="onStartCodexLogin"
-                    >
-                      {{
-                        isStartingCodexLogin ? t("Starting login…") : t("Login")
-                      }}
-                    </button>
-                    <a
-                      v-if="codexLoginUrl"
-                      class="sidebar-settings-account-login-link"
-                      :href="codexLoginUrl"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {{ t("Open login URL") }}
-                    </a>
-                  </div>
-                  <p
-                    v-if="accounts.length === 0"
-                    class="sidebar-settings-account-empty"
-                  >
-                    {{
-                      t("Click Login, or run `codex login`, then click reload.")
-                    }}
-                  </p>
-                  <div v-else class="sidebar-settings-account-list">
-                    <article
-                      v-for="account in accounts"
-                      :key="account.storageId"
-                      class="sidebar-settings-account-item"
-                      :class="{
-                        'is-active': account.isActive,
-                        'is-unavailable': isAccountUnavailable(account),
-                        'is-confirming-remove':
-                          isRemoveConfirmationActive(account),
-                        'is-remove-visible': isRemoveVisible(account),
-                      }"
-                      :title="buildAccountTitle(account)"
-                      @mouseenter="onAccountCardPointerEnter(account.storageId)"
-                      @mouseleave="onAccountCardPointerLeave(account.storageId)"
-                    >
-                      <div class="sidebar-settings-account-main">
-                        <p class="sidebar-settings-account-email">
-                          {{ account.email || t("Account") }}
-                        </p>
-                        <p class="sidebar-settings-account-meta">
-                          {{ formatAccountMeta(account) }}
-                        </p>
-                        <p class="sidebar-settings-account-quota">
-                          {{ formatAccountQuota(account) }}
-                        </p>
-                        <p class="sidebar-settings-account-id">
-                          Workspace {{ shortAccountId(account.accountId) }}
-                        </p>
-                      </div>
-                      <div class="sidebar-settings-account-actions">
-                        <button
-                          class="sidebar-settings-account-switch"
-                          type="button"
-                          :disabled="
-                            isAccountActionDisabled(account) ||
-                            account.isActive ||
-                            isAccountUnavailable(account)
-                          "
-                          @click="onSwitchAccount(account.storageId)"
-                        >
-                          {{ getAccountSwitchLabel(account) }}
-                        </button>
-                        <button
-                          class="sidebar-settings-account-remove"
-                          :class="{
-                            'is-visible': isRemoveVisible(account),
-                            'is-confirming':
-                              isRemoveConfirmationActive(account),
-                          }"
-                          type="button"
-                          :disabled="isAccountActionDisabled(account)"
-                          @click="onRemoveAccount(account.storageId)"
-                        >
-                          {{ getAccountRemoveLabel(account) }}
-                        </button>
-                      </div>
-                    </article>
-                  </div>
-                </template>
-              </div>
               <button
                 class="sidebar-settings-row"
                 type="button"
@@ -270,11 +123,11 @@
                 @click="toggleSendWithEnter"
               >
                 <span class="sidebar-settings-label">{{
-                  t("Require ⌘ + enter to send")
+                  t("Send on Enter")
                 }}</span>
                 <span
                   class="sidebar-settings-toggle"
-                  :class="{ 'is-on': !sendWithEnter }"
+                  :class="{ 'is-on': sendWithEnter }"
                 />
               </button>
               <button
@@ -334,362 +187,6 @@
                 }}</span>
                 <span class="sidebar-settings-value">{{ chatWidthLabel }}</span>
               </button>
-              <button
-                class="sidebar-settings-row"
-                type="button"
-                :title="SETTINGS_HELP.dictationClickToToggle"
-                @click="toggleDictationClickToToggle"
-              >
-                <span class="sidebar-settings-label">{{
-                  t("Click to toggle dictation")
-                }}</span>
-                <span
-                  class="sidebar-settings-toggle"
-                  :class="{ 'is-on': dictationClickToToggle }"
-                />
-              </button>
-              <button
-                class="sidebar-settings-row"
-                type="button"
-                :title="SETTINGS_HELP.dictationAutoSend"
-                @click="toggleDictationAutoSend"
-              >
-                <span class="sidebar-settings-label">{{
-                  t("Auto send dictation")
-                }}</span>
-                <span
-                  class="sidebar-settings-toggle"
-                  :class="{ 'is-on': dictationAutoSend }"
-                />
-              </button>
-              <a
-                v-if="hasVisibleFeedbackError"
-                class="sidebar-settings-row sidebar-settings-feedback-row"
-                :href="feedbackMailto"
-                @click="prepareFeedbackLink"
-              >
-                <span class="sidebar-settings-label">{{
-                  t("Send feedback")
-                }}</span>
-                <span class="sidebar-settings-value">{{
-                  t("Issue detected")
-                }}</span>
-              </a>
-
-              <div
-                class="sidebar-settings-row sidebar-settings-row--select"
-                :title="t('Choose the API provider for the Codex backend')"
-              >
-                <span class="sidebar-settings-label">{{ t("Provider") }}</span>
-                <ComposerDropdown
-                  class="sidebar-settings-provider-dropdown"
-                  :model-value="selectedProvider"
-                  :options="providerDropdownOptions"
-                  :placeholder="t('Provider')"
-                  :disabled="freeModeLoading"
-                  menu-align="end"
-                  @update:model-value="onProviderChange"
-                />
-              </div>
-              <div
-                v-if="providerError"
-                class="sidebar-settings-row sidebar-settings-error"
-              >
-                <span>{{ providerError }}</span>
-                <a
-                  class="visible-error-feedback"
-                  :href="feedbackMailto"
-                  @click="prepareFeedbackLink($event, providerError)"
-                  >{{ t("Send feedback") }}</a
-                >
-              </div>
-              <div
-                v-if="selectedProvider === 'openrouter'"
-                class="sidebar-settings-row sidebar-settings-row--input"
-              >
-                <div class="sidebar-settings-provider-info">
-                  <span class="sidebar-settings-label">{{
-                    t("OpenRouter API key")
-                  }}</span>
-                  <a
-                    class="sidebar-settings-provider-link"
-                    href="https://openrouter.ai/keys"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ t("Get API key") }}</a
-                  >
-                </div>
-                <div class="sidebar-settings-key-group">
-                  <template v-if="freeModeHasCustomKey && !freeModeCustomKey">
-                    <span class="sidebar-settings-key-masked">{{
-                      freeModeCustomKeyMasked
-                    }}</span>
-                    <button
-                      class="sidebar-settings-key-clear"
-                      type="button"
-                      :disabled="freeModeCustomKeySaving"
-                      :title="t('Remove custom key, use community keys')"
-                      @click="clearFreeModeCustomKey"
-                    >
-                      &#x2715;
-                    </button>
-                  </template>
-                  <template v-else>
-                    <input
-                      v-model="freeModeCustomKey"
-                      class="sidebar-settings-key-input"
-                      type="password"
-                      :placeholder="
-                        t('sk-or-v1-... (optional, uses free keys if empty)')
-                      "
-                      @keydown.enter="saveFreeModeCustomKey"
-                    />
-                    <button
-                      class="sidebar-settings-key-save"
-                      type="button"
-                      :disabled="
-                        freeModeCustomKeySaving || !freeModeCustomKey.trim()
-                      "
-                      @click="saveFreeModeCustomKey"
-                    >
-                      {{ freeModeCustomKeySaving ? "..." : t("Set") }}
-                    </button>
-                  </template>
-                </div>
-                <div
-                  class="sidebar-settings-row sidebar-settings-row--select"
-                  style="margin-top: 4px; padding: 0"
-                >
-                  <span class="sidebar-settings-label">{{
-                    t("API format")
-                  }}</span>
-                  <div
-                    class="sidebar-settings-segmented"
-                    role="group"
-                    :aria-label="t('OpenRouter API format')"
-                  >
-                    <button
-                      type="button"
-                      class="sidebar-settings-segmented-option"
-                      :class="{
-                        'is-active': openRouterWireApi === 'responses',
-                      }"
-                      :disabled="freeModeCustomKeySaving || freeModeLoading"
-                      @click="setOpenRouterWireApi('responses')"
-                    >
-                      Responses
-                    </button>
-                    <button
-                      type="button"
-                      class="sidebar-settings-segmented-option"
-                      :class="{ 'is-active': openRouterWireApi === 'chat' }"
-                      :disabled="freeModeCustomKeySaving || freeModeLoading"
-                      @click="setOpenRouterWireApi('chat')"
-                    >
-                      Completions
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div
-                v-if="selectedProvider === 'opencode-zen'"
-                class="sidebar-settings-row sidebar-settings-row--input"
-              >
-                <div class="sidebar-settings-provider-info">
-                  <span class="sidebar-settings-label">{{
-                    t("OpenCode Zen API key")
-                  }}</span>
-                  <a
-                    class="sidebar-settings-provider-link"
-                    href="https://opencode.ai/auth"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ t("Get API key") }}</a
-                  >
-                </div>
-                <div class="sidebar-settings-key-group">
-                  <input
-                    v-model="opencodeZenKey"
-                    class="sidebar-settings-key-input"
-                    type="password"
-                    :placeholder="t('sk-...')"
-                    @keydown.enter="saveOpencodeZen"
-                  />
-                  <button
-                    class="sidebar-settings-key-save"
-                    type="button"
-                    :disabled="
-                      freeModeCustomKeySaving || !opencodeZenKey.trim()
-                    "
-                    @click="saveOpencodeZen"
-                  >
-                    {{ freeModeCustomKeySaving ? "..." : t("Save") }}
-                  </button>
-                </div>
-              </div>
-              <div
-                v-if="selectedProvider === 'custom'"
-                class="sidebar-settings-row sidebar-settings-row--input"
-              >
-                <span class="sidebar-settings-label">{{
-                  t("Custom endpoint URL")
-                }}</span>
-                <div class="sidebar-settings-key-group">
-                  <input
-                    v-model="customEndpointUrl"
-                    class="sidebar-settings-key-input"
-                    type="url"
-                    :placeholder="t('https://api.example.com/v1')"
-                    @keydown.enter="saveCustomEndpoint"
-                  />
-                </div>
-                <span class="sidebar-settings-label" style="margin-top: 4px">{{
-                  t("API key")
-                }}</span>
-                <div class="sidebar-settings-key-group">
-                  <input
-                    v-model="customEndpointKey"
-                    class="sidebar-settings-key-input"
-                    type="password"
-                    :placeholder="t('Bearer token (optional)')"
-                    @keydown.enter="saveCustomEndpoint"
-                  />
-                  <button
-                    class="sidebar-settings-key-save"
-                    type="button"
-                    :disabled="
-                      freeModeCustomKeySaving || !customEndpointUrl.trim()
-                    "
-                    @click="saveCustomEndpoint"
-                  >
-                    {{ freeModeCustomKeySaving ? "..." : t("Save") }}
-                  </button>
-                </div>
-                <div
-                  class="sidebar-settings-row sidebar-settings-row--select"
-                  style="margin-top: 4px; padding: 0"
-                >
-                  <span class="sidebar-settings-label">{{
-                    t("API format")
-                  }}</span>
-                  <div
-                    class="sidebar-settings-segmented"
-                    role="group"
-                    :aria-label="t('Custom endpoint API format')"
-                  >
-                    <button
-                      type="button"
-                      class="sidebar-settings-segmented-option"
-                      :class="{
-                        'is-active': customEndpointWireApi === 'responses',
-                      }"
-                      @click="customEndpointWireApi = 'responses'"
-                    >
-                      Responses
-                    </button>
-                    <button
-                      type="button"
-                      class="sidebar-settings-segmented-option"
-                      :class="{ 'is-active': customEndpointWireApi === 'chat' }"
-                      @click="customEndpointWireApi = 'chat'"
-                    >
-                      Completions
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="sidebar-settings-row sidebar-settings-row--select"
-                :title="SETTINGS_HELP.dictationLanguage"
-              >
-                <span class="sidebar-settings-label">{{
-                  t("Dictation language")
-                }}</span>
-                <ComposerDropdown
-                  class="sidebar-settings-language-dropdown"
-                  :model-value="dictationLanguage"
-                  :options="dictationLanguageOptions"
-                  :placeholder="t('Auto-detect')"
-                  open-direction="up"
-                  :enable-search="true"
-                  :search-placeholder="t('Search language...')"
-                  @update:model-value="onDictationLanguageChange"
-                />
-              </div>
-              <button
-                class="sidebar-settings-row"
-                type="button"
-                aria-live="polite"
-                @click="isTelegramConfigOpen = !isTelegramConfigOpen"
-              >
-                <span class="sidebar-settings-label">{{ t("Telegram") }}</span>
-                <span class="sidebar-settings-value">{{
-                  telegramStatusText
-                }}</span>
-              </button>
-              <div
-                v-if="isTelegramConfigOpen"
-                class="sidebar-settings-telegram-panel"
-              >
-                <label class="sidebar-settings-field">
-                  <span class="sidebar-settings-field-label">{{
-                    t("Bot token")
-                  }}</span>
-                  <input
-                    v-model="telegramBotTokenDraft"
-                    class="sidebar-settings-input"
-                    type="password"
-                    placeholder="123456:ABCDEF"
-                    autocomplete="off"
-                    spellcheck="false"
-                  />
-                </label>
-                <label class="sidebar-settings-field">
-                  <span class="sidebar-settings-field-label">{{
-                    t("Allowed Telegram user IDs")
-                  }}</span>
-                  <textarea
-                    v-model="telegramAllowedUserIdsDraft"
-                    class="sidebar-settings-textarea"
-                    rows="3"
-                    placeholder="123456789&#10;987654321"
-                    spellcheck="false"
-                  />
-                </label>
-                <div class="sidebar-settings-field-help">
-                  {{
-                    t(
-                      "Put one Telegram user ID per line or separate them with commas. Use `*` to allow all Telegram users. Unauthorized users will see their own ID in the rejection message so they can copy it here.",
-                    )
-                  }}
-                </div>
-                <div
-                  v-if="telegramConfigError"
-                  class="sidebar-settings-telegram-error"
-                >
-                  <span>{{ telegramConfigError }}</span>
-                  <a
-                    class="visible-error-feedback"
-                    :href="feedbackMailto"
-                    @click="prepareFeedbackLink($event, telegramConfigError)"
-                    >{{ t("Send feedback") }}</a
-                  >
-                </div>
-                <div class="sidebar-settings-telegram-actions">
-                  <button
-                    class="sidebar-settings-telegram-save"
-                    type="button"
-                    :disabled="isTelegramSaving"
-                    @click="saveTelegramConfig"
-                  >
-                    {{
-                      isTelegramSaving
-                        ? t("Saving…")
-                        : t("Save Telegram config")
-                    }}
-                  </button>
-                </div>
-              </div>
               <div
                 v-if="showThreadContextBadge"
                 class="sidebar-settings-row sidebar-settings-context-row"
@@ -710,12 +207,6 @@
               <div class="sidebar-settings-rate-limits">
                 <RateLimitStatus :snapshots="accountRateLimitSnapshots" />
               </div>
-              <div
-                class="sidebar-settings-build-label"
-                :aria-label="t('Worktree name and version')"
-              >
-                WT {{ worktreeName }} · v{{ appVersion }}
-              </div>
             </div>
           </Transition>
           <button
@@ -725,7 +216,6 @@
             @click.stop="isSettingsOpen = !isSettingsOpen"
           >
             <IconTablerSettings class="sidebar-settings-icon" />
-            <span>{{ t("Settings") }}</span>
             <span class="sidebar-settings-button-version">
               codex-web v{{ appVersion }}
             </span>
@@ -865,16 +355,9 @@
                   :disabled="false"
                   @update:model-value="onSelectNewThreadFolder"
                 />
-                <p
-                  v-if="newThreadCwd"
-                  class="new-thread-folder-selected"
-                  :title="newThreadCwd"
-                >
-                  {{ t("Selected folder") }}: {{ newThreadCwd }}
-                </p>
                 <div class="new-thread-folder-actions">
                   <button
-                    class="new-thread-folder-action new-thread-folder-action-primary"
+                    class="new-thread-folder-action"
                     type="button"
                     @click="onOpenExistingFolder"
                   >
@@ -907,421 +390,374 @@
                     @change="onDirectProjectImportFileChange"
                   />
                 </div>
-                <section
-                  v-if="showFirstLaunchPluginsCard"
-                  class="new-thread-launch-card"
-                  aria-label="Plugins and Apps announcement"
-                >
-                  <div class="new-thread-launch-card-copy">
-                    <div class="new-thread-launch-card-topline">
-                      <span
-                        class="new-thread-launch-card-badge"
-                        aria-hidden="true"
-                      >
-                        <IconTablerBolt />
-                      </span>
-                      <p class="new-thread-launch-card-eyebrow">
-                        {{ t("New in Codex") }}
-                      </p>
-                    </div>
-                    <h2 class="new-thread-launch-card-title">
-                      {{ t("Plugins are here") }}
-                    </h2>
-                    <p class="new-thread-launch-card-text">
-                      {{
-                        t(
-                          "Hook Codex up to Gmail, Calendar, GitHub, Slack, Browser Use, and more so it can actually help with real work right away.",
-                        )
-                      }}
-                    </p>
-                    <div
-                      class="new-thread-launch-card-pills"
-                      aria-label="Example integrations"
-                    >
-                      <span class="new-thread-launch-card-pill">Gmail</span>
-                      <span class="new-thread-launch-card-pill">Calendar</span>
-                      <span class="new-thread-launch-card-pill">GitHub</span>
-                      <span class="new-thread-launch-card-pill">Slack</span>
-                      <span class="new-thread-launch-card-pill"
-                        >Browser Use</span
-                      >
-                    </div>
-                  </div>
-                  <div class="new-thread-launch-card-actions">
-                    <button
-                      class="new-thread-launch-card-button new-thread-launch-card-button-primary"
-                      type="button"
-                      @click="onOpenPluginsHomeCard"
-                    >
-                      {{ t("Explore Plugins & Apps") }}
-                    </button>
-                    <button
-                      class="new-thread-launch-card-button"
-                      type="button"
-                      @click="dismissFirstLaunchPluginsCard"
-                    >
-                      {{ t("Dismiss") }}
-                    </button>
-                  </div>
-                </section>
                 <Teleport to="body">
-                  <div
-                    v-if="isExistingFolderPickerOpen"
-                    class="new-thread-open-folder-overlay"
-                    @click.self="onCloseExistingFolderPanel"
-                  >
-                    <div
-                      class="new-thread-open-folder"
-                      role="dialog"
-                      aria-modal="true"
-                      :aria-label="t('Select folder')"
-                      @keydown.esc.prevent="onCloseExistingFolderPanel"
+                  <Transition name="cp-modal"
+                    ><div
+                      v-if="isExistingFolderPickerOpen"
+                      class="new-thread-open-folder-overlay"
+                      @click.self="onCloseExistingFolderPanel"
                     >
-                      <div class="new-thread-open-folder-header">
-                        <p class="new-thread-open-folder-title">
-                          {{ t("Select folder") }}
+                      <div
+                        class="new-thread-open-folder"
+                        role="dialog"
+                        aria-modal="true"
+                        :aria-label="t('Select folder')"
+                        @keydown.esc.prevent="onCloseExistingFolderPanel"
+                      >
+                        <div class="new-thread-open-folder-header">
+                          <p class="new-thread-open-folder-title">
+                            {{ t("Select folder") }}
+                          </p>
+                          <button
+                            class="new-thread-open-folder-close"
+                            type="button"
+                            @click="onCloseExistingFolderPanel"
+                          >
+                            {{ t("Cancel") }}
+                          </button>
+                        </div>
+                        <p class="new-thread-open-folder-label">
+                          {{ t("Current folder") }}
                         </p>
-                        <button
-                          class="new-thread-open-folder-close"
-                          type="button"
-                          @click="onCloseExistingFolderPanel"
+                        <div class="new-thread-open-folder-current">
+                          <input
+                            ref="existingFolderPathInputRef"
+                            v-model="existingFolderPathDraft"
+                            class="new-thread-open-folder-path"
+                            type="text"
+                            :placeholder="t('Current folder')"
+                            :title="existingFolderPathDraft || t('Unavailable')"
+                            :disabled="
+                              isExistingFolderLoading || isOpeningExistingFolder
+                            "
+                            @blur="onExistingFolderPathBlur"
+                            @keydown.enter.prevent="onSubmitExistingFolderPath"
+                            @keydown.esc.prevent="onCloseExistingFolderPanel"
+                          />
+                          <button
+                            class="new-thread-folder-action new-thread-folder-action-primary"
+                            type="button"
+                            :disabled="
+                              !resolvedExistingFolderPath ||
+                              isExistingFolderLoading ||
+                              isOpeningExistingFolder
+                            "
+                            @click="onConfirmExistingFolder()"
+                          >
+                            {{
+                              isOpeningExistingFolder
+                                ? t("Opening…")
+                                : t("Open")
+                            }}
+                          </button>
+                        </div>
+                        <div class="new-thread-open-folder-actions">
+                          <label class="new-thread-open-folder-toggle">
+                            <input
+                              v-model="showHiddenFolders"
+                              class="new-thread-open-folder-toggle-input"
+                              type="checkbox"
+                              @change="onToggleHiddenFolders"
+                            />
+                            <span>{{ t("Show hidden folders") }}</span>
+                          </label>
+                          <button
+                            class="new-thread-folder-action"
+                            :class="{
+                              'new-thread-folder-action-primary':
+                                isCreateFolderOpen,
+                            }"
+                            type="button"
+                            :aria-pressed="isCreateFolderOpen"
+                            :disabled="
+                              !existingFolderBrowsePath ||
+                              isExistingFolderLoading ||
+                              isOpeningExistingFolder ||
+                              isCreatingFolder ||
+                              (!!existingFolderError && !isCreateFolderOpen)
+                            "
+                            @click="onOpenCreateFolderPanel"
+                          >
+                            {{ t("New folder") }}
+                          </button>
+                        </div>
+                        <div
+                          v-if="isCreateFolderOpen"
+                          class="new-thread-open-folder-create"
                         >
-                          {{ t("Cancel") }}
-                        </button>
-                      </div>
-                      <p class="new-thread-open-folder-label">
-                        {{ t("Current folder") }}
-                      </p>
-                      <div class="new-thread-open-folder-current">
+                          <div class="new-thread-open-folder-create-composer">
+                            <input
+                              ref="createFolderInputRef"
+                              v-model="createFolderDraft"
+                              class="new-thread-open-folder-create-input"
+                              type="text"
+                              :placeholder="t('Folder name')"
+                              @keydown.enter.prevent="onCreateFolder"
+                              @keydown.esc.prevent="onCloseCreateFolderPanel"
+                            />
+                            <button
+                              class="new-thread-folder-action new-thread-folder-action-primary new-thread-open-folder-create-submit"
+                              type="button"
+                              :disabled="!canCreateFolder || isCreatingFolder"
+                              @click="onCreateFolder"
+                            >
+                              {{ createFolderSubmitLabel }}
+                            </button>
+                          </div>
+                          <div
+                            v-if="createFolderError"
+                            class="new-thread-open-folder-error visible-error-with-feedback"
+                          >
+                            <span>{{ createFolderError }}</span>
+                            <a
+                              class="visible-error-feedback"
+                              :href="feedbackMailto"
+                              @click="
+                                prepareFeedbackLink($event, createFolderError)
+                              "
+                              >{{ t("Send feedback") }}</a
+                            >
+                          </div>
+                        </div>
                         <input
-                          ref="existingFolderPathInputRef"
-                          v-model="existingFolderPathDraft"
-                          class="new-thread-open-folder-path"
+                          ref="existingFolderFilterInputRef"
+                          v-model="existingFolderFilter"
+                          class="new-thread-open-folder-filter"
                           type="text"
-                          :placeholder="t('Current folder')"
-                          :title="existingFolderPathDraft || t('Unavailable')"
-                          :disabled="
-                            isExistingFolderLoading || isOpeningExistingFolder
-                          "
-                          @blur="onExistingFolderPathBlur"
-                          @keydown.enter.prevent="onSubmitExistingFolderPath"
+                          :placeholder="t('Filter folders...')"
                           @keydown.esc.prevent="onCloseExistingFolderPanel"
                         />
-                        <button
-                          class="new-thread-folder-action new-thread-folder-action-primary"
-                          type="button"
-                          :disabled="
-                            !resolvedExistingFolderPath ||
-                            isExistingFolderLoading ||
-                            isOpeningExistingFolder
+                        <div
+                          v-if="existingFolderError"
+                          class="new-thread-open-folder-error-actions"
+                        >
+                          <div
+                            class="new-thread-open-folder-error visible-error-with-feedback"
+                          >
+                            <span>{{ existingFolderError }}</span>
+                            <a
+                              class="visible-error-feedback"
+                              :href="feedbackMailto"
+                              @click="
+                                prepareFeedbackLink($event, existingFolderError)
+                              "
+                              >{{ t("Send feedback") }}</a
+                            >
+                          </div>
+                          <button
+                            class="new-thread-folder-action"
+                            type="button"
+                            :disabled="
+                              isExistingFolderLoading || isOpeningExistingFolder
+                            "
+                            @click="onRetryExistingFolderBrowse"
+                          >
+                            {{ t("Retry") }}
+                          </button>
+                        </div>
+                        <p
+                          v-if="isExistingFolderLoading"
+                          class="new-thread-open-folder-status"
+                        >
+                          {{ t("Loading folders…") }}
+                        </p>
+                        <p
+                          v-else-if="
+                            !existingFolderError &&
+                            existingFolderFilteredEntries.length === 0
                           "
-                          @click="onConfirmExistingFolder()"
+                          class="new-thread-open-folder-status"
                         >
                           {{
-                            isOpeningExistingFolder ? t("Opening…") : t("Open")
+                            existingFolderFilter.trim()
+                              ? t("No folders match this filter.")
+                              : t("No subfolders found here.")
                           }}
-                        </button>
-                      </div>
-                      <div class="new-thread-open-folder-actions">
-                        <label class="new-thread-open-folder-toggle">
-                          <input
-                            v-model="showHiddenFolders"
-                            class="new-thread-open-folder-toggle-input"
-                            type="checkbox"
-                            @change="onToggleHiddenFolders"
-                          />
-                          <span>{{ t("Show hidden folders") }}</span>
-                        </label>
-                        <button
-                          class="new-thread-folder-action"
-                          :class="{
-                            'new-thread-folder-action-primary':
-                              isCreateFolderOpen,
-                          }"
-                          type="button"
-                          :aria-pressed="isCreateFolderOpen"
-                          :disabled="
-                            !existingFolderBrowsePath ||
-                            isExistingFolderLoading ||
-                            isOpeningExistingFolder ||
-                            isCreatingFolder ||
-                            (!!existingFolderError && !isCreateFolderOpen)
-                          "
-                          @click="onOpenCreateFolderPanel"
+                        </p>
+                        <ul
+                          v-else-if="existingFolderFilteredEntries.length > 0"
+                          class="new-thread-open-folder-list"
                         >
-                          {{ t("New folder") }}
-                        </button>
+                          <li
+                            v-for="entry in existingFolderFilteredEntries"
+                            :key="entry.key"
+                            class="new-thread-open-folder-item"
+                          >
+                            <button
+                              class="new-thread-open-folder-item-main"
+                              type="button"
+                              :title="entry.path"
+                              :disabled="
+                                isExistingFolderLoading ||
+                                isOpeningExistingFolder
+                              "
+                              @click="onBrowseExistingFolder(entry.path)"
+                            >
+                              <span class="new-thread-open-folder-item-name">{{
+                                entry.name
+                              }}</span>
+                            </button>
+                            <button
+                              v-if="entry.kind === 'directory'"
+                              class="new-thread-open-folder-item-open"
+                              type="button"
+                              :disabled="
+                                isExistingFolderLoading ||
+                                isOpeningExistingFolder
+                              "
+                              @click="onConfirmExistingFolder(entry.path)"
+                            >
+                              {{ t("Open") }}
+                            </button>
+                          </li>
+                        </ul>
                       </div>
+                    </div>
+                  </Transition></Teleport
+                >
+                <Teleport to="body">
+                  <Transition name="cp-modal"
+                    ><div
+                      v-if="isProjectSetupModalOpen"
+                      class="new-thread-open-folder-overlay"
+                      @click.self="onCloseProjectSetupModal"
+                    >
                       <div
-                        v-if="isCreateFolderOpen"
-                        class="new-thread-open-folder-create"
+                        class="new-thread-project-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        :aria-label="t('Create or clone project')"
+                        @keydown.esc.prevent="onCloseProjectSetupModal"
                       >
-                        <div class="new-thread-open-folder-create-composer">
+                        <div class="new-thread-open-folder-header">
+                          <p class="new-thread-open-folder-title">
+                            {{ t("Create or clone project") }}
+                          </p>
+                          <button
+                            class="new-thread-open-folder-close"
+                            type="button"
+                            :disabled="isProjectSetupSubmitting"
+                            @click="onCloseProjectSetupModal"
+                          >
+                            {{ t("Cancel") }}
+                          </button>
+                        </div>
+                        <div
+                          class="new-thread-project-mode-tabs"
+                          role="tablist"
+                          :aria-label="t('Project source')"
+                        >
+                          <button
+                            class="new-thread-project-mode-tab"
+                            :class="{
+                              'is-active': projectSetupMode === 'create',
+                            }"
+                            type="button"
+                            role="tab"
+                            :aria-selected="projectSetupMode === 'create'"
+                            :disabled="isProjectSetupSubmitting"
+                            @click="projectSetupMode = 'create'"
+                          >
+                            {{ t("New project") }}
+                          </button>
+                          <button
+                            class="new-thread-project-mode-tab"
+                            :class="{
+                              'is-active': projectSetupMode === 'clone',
+                            }"
+                            type="button"
+                            role="tab"
+                            :aria-selected="projectSetupMode === 'clone'"
+                            :disabled="isProjectSetupSubmitting"
+                            @click="projectSetupMode = 'clone'"
+                          >
+                            {{ t("Clone from GitHub") }}
+                          </button>
+                        </div>
+                        <label class="new-thread-project-field">
+                          <span class="new-thread-open-folder-label">{{
+                            t("Destination folder")
+                          }}</span>
                           <input
-                            ref="createFolderInputRef"
-                            v-model="createFolderDraft"
+                            v-model="projectSetupBaseDir"
+                            class="new-thread-open-folder-path"
+                            type="text"
+                            :disabled="isProjectSetupSubmitting"
+                            :placeholder="t('Destination folder')"
+                          />
+                        </label>
+                        <label
+                          v-if="projectSetupMode === 'create'"
+                          class="new-thread-project-field"
+                        >
+                          <span class="new-thread-open-folder-label">{{
+                            t("Project name")
+                          }}</span>
+                          <input
+                            ref="projectSetupPrimaryInputRef"
+                            v-model="projectNameDraft"
                             class="new-thread-open-folder-create-input"
                             type="text"
-                            :placeholder="t('Folder name')"
-                            @keydown.enter.prevent="onCreateFolder"
-                            @keydown.esc.prevent="onCloseCreateFolderPanel"
+                            :disabled="isProjectSetupSubmitting"
+                            :placeholder="t('Project name')"
+                            @keydown.enter.prevent="onSubmitProjectSetup"
                           />
-                          <button
-                            class="new-thread-folder-action new-thread-folder-action-primary new-thread-open-folder-create-submit"
-                            type="button"
-                            :disabled="!canCreateFolder || isCreatingFolder"
-                            @click="onCreateFolder"
-                          >
-                            {{ createFolderSubmitLabel }}
-                          </button>
-                        </div>
+                        </label>
+                        <label
+                          v-else-if="projectSetupMode === 'clone'"
+                          class="new-thread-project-field"
+                        >
+                          <span class="new-thread-open-folder-label">{{
+                            t("GitHub repository URL")
+                          }}</span>
+                          <input
+                            ref="projectSetupPrimaryInputRef"
+                            v-model="githubCloneUrlDraft"
+                            class="new-thread-open-folder-create-input"
+                            type="url"
+                            :disabled="isProjectSetupSubmitting"
+                            placeholder="https://github.com/owner/repo"
+                            @keydown.enter.prevent="onSubmitProjectSetup"
+                          />
+                        </label>
                         <div
-                          v-if="createFolderError"
+                          v-if="projectSetupError"
                           class="new-thread-open-folder-error visible-error-with-feedback"
                         >
-                          <span>{{ createFolderError }}</span>
+                          <span>{{ projectSetupError }}</span>
                           <a
                             class="visible-error-feedback"
                             :href="feedbackMailto"
                             @click="
-                              prepareFeedbackLink($event, createFolderError)
+                              prepareFeedbackLink($event, projectSetupError)
                             "
                             >{{ t("Send feedback") }}</a
                           >
                         </div>
-                      </div>
-                      <input
-                        ref="existingFolderFilterInputRef"
-                        v-model="existingFolderFilter"
-                        class="new-thread-open-folder-filter"
-                        type="text"
-                        :placeholder="t('Filter folders...')"
-                        @keydown.esc.prevent="onCloseExistingFolderPanel"
-                      />
-                      <div
-                        v-if="existingFolderError"
-                        class="new-thread-open-folder-error-actions"
-                      >
-                        <div
-                          class="new-thread-open-folder-error visible-error-with-feedback"
-                        >
-                          <span>{{ existingFolderError }}</span>
-                          <a
-                            class="visible-error-feedback"
-                            :href="feedbackMailto"
-                            @click="
-                              prepareFeedbackLink($event, existingFolderError)
-                            "
-                            >{{ t("Send feedback") }}</a
+                        <div class="new-thread-project-modal-actions">
+                          <button
+                            class="new-thread-folder-action"
+                            type="button"
+                            :disabled="isProjectSetupSubmitting"
+                            @click="onCloseProjectSetupModal"
                           >
+                            {{ t("Cancel") }}
+                          </button>
+                          <button
+                            class="new-thread-folder-action new-thread-folder-action-primary"
+                            type="button"
+                            :disabled="
+                              !canSubmitProjectSetup || isProjectSetupSubmitting
+                            "
+                            @click="onSubmitProjectSetup"
+                          >
+                            {{ projectSetupSubmitLabel }}
+                          </button>
                         </div>
-                        <button
-                          class="new-thread-folder-action"
-                          type="button"
-                          :disabled="
-                            isExistingFolderLoading || isOpeningExistingFolder
-                          "
-                          @click="onRetryExistingFolderBrowse"
-                        >
-                          {{ t("Retry") }}
-                        </button>
-                      </div>
-                      <p
-                        v-if="isExistingFolderLoading"
-                        class="new-thread-open-folder-status"
-                      >
-                        {{ t("Loading folders…") }}
-                      </p>
-                      <p
-                        v-else-if="
-                          !existingFolderError &&
-                          existingFolderFilteredEntries.length === 0
-                        "
-                        class="new-thread-open-folder-status"
-                      >
-                        {{
-                          existingFolderFilter.trim()
-                            ? t("No folders match this filter.")
-                            : t("No subfolders found here.")
-                        }}
-                      </p>
-                      <ul
-                        v-else-if="existingFolderFilteredEntries.length > 0"
-                        class="new-thread-open-folder-list"
-                      >
-                        <li
-                          v-for="entry in existingFolderFilteredEntries"
-                          :key="entry.key"
-                          class="new-thread-open-folder-item"
-                        >
-                          <button
-                            class="new-thread-open-folder-item-main"
-                            type="button"
-                            :title="entry.path"
-                            :disabled="
-                              isExistingFolderLoading || isOpeningExistingFolder
-                            "
-                            @click="onBrowseExistingFolder(entry.path)"
-                          >
-                            <span class="new-thread-open-folder-item-name">{{
-                              entry.name
-                            }}</span>
-                          </button>
-                          <button
-                            v-if="entry.kind === 'directory'"
-                            class="new-thread-open-folder-item-open"
-                            type="button"
-                            :disabled="
-                              isExistingFolderLoading || isOpeningExistingFolder
-                            "
-                            @click="onConfirmExistingFolder(entry.path)"
-                          >
-                            {{ t("Open") }}
-                          </button>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </Teleport>
-                <Teleport to="body">
-                  <div
-                    v-if="isProjectSetupModalOpen"
-                    class="new-thread-open-folder-overlay"
-                    @click.self="onCloseProjectSetupModal"
-                  >
-                    <div
-                      class="new-thread-project-modal"
-                      role="dialog"
-                      aria-modal="true"
-                      :aria-label="t('Create or clone project')"
-                      @keydown.esc.prevent="onCloseProjectSetupModal"
-                    >
-                      <div class="new-thread-open-folder-header">
-                        <p class="new-thread-open-folder-title">
-                          {{ t("Create or clone project") }}
-                        </p>
-                        <button
-                          class="new-thread-open-folder-close"
-                          type="button"
-                          :disabled="isProjectSetupSubmitting"
-                          @click="onCloseProjectSetupModal"
-                        >
-                          {{ t("Cancel") }}
-                        </button>
-                      </div>
-                      <div
-                        class="new-thread-project-mode-tabs"
-                        role="tablist"
-                        :aria-label="t('Project source')"
-                      >
-                        <button
-                          class="new-thread-project-mode-tab"
-                          :class="{
-                            'is-active': projectSetupMode === 'create',
-                          }"
-                          type="button"
-                          role="tab"
-                          :aria-selected="projectSetupMode === 'create'"
-                          :disabled="isProjectSetupSubmitting"
-                          @click="projectSetupMode = 'create'"
-                        >
-                          {{ t("New project") }}
-                        </button>
-                        <button
-                          class="new-thread-project-mode-tab"
-                          :class="{ 'is-active': projectSetupMode === 'clone' }"
-                          type="button"
-                          role="tab"
-                          :aria-selected="projectSetupMode === 'clone'"
-                          :disabled="isProjectSetupSubmitting"
-                          @click="projectSetupMode = 'clone'"
-                        >
-                          {{ t("Clone from GitHub") }}
-                        </button>
-                      </div>
-                      <label class="new-thread-project-field">
-                        <span class="new-thread-open-folder-label">{{
-                          t("Destination folder")
-                        }}</span>
-                        <input
-                          v-model="projectSetupBaseDir"
-                          class="new-thread-open-folder-path"
-                          type="text"
-                          :disabled="isProjectSetupSubmitting"
-                          :placeholder="t('Destination folder')"
-                        />
-                      </label>
-                      <label
-                        v-if="projectSetupMode === 'create'"
-                        class="new-thread-project-field"
-                      >
-                        <span class="new-thread-open-folder-label">{{
-                          t("Project name")
-                        }}</span>
-                        <input
-                          ref="projectSetupPrimaryInputRef"
-                          v-model="projectNameDraft"
-                          class="new-thread-open-folder-create-input"
-                          type="text"
-                          :disabled="isProjectSetupSubmitting"
-                          :placeholder="t('Project name')"
-                          @keydown.enter.prevent="onSubmitProjectSetup"
-                        />
-                      </label>
-                      <label
-                        v-else-if="projectSetupMode === 'clone'"
-                        class="new-thread-project-field"
-                      >
-                        <span class="new-thread-open-folder-label">{{
-                          t("GitHub repository URL")
-                        }}</span>
-                        <input
-                          ref="projectSetupPrimaryInputRef"
-                          v-model="githubCloneUrlDraft"
-                          class="new-thread-open-folder-create-input"
-                          type="url"
-                          :disabled="isProjectSetupSubmitting"
-                          placeholder="https://github.com/owner/repo"
-                          @keydown.enter.prevent="onSubmitProjectSetup"
-                        />
-                      </label>
-                      <div
-                        v-if="projectSetupError"
-                        class="new-thread-open-folder-error visible-error-with-feedback"
-                      >
-                        <span>{{ projectSetupError }}</span>
-                        <a
-                          class="visible-error-feedback"
-                          :href="feedbackMailto"
-                          @click="
-                            prepareFeedbackLink($event, projectSetupError)
-                          "
-                          >{{ t("Send feedback") }}</a
-                        >
-                      </div>
-                      <div class="new-thread-project-modal-actions">
-                        <button
-                          class="new-thread-folder-action"
-                          type="button"
-                          :disabled="isProjectSetupSubmitting"
-                          @click="onCloseProjectSetupModal"
-                        >
-                          {{ t("Cancel") }}
-                        </button>
-                        <button
-                          class="new-thread-folder-action new-thread-folder-action-primary"
-                          type="button"
-                          :disabled="
-                            !canSubmitProjectSetup || isProjectSetupSubmitting
-                          "
-                          @click="onSubmitProjectSetup"
-                        >
-                          {{ projectSetupSubmitLabel }}
-                        </button>
                       </div>
                     </div>
-                  </div>
-                </Teleport>
+                  </Transition></Teleport
+                >
                 <ComposerRuntimeDropdown
                   v-if="isNewThreadCwdGitRepo"
                   class="new-thread-runtime-dropdown"

@@ -2537,3 +2537,242 @@
   font-size: 12px !important;
   line-height: 1.5 !important;
 }
+
+/* ==========================================================================
+   Unified mobile design system (tokens + low-saturation, ghost-first UI)
+   ========================================================================== */
+:root {
+  --ds-bg: #ffffff;
+  --ds-surface: #f5f5f6;
+  --ds-surface-hover: rgba(0, 0, 0, 0.05);
+  --ds-surface-active: #ececee;
+  --ds-text: #202124;
+  --ds-text-secondary: #63666b;
+  --ds-text-muted: #8e9096;
+  --ds-border: #e6e6e9;
+  --ds-accent: #3b4a5a;
+  --ds-accent-soft: rgba(59, 74, 90, 0.1);
+  --ds-success: #3d8b72;
+  --ds-danger: #c0564f;
+  --ds-warning: #b07d3b;
+  --ds-r-1: 8px;
+  --ds-r-2: 12px;
+  --ds-r-3: 16px;
+  --ds-r-full: 9999px;
+  --ds-s-1: 4px;
+  --ds-s-2: 8px;
+  --ds-s-3: 12px;
+  --ds-s-4: 16px;
+  --ds-s-6: 24px;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cp-page: var(--ds-bg);
+  --cp-ink: var(--ds-text);
+  --cp-muted: var(--ds-text-secondary);
+  --cp-tint: var(--ds-surface);
+  --cp-edge: var(--ds-border);
+}
+:root.dark {
+  --ds-bg: #171819;
+  --ds-surface: #232426;
+  --ds-surface-hover: rgba(255, 255, 255, 0.06);
+  --ds-surface-active: #2d2e31;
+  --ds-text: #f1f1f2;
+  --ds-text-secondary: #b2b4b8;
+  --ds-text-muted: #83858b;
+  --ds-border: #323337;
+  --ds-accent: #c5d0dc;
+  --ds-accent-soft: rgba(197, 208, 220, 0.12);
+  --ds-success: #6fae97;
+  --ds-danger: #d9817b;
+  --ds-warning: #cfa062;
+  --cp-page: var(--ds-bg);
+  --cp-ink: var(--ds-text);
+  --cp-muted: var(--ds-text-secondary);
+  --cp-tint: var(--ds-surface);
+  --cp-edge: var(--ds-border);
+}
+
+/* Modal transitions (global so Teleported dialogs animate) */
+.cp-modal-enter-active,
+.cp-modal-leave-active {
+  transition: opacity 0.2s var(--ds-ease);
+}
+.cp-modal-enter-active > [role="dialog"],
+.cp-modal-leave-active > [role="dialog"] {
+  transition:
+    transform 0.24s var(--ds-ease),
+    opacity 0.2s var(--ds-ease);
+}
+.cp-modal-enter-from,
+.cp-modal-leave-to {
+  opacity: 0;
+}
+.cp-modal-enter-from > [role="dialog"] {
+  transform: translateY(12px) scale(0.98);
+}
+.cp-modal-leave-to > [role="dialog"] {
+  transform: translateY(8px) scale(0.98);
+  opacity: 0;
+}
+
+/* Dropdown menus: borderless-clean, generous tap targets */
+:root .composer-dropdown-menu {
+  min-width: 12rem;
+  padding: var(--ds-s-1);
+  border-radius: var(--ds-r-2);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-bg);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+}
+:root.dark .composer-dropdown-menu {
+  background: #232426;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+:root .composer-dropdown-option {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--ds-r-1);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ds-text);
+}
+:root .composer-dropdown-option:hover {
+  background: var(--ds-surface-hover);
+}
+:root .composer-dropdown-option.is-selected {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-weight: 500;
+}
+
+/* Header branch trigger -> ghost button */
+:root .content-header .header-git-trigger {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: var(--ds-r-1) !important;
+  box-shadow: none !important;
+  min-height: 36px !important;
+  padding-inline: 8px !important;
+  color: var(--ds-text-secondary) !important;
+}
+:root .content-header .header-git-trigger:hover {
+  background: var(--ds-surface-hover) !important;
+}
+
+/* Unified content horizontal baseline: 16px on mobile */
+@media (max-width: 767px) {
+  :root .conversation-root .conversation-list {
+    padding-inline: var(--ds-s-4);
+  }
+  :root .content-root .composer-with-queue {
+    padding-inline: var(--ds-s-3);
+  }
+  :root
+    .thread-composer
+    .thread-composer-shell:not(.thread-composer-shell--drag-active) {
+    border: 1px solid var(--ds-border) !important;
+    box-shadow: none !important;
+    border-radius: 22px !important;
+    padding: 8px 12px !important;
+    background: var(--ds-bg) !important;
+  }
+  :root.dark
+    .thread-composer
+    .thread-composer-shell:not(.thread-composer-shell--drag-active) {
+    background: #1d1e20 !important;
+  }
+  :root .thread-composer .thread-composer-attach-trigger {
+    border-radius: var(--ds-r-full);
+    color: var(--ds-text-secondary);
+  }
+  :root .thread-composer .thread-composer-submit,
+  :root .thread-composer .thread-composer-stop {
+    background: var(--ds-text) !important;
+    color: var(--ds-bg) !important;
+  }
+  :root .thread-composer .thread-composer-submit:disabled {
+    background: var(--ds-surface-active) !important;
+    color: var(--ds-text-muted) !important;
+  }
+  :root .thread-composer .thread-composer-submit.thread-composer-submit--queue {
+    background: var(--ds-accent) !important;
+    color: var(--ds-bg) !important;
+  }
+  /* Code block toolbar: low saturation, ghost feel */
+  .cp-code-tools .cp-wrap[aria-pressed="true"] {
+    color: #d5dee8 !important;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  :root .conversation-list .message-code-block {
+    border-radius: var(--ds-r-2);
+  }
+}
+
+/* File change summary: clean ghost row instead of dashed border card */
+:root .conversation-list .file-change-summary-row,
+:root .file-change-summary-row {
+  border: 0 !important;
+  border-radius: var(--ds-r-1) !important;
+  background: transparent !important;
+  padding: 6px 8px !important;
+  box-shadow: none !important;
+}
+:root .conversation-list .file-change-summary-row:hover,
+:root .file-change-summary-row:hover {
+  background: var(--ds-surface-hover) !important;
+}
+:root .file-change-badge {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: var(--ds-text-muted) !important;
+  min-width: 2.5em;
+}
+:root .file-change-signed-count[data-tone="add"] {
+  color: var(--ds-success) !important;
+}
+:root .file-change-signed-count[data-tone="del"],
+:root .file-change-signed-count[data-tone="delete"] {
+  color: var(--ds-danger) !important;
+}
+:root .file-change-summary-status:empty {
+  display: none;
+}
+
+/* Dialog shells: consistent radius and clean border */
+:root .new-thread-open-folder,
+:root .new-thread-project-modal,
+:root .project-zip-modal,
+:root .codex-login-modal {
+  border-radius: var(--ds-r-3) !important;
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14) !important;
+}
+:root .new-thread-open-folder-overlay,
+:root .project-zip-modal-backdrop,
+:root .codex-login-modal-backdrop {
+  background: rgba(15, 18, 22, 0.32) !important;
+  backdrop-filter: blur(2px);
+}
+:root .new-thread-folder-action {
+  border: 0 !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-text) !important;
+  border-radius: var(--ds-r-full) !important;
+}
+:root .new-thread-folder-action:hover {
+  background: var(--ds-surface-active) !important;
+}
+:root .sidebar-settings-panel {
+  border-radius: var(--ds-r-2);
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+:root .sidebar-settings-row {
+  min-height: 44px;
+  padding: 8px 12px;
+}

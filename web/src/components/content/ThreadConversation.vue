@@ -2986,9 +2986,9 @@ function fileChangeOperationLabel(change: UiFileChange): string {
       ? "Moved + edited"
       : "Moved";
   }
-  if (change.operation === "add") return "Added";
-  if (change.operation === "delete") return "Deleted";
-  return "Edited";
+  if (change.operation === "add") return "新增";
+  if (change.operation === "delete") return "删除";
+  return "修改";
 }
 
 function fileChangeOperationTone(
@@ -3072,7 +3072,7 @@ function summarizeFileChangeKinds(
 function fileChangeSummaryLabel(summary: TurnFileChangeSummary | null): string {
   if (!summary || summary.changes.length === 0) return "Modified files";
   const countLabel = formatFileChangeCountLabel(summary.changes.length);
-  const kindSummary = summarizeFileChangeKinds(summary);
+  const kindSummary = "";
   return kindSummary ? `${countLabel} · ${kindSummary}` : countLabel;
 }
 
@@ -3090,7 +3090,7 @@ function fileChangeSummaryStatusParts(
   );
   const fallbackLabel = summary.changes.some((change) => change.movedToPath)
     ? "Moved"
-    : "Ready";
+    : "";
   return buildFileChangeDeltaParts(totalAdded, totalRemoved, fallbackLabel);
 }
 
@@ -7062,15 +7062,43 @@ onBeforeUnmount(() => {
     @apply px-2 py-1 text-[11px] leading-5;
   }
 }
-/* Centered loading / empty transition state */ .cp-conversation-state {
-position: absolute; inset: 0; display: flex; flex-direction: column;
-align-items: center; justify-content: center; gap: 12px; pointer-events: none;
-z-index: 5; } .cp-state-spinner { width: 26px; height: 26px; border-radius: 50%;
-border: 2.5px solid rgba(127, 127, 127, 0.2); border-top-color: #6366f1;
-animation: cp-spin 0.85s linear infinite; } .cp-state-text { margin: 0;
-font-size: 13px; color: #8a8f99; letter-spacing: 0.01em; }
-.cp-state-fade-enter-active, .cp-state-fade-leave-active { transition: opacity
-0.2s ease; } .cp-state-fade-enter-from, .cp-state-fade-leave-to { opacity: 0; }
-@keyframes cp-spin { to { transform: rotate(360deg); } }
+/* Centered loading / empty transition state */
+.cp-conversation-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 5;
+}
+.cp-state-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(127, 127, 127, 0.2);
+  border-top-color: #6366f1;
+  animation: cp-spin 0.85s linear infinite;
+}
+.cp-state-text {
+  margin: 0;
+  font-size: 13px;
+  color: #8a8f99;
+  letter-spacing: 0.01em;
+}
+.cp-state-fade-enter-active,
+.cp-state-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.cp-state-fade-enter-from,
+.cp-state-fade-leave-to {
+  opacity: 0;
+}
+@keyframes cp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 </style>
-
