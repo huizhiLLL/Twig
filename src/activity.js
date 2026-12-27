@@ -876,13 +876,11 @@
     if (!device && route().device) syncRoute();
     const title = t("活动", "Activity");
     for (const parent of document.querySelectorAll(
-      ".thread-composer-controls, .mobile-drawer .sidebar-scrollable",
+      ".thread-composer-controls",
     )) {
       if (parent.querySelector(".cp-act-trigger")) continue;
       const drawer = parent.classList.contains("sidebar-scrollable");
-      const anchor = parent.querySelector(
-        drawer ? ".sidebar-skills-link" : ".thread-composer-actions",
-      );
+      const anchor = parent.querySelector(".thread-composer-actions");
       if (!anchor) continue;
       const b = button(
         "cp-act-trigger " + (drawer ? "cp-act-drawer" : "cp-act-inline"),
@@ -921,6 +919,7 @@
     attach();
     observe.observe(document.body, { childList: true, subtree: true });
   }
+  window.addEventListener("codex-phone-open-activity", show);
   window.addEventListener("hashchange", () => {
     close();
     dismiss();

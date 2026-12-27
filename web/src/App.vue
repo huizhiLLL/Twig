@@ -55,35 +55,10 @@
           </div>
 
           <button
-            v-if="!isSidebarCollapsed"
-            class="sidebar-skills-link"
-            :class="{ 'is-active': isSkillsRoute }"
+            v-if="!isSidebarCollapsed && isMobile"
+            class="sidebar-skills-link cp-drawer-activity-link"
             type="button"
-            @click="
-              router.push(appRoute('skills'));
-              isMobile && setSidebarCollapsed(true);
-            "
-          >
-            <span class="sidebar-skills-link-icon" aria-hidden="true">
-              <IconTablerBolt />
-            </span>
-            <span class="sidebar-skills-link-copy">
-              <span class="sidebar-skills-link-title">{{ t("Skills") }}</span>
-              <span class="sidebar-skills-link-subtitle">{{
-                t("Plugins, apps, MCPs")
-              }}</span>
-            </span>
-          </button>
-
-          <button
-            v-if="!isSidebarCollapsed"
-            class="sidebar-skills-link"
-            :class="{ 'is-active': isAutomationsRoute }"
-            type="button"
-            @click="
-              router.push(appRoute('automations'));
-              isMobile && setSidebarCollapsed(true);
-            "
+            @click="openDrawerActivity"
           >
             <span
               class="sidebar-skills-link-icon sidebar-automations-link-icon"
@@ -92,12 +67,7 @@
               <IconTablerBolt />
             </span>
             <span class="sidebar-skills-link-copy">
-              <span class="sidebar-skills-link-title">{{
-                t("Automations")
-              }}</span>
-              <span class="sidebar-skills-link-subtitle">{{
-                t("Scheduled work")
-              }}</span>
+              <span class="sidebar-skills-link-title">{{ t("Activity") }}</span>
             </span>
           </button>
 
@@ -3317,6 +3287,11 @@ function onSidebarSearchKeydown(event: KeyboardEvent): void {
     isSidebarSearchVisible.value = false;
     sidebarSearchQuery.value = "";
   }
+}
+
+function openDrawerActivity(): void {
+  setSidebarCollapsed(true);
+  window.dispatchEvent(new Event("codex-phone-open-activity"));
 }
 
 function onSelectThread(threadId: string): void {

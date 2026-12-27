@@ -159,6 +159,7 @@ const zhCN: Record<string, string> = {
   Copied: "已复制",
   "Computer connection settings": "电脑连接设置",
   Failed: "失败",
+  Activity: "活动",
   "Close image preview": "关闭图片预览",
   "Expanded message image": "放大消息图片",
   "Changed files": "已更改文件",
