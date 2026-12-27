@@ -3839,21 +3839,39 @@ function splitTextByFileUrls(
   return segments;
 }
 
-function parseInlineSegmentsUncached(
-  text: string,
-  depth = 0,
-  codePool: string[] = [],
-): InlineSegment[] {
-  if (depth > 6 || !text)
-    return text ? expandInlineCodePool(text, codePool) : [];
-  const tokenized = text.replace(
-    /(`+)([^\n]+?)\1/g,
-    (_full, _delim: string, inner: string) => {
-      const idx = codePool.length;
-      codePool.push(inner);
-      return "\uE000" + idx + "\uE001";
-    },
-  );
+function parseInlineSegmentsUncached(text: string, depth = 0): InlineSegment[] {
+  if (depth > 6 || !text) return text ? [{ kind: "text", value: text }] : [];
+
+  // 1. Split out inline code spans so emphasis inside `...` never triggers.
+  type Piece =
+    | { isCode: true; seg: InlineSegment }
+    | { isCode: false; raw: string };
+  const pieces: Piece[] = [];
+  const codeRe = /(`+)([^`\n]+?)\1/g;
+  let pos = 0;
+  let match: RegExpExecArray | null;
+  while ((match = codeRe.exec(text))) {
+    if (match.index > pos)
+      pieces.push({ isCode: false, raw: text.slice(pos, match.index) });
+    pieces.push({ isCode: true, seg: { kind: "code", value: match[2] } });
+    pos = match.index + match[0].length;
+  }
+  if (pos < text.length) pieces.push({ isCode: false, raw: text.slice(pos) });
+
+  // 2. Join non-code pieces with a private sentinel, and use index markers that ARE resolved recursively.
+  // Better: run emphasis matching on the text with code replaced by alphanumeric-free marker strings,
+  // then substitute markers via a token map using split() (exact string matching, never regex-eaten).
+  const codeTokens: InlineSegment[] = [];
+  let masked = "";
+  for (const p of pieces) {
+    if (p.isCode) {
+      const id = codeTokens.length;
+      codeTokens.push(p.seg);
+      masked += `§§CODE${id}§§`;
+    } else {
+      masked += p.raw;
+    }
+  }
 
   const rules: Array<{
     re: RegExp;
@@ -3868,68 +3886,72 @@ function parseInlineSegmentsUncached(
     },
     { re: /(?<![\w_])_([^_\n]+?)_(?![\w_])/g, kind: "italic" },
   ];
+
   for (const rule of rules) {
     const parts: Array<{ raw?: string; seg?: InlineSegment }> = [];
     let last = 0;
     let m: RegExpExecArray | null;
     let found = false;
     rule.re.lastIndex = 0;
-    while ((m = rule.re.exec(tokenized))) {
+    while ((m = rule.re.exec(masked))) {
       const inner = m[1];
       if (!inner || !inner.trim() || /^\s/.test(inner) || /\s$/.test(inner))
         continue;
-      parts.push({ raw: tokenized.slice(last, m.index) });
+      parts.push({ raw: masked.slice(last, m.index) });
       parts.push({
         seg: {
           kind: rule.kind,
           value: inner,
-          children: parseInlineSegmentsUncached(inner, depth + 1, codePool),
+          children: parseInlineSegmentsUncached(inner, depth + 1),
         } as InlineSegment,
       });
       last = m.index + m[0].length;
       found = true;
     }
     if (found) {
-      parts.push({ raw: tokenized.slice(last) });
+      parts.push({ raw: masked.slice(last) });
       const out: InlineSegment[] = [];
       for (const p of parts) {
         if (p.seg) out.push(p.seg);
         else if (p.raw)
-          out.push(...parseInlineSegmentsUncached(p.raw, depth + 1, codePool));
+          out.push(...parseInlineSegmentsUncached(p.raw, depth + 1));
       }
-      return out;
+      // Restore code tokens inside children recursively
+      return restoreCodeTokens(out, codeTokens);
     }
   }
 
-  const plain = expandInlineCodePool(tokenized, codePool);
+  return restoreCodeTokens([{ kind: "text", value: masked }], codeTokens);
+}
+
+function restoreCodeTokens(
+  segments: InlineSegment[],
+  tokens: InlineSegment[],
+): InlineSegment[] {
   const out: InlineSegment[] = [];
-  for (const seg of plain) {
+  for (const seg of segments) {
     if (seg.kind !== "text") {
       out.push(seg);
       continue;
     }
-    out.push(...splitPlainTextByLinks(seg.value));
+    const splitRe = /§§CODE(\d+)§§/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = splitRe.exec(seg.value))) {
+      if (m.index > last)
+        pushPlainWithLinks(out, seg.value.slice(last, m.index));
+      const token = tokens[Number(m[1])];
+      if (token) out.push(token);
+      last = m.index + m[0].length;
+    }
+    if (last < seg.value.length) pushPlainWithLinks(out, seg.value.slice(last));
   }
   return out;
 }
 
-function expandInlineCodePool(
-  rawText: string,
-  pool: string[],
-): InlineSegment[] {
-  const out: InlineSegment[] = [];
-  const re = /\uE000(\d+)\uE001/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(rawText))) {
-    if (m.index > last)
-      out.push({ kind: "text", value: rawText.slice(last, m.index) });
-    out.push({ kind: "code", value: pool[Number(m[1])] ?? "" });
-    last = m.index + m[0].length;
-  }
-  if (last < rawText.length)
-    out.push({ kind: "text", value: rawText.slice(last) });
-  return out;
+function pushPlainWithLinks(out: InlineSegment[], text: string): void {
+  if (!text) return;
+  out.push(...splitPlainTextByLinks(text));
 }
 function getInlineSegments(text: string): InlineSegment[] {
   const cached = inlineSegmentCache.get(text);

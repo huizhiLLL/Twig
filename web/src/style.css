@@ -392,48 +392,8 @@
   @apply text-zinc-300 hover:bg-zinc-700;
 }
 
-:root.dark .thread-composer-attach-separator {
-  @apply bg-zinc-700;
-}
-
-:root.dark .thread-composer-attach-setting {
-  @apply text-zinc-300 hover:bg-zinc-700;
-}
-
-:root.dark .thread-composer-attach-setting-label {
-  @apply text-zinc-100;
-}
-
-:root.dark .thread-composer-attach-setting-description {
-  @apply text-zinc-400;
-}
-
-:root.dark .thread-composer-attach-mode-label {
-  @apply text-zinc-100;
-}
-
-:root.dark .thread-composer-attach-mode-buttons {
-  @apply border-zinc-600 bg-zinc-900;
-}
-
-:root.dark .thread-composer-attach-mode-button {
-  @apply text-zinc-300 hover:text-zinc-100;
-}
-
-:root.dark .thread-composer-attach-mode-button.is-active {
-  @apply bg-zinc-200 text-zinc-900 hover:text-zinc-900;
-}
-
-:root.dark .thread-composer-attach-switch {
-  @apply bg-zinc-600;
-}
-
-:root.dark .thread-composer-attach-switch::after {
-  @apply bg-zinc-100;
-}
-
-:root.dark .thread-composer-attach-switch.is-on {
-  @apply bg-emerald-500;
+:root.dark .thread-composer-attach-item.is-active {
+  @apply bg-zinc-700 text-zinc-100;
 }
 
 :root.dark .thread-composer-file-mentions {
@@ -3524,3 +3484,13 @@
     padding: 4px 8px;
   }
 }
+
+.thread-composer .thread-composer-attach-trigger {
+  padding: 0 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+:root .thread-composer .thread-composer-attach-trigger { padding: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }

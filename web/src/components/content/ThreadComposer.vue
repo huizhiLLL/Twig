@@ -40,43 +40,6 @@
       </div>
 
       <div
-        v-if="folderUploadGroups.length > 0"
-        class="thread-composer-folder-chips"
-      >
-        <span
-          v-for="group in folderUploadGroups"
-          :key="group.id"
-          class="thread-composer-folder-chip"
-        >
-          <IconTablerFolder class="thread-composer-folder-chip-icon" />
-          <span class="thread-composer-folder-chip-name" :title="group.name">{{
-            group.name
-          }}</span>
-          <span class="thread-composer-folder-chip-meta">
-            <template v-if="group.isUploading">
-              {{ getFolderUploadPercent(group) }}% uploading ({{
-                group.processed
-              }}/{{ group.total }})
-            </template>
-            <template v-else>
-              {{ group.filePaths.length }} file{{
-                group.filePaths.length === 1 ? "" : "s"
-              }}
-            </template>
-          </span>
-          <button
-            class="thread-composer-folder-chip-remove"
-            type="button"
-            :aria-label="`Remove folder ${group.name}`"
-            :disabled="isInteractionDisabled"
-            @click="removeFolderAttachment(group.id)"
-          >
-            ×
-          </button>
-        </span>
-      </div>
-
-      <div
         v-if="standaloneFileAttachments.length > 0"
         class="thread-composer-file-chips"
       >
@@ -270,110 +233,42 @@
           </button>
 
           <div v-if="isAttachMenuOpen" class="thread-composer-attach-menu">
-            <button
-              class="thread-composer-attach-item"
-              type="button"
-              :disabled="isInteractionDisabled"
-              @click="triggerPhotoLibrary"
-            >
-              {{ t("Add photos & files") }}
-            </button>
-            <button
-              class="thread-composer-attach-item"
-              type="button"
-              :disabled="isInteractionDisabled"
-              @click="triggerFolderPicker"
-            >
-              {{ t("Add folder") }}
-            </button>
-            <button
-              class="thread-composer-attach-item"
-              type="button"
-              :disabled="isInteractionDisabled"
-              @click="triggerCameraCapture"
-            >
-              {{ t("Take photo") }}
-            </button>
-            <div class="thread-composer-attach-separator" />
-            <div class="thread-composer-attach-mode">
-              <span class="thread-composer-attach-mode-label">{{
-                t("In-progress send")
-              }}</span>
-              <div class="thread-composer-attach-mode-buttons">
-                <button
-                  class="thread-composer-attach-mode-button"
-                  :class="{ 'is-active': activeInProgressMode === 'steer' }"
-                  type="button"
-                  :disabled="isInteractionDisabled"
-                  @click="setActiveInProgressMode('steer')"
-                >
-                  {{ t("Steer") }}
-                </button>
-                <button
-                  class="thread-composer-attach-mode-button"
-                  :class="{ 'is-active': activeInProgressMode === 'queue' }"
-                  type="button"
-                  :disabled="isInteractionDisabled"
-                  @click="setActiveInProgressMode('queue')"
-                >
-                  {{ t("Queue") }}
-                </button>
-              </div>
+            <div class="thread-composer-attach-actions">
+              <button
+                class="thread-composer-attach-item"
+                type="button"
+                :aria-label="t('文件')"
+                :disabled="isInteractionDisabled"
+                @click="triggerFilePicker"
+              >
+                <IconTablerFile class="thread-composer-attach-item-icon" />
+                <span>{{ t("文件") }}</span>
+              </button>
+              <button
+                class="thread-composer-attach-item"
+                type="button"
+                :aria-label="t('图片')"
+                :disabled="isInteractionDisabled"
+                @click="triggerImagePicker"
+              >
+                <IconTablerPhoto class="thread-composer-attach-item-icon" />
+                <span>{{ t("图片") }}</span>
+              </button>
+              <button
+                class="thread-composer-attach-item"
+                :class="{ 'is-active': isPlanModeSelected }"
+                type="button"
+                :aria-label="t('规划')"
+                :aria-pressed="isPlanModeSelected"
+                :disabled="isComposerConfigDisabled"
+                @click="enablePlanModeFromMenu"
+              >
+                <IconTablerClipboardList
+                  class="thread-composer-attach-item-icon"
+                />
+                <span>{{ t("规划") }}</span>
+              </button>
             </div>
-            <div class="thread-composer-attach-separator" />
-            <button
-              v-if="isFastModeSupported"
-              class="thread-composer-attach-setting"
-              type="button"
-              role="switch"
-              :aria-checked="selectedSpeedMode === 'fast'"
-              :aria-label="`${t('Fast mode')} ${selectedSpeedMode === 'fast' ? t('enabled') : t('disabled')}`"
-              :disabled="isSpeedToggleDisabled"
-              @click="onToggleSpeedMode"
-            >
-              <span class="thread-composer-attach-setting-copy">
-                <span class="thread-composer-attach-setting-label">{{
-                  t("Fast mode")
-                }}</span>
-                <span class="thread-composer-attach-setting-description">{{
-                  speedModeDescription
-                }}</span>
-              </span>
-              <span
-                class="thread-composer-attach-switch"
-                :class="{
-                  'is-on': selectedSpeedMode === 'fast',
-                  'is-busy': isUpdatingSpeedMode,
-                  'is-disabled': isSpeedToggleDisabled,
-                }"
-              />
-            </button>
-            <button
-              class="thread-composer-attach-setting"
-              type="button"
-              role="switch"
-              :aria-checked="isPlanModeSelected"
-              :aria-label="
-                isPlanModeSelected
-                  ? t('Disable plan mode')
-                  : t('Enable plan mode')
-              "
-              :disabled="isComposerConfigDisabled"
-              @click="toggleCollaborationMode"
-            >
-              <span class="thread-composer-attach-setting-copy">
-                <span class="thread-composer-attach-setting-label">{{
-                  t("Plan mode")
-                }}</span>
-                <span class="thread-composer-attach-setting-description">{{
-                  t("Agent proposes a plan before acting")
-                }}</span>
-              </span>
-              <span
-                class="thread-composer-attach-switch"
-                :class="{ 'is-on': isPlanModeSelected }"
-              />
-            </button>
           </div>
         </div>
 
@@ -508,28 +403,18 @@
       ref="photoLibraryInputRef"
       class="thread-composer-hidden-input"
       type="file"
+      accept="image/*"
       multiple
       :disabled="isInteractionDisabled"
       @change="onPhotoLibraryChange"
     />
     <input
-      ref="cameraCaptureInputRef"
-      class="thread-composer-hidden-input"
-      type="file"
-      accept="image/*"
-      capture="environment"
-      :disabled="isInteractionDisabled"
-      @change="onCameraCaptureChange"
-    />
-    <input
-      ref="folderPickerInputRef"
+      ref="filePickerInputRef"
       class="thread-composer-hidden-input"
       type="file"
       multiple
-      webkitdirectory
-      directory
       :disabled="isInteractionDisabled"
-      @change="onFolderPickerChange"
+      @change="onFilePickerChange"
     />
   </form>
 </template>
@@ -567,11 +452,13 @@ import {
 } from "../../api/codexGateway";
 import IconTablerArrowUp from "../icons/IconTablerArrowUp.vue";
 import IconTablerBolt from "../icons/IconTablerBolt.vue";
+import IconTablerClipboardList from "../icons/IconTablerClipboardList.vue";
+import IconTablerFile from "../icons/IconTablerFile.vue";
 import IconTablerFilePencil from "../icons/IconTablerFilePencil.vue";
-import IconTablerFolder from "../icons/IconTablerFolder.vue";
 import IconTablerMaximize from "../icons/IconTablerMaximize.vue";
 import IconTablerMicrophone from "../icons/IconTablerMicrophone.vue";
 import IconTablerMinimize from "../icons/IconTablerMinimize.vue";
+import IconTablerPhoto from "../icons/IconTablerPhoto.vue";
 import IconTablerPlayerStopFilled from "../icons/IconTablerPlayerStopFilled.vue";
 import ComposerDropdown from "./ComposerDropdown.vue";
 import ComposerSearchDropdown from "./ComposerSearchDropdown.vue";
@@ -655,15 +542,6 @@ type SelectedImage = {
   url: string;
 };
 
-type FolderUploadGroup = {
-  id: string;
-  name: string;
-  total: number;
-  processed: number;
-  filePaths: string[];
-  isUploading: boolean;
-};
-
 type AttachmentBatchStats = {
   total: number;
   succeeded: number;
@@ -679,7 +557,6 @@ const selectedImages = ref<SelectedImage[]>([]);
 const selectedSkills = ref<SkillItem[]>([]);
 const savedPrompts = ref<ComposerPromptInfo[]>([]);
 const fileAttachments = ref<FileAttachment[]>([]);
-const folderUploadGroups = ref<FolderUploadGroup[]>([]);
 
 const dictationFeedback = ref("");
 const pendingAttachmentCount = ref(0);
@@ -724,8 +601,7 @@ const {
 });
 const attachMenuRootRef = ref<HTMLElement | null>(null);
 const photoLibraryInputRef = ref<HTMLInputElement | null>(null);
-const cameraCaptureInputRef = ref<HTMLInputElement | null>(null);
-const folderPickerInputRef = ref<HTMLInputElement | null>(null);
+const filePickerInputRef = ref<HTMLInputElement | null>(null);
 const inputRef = ref<HTMLTextAreaElement | null>(null);
 const { isMobile } = useMobile();
 const isAttachMenuOpen = ref(false);
@@ -828,15 +704,10 @@ const hasUnsavedDraft = computed(
     draft.value.trim().length > 0 ||
     selectedImages.value.length > 0 ||
     selectedSkills.value.length > 0 ||
-    fileAttachments.value.length > 0 ||
-    folderUploadGroups.value.length > 0,
+    fileAttachments.value.length > 0,
 );
 const standaloneFileAttachments = computed(() => {
-  const grouped = new Set<string>();
-  for (const group of folderUploadGroups.value) {
-    for (const path of group.filePaths) grouped.add(path);
-  }
-  return fileAttachments.value.filter((att) => !grouped.has(att.fsPath));
+  return fileAttachments.value;
 });
 const isInteractionDisabled = computed(
   () => props.disabled || !props.activeThreadId,
@@ -850,17 +721,6 @@ const isFastModeSupported = computed(() =>
 const showFastModeModelIcon = computed(
   () => props.selectedSpeedMode === "fast" && isFastModeSupported.value,
 );
-const isSpeedToggleDisabled = computed(
-  () => isInteractionDisabled.value || props.isUpdatingSpeedMode === true,
-);
-const speedModeDescription = computed(() => {
-  if (props.isUpdatingSpeedMode) {
-    return t("Saving speed setting...");
-  }
-  return props.selectedSpeedMode === "fast"
-    ? t("About 1.5x faster, with credits used at 2x")
-    : t("Default speed with normal credit usage");
-});
 const inProgressMode = computed<"steer" | "queue">(() =>
   props.inProgressSubmitMode === "steer" ? "steer" : "queue",
 );
@@ -1254,7 +1114,6 @@ function onSubmit(mode: "steer" | "queue" = "steer"): void {
   clearPersistedDraftForThread(props.activeThreadId);
   clearDraftState();
   isComposerExpanded.value = false;
-  folderUploadGroups.value = [];
   isAttachMenuOpen.value = false;
   closeFileMention();
   if (isAndroid || isMobile.value) {
@@ -1262,10 +1121,6 @@ function onSubmit(mode: "steer" | "queue" = "steer"): void {
     return;
   }
   nextTick(() => inputRef.value?.focus());
-}
-
-function setActiveInProgressMode(mode: "steer" | "queue"): void {
-  activeInProgressMode.value = mode;
 }
 
 function replaceDraftState(payload: ComposerDraftPayload): void {
@@ -1288,7 +1143,6 @@ function replaceDraftState(payload: ComposerDraftPayload): void {
   fileAttachments.value = payload.fileAttachments.map((attachment) => ({
     ...attachment,
   }));
-  folderUploadGroups.value = [];
   dictationFeedback.value = "";
   attachmentBatchStats.value = null;
   pendingAttachmentCount.value = 0;
@@ -2529,7 +2383,7 @@ watch(inProgressMode, (nextMode) => {
 }
 
 .thread-composer-attach-trigger {
-  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-0 bg-transparent pb-px text-xl leading-tight text-zinc-700 transition hover:text-zinc-900 disabled:cursor-not-allowed disabled:text-zinc-400;
+  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-0 bg-transparent text-xl leading-tight text-zinc-700 transition hover:text-zinc-900 disabled:cursor-not-allowed disabled:text-zinc-400;
 }
 
 .thread-composer-attach-menu {

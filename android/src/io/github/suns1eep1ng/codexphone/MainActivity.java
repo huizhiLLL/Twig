@@ -17,6 +17,7 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -108,6 +109,7 @@ public class MainActivity extends Activity {
   }
 
   private static final int FILE_REQUEST = 420;
+  private static final int IMAGE_REQUEST = 423;
 
   private boolean current(long generation) {
     return generation == connectionGeneration && !isFinishing() && !isDestroyed();
