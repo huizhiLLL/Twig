@@ -1,6 +1,7 @@
 import { win32 } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { pathKey } from "../src/state.mjs";
 
 export async function pair(port, code) {
   if (!Number.isInteger(port) || port < 1 || port > 65535 || !/^\d{8}$/.test(code))
@@ -22,15 +23,33 @@ export async function pair(port, code) {
     deviceId, code, name: "ChatGPT MCP (read-only adapter)",
   });
   const cookie = response.headers.get("set-cookie")?.split(";")[0];
-  await response.body.cancel(); // Never persist the phone credential.
+  const paired = await response.json();
   if (!cookie?.startsWith("bridge_phone_session=")) throw Error("Missing session");
-  return async (method, params) => {
-    if (!["thread/list", "thread/read"].includes(method)) throw Error("Not allowed");
-    const res = await request("/codex-api/rpc", { method, params, deviceId }, cookie);
+  let sessionCookie = cookie, cookieExpiresAt = paired.expiresAt || (Date.now() + 86400000);
+  const call = async (method, params, cookieHeader) => {
+    const res = await request("/codex-api/rpc", { method, params, deviceId }, cookieHeader);
     const data = await res.json();
     if (!data.result || data.error) throw Error("Gateway RPC failed");
     return data.result;
   };
+  const rpc = async (method, params) => {
+    if (!["thread/list", "thread/read"].includes(method)) throw Error("Not allowed");
+    if (cookieExpiresAt < Date.now() + 86400000) {
+      const renewed = await request("/phone-api/session", { deviceId, phoneId: paired.phoneId, credential: paired.credential });
+      sessionCookie = renewed.headers.get("set-cookie")?.split(";")[0] || sessionCookie;
+      cookieExpiresAt = Date.now() + 28 * 86400000;
+    }
+    return call(method, params, sessionCookie);
+  };
+  rpc.phoneId = paired.phoneId;
+  rpc.revoke = async () => {
+    await fetch(base + "/phone-api/unpair", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, phoneId: paired.phoneId, credential: paired.credential }),
+    }).catch(() => {});
+  };
+  return rpc;
 }
 
 const clip = (s, n) => typeof s === "string" ? s.slice(0, n) : "";
@@ -40,7 +59,7 @@ function messages(thread) {
   for (const item of items.reverse()) {
     if (item.type === "agentMessage")
       rows.push({ role: "assistant", text: clip(item.text, 1600) });
-    if (item.type === "userMessage")
+    if (item.type === "userMessage" && Array.isArray(item.content))
       rows.push({ role: "user", text: clip(item.content.filter(c => c.type === "text")
         .map(c => c.text).join("\n"), 1600) });
     if (rows.length === 8) break;
@@ -65,7 +84,7 @@ export function makeServer(rpc, projects) {
   const project = z.enum(Object.keys(projects));
   function inside(t, key) {
     return typeof t?.cwd === "string" && win32.isAbsolute(t.cwd) &&
-      win32.normalize(t.cwd).replace(/\\$/, "") === projects[key] &&
+      pathKey(t.cwd) === pathKey(projects[key]) &&
       !t.archived && !t.ephemeral;
   }
   const summary = t => ({

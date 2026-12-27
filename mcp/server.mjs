@@ -1,101 +1,187 @@
 import { randomBytes } from "node:crypto";
-import { win32 } from "node:path";
-import { createInterface } from "node:readline/promises";
+import { win32, join } from "node:path";
+import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
 import express from "express";
-import { mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
+import { mcpAuthRouter, createOAuthMetadata } from "@modelcontextprotocol/sdk/server/auth/router.js";
 import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js";
-import { InvalidGrantError, InvalidClientMetadataError, InvalidTokenError, InvalidTargetError } from "@modelcontextprotocol/sdk/server/auth/errors.js";
+import { InvalidGrantError, InvalidClientMetadataError, InvalidTokenError, InvalidTargetError, InvalidScopeError } from "@modelcontextprotocol/sdk/server/auth/errors.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { makeServer, pair } from "./bridge.mjs";
+import { requestControl } from "../src/control-auth.mjs";
+import { equal } from "../src/auth.mjs";
 
 const secret = () => randomBytes(32).toString("base64url");
 const scope = "threads.read";
+const supportedScopes = [scope, "openid", "profile", "email", "offline_access"];
+const callbackPattern = /^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[a-zA-Z0-9_-]+)$/;
 
-// Single-user pilot. No state survives process exit, including client registrations.
-export function createApp({ origin, projects, rpc, consentKey }) {
+export function createApp({ origin, projects, rpc, consentKey, stateFile, saved = {} }) {
   const issuerUrl = new URL(origin);
-  if (issuerUrl.protocol !== "https:" || issuerUrl.origin !== origin || !consentKey)
-    throw Error("Expected HTTPS origin without trailing slash and a consent key");
+  if (issuerUrl.protocol !== "https:" || issuerUrl.origin !== origin)
+    throw Error("Expected HTTPS origin without trailing slash");
   const resource = new URL("/mcp", issuerUrl);
   const app = express();
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("Referrer-Policy", "no-referrer");
-    res.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+    const isFormPage = req.path === "/consent" || (req.path === "/authorize" && req.method === "GET");
+    res.set("Content-Security-Policy", isFormPage
+      ? "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+      : "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     if (req.headers.host !== issuerUrl.host) return res.sendStatus(403);
     next();
   });
-  const clients = new Map(), pending = new Map();
-  let grant, access, refresh, validUntil;
+  const clients = new Map(Object.entries(saved.clients || {}));
+  const pending = new Map();
+  const accesses = new Map();
+  const usedCodes = new Set();
+  let activeClientId = saved.activeClientId || null;
+  let validUntil = saved.validUntil || 0;
+  let currentRefresh = saved.refreshToken || null;
+  let currentConsentKey = consentKey || null;
+  let grantCode = null;
+  let persistChain = Promise.resolve();
+
+  const persist = () => {
+    if (!stateFile) return Promise.resolve();
+    const snapshot = JSON.stringify({
+      clients: Object.fromEntries(clients),
+      activeClientId,
+      validUntil,
+      refreshToken: currentRefresh,
+    });
+    persistChain = persistChain.then(async () => {
+      const tmp = stateFile + ".tmp";
+      await writeFile(tmp, snapshot, { mode: 0o600 });
+      await rename(tmp, stateFile);
+    }).catch(() => {});
+    return persistChain;
+  };
+
+  function issue(clientId, scopes = [scope]) {
+    const expiresAt = Math.floor(Math.min(validUntil, Date.now() + 3600000) / 1000);
+    for (const [key, entry] of accesses) if (entry.expiresAt * 1000 <= Date.now()) accesses.delete(key);
+    if (accesses.size >= 64) accesses.delete(accesses.keys().next().value);
+    const token = secret();
+    accesses.set(token, { token, clientId, resource, scopes, expiresAt });
+    return {
+      token_type: "Bearer", scope: scopes.join(" "), access_token: token,
+      refresh_token: currentRefresh, expires_in: expiresAt - Math.floor(Date.now() / 1000),
+    };
+  }
+
   const provider = {
     clientsStore: {
       async getClient(id) { return clients.get(id); },
       async registerClient(client) {
-        if (clients.size >= 64 || client.redirect_uris.length !== 1 ||
-          !/^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[a-zA-Z0-9_-]+)$/.test(client.redirect_uris[0]))
+        if (!Array.isArray(client.redirect_uris) || client.redirect_uris.length < 1 ||
+          client.redirect_uris.length > 4 || client.redirect_uris.some(u => !callbackPattern.test(u)))
           throw new InvalidClientMetadataError("Expected ChatGPT callback");
-        clients.set(client.client_id, client);
-        return client;
+        if (clients.size >= 64) {
+          const oldest = [...clients.keys()].find(id => id !== activeClientId);
+          if (!oldest) throw new InvalidClientMetadataError("Client limit reached");
+          clients.delete(oldest);
+        }
+        const publicClient = {
+          ...client,
+          token_endpoint_auth_method: "none",
+          client_secret: undefined,
+          client_secret_expires_at: undefined,
+        };
+        clients.set(publicClient.client_id, publicClient);
+        await persist();
+        return publicClient;
       },
     },
     async authorize(client, params, res) {
-      if (params.resource?.href !== resource.href) throw new InvalidTargetError();
+      if (params.resource && params.resource.href !== resource.href) throw new InvalidTargetError();
+      const requested = params.scopes || [];
+      if (requested.some(s => !supportedScopes.includes(s))) throw new InvalidScopeError("Unsupported scope");
       for (const [id, p] of pending) if (p.expires < Date.now()) pending.delete(id);
-      if (pending.size >= 64 || !consentKey) return res.sendStatus(403);
+      if (pending.size >= 64 || !currentConsentKey || grantCode) return res.sendStatus(403);
       const nonce = secret();
-      pending.set(nonce, { ...params, clientId: client.client_id, expires: Date.now() + 300000 });
-      res.type("html").send(`<!doctype html><meta charset=utf-8><title>Codex Phone</title>
-        <h2>允许 ChatGPT 读取 ${Object.keys(projects).join(", ")} 的会话？</h2>
-        <p>只在自己发起连接时输入本机 MCP 终端显示的一次性授权密钥。不要填写手机配对码。</p>
+      const scopes = [...new Set([scope, ...requested])];
+      pending.set(nonce, {
+        redirectUri: params.redirectUri,
+        codeChallenge: params.codeChallenge,
+        state: params.state,
+        scopes,
+        clientId: client.client_id,
+        expires: Date.now() + 300000,
+        failures: 0,
+      });
+      const names = Object.keys(projects).map(k => k.replace(/[&<>"']/g, "")).join(", ");
+      res.type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex Phone MCP</title>
+        <body style="font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">
+        <h2>允许 ChatGPT 只读访问 ${names} 的会话？</h2>
+        <p>仅在你本人刚刚发起连接时继续。请输入本机保存的一次性授权密钥（不要填写手机配对码）。</p>
         <form method="post" action="/consent"><input type="hidden" name="nonce" value="${nonce}">
-        <input type="password" name="key" autocomplete="off" required><button>授权只读访问</button></form>`);
+        <p><input type="password" name="key" autocomplete="off" required style="font-size:1rem;padding:.5rem;width:100%;box-sizing:border-box"></p>
+        <button type="submit" style="font-size:1rem;padding:.6rem 1.2rem;cursor:pointer">授权只读访问</button></form></body>`);
     },
     async challengeForAuthorizationCode(client, code) {
-      if (!grant || grant.clientId !== client.client_id || grant.code !== code ||
-          grant.expires < Date.now()) throw new InvalidGrantError();
-      return grant.codeChallenge;
+      if (!grantCode || grantCode.clientId !== client.client_id ||
+          !equal(grantCode.code, code) || grantCode.expires < Date.now() || usedCodes.has(code))
+        throw new InvalidGrantError();
+      return grantCode.codeChallenge;
     },
     async exchangeAuthorizationCode(client, code, _verifier, redirect, target) {
       await this.challengeForAuthorizationCode(client, code);
-      if (!grant || grant.redirectUri !== redirect || target?.href !== resource.href)
+      if (grantCode.redirectUri !== redirect || (target && target.href !== resource.href)) {
+        usedCodes.add(code);
         throw new InvalidGrantError();
-      grant = null;
+      }
+      const { scopes } = grantCode;
+      usedCodes.add(code);
+      if (usedCodes.size > 256) usedCodes.delete(usedCodes.values().next().value);
+      grantCode = null;
+      activeClientId = client.client_id;
       validUntil = Date.now() + 86400000;
-      return issue(client.client_id);
+      currentRefresh = secret();
+      await persist();
+      return issue(client.client_id, scopes);
     },
     async exchangeRefreshToken(client, token, scopes, target) {
-      if (!refresh || refresh.clientId !== client.client_id || refresh.token !== token ||
-          validUntil <= Date.now() || target?.href !== resource.href ||
-          scopes?.some(s => s !== scope && s !== "offline_access")) throw new InvalidGrantError();
-      return issue(client.client_id);
+      if (!currentRefresh || !equal(token, currentRefresh) || activeClientId !== client.client_id ||
+          validUntil <= Date.now() || (target && target.href !== resource.href) ||
+          scopes?.some(s => !supportedScopes.includes(s))) throw new InvalidGrantError();
+      currentRefresh = secret();
+      await persist();
+      return issue(client.client_id, scopes?.length ? scopes : [scope]);
     },
     async verifyAccessToken(token) {
-      if (!access || access.token !== token || access.expiresAt * 1000 <= Date.now())
+      const found = accesses.get(token);
+      if (!found || found.expiresAt * 1000 <= Date.now() || activeClientId !== found.clientId) {
+        if (found) accesses.delete(token);
         throw new InvalidTokenError();
-      return access;
+      }
+      return found;
     },
   };
-  function issue(clientId) {
-    const expiresAt = Math.floor(Math.min(validUntil, Date.now() + 3600000) / 1000);
-    access = { token: secret(), clientId, resource, scopes: [scope], expiresAt };
-    refresh = { token: secret(), clientId };
-    return { token_type: "Bearer", scope, access_token: access.token,
-      refresh_token: refresh.token, expires_in: expiresAt - Math.floor(Date.now() / 1000) };
-  }
-  app.post("/consent", express.urlencoded({ extended: false, limit: "2kb" }), (req, res) => {
+  app.get("/consent", (_req, res) => res.status(405).sendStatus(405));
+  app.post("/consent", express.urlencoded({ extended: false, limit: "2kb" }), async (req, res) => {
     const p = pending.get(req.body?.nonce);
-    if (!p || p.expires <= Date.now() || req.headers.origin !== origin ||
-        !consentKey || req.body.key !== consentKey) return res.sendStatus(403);
+    if (!p || p.expires <= Date.now()) return res.sendStatus(403);
+    const originHeader = req.headers.origin;
+    if ((originHeader && originHeader !== origin) || !currentConsentKey || !equal(String(req.body.key || ""), currentConsentKey)) {
+      p.failures++;
+      if (p.failures >= 5) pending.delete(req.body.nonce);
+      return res.sendStatus(403);
+    }
     pending.clear();
-    consentKey = null;
-    grant = { ...p, code: secret(), expires: Date.now() + 90000 };
+    currentConsentKey = null;
+    grantCode = { ...p, code: secret(), expires: Date.now() + 90000 };
     const url = new URL(p.redirectUri);
-    url.searchParams.set("code", grant.code);
+    url.searchParams.set("code", grantCode.code);
     if (p.state) url.searchParams.set("state", p.state);
     res.redirect(303, url.href);
   });
-  app.use(mcpAuthRouter({ provider, issuerUrl, resourceServerUrl: resource, scopesSupported: [scope] }));
+  app.get("/.well-known/oauth-protected-resource", (_req, res) => res.json({ resource: resource.href, authorization_servers: [issuerUrl.href], scopes_supported: supportedScopes }));
+  const oauthMetadata = createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider });
+  app.get(["/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration"], (_req, res) => res.json(oauthMetadata));
+  app.use(mcpAuthRouter({ provider, issuerUrl, resourceServerUrl: resource, scopesSupported: supportedScopes }));
   app.use("/mcp", (req, res, next) => {
     if (req.headers.origin && ![origin, "https://chatgpt.com"].includes(req.headers.origin))
       return res.sendStatus(403);
@@ -129,19 +215,59 @@ export function parseProjects(json) {
   return projects;
 }
 
-if (import.meta.main) {
-  const origin = process.env.MCP_ORIGIN;
-  const projects = parseProjects(process.env.MCP_PROJECTS);
-  const port = Number(process.env.MCP_PORT || 8789);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid MCP port");
-  const consentKey = secret();
-  let gateway;
-  const app = createApp({ origin, projects, consentKey, rpc: (...args) => gateway(...args) });
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const code = await rl.question("Local gateway pairing code (visible): ").finally(() => rl.close());
-  gateway = await pair(Number(process.env.GATEWAY_PORT), code.trim());
-  app.listen(port, "127.0.0.1", () => {
-    console.log("ChatGPT MCP URL:", origin + "/mcp", "Local port:", port);
-    console.log("One-time consent key (private, enter only on your own consent page):", consentKey);
-  });
+async function readSaved(file) {
+  try { return JSON.parse(await readFile(file, "utf8")); } catch { return {}; }
 }
+
+export function defaultMcpStateDir() {
+  return join(homedir(), "AppData", "Local", "codex-phone-mcp");
+}
+
+if (import.meta.main) {
+  const origin = process.env.MCP_ORIGIN || "https://mcp.huizhi.ink";
+  const projects = parseProjects(process.env.MCP_PROJECTS || '{"codex-phone":"C:\\\\Users\\\\31691\\\\huizhiL\\\\document\\\\Code\\\\github-dev\\\\codex-phone"}');
+  const port = Number(process.env.MCP_PORT || 8789);
+  const stateDir = process.env.CODEX_PHONE_MCP_STATE || defaultMcpStateDir();
+  const gatewayState = process.env.CODEX_PHONE_STATE || join(homedir(), "AppData", "Local", "codex-phone-private");
+  const config = JSON.parse(await readFile(join(gatewayState, "config.json"), "utf8"));
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid MCP port");
+  await mkdir(stateDir, { recursive: true, mode: 0o700 });
+  const stateFile = join(stateDir, "oauth-state.json");
+  const consentFile = join(stateDir, "consent-key.txt");
+  const saved = await readSaved(stateFile);
+  const consentKey = process.env.MCP_CONSENT_KEY || secret();
+  let target = async () => { throw Error("Gateway not paired yet"); };
+  const app = createApp({ origin, projects, stateFile, saved, consentKey, rpc: (...args) => target(...args) });
+
+  // Bind the loopback port first so a busy port never creates a gateway device.
+  const httpServer = await new Promise((resolve, reject) => {
+    const s = app.listen(port, "127.0.0.1", () => resolve(s)).once("error", reject);
+  });
+
+  let gateway;
+  try {
+    const code = process.env.MCP_PAIRING_CODE || (await requestControl(config, "pair", {})).code;
+    gateway = await pair(Number(config.ports.gateway), code.trim());
+    target = gateway;
+  } catch (error) {
+    httpServer.close();
+    throw error;
+  }
+  await writeFile(consentFile, consentKey + "\n", { mode: 0o600 });
+
+  const shutdown = async () => {
+    try { await gateway.revoke(); } catch {}
+    httpServer.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  };
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+
+  console.log("ChatGPT MCP URL:", origin + "/mcp", "Local port:", port);
+  console.log("One-time consent key is saved at:", consentFile);
+}
+
+
+
+
+

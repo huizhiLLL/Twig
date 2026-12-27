@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { once } from "node:events";
 import { createHash, randomBytes } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createApp, parseProjects } from "./server.mjs";
 import { PhoneAuth } from "../src/auth.mjs";
 import { pair } from "./bridge.mjs";
@@ -17,6 +20,25 @@ async function listen(t, handler) {
 test("project allowlist fails closed", () => {
   for (const bad of ["{}", "null", "[]", '{"a":"."}', '{"<":"D:/demo"}'])
     assert.throws(() => parseProjects(bad));
+});
+
+test("Windows project cwd matching is case-insensitive and read-only", async () => {
+  const { makeServer } = await import("./bridge.mjs");
+  const calls = [];
+  const rpc = async (method) => (calls.push(method), method === "thread/list")
+    ? { data: [{ id: "t1", cwd: "d:\\Demo\\Project\\", archived: false, ephemeral: false, preview: "hi" }] }
+    : { thread: { id: "t1", cwd: "D:/demo/project", turns: [{ items: [{ type: "userMessage", content: [{ type: "image" }] }] }] } };
+  const server = makeServer(rpc, { demo: "D:\\Demo\\Project" });
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "test", version: "1" });
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  const listed = await client.callTool({ name: "list_threads", arguments: { project: "demo" } });
+  assert.deepEqual(JSON.parse(listed.content[0].text).threads.map(t => t.id), ["t1"]);
+  const read = await client.callTool({ name: "read_thread", arguments: { project: "demo", threadId: "t1" } });
+  assert.deepEqual(JSON.parse(read.content[0].text).messages, [{ role: "user", text: "" }]);
+  server.close();
 });
 
 test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC", async t => {
@@ -69,8 +91,13 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
     return { status: res.statusCode, headers: res.headers, body, json: () => JSON.parse(body) };
   }
   assert.equal((await request("/mcp", {})).status, 401);
+  assert.ok((await request("/mcp", {})).headers["www-authenticate"].includes("resource_metadata="));
   assert.equal((await request("/mcp", {}, false, { origin: "https://evil.example" })).status, 403);
   assert.equal((await request("/.well-known/oauth-protected-resource/mcp")).json().resource, resource);
+  assert.equal((await request("/.well-known/oauth-protected-resource")).json().resource, resource);
+  const meta = (await request("/.well-known/oauth-authorization-server")).json();
+  assert.ok(meta.scopes_supported.includes("openid"));
+  assert.ok(meta.scopes_supported.includes("offline_access"));
   const redirect_uri = "https://chatgpt.com/connector/oauth/demo";
   const register = url => request("/register", { redirect_uris: [url], token_endpoint_auth_method: "none" });
   assert.equal((await register("https://evil.example")).status, 400);
@@ -81,10 +108,12 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
   const q = { client_id, redirect_uri, code_challenge, resource, state: "abc",
     code_challenge_method: "S256", response_type: "code", scope: "threads.read" };
   const login = await request("/authorize?" + new URLSearchParams(q));
+  assert.ok(login.headers["content-security-policy"].includes("form-action 'self'"));
   const nonce = /name="nonce" value="([^"]+)"/.exec(login.body)?.[1];
   assert.ok(nonce, login.body);
   const consent = key => request("/consent", { nonce, key }, true, { origin });
   assert.equal((await consent("wrong")).status, 403);
+  assert.equal((await request("/consent", { nonce, key: "test-consent" }, true, { origin: "https://evil.example" })).status, 403);
   const redirect = new URL((await consent("test-consent")).headers.location);
   assert.equal(redirect.searchParams.get("state"), "abc");
   assert.equal((await consent("test-consent")).status, 403);
@@ -114,7 +143,12 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
   await auth.revoke(auth.list()[0].phoneId);
   assert.equal((await use("list_threads", { project: "demo" })).isError, true);
   const refresh = { grant_type: "refresh_token", client_id, resource, refresh_token: tokens.refresh_token };
-  assert.ok((await request("/token", refresh, true)).json().access_token);
+  const refreshed = (await request("/token", refresh, true)).json();
+  assert.ok(refreshed.access_token);
+  assert.equal((await request("/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, false, { authorization: "Bearer " + tokens.access_token })).status, 200);
   assert.equal((await request("/token", refresh, true)).status, 400);
-  assert.equal((await request("/mcp", {})).status, 401);
+  assert.equal((await request("/mcp", {}, false, { authorization: "Bearer invalid" })).status, 401);
+  assert.equal((await request("/mcp", { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }, false, { authorization: "Bearer " + tokens.access_token })).status, 200);
 });
+
+
