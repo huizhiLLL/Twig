@@ -1297,23 +1297,15 @@ function onModelSelect(value: string): void {
   emit("update:selected-model", value);
 }
 
-function toggleCollaborationMode(): void {
-  emit(
-    "update:selected-collaboration-mode",
-    isPlanModeSelected.value ? "default" : "plan",
-  );
+function enablePlanModeFromMenu(): void {
+  if (!isPlanModeSelected.value) {
+    emit("update:selected-collaboration-mode", "plan");
+  }
+  isAttachMenuOpen.value = false;
 }
 
 function onReasoningEffortSelect(value: string): void {
   emit("update:selected-reasoning-effort", value as ReasoningEffort);
-}
-
-function onToggleSpeedMode(): void {
-  if (isSpeedToggleDisabled.value) return;
-  emit(
-    "update:selected-speed-mode",
-    props.selectedSpeedMode === "fast" ? "standard" : "fast",
-  );
 }
 
 function onDictationToggle(): void {
@@ -1361,16 +1353,12 @@ function toggleAttachMenu(): void {
   isAttachMenuOpen.value = !isAttachMenuOpen.value;
 }
 
-function triggerPhotoLibrary(): void {
+function triggerImagePicker(): void {
   photoLibraryInputRef.value?.click();
 }
 
-function triggerCameraCapture(): void {
-  cameraCaptureInputRef.value?.click();
-}
-
-function triggerFolderPicker(): void {
-  folderPickerInputRef.value?.click();
+function triggerFilePicker(): void {
+  filePickerInputRef.value?.click();
 }
 
 function removeImage(id: string): void {
@@ -1405,23 +1393,6 @@ function removeFileAttachment(fsPath: string): void {
   fileAttachments.value = fileAttachments.value.filter(
     (a) => a.fsPath !== fsPath,
   );
-}
-
-function removeFolderAttachment(groupId: string): void {
-  const group = folderUploadGroups.value.find((item) => item.id === groupId);
-  if (!group) return;
-  const toRemove = new Set(group.filePaths);
-  fileAttachments.value = fileAttachments.value.filter(
-    (a) => !toRemove.has(a.fsPath),
-  );
-  folderUploadGroups.value = folderUploadGroups.value.filter(
-    (item) => item.id !== groupId,
-  );
-}
-
-function getFolderUploadPercent(group: FolderUploadGroup): number {
-  if (group.total <= 0) return 0;
-  return Math.round((group.processed / group.total) * 100);
 }
 
 function addFileAttachment(filePath: string, customLabel?: string): void {
@@ -1609,62 +1580,6 @@ function hasFilePayload(dataTransfer: DataTransfer | null): boolean {
   return Array.from(dataTransfer.types ?? []).includes("Files");
 }
 
-async function addFolderFiles(files: FileList | null): Promise<void> {
-  if (!files || files.length === 0) return;
-  const generation = draftGeneration.value;
-  const rows = Array.from(files);
-  const firstRelativePath =
-    (rows[0] as File & { webkitRelativePath?: string }).webkitRelativePath ||
-    rows[0].name;
-  const folderName =
-    firstRelativePath.split("/").filter(Boolean)[0] || "Folder";
-  const groupId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  folderUploadGroups.value = [
-    ...folderUploadGroups.value,
-    {
-      id: groupId,
-      name: folderName,
-      total: rows.length,
-      processed: 0,
-      filePaths: [],
-      isUploading: true,
-    },
-  ];
-
-  const updateGroup = (
-    updater: (group: FolderUploadGroup) => FolderUploadGroup,
-  ): void => {
-    if (generation !== draftGeneration.value) return;
-    folderUploadGroups.value = folderUploadGroups.value.map((group) =>
-      group.id === groupId ? updater(group) : group,
-    );
-  };
-
-  for (const file of rows) {
-    try {
-      const serverPath = await uploadFile(file);
-      if (generation !== draftGeneration.value) return;
-      if (serverPath) {
-        const relativePath =
-          (file as File & { webkitRelativePath?: string }).webkitRelativePath ||
-          file.name;
-        addFileAttachment(serverPath, relativePath);
-        updateGroup((group) => ({
-          ...group,
-          processed: group.processed + 1,
-          filePaths: [...group.filePaths, serverPath],
-        }));
-        continue;
-      }
-      updateGroup((group) => ({ ...group, processed: group.processed + 1 }));
-    } catch {
-      updateGroup((group) => ({ ...group, processed: group.processed + 1 }));
-    }
-  }
-
-  updateGroup((group) => ({ ...group, isUploading: false }));
-}
-
 function clearInputValue(inputRefEl: HTMLInputElement | null): void {
   if (inputRefEl) inputRefEl.value = "";
 }
@@ -1676,16 +1591,9 @@ function onPhotoLibraryChange(event: Event): void {
   isAttachMenuOpen.value = false;
 }
 
-function onCameraCaptureChange(event: Event): void {
+function onFilePickerChange(event: Event): void {
   const input = event.target as HTMLInputElement | null;
   attachIncomingFiles(input?.files ?? null);
-  clearInputValue(input);
-  isAttachMenuOpen.value = false;
-}
-
-function onFolderPickerChange(event: Event): void {
-  const input = event.target as HTMLInputElement | null;
-  void addFolderFiles(input?.files ?? null);
   clearInputValue(input);
   isAttachMenuOpen.value = false;
 }
@@ -2179,30 +2087,6 @@ watch(inProgressMode, (nextMode) => {
   @apply mb-2 flex flex-wrap gap-1.5;
 }
 
-.thread-composer-folder-chips {
-  @apply mb-2 flex flex-wrap gap-1.5;
-}
-
-.thread-composer-folder-chip {
-  @apply inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-800;
-}
-
-.thread-composer-folder-chip-icon {
-  @apply h-3.5 w-3.5 text-amber-600 shrink-0;
-}
-
-.thread-composer-folder-chip-name {
-  @apply truncate max-w-40 font-medium;
-}
-
-.thread-composer-folder-chip-meta {
-  @apply text-amber-700/90;
-}
-
-.thread-composer-folder-chip-remove {
-  @apply ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-0 bg-transparent text-amber-600 transition hover:bg-amber-200 hover:text-amber-800 text-xs leading-none p-0;
-}
-
 .thread-composer-file-chip {
   @apply inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700;
 }
@@ -2387,76 +2271,23 @@ watch(inProgressMode, (nextMode) => {
 }
 
 .thread-composer-attach-menu {
-  @apply absolute bottom-11 left-0 z-20 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-200 bg-white p-1 shadow-lg;
+  @apply absolute bottom-11 left-0 z-20 w-64 max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg;
+}
+
+.thread-composer-attach-actions {
+  @apply flex items-center justify-between gap-1;
 }
 
 .thread-composer-attach-item {
-  @apply block w-full rounded-lg border-0 bg-transparent px-3 py-2 text-left text-sm text-zinc-800 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400;
+  @apply flex flex-1 flex-col items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-2 py-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400;
 }
 
-.thread-composer-attach-separator {
-  @apply my-1 h-px bg-zinc-100;
+.thread-composer-attach-item.is-active {
+  @apply bg-zinc-100 text-zinc-900;
 }
 
-.thread-composer-attach-mode {
-  @apply px-3 py-2 flex items-center justify-between gap-2;
-}
-
-.thread-composer-attach-mode-label {
-  @apply text-sm text-zinc-800;
-}
-
-.thread-composer-attach-mode-buttons {
-  @apply inline-flex items-center rounded-full border border-zinc-200 bg-white p-0.5;
-}
-
-.thread-composer-attach-mode-button {
-  @apply rounded-full border-0 bg-transparent px-2 py-1 text-xs text-zinc-600 transition hover:text-zinc-800 disabled:cursor-not-allowed disabled:text-zinc-400;
-}
-
-.thread-composer-attach-mode-button.is-active {
-  @apply bg-zinc-900 text-white hover:text-white;
-}
-
-.thread-composer-attach-setting {
-  @apply flex w-full items-center justify-between gap-3 rounded-lg border-0 bg-transparent px-3 py-2 text-left transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400;
-}
-
-.thread-composer-attach-setting-copy {
-  @apply min-w-0 flex flex-col;
-}
-
-.thread-composer-attach-setting-label {
-  @apply text-sm text-zinc-800;
-}
-
-.thread-composer-attach-setting-description {
-  @apply mt-0.5 text-xs text-zinc-500;
-}
-
-.thread-composer-attach-switch {
-  @apply relative h-5 w-9 shrink-0 rounded-full bg-zinc-300 transition-colors;
-}
-
-.thread-composer-attach-switch::after {
-  content: "";
-  @apply absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform shadow-sm;
-}
-
-.thread-composer-attach-switch.is-on {
-  @apply bg-emerald-600;
-}
-
-.thread-composer-attach-switch.is-on::after {
-  transform: translateX(16px);
-}
-
-.thread-composer-attach-switch.is-busy {
-  @apply opacity-70;
-}
-
-.thread-composer-attach-switch.is-disabled {
-  @apply opacity-50;
+.thread-composer-attach-item-icon {
+  @apply h-5 w-5;
 }
 
 .thread-composer-control {

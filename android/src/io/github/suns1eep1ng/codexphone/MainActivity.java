@@ -921,6 +921,26 @@ public class MainActivity extends Activity {
             if (!currentView(view)) return false;
             if (fileChooser != null) fileChooser.onReceiveValue(null);
             fileChooser = callback;
+            String[] acceptTypes = params.getAcceptTypes();
+            boolean imagesOnly = acceptTypes != null && acceptTypes.length > 0;
+            if (imagesOnly) {
+              for (String type : acceptTypes) {
+                if (type == null || !type.toLowerCase(java.util.Locale.ROOT).startsWith("image/")) {
+                  imagesOnly = false;
+                  break;
+                }
+              }
+            }
+            if (imagesOnly) {
+              try {
+                Intent pick = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                pick.setType("image/*");
+                pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                startActivityForResult(pick, IMAGE_REQUEST);
+                return true;
+              } catch (Exception ignored) {
+              }
+            }
             try {
               startActivityForResult(params.createIntent(), FILE_REQUEST);
             } catch (Exception e) {
@@ -1046,6 +1066,20 @@ public class MainActivity extends Activity {
     }
     if (request == FILE_REQUEST && fileChooser != null) {
       fileChooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+      fileChooser = null;
+    } else if (request == IMAGE_REQUEST && fileChooser != null) {
+      if (result == RESULT_OK && data != null && (data.getClipData() != null || data.getData() != null)) {
+        if (data.getClipData() != null) {
+          ClipData clip = data.getClipData();
+          Uri[] uris = new Uri[clip.getItemCount()];
+          for (int i = 0; i < uris.length; i++) uris[i] = clip.getItemAt(i).getUri();
+          fileChooser.onReceiveValue(uris);
+        } else {
+          fileChooser.onReceiveValue(new Uri[] {data.getData()});
+        }
+      } else {
+        fileChooser.onReceiveValue(null);
+      }
       fileChooser = null;
     }
   }
