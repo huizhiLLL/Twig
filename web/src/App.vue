@@ -344,7 +344,7 @@
           <template v-else-if="isHomeRoute">
             <div class="content-grid content-grid-home">
               <div class="new-thread-empty">
-                <p class="new-thread-hero">{{ t("Let's build") }}</p>
+                <p class="new-thread-hero">{{ t("Start a new thread") }}</p>
                 <ComposerDropdown
                   class="new-thread-folder-dropdown"
                   :model-value="newThreadCwd"
@@ -369,16 +369,6 @@
                     @click="onOpenProjectSetupModal"
                   >
                     {{ t("Create Project") }}
-                  </button>
-                  <button
-                    class="new-thread-folder-action"
-                    type="button"
-                    :disabled="isProjectImporting"
-                    @click="onChooseProjectImportZip"
-                  >
-                    {{
-                      isProjectImporting ? t("Importing…") : t("Import Project")
-                    }}
                   </button>
                   <input
                     ref="projectImportInputRef"
@@ -942,7 +932,7 @@
                     @terminal-focus-change="onTerminalFocusChange"
                   />
                   <ThreadPendingRequestPanel
-                    v-if="selectedThreadPendingRequest"
+                    v-if="selectedThreadPendingRequest && !hasUnifiedInbox"
                     :request="selectedThreadPendingRequest"
                     :request-count="selectedThreadServerRequests.length"
                     :has-queue-above="selectedThreadQueuedMessages.length > 0"
@@ -1655,6 +1645,13 @@ let threadWorktreeSummaryRequestId = 0;
 const defaultNewProjectName = ref("New Project (1)");
 const homeDirectory = ref("");
 const isSettingsOpen = ref(false);
+const hasUnifiedInbox =
+  typeof document !== "undefined" &&
+  Boolean(
+    document.querySelector(
+      'meta[name="codex-phone-interactions"][content="1"]',
+    ),
+  );
 const isAccountsSectionCollapsed = ref(loadAccountsSectionCollapsed());
 const isReviewPaneOpen = ref(false);
 const reviewInitialFilePath = ref("");

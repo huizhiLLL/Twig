@@ -1,14 +1,14 @@
 /* Keep a route to questions even on tablets, landscape and composer-less pages. */
 .cp-inbox,
 .cp-inbox-banner {
-  --reply-accent: #08705a;
-  --reply-bg: #e7f6ef;
+  --reply-accent: #3b4a5a;
+  --reply-bg: #f2f4f6;
   --reply-warning: #8d4b07;
   --reply-notice: #fff3df;
 }
 :root.dark :is(.cp-inbox, .cp-inbox-banner) {
-  --reply-accent: #7be3bd;
-  --reply-bg: #123a32;
+  --reply-accent: #c5d0dc;
+  --reply-bg: #25282c;
   --reply-warning: #ffcb81;
   --reply-notice: #422f1d;
 }
@@ -366,4 +366,28 @@
     min-height: 42px;
     padding-block: 6px;
   }
+}
+
+/* Unified inbox actions: ghost buttons with low-saturation accent */
+.cp-inbox .cp-inbox-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--cp-edge);
+}
+.cp-inbox .cp-inbox-actions button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cp-inbox .cp-inbox-actions .cp-inbox-primary {
+  background: #3b4a5a !important;
+  color: #ffffff !important;
+}
+:root.dark .cp-inbox .cp-inbox-actions .cp-inbox-primary {
+  background: #c5d0dc !important;
+  color: #171819 !important;
 }
