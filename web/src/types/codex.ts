@@ -2,9 +2,27 @@ export type RpcEnvelope<T> = {
   result: T
 }
 
-export type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh'
+export type ReasoningEffort =
+  | 'none'
+  | 'minimal'
+  | 'low'
+  | 'medium'
+  | 'high'
+  | 'xhigh'
+  | 'max'
+  | 'ultra'
+  | 'persistent'
 export type SpeedMode = 'standard' | 'fast'
 export type CollaborationModeKind = 'default' | 'plan'
+
+export type UiModelOption = {
+  id: string
+  model: string
+  displayName: string
+  isDefault: boolean
+  defaultReasoningEffort: ReasoningEffort | ''
+  supportedReasoningEfforts: ReasoningEffort[]
+}
 
 export type RpcMethodCatalog = {
   data: string[]

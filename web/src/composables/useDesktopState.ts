@@ -7,6 +7,7 @@ import {
   renameThread,
   getAvailableModelIds,
   getCurrentModelConfig,
+  getAvailableModelOptions,
   getPendingServerRequests,
   getSkillsList,
   getThreadDetail,
@@ -47,6 +48,7 @@ import type {
   UiPendingRequestState,
   ReasoningEffort,
   SpeedMode,
+  UiModelOption,
   UiFileChange,
   UiLiveOverlay,
   UiMessage,
@@ -114,7 +116,25 @@ const REASONING_EFFORT_OPTIONS: ReasoningEffort[] = [
   "medium",
   "high",
   "xhigh",
+  "max",
+  "ultra",
+  "persistent",
 ];
+
+function formatFallbackModelDisplayName(modelId: string): string {
+  const bare = modelId.split("/").filter(Boolean).pop() || modelId;
+  return bare
+    .replace(/^gpt/i, "GPT")
+    .replace(/[-_]+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) =>
+      /^\d+(?:\.\d+)?$/.test(part)
+        ? part
+        : part.charAt(0).toUpperCase() + part.slice(1),
+    )
+    .join(" ");
+}
 const GLOBAL_SERVER_REQUEST_SCOPE = "__global__";
 const MODEL_FALLBACK_ID = "gpt-5.4-mini";
 const OPENCODE_ZEN_DEFAULT_MODEL = "big-pickle";
@@ -1834,6 +1854,7 @@ export function useDesktopState() {
   let hasLoadedPersistedQueueState = false;
   const eventUnreadByThreadId = ref<Record<string, boolean>>({});
   const availableModelIds = ref<string[]>([]);
+  const availableModelOptions = ref<UiModelOption[]>([]);
   const availableCollaborationModes = ref<CollaborationModeOption[]>([
     { value: "default", label: "Default" },
     { value: "plan", label: "Plan" },
@@ -2577,6 +2598,26 @@ export function useDesktopState() {
         requireProviderModels: isProviderBacked,
         providerId: isProviderBacked ? targetProviderId : undefined,
       });
+      try {
+        const metaOptions = await getAvailableModelOptions({
+          includeProviderModels: false,
+        });
+        const metaById = new Map(metaOptions.map((m) => [m.id, m]));
+        availableModelOptions.value = modelIds.map((id) => {
+          const found = metaById.get(id);
+          if (found) return found;
+          return {
+            id,
+            model: id,
+            displayName: formatFallbackModelDisplayName(id),
+            isDefault: false,
+            defaultReasoningEffort: "" as const,
+            supportedReasoningEfforts: [],
+          };
+        });
+      } catch {
+        availableModelOptions.value = [];
+      }
       const providerModelContextId = toProviderModelContextId(targetProviderId);
       const providerScopedModelId = providerModelContextId
         ? normalizeStoredModelId(
@@ -7466,6 +7507,7 @@ export function useDesktopState() {
     selectedThreadId,
     availableCollaborationModes,
     availableModelIds,
+    availableModelOptions,
     selectedCollaborationMode,
     selectedModelId,
     selectedReasoningEffort,

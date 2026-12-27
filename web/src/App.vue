@@ -977,6 +977,7 @@
                   :collaboration-modes="availableCollaborationModes"
                   :selected-collaboration-mode="selectedCollaborationMode"
                   :models="availableModelIds"
+                  :model-options="availableModelOptions"
                   :selected-model="composerSelectedModelId"
                   :selected-reasoning-effort="selectedReasoningEffort"
                   :selected-speed-mode="selectedSpeedMode"
@@ -1085,6 +1086,7 @@
                       :collaboration-modes="availableCollaborationModes"
                       :selected-collaboration-mode="selectedCollaborationMode"
                       :models="availableModelIds"
+                      :model-options="availableModelOptions"
                       :selected-model="composerSelectedModelId"
                       :selected-reasoning-effort="selectedReasoningEffort"
                       :selected-speed-mode="selectedSpeedMode"
@@ -1599,6 +1601,7 @@ const {
   selectedThreadId,
   availableCollaborationModes,
   availableModelIds,
+  availableModelOptions,
   selectedCollaborationMode,
   selectedModelId,
   selectedReasoningEffort,

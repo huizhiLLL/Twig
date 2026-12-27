@@ -4352,19 +4352,77 @@ select {
   border-radius: 9999px !important;
   background: #0d0d0d !important;
   color: #ffffff !important;
+  opacity: 1 !important;
+  transition: opacity 120ms ease, background-color 120ms ease !important;
 }
 :root .thread-composer .thread-composer-actions .thread-composer-submit:disabled {
-  background: #e8e8eb !important;
-  color: rgba(13, 13, 13, 0.4) !important;
+  background: #0d0d0d !important;
+  color: #ffffff !important;
+  opacity: 0.5 !important;
+  cursor: default !important;
 }
-:root.dark .thread-composer .thread-composer-actions .thread-composer-submit {
+:root .thread-composer .thread-composer-actions .thread-composer-submit:not(:disabled):hover,
+:root .thread-composer .thread-composer-actions .thread-composer-stop:not(:disabled):hover {
+  background: #0d0d0d !important;
+}
+:root .thread-composer .thread-composer-actions .thread-composer-submit:not(:disabled):active,
+:root .thread-composer .thread-composer-actions .thread-composer-stop:not(:disabled):active {
+  background: #0d0d0d !important;
+  opacity: 0.8 !important;
+}
+:root.dark .thread-composer .thread-composer-actions .thread-composer-submit:not(:disabled),
+:root.dark .thread-composer .thread-composer-actions .thread-composer-stop:not(:disabled) {
   background: #ececec !important;
   color: #0d0d0d !important;
+}
+:root.dark .thread-composer .thread-composer-actions .thread-composer-submit:disabled {
+  background: #ececec !important;
+  color: #0d0d0d !important;
+  opacity: 0.35 !important;
 }
 :root .thread-composer .thread-composer-submit-icon,
 :root .thread-composer .thread-composer-stop-icon {
   width: 16px !important;
   height: 16px !important;
+}
+:root .thread-composer .cp-model-effort-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+}
+:root .thread-composer .cp-model-effort-group .cp-context-ring-inline {
+  width: 16px !important;
+  height: 16px !important;
+  flex: none !important;
+  color: rgba(13, 13, 13, 0.55) !important;
+}
+:root .thread-composer .cp-model-effort-group .cp-context-ring-track {
+  stroke: rgba(13, 13, 13, 0.16) !important;
+  fill: none !important;
+}
+:root .thread-composer .cp-model-effort-group .cp-context-ring-bar {
+  stroke: rgba(13, 13, 13, 0.65) !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+  transition: stroke-dashoffset 120ms ease-out !important;
+}
+:root .thread-composer .cp-model-effort-group .cp-context-ring-bar.is-high {
+  stroke: #d97706 !important;
+}
+:root .thread-composer .cp-model-effort-group .cp-context-ring-bar.is-critical {
+  stroke: #dc2626 !important;
+}
+:root .thread-composer .cp-attach-plus-icon {
+  width: 16px !important;
+  height: 16px !important;
+  display: block !important;
+}
+:root .thread-composer .thread-composer-input::placeholder {
+  color: rgba(13, 13, 13, 0.494) !important;
+  opacity: 1 !important;
 }
 :root .composer-dropdown-menu {
   border-radius: 16px !important;

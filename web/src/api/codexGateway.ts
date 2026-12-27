@@ -37,6 +37,7 @@ import type {
   UiAccountUnavailableReason,
   CollaborationModeKind,
   CollaborationModeOption,
+  UiModelOption,
   UiCreditsSnapshot,
   UiFileChange,
   UiMessage,
@@ -704,7 +705,17 @@ async function enrichThreadMessagesWithFallback(threadId: string, messages: UiMe
 }
 
 function normalizeReasoningEffort(value: unknown): ReasoningEffort | '' {
-  const allowed: ReasoningEffort[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']
+  const allowed: ReasoningEffort[] = [
+    'none',
+    'minimal',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max',
+    'ultra',
+    'persistent',
+  ]
   return typeof value === 'string' && allowed.includes(value as ReasoningEffort)
     ? (value as ReasoningEffort)
     : ''
@@ -2069,6 +2080,45 @@ export async function getAvailableModelIds(options: { includeProviderModels?: bo
     if (!ids.includes(candidate)) ids.push(candidate)
   }
   return ids
+}
+
+export async function getAvailableModelOptions(options: { includeProviderModels?: boolean; requireProviderModels?: boolean; providerId?: string } = {}): Promise<UiModelOption[]> {
+  const ids = await getAvailableModelIds(options)
+  let nativeModels: Array<Record<string, unknown>> = []
+  try {
+    const payload = await callRpc<ModelListResponse>('model/list', {})
+    nativeModels = Array.isArray(payload?.data) ? (payload.data as unknown as Array<Record<string, unknown>>) : []
+  } catch {
+    nativeModels = []
+  }
+
+  const byId = new Map<string, Record<string, unknown>>()
+  for (const row of nativeModels) {
+    for (const key of ['id', 'model']) {
+      const value = typeof row[key] === 'string' ? row[key].trim() : ''
+      if (value && !byId.has(value)) byId.set(value, row)
+    }
+  }
+
+  const result: UiModelOption[] = []
+  for (const id of ids) {
+    const row = byId.get(id)
+    const supported = Array.isArray(row?.supportedReasoningEfforts)
+      ? row!.supportedReasoningEfforts
+          .map((item) => normalizeReasoningEffort((item as Record<string, unknown>)?.reasoningEffort))
+          .filter((effort): effort is ReasoningEffort => effort !== '')
+      : []
+    const fallbackName = id.split('/').filter(Boolean).pop() || id
+    result.push({
+      id,
+      model: typeof row?.model === 'string' && row.model ? row.model : id,
+      displayName: typeof row?.displayName === 'string' && row.displayName.trim() ? row.displayName.trim() : fallbackName,
+      isDefault: row?.isDefault === true,
+      defaultReasoningEffort: normalizeReasoningEffort(row?.defaultReasoningEffort),
+      supportedReasoningEfforts: supported,
+    })
+  }
+  return result
 }
 
 export async function getCurrentModelConfig(): Promise<CurrentModelConfig> {

@@ -202,7 +202,18 @@
             :disabled="isInteractionDisabled"
             @click="toggleAttachMenu"
           >
-            +
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              class="cp-attach-plus-icon"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 1.9125c0.4125 0 0.75 0.3375 0.75 0.75v4.5875h4.5875c0.4125 0 0.75 0.3375 0.75 0.75 0 0.4125-0.3375 0.75-0.75 0.75h-4.5875v4.5875c0 0.4125-0.3375 0.75-0.75 0.75-0.4125 0-0.75-0.3375-0.75-0.75v-4.5875h-4.5875c-0.4125 0-0.75-0.3375-0.75-0.75 0-0.4125 0.3375-0.75 0.75-0.75h4.5875v-4.5875c0-0.4125 0.3375-0.75 0.75-0.75z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
 
           <div v-if="isAttachMenuOpen" class="thread-composer-attach-menu">
@@ -251,52 +262,48 @@
             'thread-composer-actions--recording': isDictationRecording,
           }"
         >
-          <span
-            v-if="contextUsageView && !isDictationRecording"
-            class="cp-context-ring-inline"
-            :title="contextUsageTooltipText"
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 20 20" class="cp-context-ring-svg">
-              <circle cx="10" cy="10" r="7" class="cp-context-ring-track" />
-              <circle
-                cx="10"
-                cy="10"
-                r="7"
-                class="cp-context-ring-bar"
-                :class="{
-                  'is-high': contextUsageUsedPercent >= 75,
-                  'is-critical': contextUsageUsedPercent >= 90,
-                }"
-                :stroke-dasharray="43.98"
-                :stroke-dashoffset="
-                  43.98 * (1 - contextUsageUsedPercent / 100)
-                "
-                transform="rotate(-90 10 10)"
-              />
-            </svg>
-          </span>
           <template v-if="!isDictationRecording">
-            <div class="cp-model-effort-pill">
-              <ComposerDropdown
-                class="thread-composer-control composer-model-control"
-                :model-value="selectedModel"
-                :options="modelOptions"
-                :trigger-label="compactModelLabel"
-                :placeholder="t('Model')"
-                open-direction="up"
+            <div class="cp-model-effort-group">
+              <span
+                v-if="contextUsageView"
+                class="cp-context-ring-inline"
+                :title="contextUsageTooltipText"
+                aria-label="contextUsageTooltipText"
+              >
+                <svg viewBox="0 0 12 12" class="cp-context-ring-svg">
+                  <circle
+                    cx="6"
+                    cy="6"
+                    r="5"
+                    class="cp-context-ring-track"
+                    stroke-width="2"
+                  />
+                  <circle
+                    cx="6"
+                    cy="6"
+                    r="5"
+                    class="cp-context-ring-bar"
+                    :class="{
+                      'is-high': contextUsageUsedPercent >= 75,
+                      'is-critical': contextUsageUsedPercent >= 90,
+                    }"
+                    stroke-width="2"
+                    stroke-dasharray="31.416"
+                    :stroke-dashoffset="
+                      31.416 * (1 - contextUsageUsedPercent / 100)
+                    "
+                    transform="rotate(-90 6 6)"
+                  />
+                </svg>
+              </span>
+              <ModelEffortPicker
+                :selected-model="selectedModel"
+                :selected-reasoning-effort="selectedReasoningEffort"
+                :models="models"
+                :model-options="modelOptions"
                 :disabled="isComposerConfigDisabled || models.length === 0"
-                @update:model-value="onModelSelect"
-              />
-              <span class="cp-pill-divider" aria-hidden="true"></span>
-              <ComposerDropdown
-                class="thread-composer-control composer-reasoning-control"
-                :model-value="selectedReasoningEffort"
-                :options="reasoningOptions"
-                :placeholder="t('Thinking')"
-                open-direction="up"
-                :disabled="isComposerConfigDisabled"
-                @update:model-value="onReasoningEffortSelect"
+                @update:selected-model="onModelSelect"
+                @update:selected-reasoning-effort="onReasoningEffortSelect"
               />
             </div>
           </template>
@@ -430,6 +437,7 @@ import type {
   CollaborationModeOption,
   ReasoningEffort,
   SpeedMode,
+  UiModelOption,
   UiRateLimitSnapshot,
   UiRateLimitWindow,
   UiThreadTokenUsage,
@@ -459,6 +467,7 @@ import IconTablerPhoto from "../icons/IconTablerPhoto.vue";
 import IconTablerPlayerStopFilled from "../icons/IconTablerPlayerStopFilled.vue";
 import ComposerDropdown from "./ComposerDropdown.vue";
 import ComposerSearchDropdown from "./ComposerSearchDropdown.vue";
+import ModelEffortPicker from "./ModelEffortPicker.vue";
 
 type SkillSourceBadge = {
   badge: string;
@@ -481,6 +490,7 @@ const props = defineProps<{
   collaborationModes?: CollaborationModeOption[];
   selectedCollaborationMode: CollaborationModeKind;
   models: string[];
+  modelOptions?: UiModelOption[];
   selectedModel: string;
   selectedReasoningEffort: ReasoningEffort | "";
   selectedSpeedMode: SpeedMode;
@@ -621,32 +631,6 @@ const isAndroid =
 const DRAFT_STORAGE_PREFIX = "codex-web-local.thread-draft.v1.";
 let lastActiveThreadId = "";
 
-const reasoningOptions = computed<
-  Array<{ value: ReasoningEffort; label: string }>
->(() => [
-  { value: "none", label: t("None") },
-  { value: "minimal", label: t("Minimal") },
-  { value: "low", label: t("Low") },
-  { value: "medium", label: t("Medium") },
-  { value: "high", label: t("High") },
-  { value: "xhigh", label: t("Extra high") },
-]);
-function formatModelLabel(modelId: string): string {
-  return modelId.trim().replace(/^gpt/i, "GPT");
-}
-
-const compactModelLabel = computed(() => {
-  const current = props.selectedModel.trim();
-  const bare = current.split("/").filter(Boolean).pop() || current;
-  return bare ? formatModelLabel(bare) : t("Model");
-});
-
-const modelOptions = computed(() =>
-  props.models.map((modelId) => ({
-    value: modelId,
-    label: formatModelLabel(modelId),
-  })),
-);
 const isPlanModeSelected = computed(
   () => props.selectedCollaborationMode === "plan",
 );
