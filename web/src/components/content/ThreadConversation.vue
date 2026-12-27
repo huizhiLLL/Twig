@@ -3958,7 +3958,7 @@ function restoreCodeTokens(
 
 function pushPlainWithLinks(out: InlineSegment[], text: string): void {
   if (!text) return;
-  out.push(...splitPlainTextByLinks(text));
+  out.push(...splitTextByFileUrls(text, { applyMarkdownMarkers: false }));
 }
 function getInlineSegments(text: string): InlineSegment[] {
   const cached = inlineSegmentCache.get(text);
@@ -4850,20 +4850,29 @@ function renderCachedHighlightedCodeAsHtml(
   );
 }
 
-function renderInlineSegmentsAsHtml(text: string): string {
-  return getInlineSegments(text)
+function renderSegmentsListAsHtml(list: InlineSegment[]): string {
+  return list
     .map((segment) => {
       if (segment.kind === "text") {
         return escapeHtml(segment.value);
       }
       if (segment.kind === "bold") {
-        return `<strong class="message-bold-text">${escapeHtml(segment.value)}</strong>`;
+        const inner = segment.children
+          ? renderSegmentsListAsHtml(segment.children)
+          : escapeHtml(segment.value);
+        return `<strong class="message-bold-text">${inner}</strong>`;
       }
       if (segment.kind === "italic") {
-        return `<em class="message-italic-text">${escapeHtml(segment.value)}</em>`;
+        const inner = segment.children
+          ? renderSegmentsListAsHtml(segment.children)
+          : escapeHtml(segment.value);
+        return `<em class="message-italic-text">${inner}</em>`;
       }
       if (segment.kind === "strikethrough") {
-        return `<s class="message-strikethrough-text">${escapeHtml(segment.value)}</s>`;
+        const inner = segment.children
+          ? renderSegmentsListAsHtml(segment.children)
+          : escapeHtml(segment.value);
+        return `<s class="message-strikethrough-text">${inner}</s>`;
       }
       if (segment.kind === "file") {
         return `<a class="message-file-link" href="${escapeHtml(toBrowseUrl(segment.path))}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(segment.path)}">${escapeHtml(segment.displayPath)}</a>`;
@@ -4874,6 +4883,10 @@ function renderInlineSegmentsAsHtml(text: string): string {
       return `<code class="message-inline-code">${escapeHtml(segment.value)}</code>`;
     })
     .join("");
+}
+
+function renderInlineSegmentsAsHtml(text: string): string {
+  return renderSegmentsListAsHtml(getInlineSegments(text));
 }
 
 function renderListItemParagraphsAsHtml(item: ListItem): string {
