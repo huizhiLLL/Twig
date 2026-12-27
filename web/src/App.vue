@@ -2820,7 +2820,7 @@ function onDrawerTouchStart(event: TouchEvent): void {
   }
   const touch = event.touches[0];
   const drawerOpen = !isSidebarCollapsed.value;
-  if (!drawerOpen && touch.clientX > 64) {
+  if (!drawerOpen && touch.clientX > window.innerWidth * 0.55) {
     swipeActive = false;
     return;
   }
