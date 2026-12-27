@@ -2431,6 +2431,7 @@ onMounted(() => {
   document.addEventListener("click", closeHeaderMenuOnOutside);
   window.addEventListener("touchstart", onDrawerTouchStart, { passive: true });
   window.addEventListener("touchend", onDrawerTouchEnd, { passive: true });
+  window.addEventListener("touchmove", onDrawerTouchMove, { passive: true });
   window.addEventListener("keydown", onWindowKeyDown);
   document.addEventListener("visibilitychange", onDocumentVisibilityChange);
   window.addEventListener("pageshow", onWindowPageShow);
@@ -2467,6 +2468,7 @@ onUnmounted(() => {
   document.removeEventListener("click", closeHeaderMenuOnOutside);
   window.removeEventListener("touchstart", onDrawerTouchStart);
   window.removeEventListener("touchend", onDrawerTouchEnd);
+  window.removeEventListener("touchmove", onDrawerTouchMove);
   window.removeEventListener("keydown", onWindowKeyDown);
   document.removeEventListener("visibilitychange", onDocumentVisibilityChange);
   window.removeEventListener("pageshow", onWindowPageShow);
@@ -2817,10 +2819,8 @@ function onDrawerTouchStart(event: TouchEvent): void {
     return;
   }
   const touch = event.touches[0];
-  const drawerOpen =
-    !isSidebarCollapsed.value &&
-    Boolean(document.querySelector(".mobile-drawer"));
-  if (!drawerOpen && touch.clientX > 28) {
+  const drawerOpen = !isSidebarCollapsed.value;
+  if (!drawerOpen && touch.clientX > 64) {
     swipeActive = false;
     return;
   }
@@ -2837,21 +2837,28 @@ function onDrawerTouchStart(event: TouchEvent): void {
   swipeStartY = touch.clientY;
   swipeActive = true;
 }
-function onDrawerTouchEnd(event: TouchEvent): void {
+
+function onDrawerTouchMove(event: TouchEvent): void {
   if (!swipeActive) return;
-  swipeActive = false;
-  const touch = event.changedTouches[0];
+  const touch = event.touches[0];
   if (!touch) return;
   const dx = touch.clientX - swipeStartX;
   const dy = touch.clientY - swipeStartY;
-  const drawerOpen =
+  if (
     !isSidebarCollapsed.value &&
-    Boolean(document.querySelector(".mobile-drawer"));
-  if (!drawerOpen && dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-    setSidebarCollapsed(false);
-  } else if (drawerOpen && dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    dx < -40 &&
+    Math.abs(dx) > Math.abs(dy) * 1.1
+  ) {
+    swipeActive = false;
     setSidebarCollapsed(true);
+  } else if (isSidebarCollapsed.value && dx > 32 && dx > Math.abs(dy) * 1.2) {
+    swipeActive = false;
+    setSidebarCollapsed(false);
   }
+}
+
+function onDrawerTouchEnd(): void {
+  swipeActive = false;
 }
 
 function openDrawerActivity(): void {
