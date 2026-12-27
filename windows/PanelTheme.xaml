@@ -151,11 +151,10 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Height="{TemplateBinding Height}" MinHeight="{TemplateBinding MinHeight}">
-           <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8">
-            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-           </Border>
+           <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8"/>
            <Border x:Name="HoverTint" Background="{DynamicResource PrimaryBtnHover}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
            <Border x:Name="PressTint" Background="{DynamicResource PrimaryBtnPressed}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
+           <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -199,11 +198,10 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Height="{TemplateBinding Height}" MinHeight="{TemplateBinding MinHeight}">
-           <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
-            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-           </Border>
+           <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8"/>
            <Border x:Name="HoverTint" Background="{DynamicResource SecondaryBtnHover}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
            <Border x:Name="PressTint" Background="{DynamicResource SecondaryBtnPressed}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
+           <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -239,11 +237,10 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Height="{TemplateBinding Height}" MinHeight="{TemplateBinding MinHeight}">
-           <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="7">
-            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-           </Border>
+           <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="7"/>
            <Border x:Name="HoverTint" Background="{DynamicResource GhostBtnHover}" CornerRadius="7" Opacity="0" IsHitTestVisible="False"/>
            <Border x:Name="PressTint" Background="{DynamicResource GhostBtnPressed}" CornerRadius="7" Opacity="0" IsHitTestVisible="False"/>
+           <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">

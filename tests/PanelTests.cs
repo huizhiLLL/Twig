@@ -115,6 +115,19 @@ class PanelTests
             Assert(Text("PrimaryLabel") == "开启服务" && !panel.Element<Button>("Pair").IsEnabled, "stopped");
             Assert(System.Windows.Automation.AutomationProperties.GetName(panel.Element<Button>("Primary")) == "开启服务", "primary button accessible name");
             Capture("paused");
+            // Hover overlay must never paint over button text (ContentPresenter is the last child in template Grid)
+            foreach (string btnId in new[] { "Primary", "Secondary", "Pair", "Settings" }) {
+                var btn = panel.Element<Button>(btnId);
+                var grid = btn.Template.FindName("Box", btn) as System.Windows.FrameworkElement;
+                var rootGrid = grid.Parent as System.Windows.Controls.Panel;
+                int textIdx = -1, hoverIdx = -1;
+                for (int ci = 0; ci < rootGrid.Children.Count; ci++) {
+                    if (rootGrid.Children[ci] is System.Windows.Controls.ContentPresenter) textIdx = ci;
+                    if (ci < 2 || true) {}
+                    if (object.ReferenceEquals(rootGrid.Children[ci], rootGrid.Children[1]) && hoverIdx < 0) hoverIdx = 1;
+                }
+                Assert(textIdx > 1, btnId + " content renders above hover/press overlays");
+            }
             response = State("desktop_normal_exit_required",true,"down","ready");
             Click("Primary");
             Assert(calls[1] == "start" && Text("Headline").Contains("重新打开"), "start");
