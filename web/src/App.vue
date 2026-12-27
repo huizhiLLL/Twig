@@ -6,7 +6,7 @@
     <template #sidebar>
       <section class="sidebar-root">
         <div v-if="isMobile && !isSidebarCollapsed" class="cp-drawer-topbar">
-          <span class="cp-drawer-topbar-title">{{ t("会话与项目") }}</span>
+          <span class="cp-drawer-topbar-title">{{ computerDisplayName }}</span>
           <button
             type="button"
             class="cp-drawer-close-btn"
@@ -21,26 +21,6 @@
           class="sidebar-scrollable"
           @scroll="onSidebarScroll"
         >
-          <SidebarThreadControls
-            v-if="!isSidebarCollapsed"
-            class="sidebar-thread-controls-host"
-            :is-sidebar-collapsed="isSidebarCollapsed"
-            :show-new-thread-button="true"
-            @toggle-sidebar="setSidebarCollapsed(!isSidebarCollapsed)"
-            @start-new-thread="onStartNewThreadFromToolbar"
-          >
-            <button
-              class="sidebar-search-toggle"
-              type="button"
-              :aria-pressed="isSidebarSearchVisible"
-              :aria-label="t('Search threads')"
-              :title="t('Search threads')"
-              @click="toggleSidebarSearch"
-            >
-              <IconTablerSearch class="sidebar-search-toggle-icon" />
-            </button>
-          </SidebarThreadControls>
-
           <div
             v-if="!isSidebarCollapsed && isSidebarSearchVisible"
             class="sidebar-search-bar"
@@ -193,9 +173,6 @@
             @click.stop="isSettingsOpen = !isSettingsOpen"
           >
             <IconTablerSettings class="sidebar-settings-icon" />
-            <span class="sidebar-settings-button-version">
-              codex-web v{{ appVersion }}
-            </span>
           </button>
         </div>
       </section>
@@ -1440,12 +1417,21 @@ const AutomationsPanel = defineAsyncComponent(
 );
 const { t, uiLanguage, uiLanguageOptions, setUiLanguage } = useUiLanguage();
 const { menuVisible: phoneMenuVisible } = usePhoneMenuBridge();
+const computerDisplayName = ref("Laptop-HuizhiL");
+fetch("/phone-api/info", { credentials: "same-origin" })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((data) => {
+    if (data && typeof data.deviceName === "string" && data.deviceName.trim()) {
+      computerDisplayName.value = data.deviceName.trim();
+    }
+  })
+  .catch(() => {});
 const isConnectionSheetOpen = ref(false);
 const sheetConfirmKind = ref<"" | "clear" | "unpair" | "rename">("");
 const sheetRenameValue = ref("");
 const sheetCopied = ref(false);
 let sheetCopiedTimer: ReturnType<typeof setTimeout> | null = null;
-const deviceDisplayName = computed(() => "电脑连接");
+const deviceDisplayName = computed(() => computerDisplayName.value);
 const currentGatewayOrigin = computed(() =>
   typeof window !== "undefined" ? window.location.origin : "",
 );
