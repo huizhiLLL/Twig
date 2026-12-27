@@ -60,6 +60,8 @@
           <button
             type="button"
             class="cp-drawer-nav-row"
+            data-phone-activity
+            aria-label="活动"
             @click="openDrawerActivity"
           >
             <span class="cp-drawer-nav-icon" aria-hidden="true">
@@ -94,23 +96,6 @@
             <span class="cp-drawer-nav-label">{{ t("Inbox") }}</span>
           </button>
 
-          <button
-            type="button"
-            class="cp-drawer-nav-row"
-            :class="{ 'is-active': isSkillsRoute }"
-            @click="openDrawerSkills"
-          >
-            <span class="cp-drawer-nav-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M10.3123 1.85547C15.2771 1.85547 18.391 5.73725 18.0809 10.1797C17.9647 11.8429 17.0564 13.0834 15.8231 13.5879C14.7326 14.0337 13.47 13.8674 12.4461 13.0293C11.7934 13.5786 11.0359 13.9386 10.2449 14.0049C9.32652 14.0816 8.42804 13.757 7.70197 13.0029L7.66389 12.9639C7.642 12.9408 7.61006 12.9054 7.57014 12.8633C7.49037 12.7791 7.3782 12.6616 7.24982 12.5264C6.99227 12.2551 6.66818 11.9143 6.40217 11.6367L6.34357 11.5684C6.06899 11.2168 6.099 10.707 6.42756 10.3906L6.63459 10.1904L5.89533 9.4209C5.64063 9.15629 5.64831 8.73517 5.91291 8.48047C6.17753 8.22606 6.59874 8.23452 6.85334 8.49902L7.59357 9.26758L9.38557 7.54297L8.64533 6.77344C8.39063 6.50883 8.39831 6.08771 8.66291 5.83301C8.92752 5.57835 9.34866 5.58697 9.60334 5.85156L10.3436 6.62012L10.5604 6.41309C10.9126 6.07453 11.4734 6.08657 11.8104 6.44043L13.1072 7.80371C13.8503 8.56878 14.1444 9.47864 14.0252 10.3955C13.9486 10.9833 13.7041 11.5416 13.3485 12.0479C13.9958 12.5468 14.7208 12.6019 15.3192 12.3574C16.0315 12.0661 16.6687 11.3039 16.7537 10.0869C17.0141 6.35655 14.4499 3.18555 10.3123 3.18555C6.6529 3.18579 3.49073 5.98227 3.24494 9.50195C2.97008 13.4404 5.75621 16.7634 9.99787 16.7637C11.4792 16.7637 12.9444 16.412 13.9949 15.668C14.2945 15.4561 14.7094 15.527 14.9217 15.8262C15.134 16.1259 15.0632 16.5416 14.7635 16.7539C13.4191 17.7061 11.6557 18.0938 9.99787 18.0938C4.9396 18.0934 1.5924 14.0706 1.91779 9.40918C2.21615 5.13666 6.01184 1.85571 10.3123 1.85547Z"
-                />
-              </svg>
-            </span>
-            <span class="cp-drawer-nav-label">{{ t("Skills") }}</span>
-          </button>
         </nav>
         <div
           ref="sidebarScrollableRef"
@@ -299,8 +284,9 @@
           aria-hidden="true"
         />
         <ContentHeader
+          v-if="!isMobile"
           :title="contentTitle"
-          :accent="isSkillsRoute || isAutomationsRoute"
+          :accent="isAutomationsRoute"
         >
           <template #leading>
             <button
@@ -327,7 +313,7 @@
           </template>
           <template #actions>
             <ComposerDropdown
-              v-if="canShowTerminalToggle"
+              v-if="!isMobile && canShowTerminalToggle"
               class="content-header-terminal-command"
               :class="{ 'is-open': isComposerTerminalOpen }"
               :model-value="terminalHeaderDropdownValue"
@@ -368,27 +354,36 @@
               @load-commit-files="loadThreadCommitFiles"
               @open-commit-file="onOpenContentHeaderCommitFile"
             />
-            <button
-              v-if="isMobile"
-              type="button"
-              class="cp-header-dots-btn"
-              aria-label="菜单与连接"
-              @click.stop="openConnectionSheet"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="5" cy="12" r="1.7" />
-                <circle cx="12" cy="12" r="1.7" />
-                <circle cx="19" cy="12" r="1.7" />
-              </svg>
-            </button>
           </template>
         </ContentHeader>
+
+        <template v-if="isMobile">
+          <div class="cp-mobile-top-fade" aria-hidden="true" />
+          <button
+            type="button"
+            class="cp-mobile-floating-btn cp-mobile-floating-left"
+            :aria-label="t('Expand sidebar')"
+            :title="t('Expand sidebar')"
+            @click="setSidebarCollapsed(!isSidebarCollapsed)"
+          >
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M3.5 7.25h13M3.5 12.75h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cp-mobile-floating-btn cp-mobile-floating-right"
+            aria-label="菜单与连接"
+            title="菜单与连接"
+            @click.stop="openConnectionSheet"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.75" />
+              <circle cx="12" cy="12" r="1.75" />
+              <circle cx="19" cy="12" r="1.75" />
+            </svg>
+          </button>
+        </template>
 
         <Teleport to="body">
           <Transition name="cp-sheet">
@@ -565,16 +560,7 @@
         </Teleport>
 
         <section class="content-body">
-          <template v-if="isSkillsRoute">
-            <DirectoryHub
-              :cwd="directoryCwd"
-              :thread-id="routeThreadId"
-              :try-in-flight-key="directoryTryInFlightKey"
-              @skills-changed="onSkillsChanged"
-              @try-item="onTryDirectoryItem"
-            />
-          </template>
-          <template v-else-if="isAutomationsRoute">
+          <template v-if="isAutomationsRoute">
             <AutomationsPanel
               ref="automationsPanelRef"
               :groups="projectGroups"
@@ -1054,7 +1040,7 @@
                 </div>
               </div>
 
-              <div class="composer-with-queue">
+              <div ref="homeComposerAreaRef" class="composer-with-queue">
                 <div
                   v-if="codexCliMissingError"
                   class="composer-runtime-error"
@@ -1089,7 +1075,6 @@
                   :selected-reasoning-effort="selectedReasoningEffort"
                   :selected-speed-mode="selectedSpeedMode"
                   :is-updating-speed-mode="isUpdatingSpeedMode"
-                  :skills="installedSkills"
                   :thread-token-usage="selectedThreadTokenUsage"
                   :codex-quota="codexQuota"
                   :is-turn-in-progress="false"
@@ -1144,7 +1129,7 @@
                   />
                 </div>
 
-                <div class="composer-with-queue">
+                <div ref="threadComposerAreaRef" class="composer-with-queue">
                   <div
                     v-if="codexCliMissingError"
                     class="composer-runtime-error"
@@ -1199,8 +1184,7 @@
                       :selected-reasoning-effort="selectedReasoningEffort"
                       :selected-speed-mode="selectedSpeedMode"
                       :is-updating-speed-mode="isUpdatingSpeedMode"
-                      :skills="installedSkills"
-                      :thread-token-usage="selectedThreadTokenUsage"
+                          :thread-token-usage="selectedThreadTokenUsage"
                       :codex-quota="codexQuota"
                       :is-turn-in-progress="isSelectedThreadInProgress"
                       :is-stop-pending="isSelectedThreadInterruptPending"
@@ -1370,7 +1354,6 @@ import {
   getAccounts,
   completeCodexLogin,
   createLocalDirectory,
-  getFirstLaunchPluginsCardPreference,
   getHomeDirectory,
   getTelegramConfig,
   getProjectRootSuggestion,
@@ -1381,7 +1364,6 @@ import {
   importProjectZip,
   listLocalDirectories,
   openProjectRoot,
-  persistFirstLaunchPluginsCardPreference,
   removeAccount,
   refreshAccountsFromAuth,
   resetGitBranchToCommit,
@@ -1435,9 +1417,6 @@ const ThreadTerminalPanel = defineAsyncComponent(
 );
 const ReviewPane = defineAsyncComponent(
   () => import("./components/content/ReviewPane.vue"),
-);
-const DirectoryHub = defineAsyncComponent(
-  () => import("./components/content/DirectoryHub.vue"),
 );
 const AutomationsPanel = defineAsyncComponent(
   () => import("./components/content/AutomationsPanel.vue"),
@@ -1559,15 +1538,6 @@ type TerminalHeaderQuickCommand = {
 
 type ThreadTerminalPanelExposed = {
   runQuickCommand: (command: string, custom?: boolean) => Promise<void>;
-};
-
-type DirectoryTryItemPayload = {
-  kind: "app" | "plugin" | "skill" | "composio";
-  name: string;
-  displayName: string;
-  skillPath?: string;
-  prompt?: string;
-  attachedSkills?: Array<{ name: string; path: string }>;
 };
 
 type ChatWidthPreset = {
@@ -1715,7 +1685,6 @@ const {
   selectedReasoningEffort,
   selectedSpeedMode,
   codexCliMissingError,
-  installedSkills,
   accountRateLimitSnapshots,
   messages,
   hasMoreOlderMessages,
@@ -1730,7 +1699,6 @@ const {
   isUpdatingSpeedMode,
   error: desktopError,
   refreshAll,
-  refreshSkills,
   selectThread,
   ensureThreadMessagesLoaded,
   loadOlderMessages,
@@ -1804,6 +1772,40 @@ function prepareFeedbackLink(event: MouseEvent, message?: string): void {
 }
 const homeThreadComposerRef = ref<ThreadComposerExposed | null>(null);
 const threadComposerRef = ref<ThreadComposerExposed | null>(null);
+const threadComposerAreaRef = ref<HTMLElement | null>(null);
+const homeComposerAreaRef = ref<HTMLElement | null>(null);
+const composerAreaHeight = ref(132);
+let composerAreaResizeObserver: ResizeObserver | null = null;
+let composerAreaResizeFrame = 0;
+
+function measureComposerArea(): void {
+  composerAreaResizeFrame = 0;
+  const active =
+    threadComposerAreaRef.value ?? homeComposerAreaRef.value;
+  composerAreaResizeObserver?.disconnect();
+  composerAreaResizeObserver = null;
+  if (!active || typeof ResizeObserver === "undefined") return;
+  const height = active.getBoundingClientRect().height;
+  if (height > 0) composerAreaHeight.value = Math.ceil(height);
+  const observer = new ResizeObserver(() => {
+    if (composerAreaResizeFrame) return;
+    composerAreaResizeFrame = requestAnimationFrame(measureComposerArea);
+  });
+  observer.observe(active);
+  composerAreaResizeObserver = observer;
+}
+
+onMounted(() => {
+  measureComposerArea();
+  window.addEventListener("resize", measureComposerArea, { passive: true });
+});
+
+onUnmounted(() => {
+  composerAreaResizeObserver?.disconnect();
+  composerAreaResizeObserver = null;
+  if (composerAreaResizeFrame) cancelAnimationFrame(composerAreaResizeFrame);
+  window.removeEventListener("resize", measureComposerArea);
+});
 const threadConversationRef = ref<{ jumpToLatest: () => void } | null>(null);
 const homeTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
 const threadTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
@@ -1821,7 +1823,6 @@ const editingQueuedMessageState = ref<{
   queueIndex: number;
 } | null>(null);
 const isRouteSyncInProgress = ref(false);
-const directoryTryInFlightKey = ref("");
 let hasPendingRouteSync = false;
 const hasInitialized = ref(false);
 const newThreadCwd = ref("");
@@ -1946,7 +1947,6 @@ const dictationLanguage = ref(loadDictationLanguagePref());
 const dictationLanguageOptions = computed(() =>
   buildDictationLanguageOptions(),
 );
-const showFirstLaunchPluginsCard = ref(false);
 const freeModeEnabled = ref(false);
 const freeModeLoading = ref(false);
 const freeModeCustomKey = ref("");
@@ -2054,8 +2054,10 @@ const routeDeviceId = computed(() => {
 
 const currentAppRouteView = computed(() => getAppRouteView(route.name));
 const isHomeRoute = computed(() => currentAppRouteView.value === "home");
+watch([isHomeRoute, routeThreadId], () => {
+  nextTick(measureComposerArea);
+});
 const isThreadRoute = computed(() => currentAppRouteView.value === "thread");
-const isSkillsRoute = computed(() => currentAppRouteView.value === "skills");
 const isAutomationsRoute = computed(
   () => currentAppRouteView.value === "automations",
 );
@@ -2065,7 +2067,6 @@ const routeAutomationId = computed(() => {
 });
 const contentTitle = computed(() => {
   if (isAutomationsRoute.value) return t("Automations");
-  if (isSkillsRoute.value) return t("Skills");
   if (isHomeRoute.value) return t("Start new thread");
   return selectedThread.value?.title ?? t("Choose a thread");
 });
@@ -2148,16 +2149,12 @@ const isTerminalKeyboardLayoutActive = computed(
     (isComposerTerminalOpen.value &&
       isTerminalKeyboardFocusFallbackActive.value),
 );
-const directoryCwd = computed(
-  () => selectedThread.value?.cwd?.trim() ?? newThreadCwd.value.trim(),
-);
 const isSelectedThreadInProgress = computed(
   () => !isHomeRoute.value && selectedThread.value?.inProgress === true,
 );
 const showThreadContextBadge = computed(
   () =>
     !isHomeRoute.value &&
-    !isSkillsRoute.value &&
     !isAutomationsRoute.value &&
     selectedThreadId.value.trim().length > 0,
 );
@@ -2203,17 +2200,6 @@ function buildThreadContextTooltip(usage: UiThreadTokenUsage | null): string {
   }
 
   return lines.join("\n");
-}
-
-function dismissFirstLaunchPluginsCard(): void {
-  if (!showFirstLaunchPluginsCard.value) return;
-  showFirstLaunchPluginsCard.value = false;
-  void persistFirstLaunchPluginsCardPreference(true);
-}
-
-function onOpenPluginsHomeCard(): void {
-  dismissFirstLaunchPluginsCard();
-  void router.push(appRoute("skills", {}, { tab: "plugins" }));
 }
 
 const threadContextBadgeState = computed(() => {
@@ -2557,6 +2543,7 @@ const contentStyle = computed(() => {
         : "100dvh",
     "--visual-viewport-offset-top": `${Math.max(0, visualViewportOffsetTop.value)}px`,
     "--virtual-keyboard-inset": `${keyboardInset}px`,
+    "--cp-composer-area-height": `${composerAreaHeight.value}px`,
   };
 });
 const telegramStatusText = computed(() => {
@@ -2619,7 +2606,6 @@ onMounted(() => {
   darkModeMediaQuery?.addEventListener("change", applyDarkMode);
   void initialize();
   void loadHomeDirectory();
-  void loadFirstLaunchPluginsCardPreference();
   void loadWorkspaceRootOptionsState();
   void refreshTelegramConfig();
   void refreshTelegramStatus();
@@ -2773,10 +2759,6 @@ async function maybeImportExternalCodexAuthAccount(): Promise<boolean> {
   return previousAccountsJson !== nextAccountsJson;
 }
 
-function onSkillsChanged(): void {
-  void refreshSkills({ force: true });
-}
-
 async function refreshTelegramStatus(): Promise<void> {
   try {
     telegramStatus.value = await getTelegramStatus();
@@ -2809,11 +2791,6 @@ async function refreshTelegramConfig(): Promise<void> {
         ? error.message
         : "Failed to load Telegram configuration";
   }
-}
-
-async function loadFirstLaunchPluginsCardPreference(): Promise<void> {
-  const preference = await getFirstLaunchPluginsCardPreference();
-  showFirstLaunchPluginsCard.value = preference.dismissed !== true;
 }
 
 function parseTelegramAllowedUserIdsInput(value: string): Array<number | "*"> {
@@ -3049,11 +3026,6 @@ function openDrawerInbox(): void {
     }
   ).codexPhoneInbox;
   inbox?.open?.();
-}
-
-function openDrawerSkills(): void {
-  setSidebarCollapsed(true);
-  void router.push(appRoute("skills"));
 }
 
 function onSelectThread(threadId: string): void {
@@ -3713,7 +3685,7 @@ async function handleServerRequestResponse(
   if (!responded || !followUpMessageText || isHomeRoute.value) return;
 
   try {
-    await sendMessageToSelectedThread(followUpMessageText, [], [], "steer", []);
+    await sendMessageToSelectedThread(followUpMessageText, [], "steer", []);
   } catch {
     // sendMessageToSelectedThread already surfaces the error through shared state.
   }
@@ -4110,7 +4082,6 @@ function onSubmitThreadMessage(payload: {
   text: string;
   imageUrls: string[];
   fileAttachments: Array<{ label: string; path: string; fsPath: string }>;
-  skills: Array<{ name: string; path: string }>;
   mode: "steer" | "queue";
 }): void {
   const text = payload.text;
@@ -4127,7 +4098,6 @@ function onSubmitThreadMessage(payload: {
     void submitFirstMessageForNewThread(
       text,
       payload.imageUrls,
-      payload.skills,
       payload.fileAttachments,
     );
     return;
@@ -4135,7 +4105,6 @@ function onSubmitThreadMessage(payload: {
   void sendMessageToSelectedThread(
     text,
     payload.imageUrls,
-    payload.skills,
     payload.mode,
     payload.fileAttachments,
     queueInsertIndex,
@@ -4169,7 +4138,6 @@ function onEditQueuedMessage(messageId: string): void {
     fileAttachments: message.fileAttachments.map((attachment) => ({
       ...attachment,
     })),
-    skills: message.skills.map((skill) => ({ ...skill })),
   };
   composer.hydrateDraft(payload);
   removeQueuedMessage(messageId);
@@ -5062,7 +5030,6 @@ function onEditUserMessage(text: string): void {
     text: value,
     imageUrls: [],
     fileAttachments: [],
-    skills: [],
   };
   threadComposerRef.value.hydrateDraft(payload);
 }
@@ -5485,11 +5452,7 @@ async function initialize(): Promise<void> {
 
   if (isThreadRoute.value && routeThreadId.value) {
     primeSelectedThread(routeThreadId.value);
-  } else if (
-    isHomeRoute.value ||
-    isSkillsRoute.value ||
-    isAutomationsRoute.value
-  ) {
+  } else if (isHomeRoute.value || isAutomationsRoute.value) {
     primeSelectedThread("", { persist: false });
   }
 
@@ -5514,11 +5477,7 @@ async function syncThreadSelectionWithRoute(): Promise<void> {
     do {
       hasPendingRouteSync = false;
 
-      if (
-        isHomeRoute.value ||
-        isSkillsRoute.value ||
-        isAutomationsRoute.value
-      ) {
+      if (isHomeRoute.value || isAutomationsRoute.value) {
         if (selectedThreadId.value !== "") {
           await selectThread("");
         }
@@ -5591,8 +5550,7 @@ watch(
   async (threadId) => {
     if (!hasInitialized.value) return;
     if (isRouteSyncInProgress.value) return;
-    if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value)
-      return;
+    if (isHomeRoute.value || isAutomationsRoute.value) return;
 
     if (!threadId) {
       if (!isHomeRoute.value) {
@@ -5785,7 +5743,6 @@ watch(route, () => {
 async function submitFirstMessageForNewThread(
   text: string,
   imageUrls: string[] = [],
-  skills: Array<{ name: string; path: string }> = [],
   fileAttachments: Array<{ label: string; path: string; fsPath: string }> = [],
 ): Promise<void> {
   try {
@@ -5824,7 +5781,6 @@ async function submitFirstMessageForNewThread(
       text,
       targetCwd,
       imageUrls,
-      skills,
       fileAttachments,
     );
     if (!threadId) return;
@@ -5832,54 +5788,6 @@ async function submitFirstMessageForNewThread(
     scheduleMobileConversationJumpToLatest();
   } catch {
     // Error is already reflected in state.
-  }
-}
-
-function buildDirectoryTryPrompt(payload: DirectoryTryItemPayload): string {
-  if (payload.prompt?.trim()) return payload.prompt.trim();
-  const label = payload.displayName.trim() || payload.name.trim();
-  const itemType =
-    payload.kind === "skill"
-      ? "skill"
-      : payload.kind === "plugin"
-        ? "plugin"
-        : payload.kind === "composio"
-          ? "Composio connector"
-          : "app";
-  return `Test ${label} ${itemType}. Give me a list of what it can do and one useful example.`;
-}
-
-function getDirectoryTryItemKey(payload: DirectoryTryItemPayload): string {
-  return `${payload.kind}:${payload.name}:${payload.skillPath ?? ""}`;
-}
-
-async function onTryDirectoryItem(
-  payload: DirectoryTryItemPayload,
-): Promise<void> {
-  if (directoryTryInFlightKey.value) return;
-  directoryTryInFlightKey.value = getDirectoryTryItemKey(payload);
-  const text = buildDirectoryTryPrompt(payload);
-  const skills = payload.attachedSkills?.length
-    ? payload.attachedSkills
-    : payload.kind === "skill" && payload.skillPath
-      ? [{ name: payload.name, path: payload.skillPath }]
-      : [];
-  try {
-    const targetCwd = directoryCwd.value.trim() || composerCwd.value.trim();
-    const threadId = await sendMessageToNewThread(
-      text,
-      targetCwd,
-      [],
-      skills,
-      [],
-    );
-    if (!threadId) return;
-    await router.replace(appRoute("thread", { threadId }));
-    scheduleMobileConversationJumpToLatest();
-  } catch {
-    // Error is already reflected in shared thread state.
-  } finally {
-    directoryTryInFlightKey.value = "";
   }
 }
 
@@ -5977,18 +5885,6 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply w-3.5 h-3.5;
 }
 
-.sidebar-skills-link {
-  @apply mx-2 flex items-center gap-3 rounded-2xl border border-transparent bg-transparent px-3 py-2.5 text-left text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer;
-}
-
-.sidebar-skills-link.is-active {
-  @apply border-transparent bg-zinc-100 text-zinc-950;
-}
-
-.sidebar-skills-link-icon {
-  @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white;
-}
-
 .sidebar-automations-link-icon {
   @apply bg-amber-500;
 }
@@ -6013,24 +5909,8 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply ml-1;
 }
 
-.skills-route-header-icon {
-  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-[0_16px_32px_-20px_rgba(5,150,105,0.9)];
-}
-
 .automations-route-header-icon {
   @apply bg-amber-500 shadow-[0_16px_32px_-20px_rgba(245,158,11,0.9)];
-}
-
-.skills-route-header-icon :deep(svg) {
-  @apply h-4.5 w-4.5;
-}
-
-:global(:root.dark) .sidebar-skills-link-title {
-  @apply text-zinc-50;
-}
-
-:global(:root.dark) .sidebar-skills-link-subtitle {
-  @apply text-zinc-400;
 }
 
 .content-body {

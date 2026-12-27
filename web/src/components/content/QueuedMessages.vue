@@ -54,7 +54,6 @@ type QueuedMessageRow = {
   id: string
   text: string
   imageUrls?: string[]
-  skills?: Array<{ name: string; path: string }>
   fileAttachments?: Array<{ label: string; path: string; fsPath: string }>
 }
 
@@ -112,11 +111,9 @@ function getMessagePreview(message: QueuedMessageRow): string {
   const parts: string[] = []
   const imageCount = message.imageUrls?.length ?? 0
   const fileCount = message.fileAttachments?.length ?? 0
-  const skillCount = message.skills?.length ?? 0
 
   if (imageCount > 0) parts.push(`${imageCount} ${t(imageCount === 1 ? 'image' : 'images')}`)
   if (fileCount > 0) parts.push(`${fileCount} ${t(fileCount === 1 ? 'file' : 'files')}`)
-  if (skillCount > 0) parts.push(`${skillCount} ${t(skillCount === 1 ? 'skill' : 'skills')}`)
 
   return parts.join(', ') || t('(empty queued message)')
 }

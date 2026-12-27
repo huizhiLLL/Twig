@@ -1,7 +1,7 @@
 import { normalizeDeviceId } from '../api/deviceContext'
 import type { LocationQueryRaw } from 'vue-router'
 
-export type AppRouteView = 'home' | 'thread' | 'skills' | 'automations'
+export type AppRouteView = 'home' | 'thread' | 'automations'
 
 type RouteContext = {
   params: Record<string, unknown>
@@ -16,14 +16,13 @@ type AppRouteLocation = {
 const DEVICE_ROUTE_NAMES: Record<AppRouteView, string> = {
   home: 'device-home',
   thread: 'device-thread',
-  skills: 'device-skills',
   automations: 'device-automations',
 }
 
 export function getAppRouteView(routeName: unknown): AppRouteView | null {
   if (typeof routeName !== 'string') return null
   const normalized = routeName.startsWith('device-') ? routeName.slice('device-'.length) : routeName
-  if (normalized === 'home' || normalized === 'thread' || normalized === 'skills' || normalized === 'automations') {
+  if (normalized === 'home' || normalized === 'thread' || normalized === 'automations') {
     return normalized
   }
   return null

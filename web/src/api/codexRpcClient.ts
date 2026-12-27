@@ -31,7 +31,6 @@ export type BridgeTurnStartMetadata = {
   threadId: string;
   text: string;
   imageUrls: string[];
-  skills: Array<{ name: string; path: string }>;
   fileAttachments: Array<{ label: string; path: string; fsPath: string }>;
   createdAtIso: string;
 };
@@ -90,7 +89,6 @@ export function createBridgeTurnStartMetadata(input: {
   threadId: string;
   text: string;
   imageUrls?: string[];
-  skills?: Array<{ name: string; path: string }>;
   fileAttachments?: Array<{ label: string; path: string; fsPath: string }>;
 }): BridgeTurnStartMetadata {
   const clientId = getBridgeClientId();
@@ -100,9 +98,6 @@ export function createBridgeTurnStartMetadata(input: {
     threadId: input.threadId,
     text: input.text,
     imageUrls: input.imageUrls?.map((url) => url.trim()).filter(Boolean) ?? [],
-    skills:
-      input.skills?.map((skill) => ({ name: skill.name, path: skill.path })) ??
-      [],
     fileAttachments: input.fileAttachments?.map((file) => ({ ...file })) ?? [],
     createdAtIso: new Date().toISOString(),
   };

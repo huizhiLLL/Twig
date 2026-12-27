@@ -73,10 +73,7 @@
 
   function placeBanner() {
     if (!banner) return;
-    const header = document.querySelector(".content-root .content-header");
-    if (header) {
-      if (header.nextElementSibling !== banner) header.after(banner);
-    } else if (banner.parentElement !== document.body)
+    if (banner.parentElement !== document.body)
       document.body.append(banner);
   }
   // The upstream Vue router may change the selected device with replaceState.
@@ -117,6 +114,11 @@
     close();
   }
   function updateBanner() {
+    if (matchMedia("(max-width: 767px)").matches) {
+      banner?.remove();
+      banner = null;
+      return;
+    }
     const all = [...items.values()];
     const here = all.find((item) => item.conversationId === route().thread);
     const item =

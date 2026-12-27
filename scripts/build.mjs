@@ -86,7 +86,7 @@ await writeFile(
   join(root, "dist/upstream/dist/phone-mobile.css"),
   (
     await Promise.all(
-      ["activity", "inbox", "live"].map((name) =>
+      ["activity", "inbox"].map((name) =>
         readFile(join(root, "src", name + ".css"), "utf8"),
       ),
     )

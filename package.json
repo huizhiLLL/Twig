@@ -26,7 +26,6 @@
     "build:android": "node scripts/android-build.mjs"
   },
   "dependencies": {
-    "@composio/client": "0.1.0-alpha.66",
     "commander": "13.1.0",
     "express": "5.1.0",
     "firebase": "12.2.1",

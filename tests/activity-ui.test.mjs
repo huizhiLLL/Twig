@@ -45,14 +45,9 @@ function foreground({ muted = false, compact = true } = {}) {
       },
     },
     getElementById: () => ({}),
-    querySelector: (selector) =>
-      selector.startsWith("meta")
-        ? compact
-        : selector === ".cp-act-trigger"
-          ? button
-          : null,
+    querySelector: (selector) => (selector.startsWith("meta") ? compact : null),
     querySelectorAll: (selector) =>
-      selector === ".cp-act-trigger" ? [button] : [],
+      selector === "[data-phone-activity]" ? [button] : [],
     createElement: element,
     createElementNS: element,
   });
@@ -170,6 +165,12 @@ test("foreground activity alerts on new explicit results, suppresses the baselin
   assert.equal(ui.nextDelay, undefined);
 });
 
+test("activity keeps polling without any composer button and never injects one", async () => {
+  const ui = foreground({ muted: false });
+  await ui.tick([active]);
+  assert.equal(ui.nextDelay, 20000);
+  assert.equal(ui.alerts.length, 0);
+});
 test("closed activity pauses when muted, legacy, hidden, offline or missing a device", async () => {
   assert.equal(foreground({ muted: true }).nextDelay, undefined);
   assert.equal(foreground({ compact: false }).nextDelay, undefined);

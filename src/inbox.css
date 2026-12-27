@@ -399,6 +399,9 @@
 
 /* Inline request card anchored above the composer (no fullscreen takeover) */
 @media (max-width: 767px) {
+  :root button.cp-inbox-banner {
+    display: none !important;
+  }
   :root dialog.cp-inbox.cp-inbox-inline[open] {
     inset: auto 12px 156px 12px;
     width: auto;

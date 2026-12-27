@@ -5,9 +5,6 @@
   display: none;
 }
 @media (max-width: 767px) {
-  .thread-composer-controls--recording .cp-act-inline {
-    display: none !important;
-  }
   .cp-pulse-icon {
     display: block;
     width: 20px;
@@ -52,15 +49,6 @@
   .cp-act-drawer.cp-act-attention::after {
     right: 14px;
     top: calc(50% - 4px);
-  }
-  .cp-act-inline {
-    width: 36px;
-    min-width: 36px;
-    padding: 0;
-  }
-  .cp-act-inline.cp-act-attention::after {
-    top: 4px;
-    right: 3px;
   }
   .cp-act-toast {
     position: fixed;
@@ -113,26 +101,18 @@
   .cp-act button:active {
     background-color: var(--cp-tint);
   }
-  .cp-act-drawer {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 6px 12px;
-    font-size: 15px;
-    font-weight: 600;
-    gap: 10px;
+  [data-phone-activity].cp-act-attention {
+    position: relative;
   }
-  .cp-act-drawer .cp-pulse-icon {
-    width: 24px;
-    height: 24px;
-    stroke-width: 2;
-  }
-  .cp-act-inline .cp-pulse-icon {
-    width: 17px;
-    height: 17px;
-    stroke-width: 2;
-  }
-  :root .thread-composer .thread-composer-controls.cp-has-activity {
-    gap: 4px;
+  [data-phone-activity].cp-act-attention::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    top: 10px;
+    right: 14px;
+    background: #5b7a99;
   }
   :root .cp-act[open] {
     --cp-good: #3d8b72;
@@ -504,12 +484,6 @@
     }
     .cp-act-row > .cp-pulse-icon {
       display: none;
-    }
-    .cp-act-inline .cp-pulse-icon {
-      display: none;
-    }
-    .cp-act-inline {
-      padding: 0 2px;
     }
   }
 }

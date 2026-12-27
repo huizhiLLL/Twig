@@ -83,6 +83,31 @@ test("ordinary native errors preserve the transport and concurrent native write"
   assert.equal(driver.client, client);
   assert.equal(driver.state, "ready");
 });
+test("native driver refuses skills, plugins, apps and MCP management methods", async () => {
+  let connects = 0;
+  const driver = new NativeDriver({
+    port: 1,
+    connectClient: async () => {
+      connects++;
+      throw new Error("should not connect");
+    },
+  });
+  for (const method of [
+    "skills/list",
+    "skills/remote/write",
+    "plugin/list",
+    "plugin/install",
+    "app/list",
+    "mcpServer/oauth/login",
+    "config/mcpServer/reload",
+  ]) {
+    await assert.rejects(driver.rpc(method, {}), (error) => {
+      assert.equal(error.code, "feature_not_available");
+      return true;
+    });
+  }
+  assert.equal(connects, 0);
+});
 test("an old failed request never closes a newer connection or replays a write", async () => {
   const pending = deferred();
   let oldClosed = 0,

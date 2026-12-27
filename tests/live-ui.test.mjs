@@ -110,42 +110,41 @@ function page(enabled = true) {
   };
 }
 
-test("live WebView updates only the open thread, follows composer remount and never persists progress", () => {
+test("live WebView forwards sync and pending state hints without rendering a status row", () => {
   assert.equal(page(false).sockets.length, 0);
-  const { sockets, signals, row, location, mutate, tick } = page();
+  const { sockets, signals, row, location, mutate, document, window } = page();
+  const windowHashChange = () =>
+    window.dispatchEvent(new Event("hashchange"));
   assert.equal(sockets.length, 1);
   const [socket] = sockets;
   assert.equal(socket.url, "wss://phone.test/phone-api/live?deviceId=pc");
   socket.frame({ type: "sync" });
   socket.frame({ type: "pending", threadId: "other", id: 5 });
-  socket.frame({ type: "progress", threadId: "other", stage: "edit" });
-  assert.ok(!row.isConnected);
   socket.frame({
     type: "progress",
     threadId: "chat",
     stage: "command",
     ttl: 800,
   });
-  assert.equal(row.textContent, "Running a command");
-  row.remove();
-  mutate();
-  assert.ok(row.isConnected);
-  tick(800);
-  assert.ok(!row.isConnected);
+  assert.equal(row.isConnected, undefined);
+  assert.equal(row.textContent, undefined);
   location.hash = "#/device/pc/thread/other";
-  mutate();
-  assert.equal(row.textContent, "Editing files");
+  windowHashChange();
   socket.frame({ type: "progress", threadId: "other", stage: "agents" });
-  assert.equal(row.textContent, "Coordinating agents");
   socket.frame({ type: "resolved", threadId: "other", id: 5 });
   socket.frame({ type: "activity" });
   socket.frame({ type: "heartbeat" });
   socket.frame({ type: "progress", threadId: "other", stage: null });
-  assert.ok(!row.isConnected);
   assert.deepEqual(
     signals.map((f) => f.type),
     ["sync", "pending", "resolved", "activity"],
   );
+  assert.equal(sockets.length, 1);
+  location.hash = "#/device/laptop/thread/other";
+  windowHashChange();
+  assert.equal(sockets.length, 2);
+  assert.ok(sockets[0].closed);
+  assert.ok(document.getElementById("app"));
 });
 
 test("live WebView reconnects after silent failures, ignores late frames, and suspends in the background", () => {

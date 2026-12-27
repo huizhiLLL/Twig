@@ -35,10 +35,8 @@ const allowedAPI = new Set([
   "git/branches",
   "thread-titles",
   "thread-pins",
-  "preferences/first-launch-plugins-card",
   "thread-automations",
   "project-automations",
-  "prompts",
   "provider-models",
   "upload-file",
 ]);
@@ -529,7 +527,6 @@ export function createGateway({
             "account/read",
             "account/rateLimits/read",
             "config/read",
-            "skills/list",
           ],
         });
       if (path === "/codex-api/meta/notifications")

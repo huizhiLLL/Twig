@@ -195,7 +195,7 @@ function phone({ legacy = false, muted = false, wide = false } = {}) {
     },
   };
 }
-test("older gateways make no inbox requests; active and wide screens still have an entry point", async () => {
+test("older gateways make no inbox requests; narrow screens skip the banner while wide screens keep it", async () => {
   const legacy = phone({ legacy: true });
   assert.equal(legacy.api, undefined);
   assert.equal(legacy.hasTimer(90), false);
@@ -208,9 +208,14 @@ test("older gateways make no inbox requests; active and wide screens still have 
     p.data = [pending, approval];
     p.live("pending");
     await p.tick();
-    const banner = p.get(".cp-inbox-banner");
-    assert.match(banner.attrs["aria-label"], /Which one/);
-    banner.click();
+    if (wide) {
+      const banner = p.get(".cp-inbox-banner");
+      assert.match(banner.attrs["aria-label"], /Which one/);
+      banner.click();
+    } else {
+      assert.equal(p.get(".cp-inbox-banner"), undefined);
+      p.api.openThread("current");
+    }
     assert.equal(p.get(".cp-inbox-top").children[1].textContent, "Question");
     assert.equal(p.api.back(), true);
     assert.equal(p.all(".cp-inbox-row").length, 2);
@@ -221,7 +226,7 @@ test("older gateways make no inbox requests; active and wide screens still have 
 test("answers require explicit choices, preserve drafts and focus, post exact native keys once", async () => {
   const p = phone();
   await p.tick();
-  p.get(".cp-inbox-banner").click();
+  p.api.openThread("current");
   await settle();
   p.get(".cp-inbox-primary").click();
   assert.equal(p.posts.length, 0);
@@ -293,7 +298,7 @@ test("one-time approvals and turn-only permission decisions never grant a broade
       const p = phone();
       p.data = [{ ...approval, method, params }];
       await p.tick();
-      p.get(".cp-inbox-banner").click();
+      p.api.openThread("work");
       await settle();
       assert.equal(p.posts.length, 0);
       p.get(".cp-inbox-actions").children[i].click();
@@ -409,7 +414,7 @@ test("language follows the Vue app, stale/invalid forms never submit, and secret
     },
   ];
   await p.tick();
-  assert.match(p.get(".cp-inbox-banner").attrs["aria-label"], /^等你回答/);
+  assert.equal(p.get(".cp-inbox-banner"), undefined);
   p.api.openThread("current");
   await settle();
   const input = p.get(".cp-inbox-answer");

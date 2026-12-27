@@ -29,6 +29,12 @@ const transportLost = (error) =>
   ].includes(error?.code) || contextLost(error);
 const codedError = (code, message) =>
   Object.assign(new Error(message), { code });
+const unsupportedMobileMethods = (method) =>
+  method === "app/list" ||
+  method === "config/mcpServer/reload" ||
+  method.startsWith("skills/") ||
+  method.startsWith("plugin/") ||
+  method.startsWith("mcpServer/");
 const cancelled = () =>
   codedError(
     "native_connection_cancelled",
@@ -356,6 +362,8 @@ export class NativeDriver extends EventEmitter {
     }
   }
   async rpc(method, params, { expectedEpoch } = {}) {
+    if (unsupportedMobileMethods(method))
+      throw new PhoneError("feature_not_available");
     await this.connect();
     if (expectedEpoch !== undefined && this.epoch !== expectedEpoch)
       throw new PhoneError("request_stale");

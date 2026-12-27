@@ -64,32 +64,6 @@
         </span>
       </div>
 
-      <div v-if="selectedSkills.length > 0" class="thread-composer-skill-chips">
-        <span
-          v-for="skill in selectedSkills"
-          :key="skill.path"
-          class="thread-composer-skill-chip"
-        >
-          <button
-            class="thread-composer-skill-chip-name"
-            type="button"
-            :title="skillMarkdownPath(skill.path)"
-            :aria-label="`Open ${skill.displayName || skill.name} SKILL.md`"
-            @click="openSkillMarkdown(skill)"
-          >
-            {{ skill.displayName || skill.name }}
-          </button>
-          <button
-            class="thread-composer-skill-chip-remove"
-            type="button"
-            :aria-label="`Remove skill ${skill.displayName || skill.name}`"
-            @click="removeSkill(skill.path)"
-          >
-            ×
-          </button>
-        </span>
-      </div>
-
       <div
         class="thread-composer-input-wrap"
         :class="{
@@ -443,16 +417,11 @@ import { useDictation } from "../../composables/useDictation";
 import { useMobile } from "../../composables/useMobile";
 import { useUiLanguage } from "../../composables/useUiLanguage";
 import {
-  createComposerPrompt,
-  getComposerPrompts,
-  removeComposerPrompt,
   searchComposerFiles,
   uploadFile,
   type ComposerFileSuggestion,
-  type ComposerPromptInfo,
 } from "../../api/codexGateway";
 import IconTablerArrowUp from "../icons/IconTablerArrowUp.vue";
-import IconTablerBolt from "../icons/IconTablerBolt.vue";
 import IconTablerClipboardList from "../icons/IconTablerClipboardList.vue";
 import IconTablerFile from "../icons/IconTablerFile.vue";
 import IconTablerFilePencil from "../icons/IconTablerFilePencil.vue";
@@ -461,24 +430,7 @@ import IconTablerMicrophone from "../icons/IconTablerMicrophone.vue";
 import IconTablerMinimize from "../icons/IconTablerMinimize.vue";
 import IconTablerPhoto from "../icons/IconTablerPhoto.vue";
 import IconTablerPlayerStopFilled from "../icons/IconTablerPlayerStopFilled.vue";
-import ComposerDropdown from "./ComposerDropdown.vue";
-import ComposerSearchDropdown from "./ComposerSearchDropdown.vue";
 import ModelEffortPicker from "./ModelEffortPicker.vue";
-
-type SkillSourceBadge = {
-  badge: string;
-  badgeLabel: string;
-  badgeTone: "repo" | "system" | "plugin" | "user" | "prompt";
-};
-
-type SkillItem = {
-  name: string;
-  displayName?: string;
-  description: string;
-  path: string;
-  scope?: string;
-  enabled?: boolean;
-};
 
 const props = defineProps<{
   activeThreadId: string;
@@ -490,7 +442,6 @@ const props = defineProps<{
   selectedModel: string;
   selectedReasoningEffort: ReasoningEffort | "";
   selectedSpeedMode: SpeedMode;
-  skills?: SkillItem[];
   threadTokenUsage?: UiThreadTokenUsage | null;
   codexQuota?: UiRateLimitSnapshot | null;
   isTurnInProgress?: boolean;
@@ -512,14 +463,12 @@ export type ComposerDraftPayload = {
   text: string;
   imageUrls: string[];
   fileAttachments: FileAttachment[];
-  skills: Array<{ name: string; path: string }>;
 };
 
 export type SubmitPayload = {
   text: string;
   imageUrls: string[];
   fileAttachments: FileAttachment[];
-  skills: Array<{ name: string; path: string }>;
   mode: "steer" | "queue";
 };
 
@@ -553,12 +502,9 @@ type AttachmentBatchStats = {
 
 const CONTEXT_WINDOW_BASELINE_TOKENS = 12000;
 const PASTED_TEXT_FILE_THRESHOLD = 2000;
-const PROMPT_OPTION_PREFIX = "prompt:";
 
 const draft = ref("");
 const selectedImages = ref<SelectedImage[]>([]);
-const selectedSkills = ref<SkillItem[]>([]);
-const savedPrompts = ref<ComposerPromptInfo[]>([]);
 const fileAttachments = ref<FileAttachment[]>([]);
 
 const dictationFeedback = ref("");
@@ -637,33 +583,6 @@ const isPlanModeWaitingForModel = computed(
     props.selectedModel.trim().length === 0,
 );
 
-const selectedSkillPaths = computed(() =>
-  selectedSkills.value.map((s) => s.path),
-);
-const skillDropdownOptions = computed(() => [
-  ...(props.skills ?? []).map((s) => {
-    const source = skillSourceBadge(s);
-    return {
-      value: s.path,
-      label: s.name,
-      description: s.description,
-      badge: source.badge,
-      badgeLabel: source.badgeLabel,
-      badgeTone: source.badgeTone,
-      removable: false,
-    };
-  }),
-  ...savedPrompts.value.map((prompt) => ({
-    value: promptOptionValue(prompt.path),
-    label: prompt.name,
-    description: prompt.description,
-    badge: "T",
-    badgeLabel: "Prompt",
-    badgeTone: "prompt" as const,
-    removable: true,
-  })),
-]);
-
 const canSubmit = computed(() => {
   if (props.disabled) return false;
   if (props.isUpdatingSpeedMode) return false;
@@ -680,7 +599,6 @@ const hasUnsavedDraft = computed(
   () =>
     draft.value.trim().length > 0 ||
     selectedImages.value.length > 0 ||
-    selectedSkills.value.length > 0 ||
     fileAttachments.value.length > 0,
 );
 const standaloneFileAttachments = computed(() => {
@@ -1079,7 +997,6 @@ function onSubmit(mode: "steer" | "queue" = "steer"): void {
     text,
     imageUrls: selectedImages.value.map((image) => image.url),
     fileAttachments: [...fileAttachments.value],
-    skills: selectedSkills.value.map((s) => ({ name: s.name, path: s.path })),
     mode,
   });
   clearPersistedDraftForThread(props.activeThreadId);
@@ -1102,15 +1019,6 @@ function replaceDraftState(payload: ComposerDraftPayload): void {
     name: `Image ${index + 1}`,
     url,
   }));
-  selectedSkills.value = payload.skills.map(
-    (skill) =>
-      (props.skills ?? []).find((item) => item.path === skill.path) ?? {
-        name: skill.name,
-        displayName: undefined,
-        description: "",
-        path: skill.path,
-      },
-  );
   fileAttachments.value = payload.fileAttachments.map((attachment) => ({
     ...attachment,
   }));
@@ -1127,7 +1035,6 @@ function clearDraftState(): void {
     text: "",
     imageUrls: [],
     fileAttachments: [],
-    skills: [],
   });
   isComposerExpanded.value = false;
 }
@@ -1153,7 +1060,6 @@ function loadPersistedDraftForThread(
         text: parsed,
         imageUrls: [],
         fileAttachments: [],
-        skills: [],
       };
     }
     return {
@@ -1170,14 +1076,6 @@ function loadPersistedDraftForThread(
               typeof attachment.label === "string" &&
               typeof attachment.path === "string" &&
               typeof attachment.fsPath === "string",
-          )
-        : [],
-      skills: Array.isArray(parsed.skills)
-        ? parsed.skills.filter(
-            (skill): skill is { name: string; path: string } =>
-              Boolean(skill) &&
-              typeof skill.name === "string" &&
-              typeof skill.path === "string",
           )
         : [],
     };
@@ -1197,8 +1095,7 @@ function persistDraftForThread(
     const hasContent =
       payload.text.trim().length > 0 ||
       payload.imageUrls.length > 0 ||
-      payload.fileAttachments.length > 0 ||
-      payload.skills.length > 0;
+      payload.fileAttachments.length > 0;
     if (hasContent) {
       window.localStorage.setItem(
         getDraftStorageKey(normalizedThreadId),
@@ -1217,7 +1114,6 @@ function clearPersistedDraftForThread(threadId: string): void {
     text: "",
     imageUrls: [],
     fileAttachments: [],
-    skills: [],
   });
 }
 
@@ -1227,10 +1123,6 @@ function getCurrentDraftPayload(): ComposerDraftPayload {
     imageUrls: selectedImages.value.map((image) => image.url),
     fileAttachments: fileAttachments.value.map((attachment) => ({
       ...attachment,
-    })),
-    skills: selectedSkills.value.map((skill) => ({
-      name: skill.name,
-      path: skill.path,
     })),
   };
 }
@@ -1335,28 +1227,6 @@ function triggerFilePicker(): void {
 function removeImage(id: string): void {
   selectedImages.value = selectedImages.value.filter(
     (image) => image.id !== id,
-  );
-}
-
-function removeSkill(path: string): void {
-  selectedSkills.value = selectedSkills.value.filter((s) => s.path !== path);
-}
-
-function skillMarkdownPath(path: string): string {
-  const trimmed = path.trim();
-  if (!trimmed) return "";
-  return trimmed.endsWith("/SKILL.md")
-    ? trimmed
-    : `${trimmed.replace(/\/+$/, "")}/SKILL.md`;
-}
-
-function openSkillMarkdown(skill: SkillItem): void {
-  const markdownPath = skillMarkdownPath(skill.path);
-  if (!markdownPath || typeof window === "undefined") return;
-  window.open(
-    `/codex-local-browse${encodeURI(markdownPath)}`,
-    "_blank",
-    "noopener,noreferrer",
   );
 }
 
@@ -1810,51 +1680,6 @@ function appendTextToDraft(text: string): void {
   nextTick(() => inputRef.value?.focus());
 }
 
-async function reloadPrompts(): Promise<void> {
-  savedPrompts.value = await getComposerPrompts();
-}
-
-function promptOptionValue(path: string): string {
-  return `${PROMPT_OPTION_PREFIX}${path}`;
-}
-
-function promptPathFromOptionValue(value: string): string | null {
-  return value.startsWith(PROMPT_OPTION_PREFIX)
-    ? value.slice(PROMPT_OPTION_PREFIX.length)
-    : null;
-}
-
-async function onCreatePrompt(): Promise<void> {
-  const name = window.prompt(t("Prompt name"))?.trim() ?? "";
-  if (!name) return;
-  const content = window.prompt(t("Prompt content")) ?? "";
-  if (!content.trim()) return;
-  const created = await createComposerPrompt(name, content);
-  if (!created) return;
-  await reloadPrompts();
-  appendTextToDraft(created.content);
-}
-
-async function onRemovePrompt(path: string): Promise<void> {
-  const promptPath = promptPathFromOptionValue(path) ?? path;
-  const target = savedPrompts.value.find(
-    (prompt) => prompt.path === promptPath,
-  );
-  const confirmed = window.confirm(
-    target ? `${t("Remove prompt")} "${target.name}"?` : t("Remove prompt"),
-  );
-  if (!confirmed) return;
-  const removed = await removeComposerPrompt(promptPath);
-  if (!removed) return;
-  await reloadPrompts();
-}
-
-function onPromptDropdownToggle(path: string): void {
-  const prompt = savedPrompts.value.find((entry) => entry.path === path);
-  if (!prompt) return;
-  appendTextToDraft(prompt.content);
-}
-
 function getMentionFileName(path: string): string {
   const idx = path.lastIndexOf("/");
   if (idx < 0) return path;
@@ -1897,37 +1722,6 @@ function isMarkdownFile(path: string): boolean {
   return ext === "md" || ext === "mdx";
 }
 
-function skillSourceBadge(skill: SkillItem): SkillSourceBadge {
-  const path = skill.path.toLowerCase();
-  if (path.includes("/plugins/cache/")) {
-    return { badge: "P", badgeLabel: "Plugin", badgeTone: "plugin" };
-  }
-  if (skill.scope === "repo") {
-    return { badge: "R", badgeLabel: "Repo", badgeTone: "repo" };
-  }
-  if (skill.scope === "system") {
-    return { badge: "S", badgeLabel: "System", badgeTone: "system" };
-  }
-  return { badge: "U", badgeLabel: "User", badgeTone: "user" };
-}
-
-function onSkillDropdownToggle(path: string, checked: boolean): void {
-  const promptPath = promptPathFromOptionValue(path);
-  if (promptPath) {
-    onPromptDropdownToggle(promptPath);
-    return;
-  }
-
-  if (checked) {
-    const skill = (props.skills ?? []).find((s) => s.path === path);
-    if (skill && !selectedSkills.value.some((s) => s.path === path)) {
-      selectedSkills.value = [...selectedSkills.value, skill];
-    }
-  } else {
-    selectedSkills.value = selectedSkills.value.filter((s) => s.path !== path);
-  }
-}
-
 function onDocumentClick(event: MouseEvent): void {
   if (!isAttachMenuOpen.value) return;
   const root = attachMenuRootRef.value;
@@ -1942,7 +1736,6 @@ onMounted(() => {
   window.addEventListener("drop", onWindowDragCleanup);
   window.addEventListener("dragend", onWindowDragCleanup);
   window.addEventListener("blur", onWindowDragCleanup);
-  void reloadPrompts();
   queueComposerOverflowMeasurement();
 });
 
@@ -1984,7 +1777,7 @@ watch(
 );
 
 watch(
-  [draft, selectedImages, fileAttachments, selectedSkills],
+  [draft, selectedImages, fileAttachments],
   () => {
     if (!lastActiveThreadId) return;
     persistDraftForThread(lastActiveThreadId, getCurrentDraftPayload());
@@ -2072,22 +1865,6 @@ watch(inProgressMode, (nextMode) => {
 
 .thread-composer-file-chip-remove {
   @apply ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-0 bg-transparent text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700 text-xs leading-none p-0;
-}
-
-.thread-composer-skill-chips {
-  @apply mb-2 flex flex-wrap gap-1.5;
-}
-
-.thread-composer-skill-chip {
-  @apply inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700;
-}
-
-.thread-composer-skill-chip-name {
-  @apply min-w-0 max-w-[12rem] truncate border-0 bg-transparent p-0 text-left font-medium text-inherit underline-offset-2 transition hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500;
-}
-
-.thread-composer-skill-chip-remove {
-  @apply ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-0 bg-transparent text-emerald-500 transition hover:bg-emerald-200 hover:text-emerald-700 text-xs leading-none p-0;
 }
 
 .thread-composer-rate-limit {

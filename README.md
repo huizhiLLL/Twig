@@ -10,9 +10,9 @@ codex-phone brings your existing **Codex Desktop conversations** to Android. Sen
 
 Pair your phone once, then open the app whenever you want to check in. **Your phone needs no ChatGPT login.**
 
-**A question just came in from another thread?** Tap the banner, pick an option, add details and send the answers back to that thread. Your chat draft stays in place. Answer on the computer and the card clears from your phone.
+**A question just came in from another thread?** The question card appears automatically (or open **Inbox** from the sidebar). Pick an option, add details and send the answers back to that thread. Your chat draft stays in place. Answer on the computer and the card clears from your phone.
 
-Open **Activity → Inbox** to review questions and approvals across conversations. Check the command or requested changes before deciding. Back in chat, look above the composer to see when Codex is reading a file, editing code or writing a reply.
+Open **Activity → Inbox** from the sidebar to review questions and approvals across conversations. Check the command or requested changes before deciding. On narrow screens, chat has no top bar: tap the top-left button for the sidebar and the top-right button for the connection menu.
 
 <p align="center">
   <img src="docs/screens/live.png" width="42%" alt="A question from another thread arrives while Codex reads a file">
@@ -60,7 +60,7 @@ Click **×** to hide the window, then click the tray icon to bring it back. **�
 
 ### Find your latest work
 
-Tap **Activity** below the composer or in the sidebar. Approvals and questions appear first, followed by running tasks and recent updates across projects. Tap any row to open that same Desktop thread. The phone toolbar keeps the model and reasoning controls. Skills remain in the sidebar.
+Open **Activity** from the sidebar. Approvals and questions appear first, followed by running tasks and recent updates across projects. Tap any row to open that same Desktop thread. A single floating composer keeps the model and reasoning controls, with no dock plate behind it.
 
 Search loaded conversations by title or project and choose **Load older conversations** to extend the list. The app protects unsent drafts and attachments before switching threads. Refresh from the top right to see the first page's request duration at the bottom, including both network and PC time.
 

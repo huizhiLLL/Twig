@@ -262,7 +262,7 @@
         [...projection().values()].some(
           (row) => row.unread || ["waiting", "failed"].includes(group(row)),
         ));
-    for (const node of document.querySelectorAll(".cp-act-trigger")) {
+    for (const node of document.querySelectorAll("[data-phone-activity]")) {
       node.classList.toggle("cp-act-attention", attention);
       node.setAttribute(
         "aria-label",
@@ -376,8 +376,7 @@
         if (
           ui
             ? ui.search.value || ui.list.scrollTop > 12
-            : !document.querySelector(".cp-act-trigger") ||
-              document.querySelector(
+            : document.querySelector(
                 "dialog[open],.diff-viewer-backdrop,.image-modal-backdrop",
               )
         )
@@ -871,55 +870,14 @@
     else if (Date.now() - updated > 8000) refresh();
     else schedule();
   }
-  function attach() {
-    if (!narrow.matches) return;
-    if (!device && route().device) syncRoute();
-    const title = t("活动", "Activity");
-    for (const parent of document.querySelectorAll(
-      ".thread-composer-controls",
-    )) {
-      if (parent.querySelector(".cp-act-trigger")) continue;
-      const drawer = parent.classList.contains("sidebar-scrollable");
-      const anchor =
-        parent.querySelector(".cp-model-effort-group") ||
-        parent.querySelector(".thread-composer-actions");
-      if (!anchor) continue;
-      const b = button(
-        "cp-act-trigger " + (drawer ? "cp-act-drawer" : "cp-act-inline"),
-        title,
-        show,
-        "activity",
-      );
-      if (drawer) b.append(el("span", "", title));
-      anchor.prepend(b);
-      if (!drawer) parent.classList.add("cp-has-activity");
-    }
-    badge();
-  }
-  const targets =
-    ".thread-composer-controls,.thread-composer-actions,.mobile-drawer,.sidebar-scrollable,.sidebar-skills-link";
-  const observe = new MutationObserver((records) => {
-    if (!narrow.matches) return;
-    for (const { addedNodes } of records)
-      for (const node of addedNodes) {
-        if (
-          node.nodeType === 1 &&
-          (node.matches(targets) ||
-            (node.firstElementChild && node.querySelector(targets)))
-        )
-          return attach();
-      }
-  });
   function resize() {
-    observe.disconnect();
     if (!narrow.matches) {
       close();
       reset();
       return;
     }
     syncRoute();
-    attach();
-    observe.observe(document.body, { childList: true, subtree: true });
+    badge();
   }
   window.addEventListener("codex-phone-open-activity", show);
   window.addEventListener("hashchange", () => {
@@ -955,6 +913,10 @@
     document.hidden ? suspend() : resume(),
   );
   narrow.addEventListener("change", resize);
+  new MutationObserver(() => badge()).observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
   window.addEventListener("codex-phone-live", ({ detail }) => {
     if (!window.codexPhoneInbox || !device || detail?.deviceId !== device)
       return;

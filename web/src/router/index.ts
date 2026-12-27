@@ -24,11 +24,6 @@ const router = createRouter({
       component: EmptyRouteView,
     },
     {
-      path: '/device/:deviceId/skills',
-      name: 'device-skills',
-      component: EmptyRouteView,
-    },
-    {
       path: '/device/:deviceId/automations',
       name: 'device-automations',
       component: EmptyRouteView,
@@ -36,11 +31,6 @@ const router = createRouter({
     {
       path: '/thread/:threadId',
       name: 'thread',
-      component: EmptyRouteView,
-    },
-    {
-      path: '/skills',
-      name: 'skills',
       component: EmptyRouteView,
     },
     {

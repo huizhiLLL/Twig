@@ -90,6 +90,23 @@ test("a malformed Upgrade is rejected without terminating the gateway", async (t
   assert.match(response, /^HTTP\/1.1 400/);
   assert.equal((await fetch(env.base + "/phone-api/info")).status, 200);
 });
+test("skill, plugin and prompt surfaces are not advertised or served to phones", async (t) => {
+  const env = await setup(t);
+  const methods = await (
+    await fetch(env.base + "/codex-api/meta/methods", {
+      headers: env.headers,
+    })
+  ).json();
+  assert(!methods.data.includes("skills/list"));
+  for (const path of [
+    "/codex-api/prompts",
+    "/codex-api/preferences/first-launch-plugins-card",
+    "/codex-api/composio/status",
+  ]) {
+    const res = await fetch(env.base + path, { headers: env.headers });
+    assert.equal(res.status, 403, path);
+  }
+});
 test("event-stream disconnections change only the affected document epoch", async (t) => {
   const config = {
     deviceId: "page-test",

@@ -96,11 +96,10 @@
                     />
                   </svg>
                 </span>
-                <span class="cmd-label">{{ commandSummaryLabel(message) }}</span>
                 <span
-                  v-if="commandErrorBadge(message)"
-                  class="cmd-status"
-                  >{{ commandErrorBadge(message) }}</span
+                  class="cmd-label"
+                  :data-shimmer-text="commandSummaryLabel(message)"
+                  >{{ commandSummaryLabel(message) }}</span
                 >
               </button>
               <div
@@ -387,24 +386,6 @@
                       {{ att.label }}
                     </a>
                   </span>
-                </div>
-
-                <div
-                  v-if="message.skills && message.skills.length > 0"
-                  class="message-skill-attachments"
-                >
-                  <a
-                    v-for="skill in message.skills"
-                    :key="`${message.id}:${skill.path}`"
-                    class="message-skill-chip"
-                    :href="toBrowseUrl(skill.path)"
-                    :title="skill.path"
-                  >
-                    <span class="message-skill-chip-prefix">Skill</span>
-                    <span class="message-skill-chip-name">{{
-                      skill.name
-                    }}</span>
-                  </a>
                 </div>
 
                 <article
@@ -1386,9 +1367,11 @@
                 class="cp-reasoning-details cp-live-thinking"
               >
                 <summary class="cp-reasoning-summary">
-                  <span class="cp-shimmer-text">{{
-                    localizedLiveActivityLabel
-                  }}</span>
+                  <span
+                    class="cp-shimmer-text"
+                    :data-shimmer-text="localizedLiveActivityLabel"
+                    >{{ localizedLiveActivityLabel }}</span
+                  >
                 </summary>
                 <div
                   class="live-overlay-reasoning"
@@ -1398,7 +1381,11 @@
                   "
                 />
               </details>
-              <p v-else class="live-overlay-label cp-shimmer-text">
+              <p
+                v-else
+                class="live-overlay-label cp-shimmer-text"
+                :data-shimmer-text="localizedLiveActivityLabel"
+              >
                 {{ localizedLiveActivityLabel }}
               </p>
               <div v-if="liveOverlay.errorText" class="live-overlay-error">
@@ -1955,13 +1942,16 @@ function commandSummaryLabel(message: UiMessage): string {
 
 function commandTooltip(message: UiMessage): string {
   const raw = message.commandExecution?.command || "";
-  return `${cleanCommandLabel(raw)}\n\n${uiLanguage.value === "zh-CN" ? "点击展开/收起输出" : "Click to toggle output"}`;
+  const badge = commandErrorBadge(message);
+  return `${cleanCommandLabel(raw)}${badge ? ` (exit code: ${badge})` : ""}\n\n${uiLanguage.value === "zh-CN" ? "点击展开/收起输出" : "Click to toggle output"}`;
 }
 
 function commandOutputText(message: UiMessage): string {
   const command = message.commandExecution?.command || "";
-  const output = message.commandExecution?.aggregatedOutput || "";
-  const header = `$ ${cleanCommandLabel(command)}`;
+  const execution = message.commandExecution;
+  const output = execution?.aggregatedOutput || "";
+  const badge = commandErrorBadge(message);
+  const header = `$ ${cleanCommandLabel(command)}${badge ? `  (exit ${badge})` : ""}`;
   return output.trim() ? `${header}\n\n${output}` : header;
 }
 
@@ -1973,7 +1963,7 @@ function commandErrorBadge(message: UiMessage): string {
     (execution.exitCode != null && execution.exitCode !== 0)
   ) {
     return execution.exitCode != null && execution.exitCode !== 0
-      ? `exit ${execution.exitCode}`
+      ? `${execution.exitCode}`
       : t("Failed");
   }
   return "";
@@ -6263,24 +6253,8 @@ onBeforeUnmount(() => {
   @apply mb-2 flex flex-wrap gap-1.5;
 }
 
-.message-skill-attachments {
-  @apply mb-2 flex flex-wrap justify-end gap-1.5;
-}
-
 .message-file-chip {
   @apply inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700;
-}
-
-.message-skill-chip {
-  @apply inline-flex max-w-full items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800 no-underline transition hover:border-emerald-300 hover:bg-emerald-100 hover:text-emerald-900;
-}
-
-.message-skill-chip-prefix {
-  @apply shrink-0 font-medium text-emerald-700;
-}
-
-.message-skill-chip-name {
-  @apply min-w-0 max-w-48 truncate font-mono;
 }
 
 .message-file-chip-icon {
@@ -6489,14 +6463,6 @@ onBeforeUnmount(() => {
 
 :global(.dark) .message-file-chip {
   @apply border-zinc-700 bg-zinc-900 text-zinc-200;
-}
-
-:global(.dark) .message-skill-chip {
-  @apply border-emerald-800/70 bg-emerald-950/50 text-emerald-100;
-}
-
-:global(.dark) .message-skill-chip-prefix {
-  @apply text-emerald-300;
 }
 
 .conversation-item[data-message-type="worked"] .message-stack,

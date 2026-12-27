@@ -9,7 +9,6 @@ import {
   getCurrentModelConfig,
   getAvailableModelOptions,
   getPendingServerRequests,
-  getSkillsList,
   getThreadDetail,
   getOlderThreadMessages,
   getBackgroundThreadListLimit,
@@ -32,7 +31,6 @@ import {
   subscribeCodexNotifications,
   startThreadTurn,
   type RpcNotification,
-  type SkillInfo,
   type ThreadQueueState,
   type WorkspaceRootsState,
 } from "../api/codexGateway";
@@ -108,7 +106,6 @@ const RATE_LIMIT_REFRESH_DEBOUNCE_MS = 500;
 const TURN_START_FOLLOW_UP_SYNC_DELAY_MS = 3000;
 const RECENT_THREAD_MESSAGE_LOAD_REUSE_MS = 2000;
 const RECENT_THREAD_LIST_LOAD_REUSE_MS = 2000;
-const RECENT_SKILLS_LOAD_REUSE_MS = 2000;
 const REASONING_EFFORT_OPTIONS: ReasoningEffort[] = [
   "none",
   "minimal",
@@ -914,9 +911,6 @@ function hasEquivalentUserMessage(
   const targetFileCount = Array.isArray(target.fileAttachments)
     ? target.fileAttachments.length
     : 0;
-  const targetSkillCount = Array.isArray(target.skills)
-    ? target.skills.length
-    : 0;
 
   return messages.some((message) => {
     if (
@@ -930,14 +924,10 @@ function hasEquivalentUserMessage(
     const messageFileCount = Array.isArray(message.fileAttachments)
       ? message.fileAttachments.length
       : 0;
-    const messageSkillCount = Array.isArray(message.skills)
-      ? message.skills.length
-      : 0;
     return (
       messageText === targetText &&
       areStringArraysEqual(messageImages, targetImages) &&
-      messageFileCount === targetFileCount &&
-      messageSkillCount === targetSkillCount
+      messageFileCount === targetFileCount
     );
   });
 }
@@ -952,9 +942,6 @@ function hasMatchingUserMessage(
   const targetFileCount = Array.isArray(target.fileAttachments)
     ? target.fileAttachments.length
     : 0;
-  const targetSkillCount = Array.isArray(target.skills)
-    ? target.skills.length
-    : 0;
 
   return messages.some((message) => {
     if (message === target || message.role !== "user") return false;
@@ -963,14 +950,10 @@ function hasMatchingUserMessage(
     const messageFileCount = Array.isArray(message.fileAttachments)
       ? message.fileAttachments.length
       : 0;
-    const messageSkillCount = Array.isArray(message.skills)
-      ? message.skills.length
-      : 0;
     return (
       messageText === targetText &&
       areStringArraysEqual(messageImages, targetImages) &&
-      messageFileCount === targetFileCount &&
-      messageSkillCount === targetSkillCount
+      messageFileCount === targetFileCount
     );
   });
 }
@@ -1833,14 +1816,12 @@ export function useDesktopState() {
     id: string;
     text: string;
     imageUrls: string[];
-    skills: Array<{ name: string; path: string }>;
     fileAttachments: FileAttachment[];
     collaborationMode: CollaborationModeKind;
   };
   type PendingTurnRequest = {
     text: string;
     imageUrls: string[];
-    skills: Array<{ name: string; path: string }>;
     fileAttachments: FileAttachment[];
     effort: ReasoningEffort | "";
     collaborationMode: CollaborationModeKind;
@@ -1925,7 +1906,6 @@ export function useDesktopState() {
 
   const threadTitleById = ref<Record<string, string>>({});
 
-  const installedSkills = ref<SkillInfo[]>([]);
   const accountRateLimitSnapshots = ref<UiRateLimitSnapshot[]>([]);
 
   const isLoadingThreads = ref(false);
@@ -1986,11 +1966,7 @@ export function useDesktopState() {
   const delayedTurnSyncTimerByThreadId = new Map<string, number>();
   let loadThreadsPromise: Promise<void> | null = null;
   const loadMessagePromiseByThreadId = new Map<string, Promise<void>>();
-  let refreshSkillsPromise: Promise<void> | null = null;
   let lastThreadListLoadAt = 0;
-  let hasLoadedSkills = false;
-  let lastSkillsLoadAt = 0;
-  let lastSkillsLoadKey = "";
   let rateLimitRefreshPromise: Promise<void> | null = null;
   let pendingThreadsRefresh = false;
   let pendingThreadsRefreshForce = false;
@@ -2492,7 +2468,6 @@ export function useDesktopState() {
         pending.imageUrls,
         MODEL_FALLBACK_ID,
         pending.effort || undefined,
-        pending.skills.length > 0 ? pending.skills : undefined,
         pending.fileAttachments,
         pending.collaborationMode,
       );
@@ -3380,7 +3355,6 @@ export function useDesktopState() {
     threadId: string,
     text: string,
     imageUrls: string[] = [],
-    skills: Array<{ name: string; path: string }> = [],
     fileAttachments: FileAttachment[] = [],
   ): void {
     const existing = persistedMessagesByThreadId.value[threadId] ?? [];
@@ -3389,10 +3363,6 @@ export function useDesktopState() {
       role: "user",
       text,
       images: imageUrls.length > 0 ? [...imageUrls] : undefined,
-      skills:
-        skills.length > 0
-          ? skills.map((skill) => ({ name: skill.name, path: skill.path }))
-          : undefined,
       fileAttachments:
         fileAttachments.length > 0
           ? fileAttachments.map((file) => ({ ...file }))
@@ -3411,22 +3381,6 @@ export function useDesktopState() {
           )
           .map((item) => item.trim())
       : [];
-  }
-
-  function readBridgeSkills(
-    value: unknown,
-  ): Array<{ name: string; path: string }> {
-    if (!Array.isArray(value)) return [];
-    const skills: Array<{ name: string; path: string }> = [];
-    for (const item of value) {
-      const record = asRecord(item);
-      const name = readString(record?.name).trim();
-      const path = readString(record?.path).trim();
-      if (name && path) {
-        skills.push({ name, path });
-      }
-    }
-    return skills;
   }
 
   function readBridgeFileAttachments(value: unknown): FileAttachment[] {
@@ -3461,12 +3415,10 @@ export function useDesktopState() {
       readString(params.submissionId).trim() || `${Date.now()}`;
     const text = readString(params.text).trim();
     const imageUrls = readBridgeStringArray(params.imageUrls);
-    const skills = readBridgeSkills(params.skills);
     const fileAttachments = readBridgeFileAttachments(params.fileAttachments);
     if (
       !text &&
       imageUrls.length === 0 &&
-      skills.length === 0 &&
       fileAttachments.length === 0
     ) {
       return null;
@@ -3480,7 +3432,6 @@ export function useDesktopState() {
         role: "user",
         text,
         images: imageUrls.length > 0 ? imageUrls : undefined,
-        skills: skills.length > 0 ? skills : undefined,
         fileAttachments:
           fileAttachments.length > 0 ? fileAttachments : undefined,
         messageType: "userMessage.optimistic",
@@ -5637,10 +5588,6 @@ export function useDesktopState() {
         id: message.id,
         text: message.text,
         imageUrls: [...message.imageUrls],
-        skills: message.skills.map((skill) => ({
-          name: skill.name,
-          path: skill.path,
-        })),
         fileAttachments: message.fileAttachments.map((attachment) => ({
           label: attachment.label,
           path: attachment.path,
@@ -6095,42 +6042,6 @@ export function useDesktopState() {
     await loadMessages(threadId, options);
   }
 
-  async function refreshSkills(
-    options: { force?: boolean } = {},
-  ): Promise<void> {
-    const selectedCwd = selectedThread.value?.cwd?.trim() ?? "";
-    const skillsLoadKey = selectedCwd || "__global__";
-    if (refreshSkillsPromise) {
-      await refreshSkillsPromise;
-      return;
-    }
-    if (
-      options.force !== true &&
-      hasLoadedSkills &&
-      lastSkillsLoadKey === skillsLoadKey &&
-      Date.now() - lastSkillsLoadAt < RECENT_SKILLS_LOAD_REUSE_MS
-    ) {
-      return;
-    }
-
-    refreshSkillsPromise = (async () => {
-      try {
-        installedSkills.value = await getSkillsList(
-          selectedCwd ? [selectedCwd] : undefined,
-        );
-        hasLoadedSkills = true;
-        lastSkillsLoadAt = Date.now();
-        lastSkillsLoadKey = skillsLoadKey;
-      } catch {
-        // keep previous skills on failure
-      } finally {
-        refreshSkillsPromise = null;
-      }
-    })();
-
-    await refreshSkillsPromise;
-  }
-
   async function refreshAncillaryState(
     options: {
       providerChanged?: boolean;
@@ -6144,7 +6055,6 @@ export function useDesktopState() {
       }),
       refreshRateLimits(),
       refreshCollaborationModes(),
-      refreshSkills(),
     ]);
   }
 
@@ -6224,7 +6134,6 @@ export function useDesktopState() {
     try {
       await loadMessages(threadId, { force: dirtyThreadIds.has(threadId) });
       await refreshModelPreferences({ includeProviderModels: true });
-      void refreshSkills();
       return "ok";
     } catch (unknownError) {
       const message =
@@ -6442,11 +6351,10 @@ export function useDesktopState() {
     threadId: string,
     text: string,
     imageUrls: string[] = [],
-    skills: Array<{ name: string; path: string }> = [],
     fileAttachments: FileAttachment[] = [],
   ): Promise<boolean> {
     if (!threadId || !text.trim()) return false;
-    if (imageUrls.length > 0 || skills.length > 0 || fileAttachments.length > 0)
+    if (imageUrls.length > 0 || fileAttachments.length > 0)
       return false;
 
     const requests = pendingServerRequestsByThreadId.value[threadId] ?? [];
@@ -6474,7 +6382,6 @@ export function useDesktopState() {
   async function sendMessageToSelectedThread(
     text: string,
     imageUrls: string[] = [],
-    skills: Array<{ name: string; path: string }> = [],
     mode: "steer" | "queue" = "steer",
     fileAttachments: FileAttachment[] = [],
     queueInsertIndex?: number,
@@ -6495,7 +6402,6 @@ export function useDesktopState() {
         threadId,
         nextText,
         imageUrls,
-        skills,
         fileAttachments,
       )
     ) {
@@ -6516,7 +6422,6 @@ export function useDesktopState() {
         id,
         text: nextText,
         imageUrls,
-        skills,
         fileAttachments,
         collaborationMode:
           collaborationModeOverride === "plan"
@@ -6537,7 +6442,6 @@ export function useDesktopState() {
       threadId,
       nextText,
       imageUrls,
-      skills,
       fileAttachments,
     );
 
@@ -6547,7 +6451,6 @@ export function useDesktopState() {
         threadId,
         nextText,
         imageUrls,
-        skills,
         fileAttachments,
         collaborationModeOverride,
       ).catch((unknownError) => {
@@ -6584,7 +6487,6 @@ export function useDesktopState() {
         threadId,
         nextText,
         imageUrls,
-        skills,
         fileAttachments,
         collaborationModeOverride,
       );
@@ -6606,7 +6508,6 @@ export function useDesktopState() {
     text: string,
     cwd: string,
     imageUrls: string[] = [],
-    skills: Array<{ name: string; path: string }> = [],
     fileAttachments: FileAttachment[] = [],
   ): Promise<string> {
     if (isUpdatingSpeedMode.value) return "";
@@ -6666,7 +6567,6 @@ export function useDesktopState() {
         threadId,
         nextText,
         imageUrls,
-        skills,
         fileAttachments,
       );
       blockInterruptUntilThreadIsPersisted(threadId);
@@ -6694,7 +6594,6 @@ export function useDesktopState() {
         threadId,
         nextText,
         imageUrls,
-        skills,
         fileAttachments,
         selectedMode,
       )
@@ -6741,7 +6640,6 @@ export function useDesktopState() {
     threadId: string,
     nextText: string,
     imageUrls: string[] = [],
-    skills: Array<{ name: string; path: string }> = [],
     fileAttachments: FileAttachment[] = [],
     collaborationModeOverride?: CollaborationModeKind,
   ): Promise<void> {
@@ -6763,10 +6661,6 @@ export function useDesktopState() {
         normalizedImageUrls.push(latestAttachedImageUrl);
       }
     }
-    const normalizedSkills = skills.map((skill) => ({
-      name: skill.name,
-      path: skill.path,
-    }));
     const normalizedFileAttachments = fileAttachments.map((file) => ({
       ...file,
     }));
@@ -6774,7 +6668,6 @@ export function useDesktopState() {
     setPendingTurnRequest(threadId, {
       text: normalizedText,
       imageUrls: [...normalizedImageUrls],
-      skills: normalizedSkills,
       fileAttachments: normalizedFileAttachments,
       effort: reasoningEffort,
       collaborationMode,
@@ -6812,7 +6705,6 @@ export function useDesktopState() {
           normalizedImageUrls,
           modelId || undefined,
           reasoningEffort || undefined,
-          skills.length > 0 ? skills : undefined,
           fileAttachments,
           collaborationMode,
         );
@@ -6826,8 +6718,7 @@ export function useDesktopState() {
           setPendingTurnRequest(threadId, {
             text: normalizedText,
             imageUrls: [...normalizedImageUrls],
-            skills: normalizedSkills,
-            fileAttachments: normalizedFileAttachments,
+                  fileAttachments: normalizedFileAttachments,
             effort: reasoningEffort,
             collaborationMode,
             fallbackRetried: true,
@@ -6838,8 +6729,7 @@ export function useDesktopState() {
             normalizedImageUrls,
             MODEL_FALLBACK_ID,
             reasoningEffort || undefined,
-            skills.length > 0 ? skills : undefined,
-            fileAttachments,
+              fileAttachments,
             collaborationMode,
           );
         } else {
@@ -7480,7 +7370,6 @@ export function useDesktopState() {
     void sendMessageToSelectedThread(
       msg.text,
       msg.imageUrls,
-      msg.skills,
       "steer",
       msg.fileAttachments,
     );
@@ -7513,7 +7402,6 @@ export function useDesktopState() {
     selectedReasoningEffort,
     selectedSpeedMode,
     codexCliMissingError,
-    installedSkills,
     accountRateLimitSnapshots,
     messages,
     hasMoreOlderMessages,
@@ -7528,7 +7416,6 @@ export function useDesktopState() {
 
     error,
     refreshAll,
-    refreshSkills,
     selectThread,
     loadMessages,
     loadOlderMessages,
