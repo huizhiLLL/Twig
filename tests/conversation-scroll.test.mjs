@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  anchoredScrollTop,
+  bottomScrollTop,
+  distanceFromBottom,
+} from "../web/src/utils/conversationScroll.ts";
+
+test("bottomScrollTop clamps to the maximum scroll offset without scrolling the window", () => {
+  assert.equal(
+    bottomScrollTop({ scrollHeight: 2000, scrollTop: 300, clientHeight: 600 }),
+    1400,
+  );
+  assert.equal(
+    bottomScrollTop({ scrollHeight: 500, scrollTop: 0, clientHeight: 600 }),
+    0,
+  );
+  assert.equal(
+    distanceFromBottom({ scrollHeight: 2000, scrollTop: 1200, clientHeight: 600 }),
+    200,
+  );
+});
+
+test("anchoredScrollTop compensates only the exact height delta above the anchor", () => {
+  // Anchor was 40px below the container top, and new process messages pushed it to 340px.
+  // Scroll must advance by 300px so the anchor stays visually stationary.
+  assert.equal(
+    anchoredScrollTop({
+      currentScrollTop: 800,
+      anchorOffsetBefore: 40,
+      anchorOffsetAfter: 340,
+    }),
+    1100,
+  );
+  // Collapsing content above moves the anchor up by 180px: pull scroll up by 180px.
+  assert.equal(
+    anchoredScrollTop({
+      currentScrollTop: 800,
+      anchorOffsetBefore: 120,
+      anchorOffsetAfter: -60,
+    }),
+    620,
+  );
+});
+
+test("conversation list disables browser native scroll anchoring and avoids scrollIntoView lock loops", () => {
+  const source = readFileSync(
+    new URL("../web/src/components/content/ThreadConversation.vue", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /overflow-anchor:\s*none/);
+  assert.doesNotMatch(source, /scrollIntoView\(/);
+  assert.doesNotMatch(source, /scheduleBottomLock|bottomLockFrame/);
+});

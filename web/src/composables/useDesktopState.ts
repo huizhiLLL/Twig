@@ -20,6 +20,7 @@ import {
   getThreadGroupsPage,
   getThreadQueueState,
   getWorkspaceRootsState,
+  getNativeProjectRoots,
   setCodexSpeedMode,
   setThreadQueueState,
   setWorkspaceRootsState,
@@ -67,6 +68,10 @@ import {
   toProjectName,
 } from "../pathUtils.js";
 import { classifyThreadSyncEvent } from "./threadSyncPolicy.js";
+import {
+  mergeGroupsWithProjectRoots,
+  mergeNativeProjectsIntoRootsState,
+} from "./projectRoots";
 
 function flattenThreads(groups: UiProjectGroup[]): UiThread[] {
   return groups.flatMap((group) => group.threads);
@@ -5458,8 +5463,21 @@ export function useDesktopState() {
   }
 
   async function loadWorkspaceRootsStateForThreadList(): Promise<WorkspaceRootsState | null> {
+    const [base, nativeProjects] = await Promise.all([
+      getWorkspaceRootsState().catch(() => null),
+      getNativeProjectRoots(),
+    ]);
+    if (!base) return null;
+    return mergeNativeProjectsIntoRootsState(base, nativeProjects);
+  }
+
+  async function loadMergedWorkspaceRootsState(): Promise<WorkspaceRootsState | null> {
     try {
-      return await getWorkspaceRootsState();
+      const base = await getWorkspaceRootsState();
+      return mergeNativeProjectsIntoRootsState(
+        base,
+        await getNativeProjectRoots(),
+      );
     } catch {
       return null;
     }
@@ -5489,41 +5507,7 @@ export function useDesktopState() {
     groups: UiProjectGroup[],
     rootsState: WorkspaceRootsState | null,
   ): UiProjectGroup[] {
-    const duplicateLeafNames = collectDuplicateProjectLeafNames(
-      groups,
-      rootsState,
-    );
-    const disambiguatedGroups = disambiguateProjectGroupsByCwd(
-      groups,
-      rootsState,
-    );
-    const groupsWithWorkspaceRoots = addWorkspaceRootPlaceholderGroups(
-      disambiguatedGroups,
-      rootsState,
-      duplicateLeafNames,
-    );
-    if (
-      !rootsState ||
-      (rootsState.order.length === 0 &&
-        (rootsState.remoteProjects ?? []).length === 0)
-    )
-      return groupsWithWorkspaceRoots;
-    const allowedProjectNames = new Set<string>();
-    for (const projectName of getWorkspaceProjectOrderNames(
-      rootsState,
-      duplicateLeafNames,
-    )) {
-      allowedProjectNames.add(projectName);
-    }
-    const filteredGroups = groupsWithWorkspaceRoots.filter((group) => {
-      if (allowedProjectNames.has(group.projectName)) return true;
-      return isProjectlessGroup(group);
-    });
-    return orderGroupsByWorkspaceProjectOrder(
-      filteredGroups,
-      rootsState,
-      duplicateLeafNames,
-    );
+    return mergeGroupsWithProjectRoots(groups, rootsState);
   }
 
   function applyThreadGroups(
@@ -7443,6 +7427,7 @@ export function useDesktopState() {
     setSelectedReasoningEffort,
     updateSelectedSpeedMode,
     respondToPendingServerRequest,
+    loadMergedWorkspaceRootsState,
     renameProject,
     removeProject,
     reorderProject,

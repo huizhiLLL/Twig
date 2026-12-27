@@ -1360,7 +1360,6 @@ import {
   getTelegramStatus,
   getThreadTerminalQuickCommands,
   getThreadTerminalStatus,
-  getWorkspaceRootsState,
   importProjectZip,
   listLocalDirectories,
   openProjectRoot,
@@ -1722,6 +1721,7 @@ const {
   setSelectedReasoningEffort,
   updateSelectedSpeedMode,
   respondToPendingServerRequest,
+  loadMergedWorkspaceRootsState,
   renameProject,
   removeProject,
   reorderProject,
@@ -4863,7 +4863,8 @@ async function loadHomeDirectory(): Promise<void> {
 
 async function loadWorkspaceRootOptionsState(): Promise<void> {
   try {
-    const state = await getWorkspaceRootsState();
+    const state = await loadMergedWorkspaceRootsState();
+    if (!state) throw new Error("workspace roots unavailable");
     workspaceRootOptionsState.value = {
       order: [...state.order],
       labels: { ...state.labels },

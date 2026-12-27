@@ -33,7 +33,10 @@
       ref="conversationListRef"
       class="conversation-list"
       @scroll="onConversationScroll"
-      @touchstart.passive="onListTouchState(true)"
+      @wheel.passive="onListWheel"
+      @pointerdown="onListPointerDown"
+      @keydown="onListKeydown"
+      @touchstart.passive="onListTouchStart"
       @touchend.passive="onListTouchState(false)"
       @touchcancel.passive="onListTouchState(false)"
       @click="onCodeBlockToolsClick"
@@ -58,6 +61,8 @@
             !hiddenFileChangeMessageIds.has(message.id) &&
             message.messageType !== 'worked'
           "
+          :key="message.id"
+          :data-msg-id="message.id"
           class="conversation-item"
           :data-role="message.role"
           :data-message-type="message.messageType || ''"
@@ -1403,7 +1408,7 @@
           </div>
         </div>
       </li>
-      <li ref="bottomAnchorRef" class="conversation-bottom-anchor" />
+      <li class="conversation-bottom-anchor" />
     </ul>
 
     <Transition name="cp-state-fade">
@@ -1708,6 +1713,11 @@ import type {
 } from "../../types/codex";
 import { updateThreadFileChanges } from "../../api/codexGateway";
 import { useFeedbackDiagnostics } from "../../composables/useFeedbackDiagnostics";
+import {
+  anchoredScrollTop,
+  bottomScrollTop,
+  distanceFromBottom,
+} from "../../utils/conversationScroll";
 import { useMobile } from "../../composables/useMobile";
 import {
   copyTextToClipboard,
@@ -2078,7 +2088,6 @@ const localizedLiveReasoningText = computed(() =>
 );
 
 const conversationListRef = ref<HTMLElement | null>(null);
-const bottomAnchorRef = ref<HTMLElement | null>(null);
 const modalImageUrl = ref("");
 const copiedResponseAnchorId = ref("");
 const fileChangeActionState = ref<
@@ -2096,6 +2105,10 @@ const hasNewWhileAway = ref(false);
 const userTouchingList = ref(false);
 function onListTouchState(down: boolean): void {
   userTouchingList.value = down;
+}
+function onListTouchStart(): void {
+  onListTouchState(true);
+  markUserInteraction();
 }
 const BOTTOM_THRESHOLD_PX = 72;
 const CODE_LANGUAGE_ALIASES: Record<string, string> = {
@@ -2155,10 +2168,9 @@ type MessageBlock =
   | { kind: "image"; url: string; alt: string; markdown: string };
 
 let conversationScrollFrame = 0;
-let bottomLockFrame = 0;
-let bottomLockFramesLeft = 0;
 let copiedMessageResetTimer: ReturnType<typeof setTimeout> | null = null;
 let conversationScrollPromise: Promise<void> | null = null;
+let conversationResizeObserver: ResizeObserver | null = null;
 const trackedPendingImages = new WeakSet<HTMLImageElement>();
 const highlightJsModule = ref<HighlightJsModule | null>(null);
 const highlightCacheVersion = ref(0);
@@ -5634,18 +5646,140 @@ function onRejectUnknownRequest(requestId: number): void {
   });
 }
 
+function markUserInteraction(): void {
+  userInteractionActiveUntil = Date.now() + 250;
+}
+
+function onListWheel(): void {
+  markUserInteraction();
+}
+
+function onListPointerDown(): void {
+  markUserInteraction();
+}
+
+function onListKeydown(event: KeyboardEvent): void {
+  if (
+    ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(
+      event.key,
+    )
+  )
+    markUserInteraction();
+}
+
+function setListScrollTop(container: HTMLElement, top: number): void {
+  const target = Math.max(
+    0,
+    Math.min(top, container.scrollHeight - container.clientHeight),
+  );
+  if (Math.abs(container.scrollTop - target) < 0.5) return;
+  programmaticScrollTop = target;
+  container.scrollTop = target;
+  lastKnownAnchor = captureScrollAnchor();
+}
+
 function scrollToBottom(): void {
   const container = conversationListRef.value;
-  const anchor = bottomAnchorRef.value;
-  if (!container || !anchor) return;
-  container.scrollTop = container.scrollHeight;
-  anchor.scrollIntoView({ block: "end" });
+  if (!container) return;
+  setListScrollTop(container, bottomScrollTop(container));
 }
 
 function isAtBottom(container: HTMLElement): boolean {
-  const distance =
-    container.scrollHeight - (container.scrollTop + container.clientHeight);
-  return distance <= BOTTOM_THRESHOLD_PX;
+  return distanceFromBottom(container) <= BOTTOM_THRESHOLD_PX;
+}
+
+type ScrollAnchorSnapshot = {
+  messageId: string;
+  element: HTMLElement;
+  offsetTop: number;
+};
+
+function captureScrollAnchor(): ScrollAnchorSnapshot | null {
+  const container = conversationListRef.value;
+  if (!container) return null;
+  const containerTop = container.getBoundingClientRect().top;
+  for (const child of container.children) {
+    if (!(child instanceof HTMLElement)) continue;
+    if (!child.hasAttribute("data-msg-id")) continue;
+    const rect = child.getBoundingClientRect();
+    if (rect.height > 0 && rect.bottom > containerTop) {
+      return {
+        messageId: child.dataset.msgId || "",
+        element: child,
+        offsetTop: rect.top - containerTop,
+      };
+    }
+  }
+  return null;
+}
+
+let lastKnownAnchor: ScrollAnchorSnapshot | null = null;
+let anchorRestoreUntil = 0;
+let anchorAnimationFrame = 0;
+let userInteractionActiveUntil = 0;
+let programmaticScrollTop: number | null = null;
+
+function findAnchorElement(snapshot: ScrollAnchorSnapshot): HTMLElement | null {
+  const container = conversationListRef.value;
+  if (!container) return null;
+  if (snapshot.element.isConnected && container.contains(snapshot.element))
+    return snapshot.element;
+  if (!snapshot.messageId) return null;
+  for (const child of container.children) {
+    if (
+      child instanceof HTMLElement &&
+      child.dataset.msgId === snapshot.messageId
+    )
+      return child;
+  }
+  return null;
+}
+
+function restoreScrollAnchor(snapshot: ScrollAnchorSnapshot | null): void {
+  const container = conversationListRef.value;
+  if (!container || !snapshot) return;
+  const targetElement = findAnchorElement(snapshot);
+  if (!targetElement) return;
+  const containerTop = container.getBoundingClientRect().top;
+  const nextOffset = targetElement.getBoundingClientRect().top - containerTop;
+  const nextTop = anchoredScrollTop({
+    currentScrollTop: container.scrollTop,
+    anchorOffsetBefore: snapshot.offsetTop,
+    anchorOffsetAfter: nextOffset,
+  });
+  setListScrollTop(container, nextTop);
+  lastKnownAnchor = captureScrollAnchor() || snapshot;
+}
+
+function handleObservedLayoutChange(): void {
+  const container = conversationListRef.value;
+  if (!container || props.isLoading) return;
+  if (autoFollowOutput.value) {
+    if (!userTouchingList.value) scrollToBottom();
+    lastKnownAnchor = captureScrollAnchor();
+    return;
+  }
+  if (isLoadingMore.value) return;
+  if (Date.now() < userInteractionActiveUntil) {
+    lastKnownAnchor = captureScrollAnchor();
+    return;
+  }
+  restoreScrollAnchor(lastKnownAnchor);
+}
+
+function onPendingImageSettled(): void {
+  handleObservedLayoutChange();
+}
+
+function observeConversationItems(): void {
+  const container = conversationListRef.value;
+  if (!container || !conversationResizeObserver) return;
+  conversationResizeObserver.disconnect();
+  conversationResizeObserver.observe(container);
+  for (const child of container.children) {
+    if (child instanceof HTMLElement)
+      conversationResizeObserver.observe(child);
+  }
 }
 
 function applyConversationScrollState(): void {
@@ -5653,56 +5787,21 @@ function applyConversationScrollState(): void {
   if (!container) return;
 
   if (autoFollowOutput.value) {
-    enforceBottomState();
+    scrollToBottom();
     return;
   }
-}
-
-function enforceBottomState(): void {
-  const container = conversationListRef.value;
-  if (!container) return;
-  scrollToBottom();
-}
-
-function shouldLockToBottom(): boolean {
-  return autoFollowOutput.value && !userTouchingList.value;
-}
-
-function runBottomLockFrame(): void {
-  if (!shouldLockToBottom()) {
-    bottomLockFramesLeft = 0;
-    bottomLockFrame = 0;
-    return;
-  }
-
-  enforceBottomState();
-  bottomLockFramesLeft -= 1;
-  if (bottomLockFramesLeft <= 0) {
-    bottomLockFrame = 0;
-    return;
-  }
-  bottomLockFrame = requestAnimationFrame(runBottomLockFrame);
-}
-
-function scheduleBottomLock(frames = 6): void {
-  if (!shouldLockToBottom()) return;
-  if (bottomLockFrame) {
-    cancelAnimationFrame(bottomLockFrame);
-    bottomLockFrame = 0;
-  }
-  bottomLockFramesLeft = Math.max(frames, 1);
-  bottomLockFrame = requestAnimationFrame(runBottomLockFrame);
-}
-
-function onPendingImageSettled(): void {
-  scheduleBottomLock(3);
+  restoreScrollAnchor(lastKnownAnchor);
 }
 
 function jumpToLatest(): void {
   autoFollowOutput.value = true;
   hasNewWhileAway.value = false;
-  enforceBottomState();
-  scheduleBottomLock(4);
+  void nextTick(() => {
+    scrollToBottom();
+    requestAnimationFrame(() => {
+      if (autoFollowOutput.value) scrollToBottom();
+    });
+  });
 }
 
 async function loadMoreAbove(): Promise<void> {
@@ -5735,8 +5834,10 @@ async function loadMoreAbove(): Promise<void> {
 
     // Discard scroll restoration if the thread changed while we were awaiting.
     if (props.activeThreadId === threadIdAtStart) {
-      container.scrollTop =
-        prevScrollTop + (container.scrollHeight - prevScrollHeight);
+      setListScrollTop(
+        container,
+        prevScrollTop + (container.scrollHeight - prevScrollHeight),
+      );
     }
   } finally {
     isLoadingMore.value = false;
@@ -5747,8 +5848,23 @@ defineExpose({
   jumpToLatest,
 });
 
+function scheduleAnchorRestoreWindow(): void {
+  if (autoFollowOutput.value) return;
+  anchorRestoreUntil = performance.now() + 320;
+  if (anchorAnimationFrame) return;
+  const tick = () => {
+    anchorAnimationFrame = 0;
+    if (autoFollowOutput.value) return;
+    if (Date.now() >= userInteractionActiveUntil)
+      restoreScrollAnchor(lastKnownAnchor);
+    if (performance.now() < anchorRestoreUntil) {
+      anchorAnimationFrame = requestAnimationFrame(tick);
+    }
+  };
+  anchorAnimationFrame = requestAnimationFrame(tick);
+}
+
 function bindPendingImageHandlers(): void {
-  if (!shouldLockToBottom()) return;
   const container = conversationListRef.value;
   if (!container) return;
 
@@ -5756,14 +5872,16 @@ function bindPendingImageHandlers(): void {
     "img.message-image-preview",
   );
   for (const image of images) {
-    if (image.complete || trackedPendingImages.has(image)) continue;
+    if (trackedPendingImages.has(image)) continue;
     trackedPendingImages.add(image);
+    if (image.complete) continue;
     image.addEventListener("load", onPendingImageSettled, { once: true });
     image.addEventListener("error", onPendingImageSettled, { once: true });
   }
 }
 
 async function scheduleConversationScroll(): Promise<void> {
+  if (!autoFollowOutput.value) scheduleAnchorRestoreWindow();
   if (conversationScrollPromise) return conversationScrollPromise;
 
   conversationScrollPromise = nextTick().then(
@@ -5776,8 +5894,8 @@ async function scheduleConversationScroll(): Promise<void> {
           conversationScrollFrame = 0;
           conversationScrollPromise = null;
           applyConversationScrollState();
+          observeConversationItems();
           bindPendingImageHandlers();
-          scheduleBottomLock();
           resolve();
         });
       }),
@@ -5850,22 +5968,9 @@ watch(
 );
 
 watch(
-  () => props.pendingRequests,
-  async () => {
-    if (props.isLoading) return;
-    await scheduleConversationScroll();
-  },
-  { deep: true },
-);
-
-watch(
   () => props.liveOverlay,
-  async (overlay) => {
-    if (!overlay) return;
-    if (!autoFollowOutput.value) return;
-    await nextTick();
-    enforceBottomState();
-    scheduleBottomLock(8);
+  () => {
+    if (!autoFollowOutput.value) scheduleAnchorRestoreWindow();
   },
   { deep: true },
 );
@@ -5904,6 +6009,15 @@ watch(
 function onConversationScroll(): void {
   const container = conversationListRef.value;
   if (!container || props.isLoading) return;
+  if (programmaticScrollTop !== null) {
+    if (Math.abs(container.scrollTop - programmaticScrollTop) <= 1) {
+      programmaticScrollTop = null;
+      lastKnownAnchor = captureScrollAnchor();
+      return;
+    }
+    programmaticScrollTop = null;
+  }
+  lastKnownAnchor = captureScrollAnchor();
   const atBottom = isAtBottom(container);
   autoFollowOutput.value = atBottom;
   if (atBottom) hasNewWhileAway.value = false;
@@ -5950,6 +6064,13 @@ function closeImageModal(): void {
 }
 
 onMounted(() => {
+  if (typeof ResizeObserver !== "undefined") {
+    conversationResizeObserver = new ResizeObserver(() => {
+      handleObservedLayoutChange();
+    });
+    observeConversationItems();
+    lastKnownAnchor = captureScrollAnchor();
+  }
   window.addEventListener(
     "pointerdown",
     onWindowPointerDownForFileLinkContextMenu,
@@ -5970,9 +6091,11 @@ onBeforeUnmount(() => {
     cancelAnimationFrame(conversationScrollFrame);
     conversationScrollFrame = 0;
   }
-  if (bottomLockFrame) {
-    cancelAnimationFrame(bottomLockFrame);
-    bottomLockFrame = 0;
+  conversationResizeObserver?.disconnect();
+  conversationResizeObserver = null;
+  if (anchorAnimationFrame) {
+    cancelAnimationFrame(anchorAnimationFrame);
+    anchorAnimationFrame = 0;
   }
   if (copiedMessageResetTimer) {
     clearTimeout(copiedMessageResetTimer);
@@ -6004,6 +6127,7 @@ onBeforeUnmount(() => {
 
 .conversation-list {
   @apply h-full min-h-0 list-none m-0 px-2 sm:px-6 py-0 overflow-y-auto overflow-x-visible flex flex-col gap-2 sm:gap-3;
+  overflow-anchor: none;
 }
 
 .conversation-load-more {

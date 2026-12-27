@@ -61,6 +61,7 @@ import type {
 } from '../types/codex'
 import { normalizePathForUi } from '../pathUtils.js'
 import { appendActiveDeviceId, getActiveDeviceId } from './deviceContext'
+import { parseNativeProjectRoots } from '../composables/projectRoots'
 
 type CurrentModelConfig = {
   model: string
@@ -2102,6 +2103,20 @@ export async function getWorkspaceRootsState(): Promise<WorkspaceRootsState> {
       })
   }
   return cloneWorkspaceRootsState(await workspaceRootsStatePromise)
+}
+
+export async function getNativeProjectRoots(): Promise<
+  Array<{ name: string; rootPaths: string[] }>
+> {
+  try {
+    const payload = await callRpc<unknown>('project/list', {
+      limit: 100,
+      sortKey: 'position',
+    })
+    return parseNativeProjectRoots(payload)
+  } catch {
+    return []
+  }
 }
 
 async function fetchWorkspaceRootsState(): Promise<WorkspaceRootsState> {
