@@ -890,7 +890,7 @@
         show,
         "activity",
       );
-      b.append(el("span", "", title));
+      if (drawer) b.append(el("span", "", title));
       anchor.before(b);
       if (!drawer) parent.classList.add("cp-has-activity");
     }

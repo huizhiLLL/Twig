@@ -5,7 +5,6 @@
   display: none;
 }
 @media (max-width: 767px) {
-  .thread-composer .cp-has-activity > .thread-composer-control.search-dropdown,
   .thread-composer-controls--recording .cp-act-inline {
     display: none !important;
   }
@@ -53,6 +52,15 @@
   .cp-act-drawer.cp-act-attention::after {
     right: 14px;
     top: calc(50% - 4px);
+  }
+  .cp-act-inline {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+  .cp-act-inline.cp-act-attention::after {
+    top: 4px;
+    right: 3px;
   }
   .cp-act-toast {
     position: fixed;

@@ -1,5 +1,8 @@
 <template>
-  <DesktopLayout :is-sidebar-collapsed="isSidebarCollapsed" @close-sidebar="setSidebarCollapsed(true)">
+  <DesktopLayout
+    :is-sidebar-collapsed="isSidebarCollapsed"
+    @close-sidebar="setSidebarCollapsed(true)"
+  >
     <template #sidebar>
       <section class="sidebar-root">
         <div
@@ -27,7 +30,10 @@
             </button>
           </SidebarThreadControls>
 
-          <div v-if="!isSidebarCollapsed && isSidebarSearchVisible" class="sidebar-search-bar">
+          <div
+            v-if="!isSidebarCollapsed && isSidebarSearchVisible"
+            class="sidebar-search-bar"
+          >
             <IconTablerSearch class="sidebar-search-bar-icon" />
             <input
               ref="sidebarSearchInputRef"
@@ -53,14 +59,19 @@
             class="sidebar-skills-link"
             :class="{ 'is-active': isSkillsRoute }"
             type="button"
-            @click="router.push(appRoute('skills')); isMobile && setSidebarCollapsed(true)"
+            @click="
+              router.push(appRoute('skills'));
+              isMobile && setSidebarCollapsed(true);
+            "
           >
             <span class="sidebar-skills-link-icon" aria-hidden="true">
               <IconTablerBolt />
             </span>
             <span class="sidebar-skills-link-copy">
-              <span class="sidebar-skills-link-title">{{ t('Skills') }}</span>
-              <span class="sidebar-skills-link-subtitle">{{ t('Plugins, apps, MCPs') }}</span>
+              <span class="sidebar-skills-link-title">{{ t("Skills") }}</span>
+              <span class="sidebar-skills-link-subtitle">{{
+                t("Plugins, apps, MCPs")
+              }}</span>
             </span>
           </button>
 
@@ -69,27 +80,43 @@
             class="sidebar-skills-link"
             :class="{ 'is-active': isAutomationsRoute }"
             type="button"
-            @click="router.push(appRoute('automations')); isMobile && setSidebarCollapsed(true)"
+            @click="
+              router.push(appRoute('automations'));
+              isMobile && setSidebarCollapsed(true);
+            "
           >
-            <span class="sidebar-skills-link-icon sidebar-automations-link-icon" aria-hidden="true">
+            <span
+              class="sidebar-skills-link-icon sidebar-automations-link-icon"
+              aria-hidden="true"
+            >
               <IconTablerBolt />
             </span>
             <span class="sidebar-skills-link-copy">
-              <span class="sidebar-skills-link-title">{{ t('Automations') }}</span>
-              <span class="sidebar-skills-link-subtitle">{{ t('Scheduled work') }}</span>
+              <span class="sidebar-skills-link-title">{{
+                t("Automations")
+              }}</span>
+              <span class="sidebar-skills-link-subtitle">{{
+                t("Scheduled work")
+              }}</span>
             </span>
           </button>
 
-          <SidebarThreadTree ref="sidebarThreadTreeRef" :groups="projectGroups" :project-display-name-by-id="projectDisplayNameById"
+          <SidebarThreadTree
+            ref="sidebarThreadTreeRef"
+            :groups="projectGroups"
+            :project-display-name-by-id="projectDisplayNameById"
             :project-git-repo-by-name="projectGitRepoByName"
             :project-cwd-by-name="projectCwdByName"
             v-if="!isSidebarCollapsed"
-            :selected-thread-id="selectedThreadId" :is-loading="isLoadingThreads"
+            :selected-thread-id="selectedThreadId"
+            :is-loading="isLoadingThreads"
             :is-thread-list-fully-loaded="isThreadListFullyLoaded"
             :search-query="sidebarSearchQuery"
             :search-matched-thread-ids="serverMatchedThreadIds"
             @select="onSelectThread"
-            @archive="onArchiveThread" @start-new-thread="onStartNewThread" @rename-project="onRenameProject"
+            @archive="onArchiveThread"
+            @start-new-thread="onStartNewThread"
+            @rename-project="onRenameProject"
             @browse-thread-files="onBrowseThreadFiles"
             @save-thread-project="onSaveThreadProject"
             @browse-project-files="onBrowseProjectFiles"
@@ -98,10 +125,12 @@
             @create-project-worktree="onCreateProjectWorktree"
             @rename-thread="onRenameThread"
             @fork-thread="onForkThread"
-            @remove-project="onRemoveProject" @reorder-project="onReorderProject"
+            @remove-project="onRemoveProject"
+            @reorder-project="onReorderProject"
             @copy-thread-chat="onCopyThreadChat"
             @automations-changed="onAutomationsChanged"
-            @start-new-chat="onStartProjectlessNewChat" />
+            @start-new-chat="onStartProjectlessNewChat"
+          />
         </div>
 
         <div
@@ -124,36 +153,66 @@
                       class="sidebar-settings-account-collapse"
                       type="button"
                       :aria-expanded="!isAccountsSectionCollapsed"
-                      :title="isAccountsSectionCollapsed ? t('Expand accounts') : t('Collapse accounts')"
+                      :title="
+                        isAccountsSectionCollapsed
+                          ? t('Expand accounts')
+                          : t('Collapse accounts')
+                      "
                       @click="toggleAccountsSectionCollapsed"
                     >
-                      <span class="sidebar-settings-account-collapse-icon">{{ isAccountsSectionCollapsed ? '▸' : '▾' }}</span>
+                      <span class="sidebar-settings-account-collapse-icon">{{
+                        isAccountsSectionCollapsed ? "▸" : "▾"
+                      }}</span>
                     </button>
-                    <span class="sidebar-settings-account-title">{{ t('Accounts') }}</span>
-                    <span class="sidebar-settings-account-count">{{ accounts.length }}</span>
+                    <span class="sidebar-settings-account-title">{{
+                      t("Accounts")
+                    }}</span>
+                    <span class="sidebar-settings-account-count">{{
+                      accounts.length
+                    }}</span>
                   </div>
                   <button
                     class="sidebar-settings-account-refresh"
                     type="button"
-                    :disabled="isRefreshingAccounts || isSwitchingAccounts || isStartingCodexLogin || isCompletingCodexLogin"
+                    :disabled="
+                      isRefreshingAccounts ||
+                      isSwitchingAccounts ||
+                      isStartingCodexLogin ||
+                      isCompletingCodexLogin
+                    "
                     @click="onRefreshAccounts"
                   >
-                    {{ isRefreshingAccounts ? t('Reloading…') : t('Reload') }}
+                    {{ isRefreshingAccounts ? t("Reloading…") : t("Reload") }}
                   </button>
                 </div>
                 <template v-if="!isAccountsSectionCollapsed">
-                  <div v-if="accountActionError" class="sidebar-settings-account-error visible-error-with-feedback">
+                  <div
+                    v-if="accountActionError"
+                    class="sidebar-settings-account-error visible-error-with-feedback"
+                  >
                     <span>{{ accountActionError }}</span>
-                    <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, accountActionError)">{{ t('Send feedback') }}</a>
+                    <a
+                      class="visible-error-feedback"
+                      :href="feedbackMailto"
+                      @click="prepareFeedbackLink($event, accountActionError)"
+                      >{{ t("Send feedback") }}</a
+                    >
                   </div>
                   <div class="sidebar-settings-account-login">
                     <button
                       class="sidebar-settings-account-login-button"
                       type="button"
-                      :disabled="isRefreshingAccounts || isSwitchingAccounts || isStartingCodexLogin || isCompletingCodexLogin"
+                      :disabled="
+                        isRefreshingAccounts ||
+                        isSwitchingAccounts ||
+                        isStartingCodexLogin ||
+                        isCompletingCodexLogin
+                      "
                       @click="onStartCodexLogin"
                     >
-                      {{ isStartingCodexLogin ? t('Starting login…') : t('Login') }}
+                      {{
+                        isStartingCodexLogin ? t("Starting login…") : t("Login")
+                      }}
                     </button>
                     <a
                       v-if="codexLoginUrl"
@@ -162,79 +221,129 @@
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {{ t('Open login URL') }}
+                      {{ t("Open login URL") }}
                     </a>
                   </div>
-                  <p v-if="accounts.length === 0" class="sidebar-settings-account-empty">
-                    {{ t('Click Login, or run `codex login`, then click reload.') }}
+                  <p
+                    v-if="accounts.length === 0"
+                    class="sidebar-settings-account-empty"
+                  >
+                    {{
+                      t("Click Login, or run `codex login`, then click reload.")
+                    }}
                   </p>
                   <div v-else class="sidebar-settings-account-list">
-                  <article
-                    v-for="account in accounts"
-                    :key="account.storageId"
-                    class="sidebar-settings-account-item"
-                    :class="{
-                      'is-active': account.isActive,
-                      'is-unavailable': isAccountUnavailable(account),
-                      'is-confirming-remove': isRemoveConfirmationActive(account),
-                      'is-remove-visible': isRemoveVisible(account),
-                    }"
-                    :title="buildAccountTitle(account)"
-                    @mouseenter="onAccountCardPointerEnter(account.storageId)"
-                    @mouseleave="onAccountCardPointerLeave(account.storageId)"
-                  >
-                    <div class="sidebar-settings-account-main">
-                      <p class="sidebar-settings-account-email">{{ account.email || t('Account') }}</p>
-                      <p class="sidebar-settings-account-meta">
-                        {{ formatAccountMeta(account) }}
-                      </p>
-                      <p class="sidebar-settings-account-quota">
-                        {{ formatAccountQuota(account) }}
-                      </p>
-                      <p class="sidebar-settings-account-id">
-                        Workspace {{ shortAccountId(account.accountId) }}
-                      </p>
-                    </div>
-                    <div class="sidebar-settings-account-actions">
-                      <button
-                        class="sidebar-settings-account-switch"
-                        type="button"
-                        :disabled="isAccountActionDisabled(account) || account.isActive || isAccountUnavailable(account)"
-                        @click="onSwitchAccount(account.storageId)"
-                      >
-                        {{ getAccountSwitchLabel(account) }}
-                      </button>
-                      <button
-                        class="sidebar-settings-account-remove"
-                        :class="{
-                          'is-visible': isRemoveVisible(account),
-                          'is-confirming': isRemoveConfirmationActive(account),
-                        }"
-                        type="button"
-                        :disabled="isAccountActionDisabled(account)"
-                        @click="onRemoveAccount(account.storageId)"
-                      >
-                        {{ getAccountRemoveLabel(account) }}
-                      </button>
-                    </div>
-                  </article>
+                    <article
+                      v-for="account in accounts"
+                      :key="account.storageId"
+                      class="sidebar-settings-account-item"
+                      :class="{
+                        'is-active': account.isActive,
+                        'is-unavailable': isAccountUnavailable(account),
+                        'is-confirming-remove':
+                          isRemoveConfirmationActive(account),
+                        'is-remove-visible': isRemoveVisible(account),
+                      }"
+                      :title="buildAccountTitle(account)"
+                      @mouseenter="onAccountCardPointerEnter(account.storageId)"
+                      @mouseleave="onAccountCardPointerLeave(account.storageId)"
+                    >
+                      <div class="sidebar-settings-account-main">
+                        <p class="sidebar-settings-account-email">
+                          {{ account.email || t("Account") }}
+                        </p>
+                        <p class="sidebar-settings-account-meta">
+                          {{ formatAccountMeta(account) }}
+                        </p>
+                        <p class="sidebar-settings-account-quota">
+                          {{ formatAccountQuota(account) }}
+                        </p>
+                        <p class="sidebar-settings-account-id">
+                          Workspace {{ shortAccountId(account.accountId) }}
+                        </p>
+                      </div>
+                      <div class="sidebar-settings-account-actions">
+                        <button
+                          class="sidebar-settings-account-switch"
+                          type="button"
+                          :disabled="
+                            isAccountActionDisabled(account) ||
+                            account.isActive ||
+                            isAccountUnavailable(account)
+                          "
+                          @click="onSwitchAccount(account.storageId)"
+                        >
+                          {{ getAccountSwitchLabel(account) }}
+                        </button>
+                        <button
+                          class="sidebar-settings-account-remove"
+                          :class="{
+                            'is-visible': isRemoveVisible(account),
+                            'is-confirming':
+                              isRemoveConfirmationActive(account),
+                          }"
+                          type="button"
+                          :disabled="isAccountActionDisabled(account)"
+                          @click="onRemoveAccount(account.storageId)"
+                        >
+                          {{ getAccountRemoveLabel(account) }}
+                        </button>
+                      </div>
+                    </article>
                   </div>
                 </template>
               </div>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.sendWithEnter" @click="toggleSendWithEnter">
-                <span class="sidebar-settings-label">{{ t('Require ⌘ + enter to send') }}</span>
-                <span class="sidebar-settings-toggle" :class="{ 'is-on': !sendWithEnter }" />
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.sendWithEnter"
+                @click="toggleSendWithEnter"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Require ⌘ + enter to send")
+                }}</span>
+                <span
+                  class="sidebar-settings-toggle"
+                  :class="{ 'is-on': !sendWithEnter }"
+                />
               </button>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.inProgressSendMode" @click="cycleInProgressSendMode">
-                <span class="sidebar-settings-label">{{ t('When busy, send as') }}</span>
-                <span class="sidebar-settings-value">{{ inProgressSendMode === 'steer' ? t('Steer') : t('Queue') }}</span>
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.inProgressSendMode"
+                @click="cycleInProgressSendMode"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("When busy, send as")
+                }}</span>
+                <span class="sidebar-settings-value">{{
+                  inProgressSendMode === "steer" ? t("Steer") : t("Queue")
+                }}</span>
               </button>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.appearance" @click="cycleDarkMode">
-                <span class="sidebar-settings-label">{{ t('Appearance') }}</span>
-                <span class="sidebar-settings-value">{{ darkMode === 'system' ? t('System') : darkMode === 'dark' ? t('Dark') : t('Light') }}</span>
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.appearance"
+                @click="cycleDarkMode"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Appearance")
+                }}</span>
+                <span class="sidebar-settings-value">{{
+                  darkMode === "system"
+                    ? t("System")
+                    : darkMode === "dark"
+                      ? t("Dark")
+                      : t("Light")
+                }}</span>
               </button>
-              <div class="sidebar-settings-row sidebar-settings-row--select" :title="t('Choose the interface language for the app.')">
-                <span class="sidebar-settings-label">{{ t('UI language') }}</span>
+              <div
+                class="sidebar-settings-row sidebar-settings-row--select"
+                :title="t('Choose the interface language for the app.')"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("UI language")
+                }}</span>
                 <ComposerDropdown
                   class="sidebar-settings-provider-dropdown"
                   :model-value="uiLanguage"
@@ -244,17 +353,44 @@
                   @update:model-value="setUiLanguage($event as 'en' | 'zh-CN')"
                 />
               </div>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.chatWidth" @click="cycleChatWidth">
-                <span class="sidebar-settings-label">{{ t('Chat width') }}</span>
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.chatWidth"
+                @click="cycleChatWidth"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Chat width")
+                }}</span>
                 <span class="sidebar-settings-value">{{ chatWidthLabel }}</span>
               </button>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.dictationClickToToggle" @click="toggleDictationClickToToggle">
-                <span class="sidebar-settings-label">{{ t('Click to toggle dictation') }}</span>
-                <span class="sidebar-settings-toggle" :class="{ 'is-on': dictationClickToToggle }" />
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.dictationClickToToggle"
+                @click="toggleDictationClickToToggle"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Click to toggle dictation")
+                }}</span>
+                <span
+                  class="sidebar-settings-toggle"
+                  :class="{ 'is-on': dictationClickToToggle }"
+                />
               </button>
-              <button class="sidebar-settings-row" type="button" :title="SETTINGS_HELP.dictationAutoSend" @click="toggleDictationAutoSend">
-                <span class="sidebar-settings-label">{{ t('Auto send dictation') }}</span>
-                <span class="sidebar-settings-toggle" :class="{ 'is-on': dictationAutoSend }" />
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                :title="SETTINGS_HELP.dictationAutoSend"
+                @click="toggleDictationAutoSend"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Auto send dictation")
+                }}</span>
+                <span
+                  class="sidebar-settings-toggle"
+                  :class="{ 'is-on': dictationAutoSend }"
+                />
               </button>
               <a
                 v-if="hasVisibleFeedbackError"
@@ -262,12 +398,19 @@
                 :href="feedbackMailto"
                 @click="prepareFeedbackLink"
               >
-                <span class="sidebar-settings-label">{{ t('Send feedback') }}</span>
-                <span class="sidebar-settings-value">{{ t('Issue detected') }}</span>
+                <span class="sidebar-settings-label">{{
+                  t("Send feedback")
+                }}</span>
+                <span class="sidebar-settings-value">{{
+                  t("Issue detected")
+                }}</span>
               </a>
 
-              <div class="sidebar-settings-row sidebar-settings-row--select" :title="t('Choose the API provider for the Codex backend')">
-                <span class="sidebar-settings-label">{{ t('Provider') }}</span>
+              <div
+                class="sidebar-settings-row sidebar-settings-row--select"
+                :title="t('Choose the API provider for the Codex backend')"
+              >
+                <span class="sidebar-settings-label">{{ t("Provider") }}</span>
                 <ComposerDropdown
                   class="sidebar-settings-provider-dropdown"
                   :model-value="selectedProvider"
@@ -278,54 +421,89 @@
                   @update:model-value="onProviderChange"
                 />
               </div>
-              <div v-if="providerError" class="sidebar-settings-row sidebar-settings-error">
+              <div
+                v-if="providerError"
+                class="sidebar-settings-row sidebar-settings-error"
+              >
                 <span>{{ providerError }}</span>
-                <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, providerError)">{{ t('Send feedback') }}</a>
+                <a
+                  class="visible-error-feedback"
+                  :href="feedbackMailto"
+                  @click="prepareFeedbackLink($event, providerError)"
+                  >{{ t("Send feedback") }}</a
+                >
               </div>
-              <div v-if="selectedProvider === 'openrouter'" class="sidebar-settings-row sidebar-settings-row--input">
+              <div
+                v-if="selectedProvider === 'openrouter'"
+                class="sidebar-settings-row sidebar-settings-row--input"
+              >
                 <div class="sidebar-settings-provider-info">
-                  <span class="sidebar-settings-label">{{ t('OpenRouter API key') }}</span>
+                  <span class="sidebar-settings-label">{{
+                    t("OpenRouter API key")
+                  }}</span>
                   <a
                     class="sidebar-settings-provider-link"
                     href="https://openrouter.ai/keys"
                     target="_blank"
                     rel="noopener noreferrer"
-                  >{{ t('Get API key') }}</a>
+                    >{{ t("Get API key") }}</a
+                  >
                 </div>
                 <div class="sidebar-settings-key-group">
                   <template v-if="freeModeHasCustomKey && !freeModeCustomKey">
-                    <span class="sidebar-settings-key-masked">{{ freeModeCustomKeyMasked }}</span>
+                    <span class="sidebar-settings-key-masked">{{
+                      freeModeCustomKeyMasked
+                    }}</span>
                     <button
                       class="sidebar-settings-key-clear"
                       type="button"
                       :disabled="freeModeCustomKeySaving"
                       :title="t('Remove custom key, use community keys')"
                       @click="clearFreeModeCustomKey"
-                    >&#x2715;</button>
+                    >
+                      &#x2715;
+                    </button>
                   </template>
                   <template v-else>
                     <input
                       v-model="freeModeCustomKey"
                       class="sidebar-settings-key-input"
                       type="password"
-                      :placeholder="t('sk-or-v1-... (optional, uses free keys if empty)')"
+                      :placeholder="
+                        t('sk-or-v1-... (optional, uses free keys if empty)')
+                      "
                       @keydown.enter="saveFreeModeCustomKey"
                     />
                     <button
                       class="sidebar-settings-key-save"
                       type="button"
-                      :disabled="freeModeCustomKeySaving || !freeModeCustomKey.trim()"
+                      :disabled="
+                        freeModeCustomKeySaving || !freeModeCustomKey.trim()
+                      "
                       @click="saveFreeModeCustomKey"
-                    >{{ freeModeCustomKeySaving ? '...' : t('Set') }}</button>
+                    >
+                      {{ freeModeCustomKeySaving ? "..." : t("Set") }}
+                    </button>
                   </template>
                 </div>
-                <div class="sidebar-settings-row sidebar-settings-row--select" style="margin-top: 4px; padding: 0">
-                  <span class="sidebar-settings-label">{{ t('API format') }}</span>
-                  <div class="sidebar-settings-segmented" role="group" :aria-label="t('OpenRouter API format')">
+                <div
+                  class="sidebar-settings-row sidebar-settings-row--select"
+                  style="margin-top: 4px; padding: 0"
+                >
+                  <span class="sidebar-settings-label">{{
+                    t("API format")
+                  }}</span>
+                  <div
+                    class="sidebar-settings-segmented"
+                    role="group"
+                    :aria-label="t('OpenRouter API format')"
+                  >
                     <button
                       type="button"
                       class="sidebar-settings-segmented-option"
-                      :class="{ 'is-active': openRouterWireApi === 'responses' }"
+                      :class="{
+                        'is-active': openRouterWireApi === 'responses',
+                      }"
                       :disabled="freeModeCustomKeySaving || freeModeLoading"
                       @click="setOpenRouterWireApi('responses')"
                     >
@@ -343,15 +521,21 @@
                   </div>
                 </div>
               </div>
-              <div v-if="selectedProvider === 'opencode-zen'" class="sidebar-settings-row sidebar-settings-row--input">
+              <div
+                v-if="selectedProvider === 'opencode-zen'"
+                class="sidebar-settings-row sidebar-settings-row--input"
+              >
                 <div class="sidebar-settings-provider-info">
-                  <span class="sidebar-settings-label">{{ t('OpenCode Zen API key') }}</span>
+                  <span class="sidebar-settings-label">{{
+                    t("OpenCode Zen API key")
+                  }}</span>
                   <a
                     class="sidebar-settings-provider-link"
                     href="https://opencode.ai/auth"
                     target="_blank"
                     rel="noopener noreferrer"
-                  >{{ t('Get API key') }}</a>
+                    >{{ t("Get API key") }}</a
+                  >
                 </div>
                 <div class="sidebar-settings-key-group">
                   <input
@@ -364,13 +548,22 @@
                   <button
                     class="sidebar-settings-key-save"
                     type="button"
-                    :disabled="freeModeCustomKeySaving || !opencodeZenKey.trim()"
+                    :disabled="
+                      freeModeCustomKeySaving || !opencodeZenKey.trim()
+                    "
                     @click="saveOpencodeZen"
-                  >{{ freeModeCustomKeySaving ? '...' : t('Save') }}</button>
+                  >
+                    {{ freeModeCustomKeySaving ? "..." : t("Save") }}
+                  </button>
                 </div>
               </div>
-              <div v-if="selectedProvider === 'custom'" class="sidebar-settings-row sidebar-settings-row--input">
-                <span class="sidebar-settings-label">{{ t('Custom endpoint URL') }}</span>
+              <div
+                v-if="selectedProvider === 'custom'"
+                class="sidebar-settings-row sidebar-settings-row--input"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Custom endpoint URL")
+                }}</span>
                 <div class="sidebar-settings-key-group">
                   <input
                     v-model="customEndpointUrl"
@@ -380,7 +573,9 @@
                     @keydown.enter="saveCustomEndpoint"
                   />
                 </div>
-                <span class="sidebar-settings-label" style="margin-top: 4px">{{ t('API key') }}</span>
+                <span class="sidebar-settings-label" style="margin-top: 4px">{{
+                  t("API key")
+                }}</span>
                 <div class="sidebar-settings-key-group">
                   <input
                     v-model="customEndpointKey"
@@ -392,17 +587,32 @@
                   <button
                     class="sidebar-settings-key-save"
                     type="button"
-                    :disabled="freeModeCustomKeySaving || !customEndpointUrl.trim()"
+                    :disabled="
+                      freeModeCustomKeySaving || !customEndpointUrl.trim()
+                    "
                     @click="saveCustomEndpoint"
-                  >{{ freeModeCustomKeySaving ? '...' : t('Save') }}</button>
+                  >
+                    {{ freeModeCustomKeySaving ? "..." : t("Save") }}
+                  </button>
                 </div>
-                <div class="sidebar-settings-row sidebar-settings-row--select" style="margin-top: 4px; padding: 0">
-                  <span class="sidebar-settings-label">{{ t('API format') }}</span>
-                  <div class="sidebar-settings-segmented" role="group" :aria-label="t('Custom endpoint API format')">
+                <div
+                  class="sidebar-settings-row sidebar-settings-row--select"
+                  style="margin-top: 4px; padding: 0"
+                >
+                  <span class="sidebar-settings-label">{{
+                    t("API format")
+                  }}</span>
+                  <div
+                    class="sidebar-settings-segmented"
+                    role="group"
+                    :aria-label="t('Custom endpoint API format')"
+                  >
                     <button
                       type="button"
                       class="sidebar-settings-segmented-option"
-                      :class="{ 'is-active': customEndpointWireApi === 'responses' }"
+                      :class="{
+                        'is-active': customEndpointWireApi === 'responses',
+                      }"
                       @click="customEndpointWireApi = 'responses'"
                     >
                       Responses
@@ -418,8 +628,13 @@
                   </div>
                 </div>
               </div>
-              <div class="sidebar-settings-row sidebar-settings-row--select" :title="SETTINGS_HELP.dictationLanguage">
-                <span class="sidebar-settings-label">{{ t('Dictation language') }}</span>
+              <div
+                class="sidebar-settings-row sidebar-settings-row--select"
+                :title="SETTINGS_HELP.dictationLanguage"
+              >
+                <span class="sidebar-settings-label">{{
+                  t("Dictation language")
+                }}</span>
                 <ComposerDropdown
                   class="sidebar-settings-language-dropdown"
                   :model-value="dictationLanguage"
@@ -431,13 +646,25 @@
                   @update:model-value="onDictationLanguageChange"
                 />
               </div>
-              <button class="sidebar-settings-row" type="button" aria-live="polite" @click="isTelegramConfigOpen = !isTelegramConfigOpen">
-                <span class="sidebar-settings-label">{{ t('Telegram') }}</span>
-                <span class="sidebar-settings-value">{{ telegramStatusText }}</span>
+              <button
+                class="sidebar-settings-row"
+                type="button"
+                aria-live="polite"
+                @click="isTelegramConfigOpen = !isTelegramConfigOpen"
+              >
+                <span class="sidebar-settings-label">{{ t("Telegram") }}</span>
+                <span class="sidebar-settings-value">{{
+                  telegramStatusText
+                }}</span>
               </button>
-              <div v-if="isTelegramConfigOpen" class="sidebar-settings-telegram-panel">
+              <div
+                v-if="isTelegramConfigOpen"
+                class="sidebar-settings-telegram-panel"
+              >
                 <label class="sidebar-settings-field">
-                  <span class="sidebar-settings-field-label">{{ t('Bot token') }}</span>
+                  <span class="sidebar-settings-field-label">{{
+                    t("Bot token")
+                  }}</span>
                   <input
                     v-model="telegramBotTokenDraft"
                     class="sidebar-settings-input"
@@ -445,10 +672,12 @@
                     placeholder="123456:ABCDEF"
                     autocomplete="off"
                     spellcheck="false"
-                  >
+                  />
                 </label>
                 <label class="sidebar-settings-field">
-                  <span class="sidebar-settings-field-label">{{ t('Allowed Telegram user IDs') }}</span>
+                  <span class="sidebar-settings-field-label">{{
+                    t("Allowed Telegram user IDs")
+                  }}</span>
                   <textarea
                     v-model="telegramAllowedUserIdsDraft"
                     class="sidebar-settings-textarea"
@@ -458,11 +687,23 @@
                   />
                 </label>
                 <div class="sidebar-settings-field-help">
-                  {{ t('Put one Telegram user ID per line or separate them with commas. Use `*` to allow all Telegram users. Unauthorized users will see their own ID in the rejection message so they can copy it here.') }}
+                  {{
+                    t(
+                      "Put one Telegram user ID per line or separate them with commas. Use `*` to allow all Telegram users. Unauthorized users will see their own ID in the rejection message so they can copy it here.",
+                    )
+                  }}
                 </div>
-                <div v-if="telegramConfigError" class="sidebar-settings-telegram-error">
+                <div
+                  v-if="telegramConfigError"
+                  class="sidebar-settings-telegram-error"
+                >
                   <span>{{ telegramConfigError }}</span>
-                  <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, telegramConfigError)">{{ t('Send feedback') }}</a>
+                  <a
+                    class="visible-error-feedback"
+                    :href="feedbackMailto"
+                    @click="prepareFeedbackLink($event, telegramConfigError)"
+                    >{{ t("Send feedback") }}</a
+                  >
                 </div>
                 <div class="sidebar-settings-telegram-actions">
                   <button
@@ -471,7 +712,11 @@
                     :disabled="isTelegramSaving"
                     @click="saveTelegramConfig"
                   >
-                    {{ isTelegramSaving ? t('Saving…') : t('Save Telegram config') }}
+                    {{
+                      isTelegramSaving
+                        ? t("Saving…")
+                        : t("Save Telegram config")
+                    }}
                   </button>
                 </div>
               </div>
@@ -481,16 +726,24 @@
                 :data-state="threadContextBadgeState"
                 :title="threadContextTooltip"
               >
-                <span class="sidebar-settings-label">{{ t('Context') }}</span>
-                <span class="sidebar-settings-context-value" :data-state="threadContextBadgeState">
+                <span class="sidebar-settings-label">{{ t("Context") }}</span>
+                <span
+                  class="sidebar-settings-context-value"
+                  :data-state="threadContextBadgeState"
+                >
                   {{ threadContextPrimaryText }}
-                  <span class="sidebar-settings-context-meta">{{ threadContextSecondaryText }}</span>
+                  <span class="sidebar-settings-context-meta">{{
+                    threadContextSecondaryText
+                  }}</span>
                 </span>
               </div>
               <div class="sidebar-settings-rate-limits">
                 <RateLimitStatus :snapshots="accountRateLimitSnapshots" />
               </div>
-              <div class="sidebar-settings-build-label" :aria-label="t('Worktree name and version')">
+              <div
+                class="sidebar-settings-build-label"
+                :aria-label="t('Worktree name and version')"
+              >
                 WT {{ worktreeName }} · v{{ appVersion }}
               </div>
             </div>
@@ -502,7 +755,7 @@
             @click.stop="isSettingsOpen = !isSettingsOpen"
           >
             <IconTablerSettings class="sidebar-settings-icon" />
-            <span>{{ t('Settings') }}</span>
+            <span>{{ t("Settings") }}</span>
             <span class="sidebar-settings-button-version">
               codex-web v{{ appVersion }}
             </span>
@@ -520,8 +773,15 @@
         }"
         :style="contentStyle"
       >
-        <span v-if="isVirtualKeyboardOpen" class="content-keyboard-spacer" aria-hidden="true" />
-        <ContentHeader :title="contentTitle" :accent="isSkillsRoute || isAutomationsRoute">
+        <span
+          v-if="isVirtualKeyboardOpen"
+          class="content-keyboard-spacer"
+          aria-hidden="true"
+        />
+        <ContentHeader
+          :title="contentTitle"
+          :accent="isSkillsRoute || isAutomationsRoute"
+        >
           <template #leading>
             <SidebarThreadControls
               v-if="isSidebarCollapsed || isMobile"
@@ -531,10 +791,18 @@
               @toggle-sidebar="setSidebarCollapsed(!isSidebarCollapsed)"
               @start-new-thread="onStartNewThreadFromToolbar"
             />
-            <span v-if="isSkillsRoute" class="skills-route-header-icon" aria-hidden="true">
+            <span
+              v-if="isSkillsRoute"
+              class="skills-route-header-icon"
+              aria-hidden="true"
+            >
               <IconTablerBolt />
             </span>
-            <span v-else-if="isAutomationsRoute" class="skills-route-header-icon automations-route-header-icon" aria-hidden="true">
+            <span
+              v-else-if="isAutomationsRoute"
+              class="skills-route-header-icon automations-route-header-icon"
+              aria-hidden="true"
+            >
               <IconTablerBolt />
             </span>
           </template>
@@ -586,7 +854,8 @@
               href="phone-ui://connection"
               class="cp-connection"
               :aria-label="t('Computer connection settings')"
-            >•••</a>
+              >•••</a
+            >
           </template>
         </ContentHeader>
 
@@ -616,23 +885,47 @@
             <div class="content-grid content-grid-home">
               <div class="new-thread-empty">
                 <p class="new-thread-hero">{{ t("Let's build") }}</p>
-                <ComposerDropdown class="new-thread-folder-dropdown" :model-value="newThreadCwd"
-                  :options="newThreadFolderOptions" :placeholder="t('Choose folder')"
+                <ComposerDropdown
+                  class="new-thread-folder-dropdown"
+                  :model-value="newThreadCwd"
+                  :options="newThreadFolderOptions"
+                  :placeholder="t('Choose folder')"
                   :enable-search="true"
                   :search-placeholder="t('Quick search project')"
-                  :disabled="false" @update:model-value="onSelectNewThreadFolder" />
-                <p v-if="newThreadCwd" class="new-thread-folder-selected" :title="newThreadCwd">
-                  {{ t('Selected folder') }}: {{ newThreadCwd }}
+                  :disabled="false"
+                  @update:model-value="onSelectNewThreadFolder"
+                />
+                <p
+                  v-if="newThreadCwd"
+                  class="new-thread-folder-selected"
+                  :title="newThreadCwd"
+                >
+                  {{ t("Selected folder") }}: {{ newThreadCwd }}
                 </p>
                 <div class="new-thread-folder-actions">
-                  <button class="new-thread-folder-action new-thread-folder-action-primary" type="button" @click="onOpenExistingFolder">
-                    {{ t('Select folder') }}
+                  <button
+                    class="new-thread-folder-action new-thread-folder-action-primary"
+                    type="button"
+                    @click="onOpenExistingFolder"
+                  >
+                    {{ t("Select folder") }}
                   </button>
-                  <button class="new-thread-folder-action" type="button" @click="onOpenProjectSetupModal">
-                    {{ t('Create Project') }}
+                  <button
+                    class="new-thread-folder-action"
+                    type="button"
+                    @click="onOpenProjectSetupModal"
+                  >
+                    {{ t("Create Project") }}
                   </button>
-                  <button class="new-thread-folder-action" type="button" :disabled="isProjectImporting" @click="onChooseProjectImportZip">
-                    {{ isProjectImporting ? t('Importing…') : t('Import Project') }}
+                  <button
+                    class="new-thread-folder-action"
+                    type="button"
+                    :disabled="isProjectImporting"
+                    @click="onChooseProjectImportZip"
+                  >
+                    {{
+                      isProjectImporting ? t("Importing…") : t("Import Project")
+                    }}
                   </button>
                   <input
                     ref="projectImportInputRef"
@@ -644,45 +937,91 @@
                     @change="onDirectProjectImportFileChange"
                   />
                 </div>
-                <section v-if="showFirstLaunchPluginsCard" class="new-thread-launch-card" aria-label="Plugins and Apps announcement">
+                <section
+                  v-if="showFirstLaunchPluginsCard"
+                  class="new-thread-launch-card"
+                  aria-label="Plugins and Apps announcement"
+                >
                   <div class="new-thread-launch-card-copy">
                     <div class="new-thread-launch-card-topline">
-                      <span class="new-thread-launch-card-badge" aria-hidden="true">
+                      <span
+                        class="new-thread-launch-card-badge"
+                        aria-hidden="true"
+                      >
                         <IconTablerBolt />
                       </span>
-                      <p class="new-thread-launch-card-eyebrow">{{ t('New in Codex') }}</p>
+                      <p class="new-thread-launch-card-eyebrow">
+                        {{ t("New in Codex") }}
+                      </p>
                     </div>
-                    <h2 class="new-thread-launch-card-title">{{ t('Plugins are here') }}</h2>
+                    <h2 class="new-thread-launch-card-title">
+                      {{ t("Plugins are here") }}
+                    </h2>
                     <p class="new-thread-launch-card-text">
-                      {{ t('Hook Codex up to Gmail, Calendar, GitHub, Slack, Browser Use, and more so it can actually help with real work right away.') }}
+                      {{
+                        t(
+                          "Hook Codex up to Gmail, Calendar, GitHub, Slack, Browser Use, and more so it can actually help with real work right away.",
+                        )
+                      }}
                     </p>
-                    <div class="new-thread-launch-card-pills" aria-label="Example integrations">
+                    <div
+                      class="new-thread-launch-card-pills"
+                      aria-label="Example integrations"
+                    >
                       <span class="new-thread-launch-card-pill">Gmail</span>
                       <span class="new-thread-launch-card-pill">Calendar</span>
                       <span class="new-thread-launch-card-pill">GitHub</span>
                       <span class="new-thread-launch-card-pill">Slack</span>
-                      <span class="new-thread-launch-card-pill">Browser Use</span>
+                      <span class="new-thread-launch-card-pill"
+                        >Browser Use</span
+                      >
                     </div>
                   </div>
                   <div class="new-thread-launch-card-actions">
-                    <button class="new-thread-launch-card-button new-thread-launch-card-button-primary" type="button" @click="onOpenPluginsHomeCard">
-                      {{ t('Explore Plugins & Apps') }}
+                    <button
+                      class="new-thread-launch-card-button new-thread-launch-card-button-primary"
+                      type="button"
+                      @click="onOpenPluginsHomeCard"
+                    >
+                      {{ t("Explore Plugins & Apps") }}
                     </button>
-                    <button class="new-thread-launch-card-button" type="button" @click="dismissFirstLaunchPluginsCard">
-                      {{ t('Dismiss') }}
+                    <button
+                      class="new-thread-launch-card-button"
+                      type="button"
+                      @click="dismissFirstLaunchPluginsCard"
+                    >
+                      {{ t("Dismiss") }}
                     </button>
                   </div>
                 </section>
                 <Teleport to="body">
-                  <div v-if="isExistingFolderPickerOpen" class="new-thread-open-folder-overlay" @click.self="onCloseExistingFolderPanel">
-                    <div class="new-thread-open-folder" role="dialog" aria-modal="true" :aria-label="t('Select folder')" @keydown.esc.prevent="onCloseExistingFolderPanel">
+                  <div
+                    v-if="isExistingFolderPickerOpen"
+                    class="new-thread-open-folder-overlay"
+                    @click.self="onCloseExistingFolderPanel"
+                  >
+                    <div
+                      class="new-thread-open-folder"
+                      role="dialog"
+                      aria-modal="true"
+                      :aria-label="t('Select folder')"
+                      @keydown.esc.prevent="onCloseExistingFolderPanel"
+                    >
                       <div class="new-thread-open-folder-header">
-                        <p class="new-thread-open-folder-title">{{ t('Select folder') }}</p>
-                        <button class="new-thread-open-folder-close" type="button" @click="onCloseExistingFolderPanel">
-                          {{ t('Cancel') }}
+                        <p class="new-thread-open-folder-title">
+                          {{ t("Select folder") }}
+                        </p>
+                        <button
+                          class="new-thread-open-folder-close"
+                          type="button"
+                          @click="onCloseExistingFolderPanel"
+                        >
+                          {{ t("Cancel") }}
                         </button>
                       </div>
-                      <p class="new-thread-open-folder-label">{{ t('Current folder') }}</p>
+                      <p class="new-thread-open-folder-label">
+                        {{ t("Current folder") }}
+                      </p>
                       <div class="new-thread-open-folder-current">
                         <input
                           ref="existingFolderPathInputRef"
@@ -691,7 +1030,9 @@
                           type="text"
                           :placeholder="t('Current folder')"
                           :title="existingFolderPathDraft || t('Unavailable')"
-                          :disabled="isExistingFolderLoading || isOpeningExistingFolder"
+                          :disabled="
+                            isExistingFolderLoading || isOpeningExistingFolder
+                          "
                           @blur="onExistingFolderPathBlur"
                           @keydown.enter.prevent="onSubmitExistingFolderPath"
                           @keydown.esc.prevent="onCloseExistingFolderPanel"
@@ -699,10 +1040,16 @@
                         <button
                           class="new-thread-folder-action new-thread-folder-action-primary"
                           type="button"
-                          :disabled="!resolvedExistingFolderPath || isExistingFolderLoading || isOpeningExistingFolder"
+                          :disabled="
+                            !resolvedExistingFolderPath ||
+                            isExistingFolderLoading ||
+                            isOpeningExistingFolder
+                          "
                           @click="onConfirmExistingFolder()"
                         >
-                          {{ isOpeningExistingFolder ? t('Opening…') : t('Open') }}
+                          {{
+                            isOpeningExistingFolder ? t("Opening…") : t("Open")
+                          }}
                         </button>
                       </div>
                       <div class="new-thread-open-folder-actions">
@@ -713,20 +1060,32 @@
                             type="checkbox"
                             @change="onToggleHiddenFolders"
                           />
-                          <span>{{ t('Show hidden folders') }}</span>
+                          <span>{{ t("Show hidden folders") }}</span>
                         </label>
                         <button
                           class="new-thread-folder-action"
-                          :class="{ 'new-thread-folder-action-primary': isCreateFolderOpen }"
+                          :class="{
+                            'new-thread-folder-action-primary':
+                              isCreateFolderOpen,
+                          }"
                           type="button"
                           :aria-pressed="isCreateFolderOpen"
-                          :disabled="!existingFolderBrowsePath || isExistingFolderLoading || isOpeningExistingFolder || isCreatingFolder || (!!existingFolderError && !isCreateFolderOpen)"
+                          :disabled="
+                            !existingFolderBrowsePath ||
+                            isExistingFolderLoading ||
+                            isOpeningExistingFolder ||
+                            isCreatingFolder ||
+                            (!!existingFolderError && !isCreateFolderOpen)
+                          "
                           @click="onOpenCreateFolderPanel"
                         >
-                          {{ t('New folder') }}
+                          {{ t("New folder") }}
                         </button>
                       </div>
-                      <div v-if="isCreateFolderOpen" class="new-thread-open-folder-create">
+                      <div
+                        v-if="isCreateFolderOpen"
+                        class="new-thread-open-folder-create"
+                      >
                         <div class="new-thread-open-folder-create-composer">
                           <input
                             ref="createFolderInputRef"
@@ -746,9 +1105,19 @@
                             {{ createFolderSubmitLabel }}
                           </button>
                         </div>
-                        <div v-if="createFolderError" class="new-thread-open-folder-error visible-error-with-feedback">
+                        <div
+                          v-if="createFolderError"
+                          class="new-thread-open-folder-error visible-error-with-feedback"
+                        >
                           <span>{{ createFolderError }}</span>
-                          <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, createFolderError)">{{ t('Send feedback') }}</a>
+                          <a
+                            class="visible-error-feedback"
+                            :href="feedbackMailto"
+                            @click="
+                              prepareFeedbackLink($event, createFolderError)
+                            "
+                            >{{ t("Send feedback") }}</a
+                          >
                         </div>
                       </div>
                       <input
@@ -759,43 +1128,85 @@
                         :placeholder="t('Filter folders...')"
                         @keydown.esc.prevent="onCloseExistingFolderPanel"
                       />
-                      <div v-if="existingFolderError" class="new-thread-open-folder-error-actions">
-                        <div class="new-thread-open-folder-error visible-error-with-feedback">
+                      <div
+                        v-if="existingFolderError"
+                        class="new-thread-open-folder-error-actions"
+                      >
+                        <div
+                          class="new-thread-open-folder-error visible-error-with-feedback"
+                        >
                           <span>{{ existingFolderError }}</span>
-                          <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, existingFolderError)">{{ t('Send feedback') }}</a>
+                          <a
+                            class="visible-error-feedback"
+                            :href="feedbackMailto"
+                            @click="
+                              prepareFeedbackLink($event, existingFolderError)
+                            "
+                            >{{ t("Send feedback") }}</a
+                          >
                         </div>
                         <button
                           class="new-thread-folder-action"
                           type="button"
-                          :disabled="isExistingFolderLoading || isOpeningExistingFolder"
+                          :disabled="
+                            isExistingFolderLoading || isOpeningExistingFolder
+                          "
                           @click="onRetryExistingFolderBrowse"
                         >
-                          {{ t('Retry') }}
+                          {{ t("Retry") }}
                         </button>
                       </div>
-                      <p v-if="isExistingFolderLoading" class="new-thread-open-folder-status">{{ t('Loading folders…') }}</p>
-                      <p v-else-if="!existingFolderError && existingFolderFilteredEntries.length === 0" class="new-thread-open-folder-status">
-                        {{ existingFolderFilter.trim() ? t('No folders match this filter.') : t('No subfolders found here.') }}
+                      <p
+                        v-if="isExistingFolderLoading"
+                        class="new-thread-open-folder-status"
+                      >
+                        {{ t("Loading folders…") }}
                       </p>
-                      <ul v-else-if="existingFolderFilteredEntries.length > 0" class="new-thread-open-folder-list">
-                        <li v-for="entry in existingFolderFilteredEntries" :key="entry.key" class="new-thread-open-folder-item">
+                      <p
+                        v-else-if="
+                          !existingFolderError &&
+                          existingFolderFilteredEntries.length === 0
+                        "
+                        class="new-thread-open-folder-status"
+                      >
+                        {{
+                          existingFolderFilter.trim()
+                            ? t("No folders match this filter.")
+                            : t("No subfolders found here.")
+                        }}
+                      </p>
+                      <ul
+                        v-else-if="existingFolderFilteredEntries.length > 0"
+                        class="new-thread-open-folder-list"
+                      >
+                        <li
+                          v-for="entry in existingFolderFilteredEntries"
+                          :key="entry.key"
+                          class="new-thread-open-folder-item"
+                        >
                           <button
                             class="new-thread-open-folder-item-main"
                             type="button"
                             :title="entry.path"
-                            :disabled="isExistingFolderLoading || isOpeningExistingFolder"
+                            :disabled="
+                              isExistingFolderLoading || isOpeningExistingFolder
+                            "
                             @click="onBrowseExistingFolder(entry.path)"
                           >
-                            <span class="new-thread-open-folder-item-name">{{ entry.name }}</span>
+                            <span class="new-thread-open-folder-item-name">{{
+                              entry.name
+                            }}</span>
                           </button>
                           <button
                             v-if="entry.kind === 'directory'"
                             class="new-thread-open-folder-item-open"
                             type="button"
-                            :disabled="isExistingFolderLoading || isOpeningExistingFolder"
+                            :disabled="
+                              isExistingFolderLoading || isOpeningExistingFolder
+                            "
                             @click="onConfirmExistingFolder(entry.path)"
                           >
-                            {{ t('Open') }}
+                            {{ t("Open") }}
                           </button>
                         </li>
                       </ul>
@@ -803,25 +1214,48 @@
                   </div>
                 </Teleport>
                 <Teleport to="body">
-                  <div v-if="isProjectSetupModalOpen" class="new-thread-open-folder-overlay" @click.self="onCloseProjectSetupModal">
-                    <div class="new-thread-project-modal" role="dialog" aria-modal="true" :aria-label="t('Create or clone project')" @keydown.esc.prevent="onCloseProjectSetupModal">
+                  <div
+                    v-if="isProjectSetupModalOpen"
+                    class="new-thread-open-folder-overlay"
+                    @click.self="onCloseProjectSetupModal"
+                  >
+                    <div
+                      class="new-thread-project-modal"
+                      role="dialog"
+                      aria-modal="true"
+                      :aria-label="t('Create or clone project')"
+                      @keydown.esc.prevent="onCloseProjectSetupModal"
+                    >
                       <div class="new-thread-open-folder-header">
-                        <p class="new-thread-open-folder-title">{{ t('Create or clone project') }}</p>
-                        <button class="new-thread-open-folder-close" type="button" :disabled="isProjectSetupSubmitting" @click="onCloseProjectSetupModal">
-                          {{ t('Cancel') }}
+                        <p class="new-thread-open-folder-title">
+                          {{ t("Create or clone project") }}
+                        </p>
+                        <button
+                          class="new-thread-open-folder-close"
+                          type="button"
+                          :disabled="isProjectSetupSubmitting"
+                          @click="onCloseProjectSetupModal"
+                        >
+                          {{ t("Cancel") }}
                         </button>
                       </div>
-                      <div class="new-thread-project-mode-tabs" role="tablist" :aria-label="t('Project source')">
+                      <div
+                        class="new-thread-project-mode-tabs"
+                        role="tablist"
+                        :aria-label="t('Project source')"
+                      >
                         <button
                           class="new-thread-project-mode-tab"
-                          :class="{ 'is-active': projectSetupMode === 'create' }"
+                          :class="{
+                            'is-active': projectSetupMode === 'create',
+                          }"
                           type="button"
                           role="tab"
                           :aria-selected="projectSetupMode === 'create'"
                           :disabled="isProjectSetupSubmitting"
                           @click="projectSetupMode = 'create'"
                         >
-                          {{ t('New project') }}
+                          {{ t("New project") }}
                         </button>
                         <button
                           class="new-thread-project-mode-tab"
@@ -832,11 +1266,13 @@
                           :disabled="isProjectSetupSubmitting"
                           @click="projectSetupMode = 'clone'"
                         >
-                          {{ t('Clone from GitHub') }}
+                          {{ t("Clone from GitHub") }}
                         </button>
                       </div>
                       <label class="new-thread-project-field">
-                        <span class="new-thread-open-folder-label">{{ t('Destination folder') }}</span>
+                        <span class="new-thread-open-folder-label">{{
+                          t("Destination folder")
+                        }}</span>
                         <input
                           v-model="projectSetupBaseDir"
                           class="new-thread-open-folder-path"
@@ -845,8 +1281,13 @@
                           :placeholder="t('Destination folder')"
                         />
                       </label>
-                      <label v-if="projectSetupMode === 'create'" class="new-thread-project-field">
-                        <span class="new-thread-open-folder-label">{{ t('Project name') }}</span>
+                      <label
+                        v-if="projectSetupMode === 'create'"
+                        class="new-thread-project-field"
+                      >
+                        <span class="new-thread-open-folder-label">{{
+                          t("Project name")
+                        }}</span>
                         <input
                           ref="projectSetupPrimaryInputRef"
                           v-model="projectNameDraft"
@@ -857,8 +1298,13 @@
                           @keydown.enter.prevent="onSubmitProjectSetup"
                         />
                       </label>
-                      <label v-else-if="projectSetupMode === 'clone'" class="new-thread-project-field">
-                        <span class="new-thread-open-folder-label">{{ t('GitHub repository URL') }}</span>
+                      <label
+                        v-else-if="projectSetupMode === 'clone'"
+                        class="new-thread-project-field"
+                      >
+                        <span class="new-thread-open-folder-label">{{
+                          t("GitHub repository URL")
+                        }}</span>
                         <input
                           ref="projectSetupPrimaryInputRef"
                           v-model="githubCloneUrlDraft"
@@ -869,18 +1315,35 @@
                           @keydown.enter.prevent="onSubmitProjectSetup"
                         />
                       </label>
-                      <div v-if="projectSetupError" class="new-thread-open-folder-error visible-error-with-feedback">
+                      <div
+                        v-if="projectSetupError"
+                        class="new-thread-open-folder-error visible-error-with-feedback"
+                      >
                         <span>{{ projectSetupError }}</span>
-                        <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, projectSetupError)">{{ t('Send feedback') }}</a>
+                        <a
+                          class="visible-error-feedback"
+                          :href="feedbackMailto"
+                          @click="
+                            prepareFeedbackLink($event, projectSetupError)
+                          "
+                          >{{ t("Send feedback") }}</a
+                        >
                       </div>
                       <div class="new-thread-project-modal-actions">
-                        <button class="new-thread-folder-action" type="button" :disabled="isProjectSetupSubmitting" @click="onCloseProjectSetupModal">
-                          {{ t('Cancel') }}
+                        <button
+                          class="new-thread-folder-action"
+                          type="button"
+                          :disabled="isProjectSetupSubmitting"
+                          @click="onCloseProjectSetupModal"
+                        >
+                          {{ t("Cancel") }}
                         </button>
                         <button
                           class="new-thread-folder-action new-thread-folder-action-primary"
                           type="button"
-                          :disabled="!canSubmitProjectSetup || isProjectSetupSubmitting"
+                          :disabled="
+                            !canSubmitProjectSetup || isProjectSetupSubmitting
+                          "
                           @click="onSubmitProjectSetup"
                         >
                           {{ projectSetupSubmitLabel }}
@@ -894,8 +1357,13 @@
                   class="new-thread-runtime-dropdown"
                   v-model="newThreadRuntime"
                 />
-                <div v-if="newThreadRuntime === 'worktree'" class="new-thread-branch-select">
-                  <p class="new-thread-branch-select-label">{{ t('Base branch') }}</p>
+                <div
+                  v-if="newThreadRuntime === 'worktree'"
+                  class="new-thread-branch-select"
+                >
+                  <p class="new-thread-branch-select-label">
+                    {{ t("Base branch") }}
+                  </p>
                   <ComposerDropdown
                     class="new-thread-branch-dropdown"
                     :model-value="newWorktreeBaseBranch"
@@ -903,21 +1371,30 @@
                     :placeholder="t('Select branch')"
                     :enable-search="true"
                     :search-placeholder="t('Search branches...')"
-                    :disabled="isLoadingWorktreeBranches || newWorktreeBranchDropdownOptions.length === 0"
+                    :disabled="
+                      isLoadingWorktreeBranches ||
+                      newWorktreeBranchDropdownOptions.length === 0
+                    "
                     @update:model-value="onSelectNewWorktreeBranch"
                   />
                   <p class="new-thread-branch-select-help">
                     {{
                       isLoadingWorktreeBranches
-                        ? t('Loading branches…')
+                        ? t("Loading branches…")
                         : selectedWorktreeBranchLabel
-                          ? t('New worktree branch will start from {branch}.', { branch: selectedWorktreeBranchLabel })
-                          : t('No Git branches found for this folder.')
+                          ? t("New worktree branch will start from {branch}.", {
+                              branch: selectedWorktreeBranchLabel,
+                            })
+                          : t("No Git branches found for this folder.")
                     }}
                   </p>
                 </div>
                 <p v-if="isNewThreadCwdGitRepo" class="new-thread-runtime-help">
-                  {{ t('Local project uses the selected folder directly. New worktree creates an isolated Git worktree before the first prompt.') }}
+                  {{
+                    t(
+                      "Local project uses the selected folder directly. New worktree creates an isolated Git worktree before the first prompt.",
+                    )
+                  }}
                 </p>
                 <div
                   v-if="worktreeInitStatus.phase !== 'idle'"
@@ -927,15 +1404,28 @@
                     'is-error': worktreeInitStatus.phase === 'error',
                   }"
                 >
-                  <strong class="worktree-init-status-title">{{ worktreeInitStatus.title }}</strong>
-                  <span class="worktree-init-status-message">{{ worktreeInitStatus.message }}</span>
+                  <strong class="worktree-init-status-title">{{
+                    worktreeInitStatus.title
+                  }}</strong>
+                  <span class="worktree-init-status-message">{{
+                    worktreeInitStatus.message
+                  }}</span>
                 </div>
               </div>
 
               <div class="composer-with-queue">
-                <div v-if="codexCliMissingError" class="composer-runtime-error" role="alert">
+                <div
+                  v-if="codexCliMissingError"
+                  class="composer-runtime-error"
+                  role="alert"
+                >
                   <span>{{ t(codexCliMissingError) }}</span>
-                  <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, codexCliMissingError)">{{ t('Send feedback') }}</a>
+                  <a
+                    class="visible-error-feedback"
+                    :href="feedbackMailto"
+                    @click="prepareFeedbackLink($event, codexCliMissingError)"
+                    >{{ t("Send feedback") }}</a
+                  >
                 </div>
                 <ThreadTerminalPanel
                   v-if="homeTerminalOpen && composerCwd"
@@ -946,11 +1436,14 @@
                   @hide="onHideHomeTerminal"
                   @terminal-focus-change="onTerminalFocusChange"
                 />
-                <ThreadComposer ref="homeThreadComposerRef" :active-thread-id="composerThreadContextId"
+                <ThreadComposer
+                  ref="homeThreadComposerRef"
+                  :active-thread-id="composerThreadContextId"
                   :cwd="composerCwd"
                   :collaboration-modes="availableCollaborationModes"
                   :selected-collaboration-mode="selectedCollaborationMode"
-                  :models="availableModelIds" :selected-model="composerSelectedModelId"
+                  :models="availableModelIds"
+                  :selected-model="composerSelectedModelId"
                   :selected-reasoning-effort="selectedReasoningEffort"
                   :selected-speed-mode="selectedSpeedMode"
                   :is-updating-speed-mode="isUpdatingSpeedMode"
@@ -959,14 +1452,20 @@
                   :codex-quota="codexQuota"
                   :is-turn-in-progress="false"
                   :is-stop-pending="false"
-                  :is-interrupting-turn="false" :send-with-enter="sendWithEnter" :in-progress-submit-mode="inProgressSendMode"
-                  :dictation-click-to-toggle="dictationClickToToggle" :dictation-auto-send="dictationAutoSend"
+                  :is-interrupting-turn="false"
+                  :send-with-enter="sendWithEnter"
+                  :in-progress-submit-mode="inProgressSendMode"
+                  :dictation-click-to-toggle="dictationClickToToggle"
+                  :dictation-auto-send="dictationAutoSend"
                   :dictation-language="dictationLanguage"
                   @submit="onSubmitThreadMessage"
-                  @update:selected-collaboration-mode="onSelectCollaborationMode"
+                  @update:selected-collaboration-mode="
+                    onSelectCollaborationMode
+                  "
                   @update:selected-model="onSelectModel"
                   @update:selected-reasoning-effort="onSelectReasoningEffort"
-                  @update:selected-speed-mode="onSelectSpeedMode" />
+                  @update:selected-speed-mode="onSelectSpeedMode"
+                />
               </div>
             </div>
           </template>
@@ -984,22 +1483,37 @@
 
               <template v-else>
                 <div class="content-thread">
-                  <ThreadConversation ref="threadConversationRef" :messages="filteredMessages" :is-loading="isLoadingMessages"
-                    :active-thread-id="composerThreadContextId" :cwd="composerCwd"
+                  <ThreadConversation
+                    ref="threadConversationRef"
+                    :messages="filteredMessages"
+                    :is-loading="isLoadingMessages"
+                    :active-thread-id="composerThreadContextId"
+                    :cwd="composerCwd"
                     :live-overlay="liveOverlay"
                     :pending-requests="selectedThreadServerRequests"
+                    :is-turn-in-progress="isSelectedThreadInProgress"
                     :has-more-persisted-above="hasMoreOlderMessages"
                     :is-loading-persisted-above="isLoadingOlderMessages"
                     :load-earlier-messages="loadOlderMessages"
                     @fork-thread="onForkThreadFromMessage"
                     @rollback="onRollback"
-                    @respond-server-request="onRespondServerRequest" />
+                    @respond-server-request="onRespondServerRequest"
+                  />
                 </div>
 
                 <div class="composer-with-queue">
-                  <div v-if="codexCliMissingError" class="composer-runtime-error" role="alert">
+                  <div
+                    v-if="codexCliMissingError"
+                    class="composer-runtime-error"
+                    role="alert"
+                  >
                     <span>{{ t(codexCliMissingError) }}</span>
-                    <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, codexCliMissingError)">{{ t('Send feedback') }}</a>
+                    <a
+                      class="visible-error-feedback"
+                      :href="feedbackMailto"
+                      @click="prepareFeedbackLink($event, codexCliMissingError)"
+                      >{{ t("Send feedback") }}</a
+                    >
                   </div>
                   <QueuedMessages
                     :messages="selectedThreadQueuedMessages"
@@ -1009,7 +1523,11 @@
                     @reorder="onReorderQueuedMessage"
                   />
                   <ThreadTerminalPanel
-                    v-if="selectedThreadTerminalOpen && selectedThreadId && composerCwd"
+                    v-if="
+                      selectedThreadTerminalOpen &&
+                      selectedThreadId &&
+                      composerCwd
+                    "
                     ref="threadTerminalPanelRef"
                     class="content-thread-terminal-panel"
                     :thread-id="selectedThreadId"
@@ -1044,14 +1562,22 @@
                       :is-stop-pending="isSelectedThreadInterruptPending"
                       :is-interrupting-turn="isInterruptingTurn"
                       :has-queue-above="selectedThreadQueuedMessages.length > 0"
-                      :send-with-enter="sendWithEnter" :in-progress-submit-mode="inProgressSendMode"
-                      :dictation-click-to-toggle="dictationClickToToggle" :dictation-auto-send="dictationAutoSend"
+                      :send-with-enter="sendWithEnter"
+                      :in-progress-submit-mode="inProgressSendMode"
+                      :dictation-click-to-toggle="dictationClickToToggle"
+                      :dictation-auto-send="dictationAutoSend"
                       :dictation-language="dictationLanguage"
-                      @update:selected-collaboration-mode="onSelectCollaborationMode"
-                      @submit="onSubmitThreadMessage" @update:selected-model="onSelectModel"
-                      @update:selected-reasoning-effort="onSelectReasoningEffort"
+                      @update:selected-collaboration-mode="
+                        onSelectCollaborationMode
+                      "
+                      @submit="onSubmitThreadMessage"
+                      @update:selected-model="onSelectModel"
+                      @update:selected-reasoning-effort="
+                        onSelectReasoningEffort
+                      "
                       @update:selected-speed-mode="onSelectSpeedMode"
-                      @interrupt="onInterruptTurn" />
+                      @interrupt="onInterruptTurn"
+                    />
                   </template>
                 </div>
               </template>
@@ -1061,10 +1587,20 @@
       </section>
     </template>
   </DesktopLayout>
-  <div v-if="projectZipExportStatus.phase !== 'idle'" class="project-zip-modal-backdrop" role="presentation">
-    <div class="project-zip-modal" role="dialog" aria-modal="true" :aria-label="t('Export Project')" @click.stop>
+  <div
+    v-if="projectZipExportStatus.phase !== 'idle'"
+    class="project-zip-modal-backdrop"
+    role="presentation"
+  >
+    <div
+      class="project-zip-modal"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('Export Project')"
+      @click.stop
+    >
       <div class="project-zip-modal-header">
-        <h2 class="project-zip-modal-title">{{ t('Export Project') }}</h2>
+        <h2 class="project-zip-modal-title">{{ t("Export Project") }}</h2>
         <button
           class="project-zip-modal-close"
           type="button"
@@ -1076,27 +1612,57 @@
         </button>
       </div>
       <p class="project-zip-modal-copy">
-        {{ projectZipExportStatus.phase === 'exporting' ? t('Preparing project ZIP...') : projectZipExportStatus.fileName }}
+        {{
+          projectZipExportStatus.phase === "exporting"
+            ? t("Preparing project ZIP...")
+            : projectZipExportStatus.fileName
+        }}
       </p>
       <div class="project-zip-progress-label" role="status" aria-live="polite">
-        <span>{{ projectZipExportStatus.phase === 'exporting' ? t('Exporting') : t('Ready') }}</span>
+        <span>{{
+          projectZipExportStatus.phase === "exporting"
+            ? t("Exporting")
+            : t("Ready")
+        }}</span>
         <span>{{ projectZipProgressText }}</span>
       </div>
       <div class="project-zip-progress-track">
-        <div class="project-zip-progress-fill" :style="{ width: projectZipProgressWidth }" />
+        <div
+          class="project-zip-progress-fill"
+          :style="{ width: projectZipProgressWidth }"
+        />
       </div>
-      <p v-if="projectZipExportStatus.error" class="project-zip-modal-error" role="alert">
+      <p
+        v-if="projectZipExportStatus.error"
+        class="project-zip-modal-error"
+        role="alert"
+      >
         {{ projectZipExportStatus.error }}
       </p>
       <div class="project-zip-modal-actions">
-        <button class="project-zip-modal-cancel" type="button" :disabled="projectZipExportStatus.phase === 'exporting'" @click="onCloseProjectZipExportModal">
-          {{ t('Close') }}
+        <button
+          class="project-zip-modal-cancel"
+          type="button"
+          :disabled="projectZipExportStatus.phase === 'exporting'"
+          @click="onCloseProjectZipExportModal"
+        >
+          {{ t("Close") }}
         </button>
-        <button class="project-zip-modal-action" type="button" :disabled="!projectZipExportStatus.blob" @click="onDownloadProjectZipExport">
-          {{ t('Download') }}
+        <button
+          class="project-zip-modal-action"
+          type="button"
+          :disabled="!projectZipExportStatus.blob"
+          @click="onDownloadProjectZipExport"
+        >
+          {{ t("Download") }}
         </button>
-        <button class="project-zip-modal-action project-zip-modal-action-primary" type="button" :disabled="!projectZipExportStatus.blob" @click="onShareProjectZipExport">
-          {{ t('Share') }}
+        <button
+          class="project-zip-modal-action project-zip-modal-action-primary"
+          type="button"
+          :disabled="!projectZipExportStatus.blob"
+          @click="onShareProjectZipExport"
+        >
+          {{ t("Share") }}
         </button>
       </div>
     </div>
@@ -1116,7 +1682,7 @@
       @click.stop
     >
       <div class="codex-login-modal-header">
-        <h2 class="codex-login-modal-title">{{ t('Complete Codex login') }}</h2>
+        <h2 class="codex-login-modal-title">{{ t("Complete Codex login") }}</h2>
         <button
           class="codex-login-modal-close"
           type="button"
@@ -1128,7 +1694,11 @@
         </button>
       </div>
       <p class="codex-login-modal-copy">
-        {{ t('Finish login in the browser, then paste the localhost callback URL here.') }}
+        {{
+          t(
+            "Finish login in the browser, then paste the localhost callback URL here.",
+          )
+        }}
       </p>
       <a
         v-if="codexLoginUrl"
@@ -1137,7 +1707,7 @@
         target="_blank"
         rel="noreferrer"
       >
-        {{ t('Open login URL') }}
+        {{ t("Open login URL") }}
       </a>
       <input
         ref="codexLoginCallbackInputRef"
@@ -1147,10 +1717,18 @@
         inputmode="url"
         :placeholder="t('Paste localhost callback URL')"
         :disabled="isCompletingCodexLogin"
+      />
+      <div
+        v-if="accountActionError"
+        class="codex-login-modal-error visible-error-with-feedback"
       >
-      <div v-if="accountActionError" class="codex-login-modal-error visible-error-with-feedback">
         <span>{{ accountActionError }}</span>
-        <a class="visible-error-feedback" :href="feedbackMailto" @click="prepareFeedbackLink($event, accountActionError)">{{ t('Send feedback') }}</a>
+        <a
+          class="visible-error-feedback"
+          :href="feedbackMailto"
+          @click="prepareFeedbackLink($event, accountActionError)"
+          >{{ t("Send feedback") }}</a
+        >
       </div>
       <div class="codex-login-modal-actions">
         <button
@@ -1159,14 +1737,16 @@
           :disabled="isCompletingCodexLogin"
           @click="onCancelCodexLoginModal"
         >
-          {{ t('Cancel') }}
+          {{ t("Cancel") }}
         </button>
         <button
           class="codex-login-modal-submit"
           type="submit"
-          :disabled="isCompletingCodexLogin || codexLoginCallbackUrl.trim().length === 0"
+          :disabled="
+            isCompletingCodexLogin || codexLoginCallbackUrl.trim().length === 0
+          "
         >
-          {{ isCompletingCodexLogin ? t('Completing…') : t('Complete') }}
+          {{ isCompletingCodexLogin ? t("Completing…") : t("Complete") }}
         </button>
       </div>
     </form>
@@ -1174,30 +1754,42 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
-import { buildAppRouteLocation, getAppRouteView, type AppRouteView } from './router/appRouteContext'
-import DesktopLayout from './components/layout/DesktopLayout.vue'
-import SidebarThreadTree from './components/sidebar/SidebarThreadTree.vue'
-import ContentHeader from './components/content/ContentHeader.vue'
-import ThreadComposer from './components/content/ThreadComposer.vue'
-import PlanProgressPopover from './components/content/PlanProgressPopover.vue'
-import ThreadPendingRequestPanel from './components/content/ThreadPendingRequestPanel.vue'
-import QueuedMessages from './components/content/QueuedMessages.vue'
-import RateLimitStatus from './components/content/RateLimitStatus.vue'
-import ComposerDropdown from './components/content/ComposerDropdown.vue'
-import HeaderGitBranchDropdown from './components/content/HeaderGitBranchDropdown.vue'
-import ComposerRuntimeDropdown from './components/content/ComposerRuntimeDropdown.vue'
-import SidebarThreadControls from './components/sidebar/SidebarThreadControls.vue'
-import IconTablerBolt from './components/icons/IconTablerBolt.vue'
-import IconTablerSearch from './components/icons/IconTablerSearch.vue'
-import IconTablerSettings from './components/icons/IconTablerSettings.vue'
-import IconTablerTerminal from './components/icons/IconTablerTerminal.vue'
-import IconTablerX from './components/icons/IconTablerX.vue'
-import { useDesktopState } from './composables/useDesktopState'
-import { useMobile } from './composables/useMobile'
-import { useUiLanguage } from './composables/useUiLanguage'
-import { useFeedbackDiagnostics } from './composables/useFeedbackDiagnostics'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
+import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
+import {
+  buildAppRouteLocation,
+  getAppRouteView,
+  type AppRouteView,
+} from "./router/appRouteContext";
+import DesktopLayout from "./components/layout/DesktopLayout.vue";
+import SidebarThreadTree from "./components/sidebar/SidebarThreadTree.vue";
+import ContentHeader from "./components/content/ContentHeader.vue";
+import ThreadComposer from "./components/content/ThreadComposer.vue";
+import PlanProgressPopover from "./components/content/PlanProgressPopover.vue";
+import ThreadPendingRequestPanel from "./components/content/ThreadPendingRequestPanel.vue";
+import QueuedMessages from "./components/content/QueuedMessages.vue";
+import RateLimitStatus from "./components/content/RateLimitStatus.vue";
+import ComposerDropdown from "./components/content/ComposerDropdown.vue";
+import HeaderGitBranchDropdown from "./components/content/HeaderGitBranchDropdown.vue";
+import ComposerRuntimeDropdown from "./components/content/ComposerRuntimeDropdown.vue";
+import SidebarThreadControls from "./components/sidebar/SidebarThreadControls.vue";
+import IconTablerBolt from "./components/icons/IconTablerBolt.vue";
+import IconTablerSearch from "./components/icons/IconTablerSearch.vue";
+import IconTablerSettings from "./components/icons/IconTablerSettings.vue";
+import IconTablerTerminal from "./components/icons/IconTablerTerminal.vue";
+import IconTablerX from "./components/icons/IconTablerX.vue";
+import { useDesktopState } from "./composables/useDesktopState";
+import { useMobile } from "./composables/useMobile";
+import { useUiLanguage } from "./composables/useUiLanguage";
+import { useFeedbackDiagnostics } from "./composables/useFeedbackDiagnostics";
 import {
   checkoutGitBranch,
   cloneGithubRepository,
@@ -1233,190 +1825,241 @@ import {
   startCodexLogin,
   searchThreads,
   switchAccount,
-} from './api/codexGateway'
-import type { ReasoningEffort, SpeedMode, UiAccountEntry, UiRateLimitWindow, UiServerRequest, UiServerRequestReply, UiThreadAutomation, UiThreadTokenUsage } from './types/codex'
-import type { ComposerDraftPayload, ThreadComposerExposed } from './components/content/ThreadComposer.vue'
-import type { GitCommitFileChange, GitCommitOption, LocalDirectoryEntry, TelegramStatus, ThreadTerminalQuickCommand, WorktreeBranchOption } from './api/codexGateway'
-import { getFreeModeStatus, setFreeMode, setFreeModeCustomKey, setCustomProvider } from './api/codexGateway'
-import { getPathLeafName, getPathParent, isProjectlessChatPath, normalizePathForUi } from './pathUtils.js'
-import { copyTextToClipboard } from './utils/clipboard'
-import { selectLatestPlanProgress } from './utils/planProgress'
-import { usePhoneMenuBridge } from './composables/usePhoneMenuBridge'
+} from "./api/codexGateway";
+import type {
+  ReasoningEffort,
+  SpeedMode,
+  UiAccountEntry,
+  UiRateLimitWindow,
+  UiServerRequest,
+  UiServerRequestReply,
+  UiThreadAutomation,
+  UiThreadTokenUsage,
+} from "./types/codex";
+import type {
+  ComposerDraftPayload,
+  ThreadComposerExposed,
+} from "./components/content/ThreadComposer.vue";
+import type {
+  GitCommitFileChange,
+  GitCommitOption,
+  LocalDirectoryEntry,
+  TelegramStatus,
+  ThreadTerminalQuickCommand,
+  WorktreeBranchOption,
+} from "./api/codexGateway";
+import {
+  getFreeModeStatus,
+  setFreeMode,
+  setFreeModeCustomKey,
+  setCustomProvider,
+} from "./api/codexGateway";
+import {
+  getPathLeafName,
+  getPathParent,
+  isProjectlessChatPath,
+  normalizePathForUi,
+} from "./pathUtils.js";
+import { copyTextToClipboard } from "./utils/clipboard";
+import { selectLatestPlanProgress } from "./utils/planProgress";
+import { usePhoneMenuBridge } from "./composables/usePhoneMenuBridge";
 
-const ThreadConversation = defineAsyncComponent(() => import('./components/content/ThreadConversation.vue'))
-const ThreadTerminalPanel = defineAsyncComponent(() => import('./components/content/ThreadTerminalPanel.vue'))
-const ReviewPane = defineAsyncComponent(() => import('./components/content/ReviewPane.vue'))
-const DirectoryHub = defineAsyncComponent(() => import('./components/content/DirectoryHub.vue'))
-const AutomationsPanel = defineAsyncComponent(() => import('./components/content/AutomationsPanel.vue'))
-const { t, uiLanguage, uiLanguageOptions, setUiLanguage } = useUiLanguage()
-const { menuVisible: phoneMenuVisible } = usePhoneMenuBridge()
+const ThreadConversation = defineAsyncComponent(
+  () => import("./components/content/ThreadConversation.vue"),
+);
+const ThreadTerminalPanel = defineAsyncComponent(
+  () => import("./components/content/ThreadTerminalPanel.vue"),
+);
+const ReviewPane = defineAsyncComponent(
+  () => import("./components/content/ReviewPane.vue"),
+);
+const DirectoryHub = defineAsyncComponent(
+  () => import("./components/content/DirectoryHub.vue"),
+);
+const AutomationsPanel = defineAsyncComponent(
+  () => import("./components/content/AutomationsPanel.vue"),
+);
+const { t, uiLanguage, uiLanguageOptions, setUiLanguage } = useUiLanguage();
+const { menuVisible: phoneMenuVisible } = usePhoneMenuBridge();
 
-const SIDEBAR_COLLAPSED_STORAGE_KEY = 'codex-web-local.sidebar-collapsed.v1'
-const ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY = 'codex-web-local.accounts-section-collapsed.v1'
-const TERMINAL_QUICK_COMMAND_STORAGE_KEY = 'codex-web-local.terminal-quick-commands.v1'
-const TOGGLE_TERMINAL_COMMAND_VALUE = '__toggle_terminal__'
-const worktreeName = import.meta.env.VITE_WORKTREE_NAME ?? 'unknown'
-const appVersion = import.meta.env.VITE_APP_VERSION ?? 'unknown'
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "codex-web-local.sidebar-collapsed.v1";
+const ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY =
+  "codex-web-local.accounts-section-collapsed.v1";
+const TERMINAL_QUICK_COMMAND_STORAGE_KEY =
+  "codex-web-local.terminal-quick-commands.v1";
+const TOGGLE_TERMINAL_COMMAND_VALUE = "__toggle_terminal__";
+const worktreeName = import.meta.env.VITE_WORKTREE_NAME ?? "unknown";
+const appVersion = import.meta.env.VITE_APP_VERSION ?? "unknown";
 const SETTINGS_HELP = {
-  sendWithEnter: t('When enabled, press Enter to send. When disabled, use Command+Enter to send.'),
-  inProgressSendMode: t('If a turn is still running, choose whether a new prompt should steer the current turn or be queued.'),
-  appearance: t('Switch between system theme, light mode, and dark mode.'),
-  chatWidth: t('Choose how wide the conversation column and composer can grow on desktop screens.'),
-  dictationClickToToggle: t('Use click-to-start and click-to-stop dictation instead of hold-to-talk.'),
-  dictationAutoSend: t('Automatically send transcribed dictation when recording stops.'),
-  dictationLanguage: t('Choose transcription language or keep auto-detect.'),
-} as const
+  sendWithEnter: t(
+    "When enabled, press Enter to send. When disabled, use Command+Enter to send.",
+  ),
+  inProgressSendMode: t(
+    "If a turn is still running, choose whether a new prompt should steer the current turn or be queued.",
+  ),
+  appearance: t("Switch between system theme, light mode, and dark mode."),
+  chatWidth: t(
+    "Choose how wide the conversation column and composer can grow on desktop screens.",
+  ),
+  dictationClickToToggle: t(
+    "Use click-to-start and click-to-stop dictation instead of hold-to-talk.",
+  ),
+  dictationAutoSend: t(
+    "Automatically send transcribed dictation when recording stops.",
+  ),
+  dictationLanguage: t("Choose transcription language or keep auto-detect."),
+} as const;
 
-type ChatWidthMode = 'standard' | 'wide' | 'extra-wide'
+type ChatWidthMode = "standard" | "wide" | "extra-wide";
 
 type TerminalHeaderQuickCommand = {
-  label: string
-  value: string
-  custom?: boolean
-  usageCount: number
-  lastUsedAt: number
-  sourceIndex?: number
-}
+  label: string;
+  value: string;
+  custom?: boolean;
+  usageCount: number;
+  lastUsedAt: number;
+  sourceIndex?: number;
+};
 
 type ThreadTerminalPanelExposed = {
-  runQuickCommand: (command: string, custom?: boolean) => Promise<void>
-}
+  runQuickCommand: (command: string, custom?: boolean) => Promise<void>;
+};
 
 type DirectoryTryItemPayload = {
-  kind: 'app' | 'plugin' | 'skill' | 'composio'
-  name: string
-  displayName: string
-  skillPath?: string
-  prompt?: string
-  attachedSkills?: Array<{ name: string; path: string }>
-}
+  kind: "app" | "plugin" | "skill" | "composio";
+  name: string;
+  displayName: string;
+  skillPath?: string;
+  prompt?: string;
+  attachedSkills?: Array<{ name: string; path: string }>;
+};
 
 type ChatWidthPreset = {
-  label: string
-  columnMax: string
-  cardMax: string
-}
+  label: string;
+  columnMax: string;
+  cardMax: string;
+};
 
 const CHAT_WIDTH_PRESETS: Record<ChatWidthMode, ChatWidthPreset> = {
   standard: {
-    label: 'Standard',
-    columnMax: '45rem',
-    cardMax: '76ch',
+    label: "Standard",
+    columnMax: "45rem",
+    cardMax: "76ch",
   },
   wide: {
-    label: 'Wide',
-    columnMax: '72rem',
-    cardMax: '88ch',
+    label: "Wide",
+    columnMax: "72rem",
+    cardMax: "88ch",
   },
-  'extra-wide': {
-    label: 'Extra wide',
-    columnMax: '96rem',
-    cardMax: '96ch',
+  "extra-wide": {
+    label: "Extra wide",
+    columnMax: "96rem",
+    cardMax: "96ch",
   },
-}
+};
 
 const WHISPER_LANGUAGES: Record<string, string> = {
-  en: 'english',
-  zh: 'chinese',
-  de: 'german',
-  es: 'spanish',
-  ru: 'russian',
-  ko: 'korean',
-  fr: 'french',
-  ja: 'japanese',
-  pt: 'portuguese',
-  tr: 'turkish',
-  pl: 'polish',
-  ca: 'catalan',
-  nl: 'dutch',
-  ar: 'arabic',
-  sv: 'swedish',
-  it: 'italian',
-  id: 'indonesian',
-  hi: 'hindi',
-  fi: 'finnish',
-  vi: 'vietnamese',
-  he: 'hebrew',
-  uk: 'ukrainian',
-  el: 'greek',
-  ms: 'malay',
-  cs: 'czech',
-  ro: 'romanian',
-  da: 'danish',
-  hu: 'hungarian',
-  ta: 'tamil',
-  no: 'norwegian',
-  th: 'thai',
-  ur: 'urdu',
-  hr: 'croatian',
-  bg: 'bulgarian',
-  lt: 'lithuanian',
-  la: 'latin',
-  mi: 'maori',
-  ml: 'malayalam',
-  cy: 'welsh',
-  sk: 'slovak',
-  te: 'telugu',
-  fa: 'persian',
-  lv: 'latvian',
-  bn: 'bengali',
-  sr: 'serbian',
-  az: 'azerbaijani',
-  sl: 'slovenian',
-  kn: 'kannada',
-  et: 'estonian',
-  mk: 'macedonian',
-  br: 'breton',
-  eu: 'basque',
-  is: 'icelandic',
-  hy: 'armenian',
-  ne: 'nepali',
-  mn: 'mongolian',
-  bs: 'bosnian',
-  kk: 'kazakh',
-  sq: 'albanian',
-  sw: 'swahili',
-  gl: 'galician',
-  mr: 'marathi',
-  pa: 'punjabi',
-  si: 'sinhala',
-  km: 'khmer',
-  sn: 'shona',
-  yo: 'yoruba',
-  so: 'somali',
-  af: 'afrikaans',
-  oc: 'occitan',
-  ka: 'georgian',
-  be: 'belarusian',
-  tg: 'tajik',
-  sd: 'sindhi',
-  gu: 'gujarati',
-  am: 'amharic',
-  yi: 'yiddish',
-  lo: 'lao',
-  uz: 'uzbek',
-  fo: 'faroese',
-  ht: 'haitian creole',
-  ps: 'pashto',
-  tk: 'turkmen',
-  nn: 'nynorsk',
-  mt: 'maltese',
-  sa: 'sanskrit',
-  lb: 'luxembourgish',
-  my: 'myanmar',
-  bo: 'tibetan',
-  tl: 'tagalog',
-  mg: 'malagasy',
-  as: 'assamese',
-  tt: 'tatar',
-  haw: 'hawaiian',
-  ln: 'lingala',
-  ha: 'hausa',
-  ba: 'bashkir',
-  jw: 'javanese',
-  su: 'sundanese',
-  yue: 'cantonese',
-}
+  en: "english",
+  zh: "chinese",
+  de: "german",
+  es: "spanish",
+  ru: "russian",
+  ko: "korean",
+  fr: "french",
+  ja: "japanese",
+  pt: "portuguese",
+  tr: "turkish",
+  pl: "polish",
+  ca: "catalan",
+  nl: "dutch",
+  ar: "arabic",
+  sv: "swedish",
+  it: "italian",
+  id: "indonesian",
+  hi: "hindi",
+  fi: "finnish",
+  vi: "vietnamese",
+  he: "hebrew",
+  uk: "ukrainian",
+  el: "greek",
+  ms: "malay",
+  cs: "czech",
+  ro: "romanian",
+  da: "danish",
+  hu: "hungarian",
+  ta: "tamil",
+  no: "norwegian",
+  th: "thai",
+  ur: "urdu",
+  hr: "croatian",
+  bg: "bulgarian",
+  lt: "lithuanian",
+  la: "latin",
+  mi: "maori",
+  ml: "malayalam",
+  cy: "welsh",
+  sk: "slovak",
+  te: "telugu",
+  fa: "persian",
+  lv: "latvian",
+  bn: "bengali",
+  sr: "serbian",
+  az: "azerbaijani",
+  sl: "slovenian",
+  kn: "kannada",
+  et: "estonian",
+  mk: "macedonian",
+  br: "breton",
+  eu: "basque",
+  is: "icelandic",
+  hy: "armenian",
+  ne: "nepali",
+  mn: "mongolian",
+  bs: "bosnian",
+  kk: "kazakh",
+  sq: "albanian",
+  sw: "swahili",
+  gl: "galician",
+  mr: "marathi",
+  pa: "punjabi",
+  si: "sinhala",
+  km: "khmer",
+  sn: "shona",
+  yo: "yoruba",
+  so: "somali",
+  af: "afrikaans",
+  oc: "occitan",
+  ka: "georgian",
+  be: "belarusian",
+  tg: "tajik",
+  sd: "sindhi",
+  gu: "gujarati",
+  am: "amharic",
+  yi: "yiddish",
+  lo: "lao",
+  uz: "uzbek",
+  fo: "faroese",
+  ht: "haitian creole",
+  ps: "pashto",
+  tk: "turkmen",
+  nn: "nynorsk",
+  mt: "maltese",
+  sa: "sanskrit",
+  lb: "luxembourgish",
+  my: "myanmar",
+  bo: "tibetan",
+  tl: "tagalog",
+  mg: "malagasy",
+  as: "assamese",
+  tt: "tatar",
+  haw: "hawaiian",
+  ln: "lingala",
+  ha: "hausa",
+  ba: "bashkir",
+  jw: "javanese",
+  su: "sundanese",
+  yue: "cantonese",
+};
 
 const {
   projectGroups,
@@ -1481,234 +2124,265 @@ const {
   stopPolling,
   primeSelectedThread,
   rollbackSelectedThread,
-} = useDesktopState()
+} = useDesktopState();
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
 function appRoute(
   view: AppRouteView,
   params: Record<string, string> = {},
   query?: LocationQueryRaw,
 ) {
-  return buildAppRouteLocation(route, view, params, query)
+  return buildAppRouteLocation(route, view, params, query);
 }
-const { isMobile } = useMobile()
+const { isMobile } = useMobile();
 type SidebarThreadTreeExposed = {
-  openAutomationEditorFromPanel: (payload: AutomationEditRequest) => void
-  openAutomationCreatorFromPanel: () => void
-}
+  openAutomationEditorFromPanel: (payload: AutomationEditRequest) => void;
+  openAutomationCreatorFromPanel: () => void;
+};
 type AutomationsPanelExposed = {
-  loadAutomations: () => Promise<void>
-}
+  loadAutomations: () => Promise<void>;
+};
 type AutomationEditRequest = {
-  scope: 'thread' | 'project'
-  target: string
-  automation: UiThreadAutomation
-}
-const sidebarThreadTreeRef = ref<SidebarThreadTreeExposed | null>(null)
-const automationsPanelRef = ref<AutomationsPanelExposed | null>(null)
-const {
-  buildFeedbackMailto,
-  feedbackMailtoBase,
-  recordVisibleFailure,
-} = useFeedbackDiagnostics()
-const feedbackMailto = feedbackMailtoBase()
+  scope: "thread" | "project";
+  target: string;
+  automation: UiThreadAutomation;
+};
+const sidebarThreadTreeRef = ref<SidebarThreadTreeExposed | null>(null);
+const automationsPanelRef = ref<AutomationsPanelExposed | null>(null);
+const { buildFeedbackMailto, feedbackMailtoBase, recordVisibleFailure } =
+  useFeedbackDiagnostics();
+const feedbackMailto = feedbackMailtoBase();
 
 function prepareFeedbackLink(event: MouseEvent, message?: string): void {
   if (message) {
-    recordVisibleFailure(message)
+    recordVisibleFailure(message);
   }
-  const target = event.currentTarget
+  const target = event.currentTarget;
   if (target instanceof HTMLAnchorElement) {
-    target.href = buildFeedbackMailto()
+    target.href = buildFeedbackMailto();
   }
 }
-const homeThreadComposerRef = ref<ThreadComposerExposed | null>(null)
-const threadComposerRef = ref<ThreadComposerExposed | null>(null)
-const threadConversationRef = ref<{ jumpToLatest: () => void } | null>(null)
-const homeTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null)
-const threadTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null)
-const homeTerminalOpen = ref(false)
-const isTerminalInputFocused = ref(false)
-const isTerminalKeyboardFocusFallbackActive = ref(false)
-const isThreadTerminalAvailable = ref(true)
-const terminalProjectQuickCommands = ref<ThreadTerminalQuickCommand[]>([])
-const terminalStoredQuickCommands = ref<TerminalHeaderQuickCommand[]>(loadTerminalStoredQuickCommands())
-const terminalHeaderDropdownValue = ref('')
-const editingQueuedMessageState = ref<{ threadId: string; queueIndex: number } | null>(null)
-const isRouteSyncInProgress = ref(false)
-const directoryTryInFlightKey = ref('')
-let hasPendingRouteSync = false
-const hasInitialized = ref(false)
-const newThreadCwd = ref('')
-const newThreadRuntime = ref<'local' | 'worktree'>('local')
-const gitRepoStatusByCwd = ref<Record<string, boolean>>({})
-const gitRepoStatusRequestByCwd = new Map<string, Promise<boolean>>()
-const newWorktreeBaseBranch = ref('')
-const worktreeBranchOptions = ref<WorktreeBranchOption[]>([])
-const isLoadingWorktreeBranches = ref(false)
-const workspaceRootOptionsState = ref<{ order: string[]; labels: Record<string, string>; projectOrder: string[] }>({
+const homeThreadComposerRef = ref<ThreadComposerExposed | null>(null);
+const threadComposerRef = ref<ThreadComposerExposed | null>(null);
+const threadConversationRef = ref<{ jumpToLatest: () => void } | null>(null);
+const homeTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
+const threadTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
+const homeTerminalOpen = ref(false);
+const isTerminalInputFocused = ref(false);
+const isTerminalKeyboardFocusFallbackActive = ref(false);
+const isThreadTerminalAvailable = ref(true);
+const terminalProjectQuickCommands = ref<ThreadTerminalQuickCommand[]>([]);
+const terminalStoredQuickCommands = ref<TerminalHeaderQuickCommand[]>(
+  loadTerminalStoredQuickCommands(),
+);
+const terminalHeaderDropdownValue = ref("");
+const editingQueuedMessageState = ref<{
+  threadId: string;
+  queueIndex: number;
+} | null>(null);
+const isRouteSyncInProgress = ref(false);
+const directoryTryInFlightKey = ref("");
+let hasPendingRouteSync = false;
+const hasInitialized = ref(false);
+const newThreadCwd = ref("");
+const newThreadRuntime = ref<"local" | "worktree">("local");
+const gitRepoStatusByCwd = ref<Record<string, boolean>>({});
+const gitRepoStatusRequestByCwd = new Map<string, Promise<boolean>>();
+const newWorktreeBaseBranch = ref("");
+const worktreeBranchOptions = ref<WorktreeBranchOption[]>([]);
+const isLoadingWorktreeBranches = ref(false);
+const workspaceRootOptionsState = ref<{
+  order: string[];
+  labels: Record<string, string>;
+  projectOrder: string[];
+}>({
   order: [],
   labels: {},
   projectOrder: [],
-})
-const projectZipExportStatus = ref<{ phase: 'idle' | 'exporting' | 'ready'; loaded: number; total: number | null; blob: Blob | null; fileName: string; error: string }>({
-  phase: 'idle',
+});
+const projectZipExportStatus = ref<{
+  phase: "idle" | "exporting" | "ready";
+  loaded: number;
+  total: number | null;
+  blob: Blob | null;
+  fileName: string;
+  error: string;
+}>({
+  phase: "idle",
   loaded: 0,
   total: null,
   blob: null,
-  fileName: '',
-  error: '',
-})
-const worktreeInitStatus = ref<{ phase: 'idle' | 'running' | 'error'; title: string; message: string }>({
-  phase: 'idle',
-  title: '',
-  message: '',
-})
-const isSidebarCollapsed = ref(loadSidebarCollapsed())
-const sidebarSearchQuery = ref('')
-const isSidebarSearchVisible = ref(false)
-const sidebarScrollableRef = ref<HTMLElement | null>(null)
-const sidebarSearchInputRef = ref<HTMLInputElement | null>(null)
-const settingsAreaRef = ref<HTMLElement | null>(null)
-const settingsPanelRef = ref<HTMLElement | null>(null)
-const settingsButtonRef = ref<HTMLElement | null>(null)
-const serverMatchedThreadIds = ref<string[] | null>(null)
-let threadSearchTimer: ReturnType<typeof setTimeout> | null = null
-let terminalKeyboardFocusFallbackTimer: ReturnType<typeof setTimeout> | null = null
-let sidebarScrollTop = 0
-let sidebarScrollRestoreRequestId = 0
-let isRestoringSidebarScroll = false
-let threadBranchesRequestId = 0
-let threadBranchCommitsRequestId = 0
-let threadCommitFilesRequestId = 0
-let threadWorktreeSummaryRequestId = 0
-const defaultNewProjectName = ref('New Project (1)')
-const homeDirectory = ref('')
-const isSettingsOpen = ref(false)
-const isAccountsSectionCollapsed = ref(loadAccountsSectionCollapsed())
-const isReviewPaneOpen = ref(false)
-const reviewInitialFilePath = ref('')
-const reviewInitialCommitSha = ref('')
-const threadBranchOptions = ref<WorktreeBranchOption[]>([])
-const currentThreadBranch = ref<string | null>(null)
-const currentThreadHeadSha = ref<string | null>(null)
-const currentThreadHeadSubject = ref<string | null>(null)
-const currentThreadHeadDate = ref<string | null>(null)
-const isThreadDetachedHead = ref(false)
-const isThreadWorktreeDirty = ref(false)
-const threadWorktreeChangeSummary = ref({ addedLineCount: 0, removedLineCount: 0 })
-const threadBranchError = ref('')
-const threadBranchCommitsByBranch = ref<Record<string, GitCommitOption[]>>({})
-const threadBranchCommitsLoadingFor = ref('')
-const threadBranchCommitsError = ref('')
-const threadCommitFilesBySha = ref<Record<string, GitCommitFileChange[]>>({})
-const threadCommitFilesLoadingFor = ref('')
-const threadCommitFilesError = ref('')
-const isLoadingThreadBranches = ref(false)
-const isSwitchingThreadBranch = ref(false)
+  fileName: "",
+  error: "",
+});
+const worktreeInitStatus = ref<{
+  phase: "idle" | "running" | "error";
+  title: string;
+  message: string;
+}>({
+  phase: "idle",
+  title: "",
+  message: "",
+});
+const isSidebarCollapsed = ref(loadSidebarCollapsed());
+const sidebarSearchQuery = ref("");
+const isSidebarSearchVisible = ref(false);
+const sidebarScrollableRef = ref<HTMLElement | null>(null);
+const sidebarSearchInputRef = ref<HTMLInputElement | null>(null);
+const settingsAreaRef = ref<HTMLElement | null>(null);
+const settingsPanelRef = ref<HTMLElement | null>(null);
+const settingsButtonRef = ref<HTMLElement | null>(null);
+const serverMatchedThreadIds = ref<string[] | null>(null);
+let threadSearchTimer: ReturnType<typeof setTimeout> | null = null;
+let terminalKeyboardFocusFallbackTimer: ReturnType<typeof setTimeout> | null =
+  null;
+let sidebarScrollTop = 0;
+let sidebarScrollRestoreRequestId = 0;
+let isRestoringSidebarScroll = false;
+let threadBranchesRequestId = 0;
+let threadBranchCommitsRequestId = 0;
+let threadCommitFilesRequestId = 0;
+let threadWorktreeSummaryRequestId = 0;
+const defaultNewProjectName = ref("New Project (1)");
+const homeDirectory = ref("");
+const isSettingsOpen = ref(false);
+const isAccountsSectionCollapsed = ref(loadAccountsSectionCollapsed());
+const isReviewPaneOpen = ref(false);
+const reviewInitialFilePath = ref("");
+const reviewInitialCommitSha = ref("");
+const threadBranchOptions = ref<WorktreeBranchOption[]>([]);
+const currentThreadBranch = ref<string | null>(null);
+const currentThreadHeadSha = ref<string | null>(null);
+const currentThreadHeadSubject = ref<string | null>(null);
+const currentThreadHeadDate = ref<string | null>(null);
+const isThreadDetachedHead = ref(false);
+const isThreadWorktreeDirty = ref(false);
+const threadWorktreeChangeSummary = ref({
+  addedLineCount: 0,
+  removedLineCount: 0,
+});
+const threadBranchError = ref("");
+const threadBranchCommitsByBranch = ref<Record<string, GitCommitOption[]>>({});
+const threadBranchCommitsLoadingFor = ref("");
+const threadBranchCommitsError = ref("");
+const threadCommitFilesBySha = ref<Record<string, GitCommitFileChange[]>>({});
+const threadCommitFilesLoadingFor = ref("");
+const threadCommitFilesError = ref("");
+const isLoadingThreadBranches = ref(false);
+const isSwitchingThreadBranch = ref(false);
 
-function toThreadBranchCommitsKey(branch: string, includeResetHistory: boolean): string {
-  return `${branch}\u0000${includeResetHistory ? 'with-reset-history' : 'without-reset-history'}`
+function toThreadBranchCommitsKey(
+  branch: string,
+  includeResetHistory: boolean,
+): string {
+  return `${branch}\u0000${includeResetHistory ? "with-reset-history" : "without-reset-history"}`;
 }
 
-const createFolderInputRef = ref<HTMLInputElement | null>(null)
-const accounts = ref<UiAccountEntry[]>([])
-const isRefreshingAccounts = ref(false)
-const isSwitchingAccounts = ref(false)
-const isStartingCodexLogin = ref(false)
-const isCompletingCodexLogin = ref(false)
-const isCodexLoginModalOpen = ref(false)
-const codexLoginUrl = ref('')
-const codexLoginCallbackUrl = ref('')
-const codexLoginCallbackInputRef = ref<HTMLInputElement | null>(null)
-const removingAccountId = ref('')
-const confirmingRemoveAccountId = ref('')
-const hoveredAccountId = ref('')
-const accountActionError = ref('')
-const SEND_WITH_ENTER_KEY = 'codex-web-local.send-with-enter.v1'
-const IN_PROGRESS_SEND_MODE_KEY = 'codex-web-local.in-progress-send-mode.v1'
-const DARK_MODE_KEY = 'codex-web-local.dark-mode.v1'
-const DICTATION_CLICK_TO_TOGGLE_KEY = 'codex-web-local.dictation-click-to-toggle.v1'
-const DICTATION_AUTO_SEND_KEY = 'codex-web-local.dictation-auto-send.v1'
-const DICTATION_LANGUAGE_KEY = 'codex-web-local.dictation-language.v1'
+const createFolderInputRef = ref<HTMLInputElement | null>(null);
+const accounts = ref<UiAccountEntry[]>([]);
+const isRefreshingAccounts = ref(false);
+const isSwitchingAccounts = ref(false);
+const isStartingCodexLogin = ref(false);
+const isCompletingCodexLogin = ref(false);
+const isCodexLoginModalOpen = ref(false);
+const codexLoginUrl = ref("");
+const codexLoginCallbackUrl = ref("");
+const codexLoginCallbackInputRef = ref<HTMLInputElement | null>(null);
+const removingAccountId = ref("");
+const confirmingRemoveAccountId = ref("");
+const hoveredAccountId = ref("");
+const accountActionError = ref("");
+const SEND_WITH_ENTER_KEY = "codex-web-local.send-with-enter.v1";
+const IN_PROGRESS_SEND_MODE_KEY = "codex-web-local.in-progress-send-mode.v1";
+const DARK_MODE_KEY = "codex-web-local.dark-mode.v1";
+const DICTATION_CLICK_TO_TOGGLE_KEY =
+  "codex-web-local.dictation-click-to-toggle.v1";
+const DICTATION_AUTO_SEND_KEY = "codex-web-local.dictation-auto-send.v1";
+const DICTATION_LANGUAGE_KEY = "codex-web-local.dictation-language.v1";
 
-const CHAT_WIDTH_KEY = 'codex-web-local.chat-width.v1'
-const MOBILE_RESUME_RELOAD_MIN_HIDDEN_MS = 400
-const sendWithEnter = ref(loadBoolPref(SEND_WITH_ENTER_KEY, true))
-const inProgressSendMode = ref<'steer' | 'queue'>(loadInProgressSendModePref())
-const darkMode = ref<'system' | 'light' | 'dark'>(loadDarkModePref())
-const chatWidth = ref<ChatWidthMode>(loadChatWidthPref())
-const dictationClickToToggle = ref(loadBoolPref(DICTATION_CLICK_TO_TOGGLE_KEY, false))
-const dictationAutoSend = ref(loadBoolPref(DICTATION_AUTO_SEND_KEY, true))
-const dictationLanguage = ref(loadDictationLanguagePref())
-const dictationLanguageOptions = computed(() => buildDictationLanguageOptions())
+const CHAT_WIDTH_KEY = "codex-web-local.chat-width.v1";
+const MOBILE_RESUME_RELOAD_MIN_HIDDEN_MS = 400;
+const sendWithEnter = ref(loadBoolPref(SEND_WITH_ENTER_KEY, true));
+const inProgressSendMode = ref<"steer" | "queue">(loadInProgressSendModePref());
+const darkMode = ref<"system" | "light" | "dark">(loadDarkModePref());
+const chatWidth = ref<ChatWidthMode>(loadChatWidthPref());
+const dictationClickToToggle = ref(
+  loadBoolPref(DICTATION_CLICK_TO_TOGGLE_KEY, false),
+);
+const dictationAutoSend = ref(loadBoolPref(DICTATION_AUTO_SEND_KEY, true));
+const dictationLanguage = ref(loadDictationLanguagePref());
+const dictationLanguageOptions = computed(() =>
+  buildDictationLanguageOptions(),
+);
 const projectZipProgressText = computed(() => {
-  const { loaded, total } = projectZipExportStatus.value
-  const loadedLabel = formatByteCount(loaded)
+  const { loaded, total } = projectZipExportStatus.value;
+  const loadedLabel = formatByteCount(loaded);
   if (total && total > 0) {
-    return `${loadedLabel} / ${formatByteCount(total)}`
+    return `${loadedLabel} / ${formatByteCount(total)}`;
   }
-  return loaded > 0 ? loadedLabel : t('Preparing...')
-})
+  return loaded > 0 ? loadedLabel : t("Preparing...");
+});
 const projectZipProgressWidth = computed(() => {
-  const { loaded, total, phase } = projectZipExportStatus.value
-  if (phase === 'ready') return '100%'
-  if (!total || total <= 0) return loaded > 0 ? '55%' : '20%'
-  return `${Math.min(100, Math.max(5, Math.round((loaded / total) * 100)))}%`
-})
-const showFirstLaunchPluginsCard = ref(false)
-const freeModeEnabled = ref(false)
-const freeModeLoading = ref(false)
-const freeModeCustomKey = ref('')
-const freeModeHasCustomKey = ref(false)
-const freeModeCustomKeyMasked = ref<string | null>(null)
-const freeModeCustomKeySaving = ref(false)
-const providerError = ref('')
-const selectedProvider = ref<'codex' | 'openrouter' | 'opencode-zen' | 'custom'>('codex')
+  const { loaded, total, phase } = projectZipExportStatus.value;
+  if (phase === "ready") return "100%";
+  if (!total || total <= 0) return loaded > 0 ? "55%" : "20%";
+  return `${Math.min(100, Math.max(5, Math.round((loaded / total) * 100)))}%`;
+});
+const showFirstLaunchPluginsCard = ref(false);
+const freeModeEnabled = ref(false);
+const freeModeLoading = ref(false);
+const freeModeCustomKey = ref("");
+const freeModeHasCustomKey = ref(false);
+const freeModeCustomKeyMasked = ref<string | null>(null);
+const freeModeCustomKeySaving = ref(false);
+const providerError = ref("");
+const selectedProvider = ref<
+  "codex" | "openrouter" | "opencode-zen" | "custom"
+>("codex");
 const providerDropdownOptions = computed(() => [
-  { value: 'codex', label: t('Codex') },
-  { value: 'openrouter', label: t('OpenRouter') },
-  { value: 'opencode-zen', label: t('OpenCode Zen') },
-  { value: 'custom', label: t('Custom endpoint') },
-])
-const customEndpointUrl = ref('')
-const customEndpointKey = ref('')
-const customEndpointWireApi = ref<'responses' | 'chat'>('responses')
-const openRouterWireApi = ref<'responses' | 'chat'>('responses')
-const opencodeZenKey = ref('')
-const isTelegramConfigOpen = ref(false)
-const telegramBotTokenDraft = ref('')
-const telegramAllowedUserIdsDraft = ref('')
-const telegramConfigError = ref('')
-const isTelegramSaving = ref(false)
-const isCreateFolderOpen = ref(false)
-const createFolderDraft = ref('')
-const createFolderError = ref('')
-const isCreatingFolder = ref(false)
-const isProjectSetupModalOpen = ref(false)
-const projectSetupMode = ref<'create' | 'clone'>('create')
-const projectSetupBaseDir = ref('')
-const projectNameDraft = ref('')
-const githubCloneUrlDraft = ref('')
-const isProjectImporting = ref(false)
-const projectSetupError = ref('')
-const isProjectSetupSubmitting = ref(false)
-const projectSetupPrimaryInputRef = ref<HTMLInputElement | null>(null)
-const projectImportInputRef = ref<HTMLInputElement | null>(null)
-const isExistingFolderPickerOpen = ref(false)
-const existingFolderPathInputRef = ref<HTMLInputElement | null>(null)
-const existingFolderFilterInputRef = ref<HTMLInputElement | null>(null)
-const existingFolderPathDraft = ref('')
-const existingFolderBrowsePath = ref('')
-const existingFolderParentPath = ref('')
-const existingFolderEntries = ref<LocalDirectoryEntry[]>([])
-const existingFolderError = ref('')
-const isExistingFolderLoading = ref(false)
-const isOpeningExistingFolder = ref(false)
-const showHiddenFolders = ref(false)
-const existingFolderFilter = ref('')
+  { value: "codex", label: t("Codex") },
+  { value: "openrouter", label: t("OpenRouter") },
+  { value: "opencode-zen", label: t("OpenCode Zen") },
+  { value: "custom", label: t("Custom endpoint") },
+]);
+const customEndpointUrl = ref("");
+const customEndpointKey = ref("");
+const customEndpointWireApi = ref<"responses" | "chat">("responses");
+const openRouterWireApi = ref<"responses" | "chat">("responses");
+const opencodeZenKey = ref("");
+const isTelegramConfigOpen = ref(false);
+const telegramBotTokenDraft = ref("");
+const telegramAllowedUserIdsDraft = ref("");
+const telegramConfigError = ref("");
+const isTelegramSaving = ref(false);
+const isCreateFolderOpen = ref(false);
+const createFolderDraft = ref("");
+const createFolderError = ref("");
+const isCreatingFolder = ref(false);
+const isProjectSetupModalOpen = ref(false);
+const projectSetupMode = ref<"create" | "clone">("create");
+const projectSetupBaseDir = ref("");
+const projectNameDraft = ref("");
+const githubCloneUrlDraft = ref("");
+const isProjectImporting = ref(false);
+const projectSetupError = ref("");
+const isProjectSetupSubmitting = ref(false);
+const projectSetupPrimaryInputRef = ref<HTMLInputElement | null>(null);
+const projectImportInputRef = ref<HTMLInputElement | null>(null);
+const isExistingFolderPickerOpen = ref(false);
+const existingFolderPathInputRef = ref<HTMLInputElement | null>(null);
+const existingFolderFilterInputRef = ref<HTMLInputElement | null>(null);
+const existingFolderPathDraft = ref("");
+const existingFolderBrowsePath = ref("");
+const existingFolderParentPath = ref("");
+const existingFolderEntries = ref<LocalDirectoryEntry[]>([]);
+const existingFolderError = ref("");
+const isExistingFolderLoading = ref(false);
+const isOpeningExistingFolder = ref(false);
+const showHiddenFolders = ref(false);
+const existingFolderFilter = ref("");
 const visibleFeedbackErrors = [
   desktopError,
   codexCliMissingError,
@@ -1720,8 +2394,10 @@ const visibleFeedbackErrors = [
   createFolderError,
   projectSetupError,
   existingFolderError,
-]
-const hasVisibleFeedbackError = computed(() => visibleFeedbackErrors.some((entry) => entry.value.trim().length > 0))
+];
+const hasVisibleFeedbackError = computed(() =>
+  visibleFeedbackErrors.some((entry) => entry.value.trim().length > 0),
+);
 const telegramStatus = ref<TelegramStatus>({
   configured: false,
   active: false,
@@ -1729,582 +2405,740 @@ const telegramStatus = ref<TelegramStatus>({
   mappedThreads: 0,
   allowedUsers: 0,
   allowAllUsers: false,
-  lastError: '',
-})
-const mobileHiddenAtMs = ref<number | null>(null)
-const mobileResumeReloadTriggered = ref(false)
-const mobileResumeSyncInProgress = ref(false)
-const visualViewportHeight = ref(typeof window !== 'undefined' ? window.visualViewport?.height ?? window.innerHeight : 0)
-const visualViewportOffsetTop = ref(typeof window !== 'undefined' ? window.visualViewport?.offsetTop ?? 0 : 0)
-const layoutViewportHeight = ref(typeof window !== 'undefined' ? window.innerHeight : 0)
-let accountStatePollTimer: number | null = null
-let isAccountStatePollInFlight = false
-let externalCodexAuthAvailable = false
-let externalAuthImportAttempted = false
-let existingFolderBrowseRequestId = 0
+  lastError: "",
+});
+const mobileHiddenAtMs = ref<number | null>(null);
+const mobileResumeReloadTriggered = ref(false);
+const mobileResumeSyncInProgress = ref(false);
+const visualViewportHeight = ref(
+  typeof window !== "undefined"
+    ? (window.visualViewport?.height ?? window.innerHeight)
+    : 0,
+);
+const visualViewportOffsetTop = ref(
+  typeof window !== "undefined" ? (window.visualViewport?.offsetTop ?? 0) : 0,
+);
+const layoutViewportHeight = ref(
+  typeof window !== "undefined" ? window.innerHeight : 0,
+);
+let accountStatePollTimer: number | null = null;
+let isAccountStatePollInFlight = false;
+let externalCodexAuthAvailable = false;
+let externalAuthImportAttempted = false;
+let existingFolderBrowseRequestId = 0;
 
 const routeThreadId = computed(() => {
-  const rawThreadId = route.params.threadId
-  return typeof rawThreadId === 'string' ? rawThreadId : ''
-})
+  const rawThreadId = route.params.threadId;
+  return typeof rawThreadId === "string" ? rawThreadId : "";
+});
 const routeDeviceId = computed(() => {
-  const rawDeviceId = route.params.deviceId
-  return typeof rawDeviceId === 'string' ? rawDeviceId : ''
-})
+  const rawDeviceId = route.params.deviceId;
+  return typeof rawDeviceId === "string" ? rawDeviceId : "";
+});
 
-const currentAppRouteView = computed(() => getAppRouteView(route.name))
-const isHomeRoute = computed(() => currentAppRouteView.value === 'home')
-const isThreadRoute = computed(() => currentAppRouteView.value === 'thread')
-const isSkillsRoute = computed(() => currentAppRouteView.value === 'skills')
-const isAutomationsRoute = computed(() => currentAppRouteView.value === 'automations')
+const currentAppRouteView = computed(() => getAppRouteView(route.name));
+const isHomeRoute = computed(() => currentAppRouteView.value === "home");
+const isThreadRoute = computed(() => currentAppRouteView.value === "thread");
+const isSkillsRoute = computed(() => currentAppRouteView.value === "skills");
+const isAutomationsRoute = computed(
+  () => currentAppRouteView.value === "automations",
+);
 const routeAutomationId = computed(() => {
-  const raw = route.query.automationId
-  return typeof raw === 'string' ? raw : ''
-})
+  const raw = route.query.automationId;
+  return typeof raw === "string" ? raw : "";
+});
 const contentTitle = computed(() => {
-  if (isAutomationsRoute.value) return t('Automations')
-  if (isSkillsRoute.value) return t('Skills')
-  if (isHomeRoute.value) return t('Start new thread')
-  return selectedThread.value?.title ?? t('Choose a thread')
-})
+  if (isAutomationsRoute.value) return t("Automations");
+  if (isSkillsRoute.value) return t("Skills");
+  if (isHomeRoute.value) return t("Start new thread");
+  return selectedThread.value?.title ?? t("Choose a thread");
+});
 const browserHostName =
-  typeof window !== 'undefined'
-    ? (window.location.hostname || window.location.host || 'codexui')
-    : 'codexui'
+  typeof window !== "undefined"
+    ? window.location.hostname || window.location.host || "codexui"
+    : "codexui";
 const pageTitle = computed(() => {
-  const threadTitle = selectedThread.value?.title?.trim() ?? ''
-  return threadTitle || browserHostName
-})
+  const threadTitle = selectedThread.value?.title?.trim() ?? "";
+  return threadTitle || browserHostName;
+});
 const filteredMessages = computed(() =>
   messages.value.filter((message) => {
-    const type = normalizeMessageType(message.messageType, message.role)
-    if (type === 'worked') return true
-    if (type === 'turnActivity.live' || type === 'turnError.live' || type === 'agentReasoning.live') return false
-    return true
+    const type = normalizeMessageType(message.messageType, message.role);
+    if (type === "worked") return true;
+    if (
+      type === "turnActivity.live" ||
+      type === "turnError.live" ||
+      type === "agentReasoning.live"
+    )
+      return false;
+    return true;
   }),
-)
+);
 const latestUserTurnId = computed(() => {
   for (let index = messages.value.length - 1; index >= 0; index -= 1) {
-    const message = messages.value[index]
-    if (message.role !== 'user') continue
-    const turnId = message.turnId?.trim() ?? ''
-    if (turnId.length > 0) return turnId
+    const message = messages.value[index];
+    if (message.role !== "user") continue;
+    const turnId = message.turnId?.trim() ?? "";
+    if (turnId.length > 0) return turnId;
   }
-  return ''
-})
-const liveOverlay = computed(() => selectedLiveOverlay.value)
-const composerThreadContextId = computed(() => (isHomeRoute.value ? '__new-thread__' : selectedThreadId.value))
-const composerSelectedModelId = computed(() => readModelIdForThread(composerThreadContextId.value))
+  return "";
+});
+const liveOverlay = computed(() => selectedLiveOverlay.value);
+const composerThreadContextId = computed(() =>
+  isHomeRoute.value ? "__new-thread__" : selectedThreadId.value,
+);
+const composerSelectedModelId = computed(() =>
+  readModelIdForThread(composerThreadContextId.value),
+);
 const selectedThreadPendingRequest = computed<UiServerRequest | null>(() => {
-  const rows = selectedThreadServerRequests.value
-  return rows.length > 0 ? rows[rows.length - 1] : null
-})
+  const rows = selectedThreadServerRequests.value;
+  return rows.length > 0 ? rows[rows.length - 1] : null;
+});
 const composerCwd = computed(() => {
-  if (isHomeRoute.value) return newThreadCwd.value.trim()
-  return selectedThread.value?.cwd?.trim() ?? ''
-})
-const canShowTerminalToggle = computed(() => (
-  isThreadTerminalAvailable.value && (
-    (isHomeRoute.value && composerCwd.value.length > 0) ||
-    (isThreadRoute.value && selectedThreadId.value.length > 0)
-  )
-))
-const canShowContentHeaderBranchDropdown = computed(() => (
-  (isThreadRoute.value && selectedThreadId.value.length > 0) ||
-  (isHomeRoute.value && isNewThreadCwdGitRepo.value)
-))
-const isComposerTerminalOpen = computed(() => (
-  isHomeRoute.value ? homeTerminalOpen.value : selectedThreadTerminalOpen.value
-))
+  if (isHomeRoute.value) return newThreadCwd.value.trim();
+  return selectedThread.value?.cwd?.trim() ?? "";
+});
+const canShowTerminalToggle = computed(
+  () =>
+    isThreadTerminalAvailable.value &&
+    ((isHomeRoute.value && composerCwd.value.length > 0) ||
+      (isThreadRoute.value && selectedThreadId.value.length > 0)),
+);
+const canShowContentHeaderBranchDropdown = computed(
+  () =>
+    (isThreadRoute.value && selectedThreadId.value.length > 0) ||
+    (isHomeRoute.value && isNewThreadCwdGitRepo.value),
+);
+const isComposerTerminalOpen = computed(() =>
+  isHomeRoute.value ? homeTerminalOpen.value : selectedThreadTerminalOpen.value,
+);
 const isVirtualKeyboardOpen = computed(() => {
-  if (!isMobile.value) return false
-  if (visualViewportHeight.value <= 0 || layoutViewportHeight.value <= 0) return false
-  return layoutViewportHeight.value - visualViewportHeight.value > 120
-})
-const isTerminalKeyboardLayoutActive = computed(() => (
-  isVirtualKeyboardOpen.value ||
-  (isComposerTerminalOpen.value && isTerminalKeyboardFocusFallbackActive.value)
-))
-const directoryCwd = computed(() => selectedThread.value?.cwd?.trim() ?? newThreadCwd.value.trim())
-const isSelectedThreadInProgress = computed(() => !isHomeRoute.value && selectedThread.value?.inProgress === true)
-const showThreadContextBadge = computed(() => !isHomeRoute.value && !isSkillsRoute.value && !isAutomationsRoute.value && selectedThreadId.value.trim().length > 0)
-const isAccountSwitchBlocked = computed(() =>
-  isSendingMessage.value ||
-  isInterruptingTurn.value ||
-  isSelectedThreadInProgress.value ||
-  selectedThreadServerRequests.value.length > 0,
-)
+  if (!isMobile.value) return false;
+  if (visualViewportHeight.value <= 0 || layoutViewportHeight.value <= 0)
+    return false;
+  return layoutViewportHeight.value - visualViewportHeight.value > 120;
+});
+const isTerminalKeyboardLayoutActive = computed(
+  () =>
+    isVirtualKeyboardOpen.value ||
+    (isComposerTerminalOpen.value &&
+      isTerminalKeyboardFocusFallbackActive.value),
+);
+const directoryCwd = computed(
+  () => selectedThread.value?.cwd?.trim() ?? newThreadCwd.value.trim(),
+);
+const isSelectedThreadInProgress = computed(
+  () => !isHomeRoute.value && selectedThread.value?.inProgress === true,
+);
+const showThreadContextBadge = computed(
+  () =>
+    !isHomeRoute.value &&
+    !isSkillsRoute.value &&
+    !isAutomationsRoute.value &&
+    selectedThreadId.value.trim().length > 0,
+);
+const isAccountSwitchBlocked = computed(
+  () =>
+    isSendingMessage.value ||
+    isInterruptingTurn.value ||
+    isSelectedThreadInProgress.value ||
+    selectedThreadServerRequests.value.length > 0,
+);
 
 function formatCompactTokenCount(value: number): string {
-  if (!Number.isFinite(value)) return '0'
-  return new Intl.NumberFormat('en-US', {
-    notation: value >= 1000 ? 'compact' : 'standard',
+  if (!Number.isFinite(value)) return "0";
+  return new Intl.NumberFormat("en-US", {
+    notation: value >= 1000 ? "compact" : "standard",
     maximumFractionDigits: value >= 100000 ? 0 : 1,
-  }).format(Math.max(0, Math.trunc(value)))
+  }).format(Math.max(0, Math.trunc(value)));
 }
 
 function buildThreadContextTooltip(usage: UiThreadTokenUsage | null): string {
   if (!usage) {
-    return t('Waiting for Codex thread/tokenUsage/updated events for this thread.')
+    return t(
+      "Waiting for Codex thread/tokenUsage/updated events for this thread.",
+    );
   }
 
   const lines = [
-    `${t('Current context usage')}: ${usage.currentContextTokens.toLocaleString()} ${t('tokens')}`,
-    `${t('Cumulative thread usage')}: ${usage.total.totalTokens.toLocaleString()} ${t('tokens')}`,
-  ]
+    `${t("Current context usage")}: ${usage.currentContextTokens.toLocaleString()} ${t("tokens")}`,
+    `${t("Cumulative thread usage")}: ${usage.total.totalTokens.toLocaleString()} ${t("tokens")}`,
+  ];
 
-  if (typeof usage.modelContextWindow === 'number') {
-    lines.unshift(`${t('Model context window')}: ${usage.modelContextWindow.toLocaleString()} ${t('tokens')}`)
-    lines.push(`${t('Remaining context')}: ${(usage.remainingContextTokens ?? 0).toLocaleString()} ${t('tokens')}`)
+  if (typeof usage.modelContextWindow === "number") {
+    lines.unshift(
+      `${t("Model context window")}: ${usage.modelContextWindow.toLocaleString()} ${t("tokens")}`,
+    );
+    lines.push(
+      `${t("Remaining context")}: ${(usage.remainingContextTokens ?? 0).toLocaleString()} ${t("tokens")}`,
+    );
   } else {
-    lines.push(t('Model context window is unavailable in the latest usage event.'))
+    lines.push(
+      t("Model context window is unavailable in the latest usage event."),
+    );
   }
 
-  return lines.join('\n')
+  return lines.join("\n");
 }
 
 function dismissFirstLaunchPluginsCard(): void {
-  if (!showFirstLaunchPluginsCard.value) return
-  showFirstLaunchPluginsCard.value = false
-  void persistFirstLaunchPluginsCardPreference(true)
+  if (!showFirstLaunchPluginsCard.value) return;
+  showFirstLaunchPluginsCard.value = false;
+  void persistFirstLaunchPluginsCardPreference(true);
 }
 
 function onOpenPluginsHomeCard(): void {
-  dismissFirstLaunchPluginsCard()
-  void router.push(appRoute('skills', {}, { tab: 'plugins' }))
+  dismissFirstLaunchPluginsCard();
+  void router.push(appRoute("skills", {}, { tab: "plugins" }));
 }
 
 const threadContextBadgeState = computed(() => {
-  const remainingPercent = selectedThreadTokenUsage.value?.remainingContextPercent
-  if (remainingPercent === null || typeof remainingPercent !== 'number') return 'pending'
-  if (remainingPercent <= 10) return 'danger'
-  if (remainingPercent <= 25) return 'warning'
-  return 'ok'
-})
+  const remainingPercent =
+    selectedThreadTokenUsage.value?.remainingContextPercent;
+  if (remainingPercent === null || typeof remainingPercent !== "number")
+    return "pending";
+  if (remainingPercent <= 10) return "danger";
+  if (remainingPercent <= 25) return "warning";
+  return "ok";
+});
 
 const threadContextPrimaryText = computed(() => {
-  const usage = selectedThreadTokenUsage.value
-  if (!usage) return t('Awaiting data')
-  if (typeof usage.remainingContextTokens === 'number') {
-    return `${formatCompactTokenCount(usage.remainingContextTokens)} ${t('left')}`
+  const usage = selectedThreadTokenUsage.value;
+  if (!usage) return t("Awaiting data");
+  if (typeof usage.remainingContextTokens === "number") {
+    return `${formatCompactTokenCount(usage.remainingContextTokens)} ${t("left")}`;
   }
-  return `${formatCompactTokenCount(usage.currentContextTokens)} ${t('used')}`
-})
+  return `${formatCompactTokenCount(usage.currentContextTokens)} ${t("used")}`;
+});
 
 const threadContextSecondaryText = computed(() => {
-  const usage = selectedThreadTokenUsage.value
-  if (!usage) return t('Updates after the next token usage event')
-  if (typeof usage.modelContextWindow === 'number') {
-    return `${formatCompactTokenCount(usage.currentContextTokens)} ${t('used')} / ${formatCompactTokenCount(usage.modelContextWindow)}`
+  const usage = selectedThreadTokenUsage.value;
+  if (!usage) return t("Updates after the next token usage event");
+  if (typeof usage.modelContextWindow === "number") {
+    return `${formatCompactTokenCount(usage.currentContextTokens)} ${t("used")} / ${formatCompactTokenCount(usage.modelContextWindow)}`;
   }
-  return t('Window size unavailable')
-})
+  return t("Window size unavailable");
+});
 
-const threadContextTooltip = computed(() => buildThreadContextTooltip(selectedThreadTokenUsage.value))
+const threadContextTooltip = computed(() =>
+  buildThreadContextTooltip(selectedThreadTokenUsage.value),
+);
 
 function hasDuplicateFolderLeaf(path: string, knownPaths: string[]): boolean {
-  const normalizedPath = normalizePathForUi(path).trim()
-  const leafName = getPathLeafName(normalizedPath)
-  if (!normalizedPath || !leafName) return false
+  const normalizedPath = normalizePathForUi(path).trim();
+  const leafName = getPathLeafName(normalizedPath);
+  if (!normalizedPath || !leafName) return false;
   return knownPaths.some((knownPath) => {
-    const normalizedKnownPath = normalizePathForUi(knownPath).trim()
-    return normalizedKnownPath !== normalizedPath && getPathLeafName(normalizedKnownPath) === leafName
-  })
+    const normalizedKnownPath = normalizePathForUi(knownPath).trim();
+    return (
+      normalizedKnownPath !== normalizedPath &&
+      getPathLeafName(normalizedKnownPath) === leafName
+    );
+  });
 }
 
-function getFolderOptionLabel(path: string, fallbackLabel = ''): string {
-  const normalizedPath = normalizePathForUi(path).trim()
-  const explicitLabel = fallbackLabel.trim()
-  if (explicitLabel) return explicitLabel
-  const leafName = getPathLeafName(normalizedPath)
+function getFolderOptionLabel(path: string, fallbackLabel = ""): string {
+  const normalizedPath = normalizePathForUi(path).trim();
+  const explicitLabel = fallbackLabel.trim();
+  if (explicitLabel) return explicitLabel;
+  const leafName = getPathLeafName(normalizedPath);
   const knownPaths = [
     ...workspaceRootOptionsState.value.order,
-    ...projectGroups.value.map((group) => group.threads[0]?.cwd?.trim() ?? '').filter(Boolean),
-  ]
-  return hasDuplicateFolderLeaf(normalizedPath, knownPaths) ? normalizedPath : leafName
+    ...projectGroups.value
+      .map((group) => group.threads[0]?.cwd?.trim() ?? "")
+      .filter(Boolean),
+  ];
+  return hasDuplicateFolderLeaf(normalizedPath, knownPaths)
+    ? normalizedPath
+    : leafName;
 }
 
 function getOrderedWorkspaceRootOptions(): string[] {
-  const savedRoots = new Set(workspaceRootOptionsState.value.order)
-  const orderedRoots = workspaceRootOptionsState.value.projectOrder.filter((item) => savedRoots.has(item))
+  const savedRoots = new Set(workspaceRootOptionsState.value.order);
+  const orderedRoots = workspaceRootOptionsState.value.projectOrder.filter(
+    (item) => savedRoots.has(item),
+  );
   for (const rootPath of workspaceRootOptionsState.value.order) {
-    if (!orderedRoots.includes(rootPath)) orderedRoots.push(rootPath)
+    if (!orderedRoots.includes(rootPath)) orderedRoots.push(rootPath);
   }
-  return orderedRoots
+  return orderedRoots;
 }
 
 function getProjectOrderNameForPath(path: string): string {
-  const normalizedPath = normalizePathForUi(path).trim()
+  const normalizedPath = normalizePathForUi(path).trim();
   const knownPaths = [
     ...workspaceRootOptionsState.value.order,
-    ...projectGroups.value.map((group) => group.threads[0]?.cwd?.trim() ?? '').filter(Boolean),
-  ]
-  return hasDuplicateFolderLeaf(normalizedPath, knownPaths) ? normalizedPath : getPathLeafName(normalizedPath)
+    ...projectGroups.value
+      .map((group) => group.threads[0]?.cwd?.trim() ?? "")
+      .filter(Boolean),
+  ];
+  return hasDuplicateFolderLeaf(normalizedPath, knownPaths)
+    ? normalizedPath
+    : getPathLeafName(normalizedPath);
 }
 
 function resolveWorkspaceRootCwd(projectName: string): string {
-  const normalizedProjectName = normalizePathForUi(projectName).trim()
-  if (!normalizedProjectName) return ''
+  const normalizedProjectName = normalizePathForUi(projectName).trim();
+  if (!normalizedProjectName) return "";
   const knownPaths = [
     ...workspaceRootOptionsState.value.order,
-    ...projectGroups.value.map((group) => group.threads[0]?.cwd?.trim() ?? '').filter(Boolean),
-  ]
+    ...projectGroups.value
+      .map((group) => group.threads[0]?.cwd?.trim() ?? "")
+      .filter(Boolean),
+  ];
   for (const cwdRaw of workspaceRootOptionsState.value.order) {
-    const cwd = normalizePathForUi(cwdRaw).trim()
-    if (!cwd) continue
-    const leafName = getPathLeafName(cwd)
-    const orderName = hasDuplicateFolderLeaf(cwd, knownPaths) ? cwd : leafName
-    if (cwd === normalizedProjectName || orderName === normalizedProjectName || leafName === normalizedProjectName) {
-      return cwd
+    const cwd = normalizePathForUi(cwdRaw).trim();
+    if (!cwd) continue;
+    const leafName = getPathLeafName(cwd);
+    const orderName = hasDuplicateFolderLeaf(cwd, knownPaths) ? cwd : leafName;
+    if (
+      cwd === normalizedProjectName ||
+      orderName === normalizedProjectName ||
+      leafName === normalizedProjectName
+    ) {
+      return cwd;
     }
   }
-  return ''
+  return "";
 }
 
 const newThreadFolderOptions = computed(() => {
-  const options: Array<{ value: string; label: string }> = []
-  const seenCwds = new Set<string>()
+  const options: Array<{ value: string; label: string }> = [];
+  const seenCwds = new Set<string>();
 
   for (const cwdRaw of getOrderedWorkspaceRootOptions()) {
-    const cwd = cwdRaw.trim()
-    if (!cwd || seenCwds.has(cwd)) continue
-    seenCwds.add(cwd)
+    const cwd = cwdRaw.trim();
+    if (!cwd || seenCwds.has(cwd)) continue;
+    seenCwds.add(cwd);
     options.push({
       value: cwd,
-      label: getFolderOptionLabel(cwd, workspaceRootOptionsState.value.labels[cwd]),
-    })
+      label: getFolderOptionLabel(
+        cwd,
+        workspaceRootOptionsState.value.labels[cwd],
+      ),
+    });
   }
 
   for (const group of projectGroups.value) {
-    const cwd = group.threads[0]?.cwd?.trim() ?? ''
-    if (!cwd || seenCwds.has(cwd) || isProjectlessChatPath(cwd)) continue
-    seenCwds.add(cwd)
+    const cwd = group.threads[0]?.cwd?.trim() ?? "";
+    if (!cwd || seenCwds.has(cwd) || isProjectlessChatPath(cwd)) continue;
+    seenCwds.add(cwd);
     options.push({
       value: cwd,
-      label: getFolderOptionLabel(cwd, projectDisplayNameById.value[group.projectName]),
-    })
+      label: getFolderOptionLabel(
+        cwd,
+        projectDisplayNameById.value[group.projectName],
+      ),
+    });
   }
 
-  const selectedCwd = newThreadCwd.value.trim()
+  const selectedCwd = newThreadCwd.value.trim();
   if (selectedCwd && !seenCwds.has(selectedCwd)) {
     options.unshift({
       value: selectedCwd,
       label: getFolderOptionLabel(selectedCwd),
-    })
+    });
   }
 
-  return options
-})
+  return options;
+});
 const isNewThreadCwdGitRepo = computed(() => {
-  const cwd = newThreadCwd.value.trim()
-  return cwd ? gitRepoStatusByCwd.value[cwd] === true : false
-})
+  const cwd = newThreadCwd.value.trim();
+  return cwd ? gitRepoStatusByCwd.value[cwd] === true : false;
+});
 const projectGitRepoByName = computed<Record<string, boolean>>(() => {
-  const result: Record<string, boolean> = {}
+  const result: Record<string, boolean> = {};
   for (const group of projectGroups.value) {
-    const cwd = resolvePreferredLocalCwd(group.projectName, group.threads[0]?.cwd?.trim() ?? '')
-    result[group.projectName] = cwd ? gitRepoStatusByCwd.value[cwd] === true : false
+    const cwd = resolvePreferredLocalCwd(
+      group.projectName,
+      group.threads[0]?.cwd?.trim() ?? "",
+    );
+    result[group.projectName] = cwd
+      ? gitRepoStatusByCwd.value[cwd] === true
+      : false;
   }
-  return result
-})
-const newWorktreeBranchDropdownOptions = computed<Array<{ value: string; label: string }>>(() => {
-  const selectedBranch = newWorktreeBaseBranch.value.trim()
-  const options = [...worktreeBranchOptions.value]
-  if (selectedBranch && !options.some((option) => option.value === selectedBranch)) {
-    options.unshift({ value: selectedBranch, label: selectedBranch })
+  return result;
+});
+const newWorktreeBranchDropdownOptions = computed<
+  Array<{ value: string; label: string }>
+>(() => {
+  const selectedBranch = newWorktreeBaseBranch.value.trim();
+  const options = [...worktreeBranchOptions.value];
+  if (
+    selectedBranch &&
+    !options.some((option) => option.value === selectedBranch)
+  ) {
+    options.unshift({ value: selectedBranch, label: selectedBranch });
   }
-  return options
-})
+  return options;
+});
 const selectedWorktreeBranchLabel = computed(() => {
-  const selectedBranch = newWorktreeBaseBranch.value.trim()
-  if (!selectedBranch) return ''
-  const selected = newWorktreeBranchDropdownOptions.value.find((option) => option.value === selectedBranch)
-  return selected?.label ?? selectedBranch
-})
-const createFolderParentPath = computed(() => existingFolderBrowsePath.value.trim())
+  const selectedBranch = newWorktreeBaseBranch.value.trim();
+  if (!selectedBranch) return "";
+  const selected = newWorktreeBranchDropdownOptions.value.find(
+    (option) => option.value === selectedBranch,
+  );
+  return selected?.label ?? selectedBranch;
+});
+const createFolderParentPath = computed(() =>
+  existingFolderBrowsePath.value.trim(),
+);
 const isCreateFolderNameValid = computed(() => {
-  const draft = createFolderDraft.value.trim()
-  if (!draft) return false
-  if (draft === '.' || draft === '..') return false
-  return !/[\\/]/u.test(draft)
-})
+  const draft = createFolderDraft.value.trim();
+  if (!draft) return false;
+  if (draft === "." || draft === "..") return false;
+  return !/[\\/]/u.test(draft);
+});
 const canCreateFolder = computed(() => {
-  return isCreateFolderNameValid.value && createFolderParentPath.value.trim().length > 0 && !existingFolderError.value
-})
+  return (
+    isCreateFolderNameValid.value &&
+    createFolderParentPath.value.trim().length > 0 &&
+    !existingFolderError.value
+  );
+});
 const isProjectNameDraftValid = computed(() => {
-  const draft = projectNameDraft.value.trim()
-  if (!draft) return false
-  if (draft === '.' || draft === '..') return false
-  return !/[\\/]/u.test(draft)
-})
+  const draft = projectNameDraft.value.trim();
+  if (!draft) return false;
+  if (draft === "." || draft === "..") return false;
+  return !/[\\/]/u.test(draft);
+});
 const canSubmitProjectSetup = computed(() => {
-  const baseDir = projectSetupBaseDir.value.trim()
-  if (!baseDir) return false
-  if (projectSetupMode.value === 'create') return isProjectNameDraftValid.value
-  return githubCloneUrlDraft.value.trim().length > 0
-})
+  const baseDir = projectSetupBaseDir.value.trim();
+  if (!baseDir) return false;
+  if (projectSetupMode.value === "create") return isProjectNameDraftValid.value;
+  return githubCloneUrlDraft.value.trim().length > 0;
+});
 const resolvedExistingFolderPath = computed(() => {
-  const draftedPath = normalizePathForUi(existingFolderPathDraft.value).trim()
-  if (draftedPath) return draftedPath
-  return existingFolderBrowsePath.value.trim()
-})
+  const draftedPath = normalizePathForUi(existingFolderPathDraft.value).trim();
+  if (draftedPath) return draftedPath;
+  return existingFolderBrowsePath.value.trim();
+});
 const createFolderSubmitLabel = computed(() => {
-  if (isCreatingFolder.value) return 'Creating…'
-  return 'Create'
-})
+  if (isCreatingFolder.value) return "Creating…";
+  return "Create";
+});
 const projectSetupSubmitLabel = computed(() => {
   if (isProjectSetupSubmitting.value) {
-    if (projectSetupMode.value === 'clone') return t('Cloning…')
-    return t('Creating…')
+    if (projectSetupMode.value === "clone") return t("Cloning…");
+    return t("Creating…");
   }
-  if (projectSetupMode.value === 'clone') return t('Clone repository')
-  return t('Create project')
-})
+  if (projectSetupMode.value === "clone") return t("Clone repository");
+  return t("Create project");
+});
 const canBrowseExistingFolderParent = computed(() => {
-  const current = existingFolderBrowsePath.value.trim()
-  const parent = existingFolderParentPath.value.trim()
-  return Boolean(current && parent && current !== parent)
-})
+  const current = existingFolderBrowsePath.value.trim();
+  const parent = existingFolderParentPath.value.trim();
+  return Boolean(current && parent && current !== parent);
+});
 const existingFolderDisplayEntries = computed(() => {
-  const entries: Array<{ key: string; name: string; path: string; kind: 'parent' | 'directory' }> = []
+  const entries: Array<{
+    key: string;
+    name: string;
+    path: string;
+    kind: "parent" | "directory";
+  }> = [];
   if (canBrowseExistingFolderParent.value) {
     entries.push({
       key: `parent:${existingFolderParentPath.value}`,
-      name: '..',
+      name: "..",
       path: existingFolderParentPath.value,
-      kind: 'parent',
-    })
+      kind: "parent",
+    });
   }
   for (const entry of existingFolderEntries.value) {
     entries.push({
       key: `directory:${entry.path}`,
       name: entry.name,
       path: entry.path,
-      kind: 'directory',
-    })
+      kind: "directory",
+    });
   }
-  return entries
-})
+  return entries;
+});
 const existingFolderFilteredEntries = computed(() => {
-  const filter = existingFolderFilter.value.trim().toLowerCase()
-  if (!filter) return existingFolderDisplayEntries.value
-  return existingFolderDisplayEntries.value.filter((entry) =>
-    entry.kind === 'parent' || entry.name.toLowerCase().includes(filter),
-  )
-})
-const darkModeMediaQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null
-const chatWidthLabel = computed(() => t(CHAT_WIDTH_PRESETS[chatWidth.value].label))
+  const filter = existingFolderFilter.value.trim().toLowerCase();
+  if (!filter) return existingFolderDisplayEntries.value;
+  return existingFolderDisplayEntries.value.filter(
+    (entry) =>
+      entry.kind === "parent" || entry.name.toLowerCase().includes(filter),
+  );
+});
+const darkModeMediaQuery =
+  typeof window !== "undefined"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
+const chatWidthLabel = computed(() =>
+  t(CHAT_WIDTH_PRESETS[chatWidth.value].label),
+);
 const terminalShortcutLabel = computed(() => {
-  if (typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform)) {
-    return '⌘J'
+  if (
+    typeof navigator !== "undefined" &&
+    /mac|iphone|ipad|ipod/i.test(navigator.platform)
+  ) {
+    return "⌘J";
   }
-  return 'Ctrl+J'
-})
-const terminalCommandPlaceholder = computed(() => (
-  isComposerTerminalOpen.value ? t('Terminal') : t('Open terminal')
-))
-const terminalHeaderQuickCommands = computed<TerminalHeaderQuickCommand[]>(() => {
-  const storedByValue = new Map(terminalStoredQuickCommands.value.map((command) => [command.value, command]))
-  const combined: TerminalHeaderQuickCommand[] = [
-    ...terminalProjectQuickCommands.value.map((command, index) => ({
-      label: command.label,
-      value: command.value,
-      usageCount: 0,
-      lastUsedAt: 0,
-      ...(storedByValue.get(command.value) ?? {}),
-      custom: false,
-      sourceIndex: index,
-    })),
-  ]
-  return combined
-    .sort(compareTerminalQuickCommands)
-})
+  return "Ctrl+J";
+});
+const terminalCommandPlaceholder = computed(() =>
+  isComposerTerminalOpen.value ? t("Terminal") : t("Open terminal"),
+);
+const terminalHeaderQuickCommands = computed<TerminalHeaderQuickCommand[]>(
+  () => {
+    const storedByValue = new Map(
+      terminalStoredQuickCommands.value.map((command) => [
+        command.value,
+        command,
+      ]),
+    );
+    const combined: TerminalHeaderQuickCommand[] = [
+      ...terminalProjectQuickCommands.value.map((command, index) => ({
+        label: command.label,
+        value: command.value,
+        usageCount: 0,
+        lastUsedAt: 0,
+        ...(storedByValue.get(command.value) ?? {}),
+        custom: false,
+        sourceIndex: index,
+      })),
+    ];
+    return combined.sort(compareTerminalQuickCommands);
+  },
+);
 const terminalHeaderDropdownOptions = computed(() => [
-  { label: isComposerTerminalOpen.value ? t('Hide terminal') : t('Open terminal'), value: TOGGLE_TERMINAL_COMMAND_VALUE },
-  ...terminalHeaderQuickCommands.value.map((command) => ({ label: command.label, value: command.value })),
-])
+  {
+    label: isComposerTerminalOpen.value
+      ? t("Hide terminal")
+      : t("Open terminal"),
+    value: TOGGLE_TERMINAL_COMMAND_VALUE,
+  },
+  ...terminalHeaderQuickCommands.value.map((command) => ({
+    label: command.label,
+    value: command.value,
+  })),
+]);
 const contentStyle = computed(() => {
-  const preset = CHAT_WIDTH_PRESETS[chatWidth.value]
+  const preset = CHAT_WIDTH_PRESETS[chatWidth.value];
   const keyboardInset = Math.max(
     0,
-    layoutViewportHeight.value - visualViewportHeight.value - visualViewportOffsetTop.value,
-  )
+    layoutViewportHeight.value -
+      visualViewportHeight.value -
+      visualViewportOffsetTop.value,
+  );
   return {
-    '--chat-column-max': preset.columnMax,
-    '--chat-card-max': preset.cardMax,
-    '--visual-viewport-height': visualViewportHeight.value > 0 ? `${visualViewportHeight.value}px` : '100dvh',
-    '--visual-viewport-offset-top': `${Math.max(0, visualViewportOffsetTop.value)}px`,
-    '--virtual-keyboard-inset': `${keyboardInset}px`,
-  }
-})
+    "--chat-column-max": preset.columnMax,
+    "--chat-card-max": preset.cardMax,
+    "--visual-viewport-height":
+      visualViewportHeight.value > 0
+        ? `${visualViewportHeight.value}px`
+        : "100dvh",
+    "--visual-viewport-offset-top": `${Math.max(0, visualViewportOffsetTop.value)}px`,
+    "--virtual-keyboard-inset": `${keyboardInset}px`,
+  };
+});
 const telegramStatusText = computed(() => {
-  if (!telegramStatus.value.configured) return t('Not configured')
-  const base = telegramStatus.value.active ? t('Online') : t('Configured (offline)')
+  if (!telegramStatus.value.configured) return t("Not configured");
+  const base = telegramStatus.value.active
+    ? t("Online")
+    : t("Configured (offline)");
   const allowlist = telegramStatus.value.allowAllUsers
-    ? t('allow all users')
-    : `${telegramStatus.value.allowedUsers} ${t('allowed user(s)')}`
-  const mapped = `${telegramStatus.value.mappedChats} ${t('chat(s)')}, ${telegramStatus.value.mappedThreads} ${t('thread(s)')}, ${allowlist}`
-  const error = telegramStatus.value.lastError ? `, ${t('error')}: ${telegramStatus.value.lastError}` : ''
-  return `${base}, ${mapped}${error}`
-})
+    ? t("allow all users")
+    : `${telegramStatus.value.allowedUsers} ${t("allowed user(s)")}`;
+  const mapped = `${telegramStatus.value.mappedChats} ${t("chat(s)")}, ${telegramStatus.value.mappedThreads} ${t("thread(s)")}, ${allowlist}`;
+  const error = telegramStatus.value.lastError
+    ? `, ${t("error")}: ${telegramStatus.value.lastError}`
+    : "";
+  return `${base}, ${mapped}${error}`;
+});
 
 onMounted(() => {
   if (autoOpenDrawer) {
-    stopAutoOpenDrawer()
-    const focused = document.activeElement
-    const composerFocused = focused instanceof HTMLElement && Boolean(focused.closest('.thread-composer-input'))
-    if (isMobile.value && isSidebarCollapsed.value && !composerFocused && AUTO_OPEN_DRAWER_HASH.test(window.location.hash)) {
-      setSidebarCollapsed(false)
+    stopAutoOpenDrawer();
+    const focused = document.activeElement;
+    const composerFocused =
+      focused instanceof HTMLElement &&
+      Boolean(focused.closest(".thread-composer-input"));
+    if (
+      isMobile.value &&
+      isSidebarCollapsed.value &&
+      !composerFocused &&
+      AUTO_OPEN_DRAWER_HASH.test(window.location.hash)
+    ) {
+      setSidebarCollapsed(false);
     }
   }
-  document.addEventListener('pointerdown', onDocumentPointerDown)
-  window.addEventListener('keydown', onWindowKeyDown)
-  document.addEventListener('visibilitychange', onDocumentVisibilityChange)
-  window.addEventListener('pageshow', onWindowPageShow)
-  window.addEventListener('focus', onWindowFocus)
-  window.addEventListener('resize', updateVisualViewportState)
-  window.visualViewport?.addEventListener('resize', updateVisualViewportState)
-  window.visualViewport?.addEventListener('scroll', updateVisualViewportState)
-  updateVisualViewportState()
-  applyDarkMode()
-  darkModeMediaQuery?.addEventListener('change', applyDarkMode)
-  void initialize()
-  void loadHomeDirectory()
-  void loadFirstLaunchPluginsCardPreference()
-  void loadWorkspaceRootOptionsState()
-  void refreshTelegramConfig()
-  void refreshTelegramStatus()
-  void loadFreeModeStatus()
-  void refreshThreadTerminalStatus()
-  void refreshTerminalQuickCommands()
-})
+  document.addEventListener("pointerdown", onDocumentPointerDown);
+  window.addEventListener("keydown", onWindowKeyDown);
+  document.addEventListener("visibilitychange", onDocumentVisibilityChange);
+  window.addEventListener("pageshow", onWindowPageShow);
+  window.addEventListener("focus", onWindowFocus);
+  window.addEventListener("resize", updateVisualViewportState);
+  window.visualViewport?.addEventListener("resize", updateVisualViewportState);
+  window.visualViewport?.addEventListener("scroll", updateVisualViewportState);
+  updateVisualViewportState();
+  applyDarkMode();
+  darkModeMediaQuery?.addEventListener("change", applyDarkMode);
+  void initialize();
+  void loadHomeDirectory();
+  void loadFirstLaunchPluginsCardPreference();
+  void loadWorkspaceRootOptionsState();
+  void refreshTelegramConfig();
+  void refreshTelegramStatus();
+  void loadFreeModeStatus();
+  void refreshThreadTerminalStatus();
+  void refreshTerminalQuickCommands();
+});
 
 watch(visibleFeedbackErrors, (values, oldValues) => {
   values.forEach((value, index) => {
-    if (value === oldValues[index]) return
-    const message = value.trim()
+    if (value === oldValues[index]) return;
+    const message = value.trim();
     if (message) {
-      recordVisibleFailure(message)
+      recordVisibleFailure(message);
     }
-  })
-})
+  });
+});
 
 onUnmounted(() => {
-  document.removeEventListener('pointerdown', onDocumentPointerDown)
-  window.removeEventListener('keydown', onWindowKeyDown)
-  document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
-  window.removeEventListener('pageshow', onWindowPageShow)
-  window.removeEventListener('focus', onWindowFocus)
-  window.removeEventListener('resize', updateVisualViewportState)
-  window.visualViewport?.removeEventListener('resize', updateVisualViewportState)
-  window.visualViewport?.removeEventListener('scroll', updateVisualViewportState)
-  darkModeMediaQuery?.removeEventListener('change', applyDarkMode)
+  document.removeEventListener("pointerdown", onDocumentPointerDown);
+  window.removeEventListener("keydown", onWindowKeyDown);
+  document.removeEventListener("visibilitychange", onDocumentVisibilityChange);
+  window.removeEventListener("pageshow", onWindowPageShow);
+  window.removeEventListener("focus", onWindowFocus);
+  window.removeEventListener("resize", updateVisualViewportState);
+  window.visualViewport?.removeEventListener(
+    "resize",
+    updateVisualViewportState,
+  );
+  window.visualViewport?.removeEventListener(
+    "scroll",
+    updateVisualViewportState,
+  );
+  darkModeMediaQuery?.removeEventListener("change", applyDarkMode);
   if (accountStatePollTimer !== null) {
-    window.clearInterval(accountStatePollTimer)
-    accountStatePollTimer = null
+    window.clearInterval(accountStatePollTimer);
+    accountStatePollTimer = null;
   }
   if (threadSearchTimer) {
-    clearTimeout(threadSearchTimer)
-    threadSearchTimer = null
+    clearTimeout(threadSearchTimer);
+    threadSearchTimer = null;
   }
-  clearTerminalKeyboardFocusFallbackTimer()
-  stopPolling()
-})
+  clearTerminalKeyboardFocusFallbackTimer();
+  stopPolling();
+});
 
 function updateVisualViewportState(): void {
-  if (typeof window === 'undefined') return
-  layoutViewportHeight.value = Math.max(layoutViewportHeight.value, window.innerHeight)
-  visualViewportHeight.value = window.visualViewport?.height ?? window.innerHeight
-  visualViewportOffsetTop.value = window.visualViewport?.offsetTop ?? 0
+  if (typeof window === "undefined") return;
+  layoutViewportHeight.value = Math.max(
+    layoutViewportHeight.value,
+    window.innerHeight,
+  );
+  visualViewportHeight.value =
+    window.visualViewport?.height ?? window.innerHeight;
+  visualViewportOffsetTop.value = window.visualViewport?.offsetTop ?? 0;
 }
 
 watch(sidebarSearchQuery, (value) => {
-  const query = value.trim()
+  const query = value.trim();
   if (threadSearchTimer) {
-    clearTimeout(threadSearchTimer)
-    threadSearchTimer = null
+    clearTimeout(threadSearchTimer);
+    threadSearchTimer = null;
   }
   if (!query) {
-    serverMatchedThreadIds.value = null
-    return
+    serverMatchedThreadIds.value = null;
+    return;
   }
 
   threadSearchTimer = setTimeout(() => {
     void searchThreads(query, 1000)
       .then((result) => {
-        if (sidebarSearchQuery.value.trim() !== query) return
-        serverMatchedThreadIds.value = result.threadIds
+        if (sidebarSearchQuery.value.trim() !== query) return;
+        serverMatchedThreadIds.value = result.threadIds;
       })
       .catch(() => {
-        if (sidebarSearchQuery.value.trim() !== query) return
-        serverMatchedThreadIds.value = null
-      })
-  }, 220)
-})
+        if (sidebarSearchQuery.value.trim() !== query) return;
+        serverMatchedThreadIds.value = null;
+      });
+  }, 220);
+});
 
 watch(isVirtualKeyboardOpen, (open) => {
-  if (open) return
-  isTerminalKeyboardFocusFallbackActive.value = false
-})
+  if (open) return;
+  isTerminalKeyboardFocusFallbackActive.value = false;
+});
 
-watch(accounts, () => {
-  if (typeof window === 'undefined') return
-  const shouldPoll = accounts.value.some((account) => account.quotaStatus === 'loading')
-  if (!shouldPoll) {
-    if (accountStatePollTimer !== null) {
-      window.clearInterval(accountStatePollTimer)
-      accountStatePollTimer = null
+watch(
+  accounts,
+  () => {
+    if (typeof window === "undefined") return;
+    const shouldPoll = accounts.value.some(
+      (account) => account.quotaStatus === "loading",
+    );
+    if (!shouldPoll) {
+      if (accountStatePollTimer !== null) {
+        window.clearInterval(accountStatePollTimer);
+        accountStatePollTimer = null;
+      }
+      return;
     }
-    return
-  }
-  if (accountStatePollTimer !== null) return
-  accountStatePollTimer = window.setInterval(() => {
-    if (isAccountStatePollInFlight) return
-    isAccountStatePollInFlight = true
-    void loadAccountsState({ silent: true }).finally(() => {
-      isAccountStatePollInFlight = false
-    })
-  }, 1500)
-}, { deep: true })
+    if (accountStatePollTimer !== null) return;
+    accountStatePollTimer = window.setInterval(() => {
+      if (isAccountStatePollInFlight) return;
+      isAccountStatePollInFlight = true;
+      void loadAccountsState({ silent: true }).finally(() => {
+        isAccountStatePollInFlight = false;
+      });
+    }, 1500);
+  },
+  { deep: true },
+);
 
-watch(accountRateLimitSnapshots, () => {
-  void maybeImportExternalCodexAuthAccount().then((imported) => {
-    if (!imported) return
-    void refreshAll({
-      includeSelectedThreadMessages: false,
-      providerChanged: true,
-      awaitAncillaryRefreshes: true,
-    })
-  })
-}, { deep: true })
+watch(
+  accountRateLimitSnapshots,
+  () => {
+    void maybeImportExternalCodexAuthAccount().then((imported) => {
+      if (!imported) return;
+      void refreshAll({
+        includeSelectedThreadMessages: false,
+        providerChanged: true,
+        awaitAncillaryRefreshes: true,
+      });
+    });
+  },
+  { deep: true },
+);
 
 async function maybeImportExternalCodexAuthAccount(): Promise<boolean> {
-  if (!externalCodexAuthAvailable) return false
-  if (externalAuthImportAttempted) return false
-  if (selectedProvider.value !== 'codex') return false
-  if (accounts.value.length > 0) return false
-  if (accountRateLimitSnapshots.value.length === 0) return false
-  externalAuthImportAttempted = true
-  const previousAccountsJson = JSON.stringify(accounts.value.map((account) => account.accountId).sort())
+  if (!externalCodexAuthAvailable) return false;
+  if (externalAuthImportAttempted) return false;
+  if (selectedProvider.value !== "codex") return false;
+  if (accounts.value.length > 0) return false;
+  if (accountRateLimitSnapshots.value.length === 0) return false;
+  externalAuthImportAttempted = true;
+  const previousAccountsJson = JSON.stringify(
+    accounts.value.map((account) => account.accountId).sort(),
+  );
   try {
-    const result = await refreshAccountsFromAuth()
-    accounts.value = result.accounts
+    const result = await refreshAccountsFromAuth();
+    accounts.value = result.accounts;
   } catch {
-    await loadAccountsState({ silent: true })
+    await loadAccountsState({ silent: true });
   }
-  const nextAccountsJson = JSON.stringify(accounts.value.map((account) => account.accountId).sort())
-  return previousAccountsJson !== nextAccountsJson
+  const nextAccountsJson = JSON.stringify(
+    accounts.value.map((account) => account.accountId).sort(),
+  );
+  return previousAccountsJson !== nextAccountsJson;
 }
 
 function onSkillsChanged(): void {
-  void refreshSkills({ force: true })
+  void refreshSkills({ force: true });
 }
 
 async function refreshTelegramStatus(): Promise<void> {
   try {
-    telegramStatus.value = await getTelegramStatus()
+    telegramStatus.value = await getTelegramStatus();
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to load Telegram status'
+    const message =
+      error instanceof Error ? error.message : "Failed to load Telegram status";
     telegramStatus.value = {
       configured: false,
       active: false,
@@ -2313,884 +3147,1113 @@ async function refreshTelegramStatus(): Promise<void> {
       allowedUsers: 0,
       allowAllUsers: false,
       lastError: message,
-    }
+    };
   }
 }
 
 async function refreshTelegramConfig(): Promise<void> {
   try {
-    const config = await getTelegramConfig()
-    telegramBotTokenDraft.value = config.botToken
-    telegramAllowedUserIdsDraft.value = config.allowedUserIds.map((value) => String(value)).join('\n')
-    telegramConfigError.value = ''
+    const config = await getTelegramConfig();
+    telegramBotTokenDraft.value = config.botToken;
+    telegramAllowedUserIdsDraft.value = config.allowedUserIds
+      .map((value) => String(value))
+      .join("\n");
+    telegramConfigError.value = "";
   } catch (error) {
-    telegramConfigError.value = error instanceof Error ? error.message : 'Failed to load Telegram configuration'
+    telegramConfigError.value =
+      error instanceof Error
+        ? error.message
+        : "Failed to load Telegram configuration";
   }
 }
 
 async function loadFirstLaunchPluginsCardPreference(): Promise<void> {
-  const preference = await getFirstLaunchPluginsCardPreference()
-  showFirstLaunchPluginsCard.value = preference.dismissed !== true
+  const preference = await getFirstLaunchPluginsCardPreference();
+  showFirstLaunchPluginsCard.value = preference.dismissed !== true;
 }
 
-function parseTelegramAllowedUserIdsInput(value: string): Array<number | '*'> {
+function parseTelegramAllowedUserIdsInput(value: string): Array<number | "*"> {
   const rawEntries = value
     .split(/[\n,]/)
-    .map((entry) => entry.trim().replace(/^(telegram|tg):/i, '').trim())
-    .filter(Boolean)
-  const allowAllUsers = rawEntries.includes('*')
-  const normalizedUserIds = Array.from(new Set(rawEntries
-    .filter((entry) => /^-?\d+$/.test(entry))
-    .map((entry) => Number.parseInt(entry, 10))))
-  return allowAllUsers ? ['*', ...normalizedUserIds] : normalizedUserIds
+    .map((entry) =>
+      entry
+        .trim()
+        .replace(/^(telegram|tg):/i, "")
+        .trim(),
+    )
+    .filter(Boolean);
+  const allowAllUsers = rawEntries.includes("*");
+  const normalizedUserIds = Array.from(
+    new Set(
+      rawEntries
+        .filter((entry) => /^-?\d+$/.test(entry))
+        .map((entry) => Number.parseInt(entry, 10)),
+    ),
+  );
+  return allowAllUsers ? ["*", ...normalizedUserIds] : normalizedUserIds;
 }
 
 async function saveTelegramConfig(): Promise<void> {
-  const botToken = telegramBotTokenDraft.value.trim()
-  const allowedUserIds = parseTelegramAllowedUserIdsInput(telegramAllowedUserIdsDraft.value)
+  const botToken = telegramBotTokenDraft.value.trim();
+  const allowedUserIds = parseTelegramAllowedUserIdsInput(
+    telegramAllowedUserIdsDraft.value,
+  );
   if (!botToken) {
-    telegramConfigError.value = t('Telegram bot token is required.')
-    return
+    telegramConfigError.value = t("Telegram bot token is required.");
+    return;
   }
   if (allowedUserIds.length === 0) {
-    telegramConfigError.value = t('At least one allowed Telegram user ID or * is required.')
-    return
+    telegramConfigError.value = t(
+      "At least one allowed Telegram user ID or * is required.",
+    );
+    return;
   }
 
-  isTelegramSaving.value = true
-  telegramConfigError.value = ''
+  isTelegramSaving.value = true;
+  telegramConfigError.value = "";
   try {
-    await configureTelegramBot(botToken, allowedUserIds)
-    telegramAllowedUserIdsDraft.value = allowedUserIds.map((value) => String(value)).join('\n')
-    await Promise.all([
-      refreshTelegramConfig(),
-      refreshTelegramStatus(),
-    ])
-    window.alert(t('Telegram bot configured. Only allowlisted Telegram users can use the bridge.'))
+    await configureTelegramBot(botToken, allowedUserIds);
+    telegramAllowedUserIdsDraft.value = allowedUserIds
+      .map((value) => String(value))
+      .join("\n");
+    await Promise.all([refreshTelegramConfig(), refreshTelegramStatus()]);
+    window.alert(
+      t(
+        "Telegram bot configured. Only allowlisted Telegram users can use the bridge.",
+      ),
+    );
   } catch (error) {
-    telegramConfigError.value = error instanceof Error ? error.message : t('Failed to connect Telegram bot')
-    void refreshTelegramStatus()
+    telegramConfigError.value =
+      error instanceof Error
+        ? error.message
+        : t("Failed to connect Telegram bot");
+    void refreshTelegramStatus();
   } finally {
-    isTelegramSaving.value = false
+    isTelegramSaving.value = false;
   }
 }
 
 function toggleSidebarSearch(): void {
-  isSidebarSearchVisible.value = !isSidebarSearchVisible.value
+  isSidebarSearchVisible.value = !isSidebarSearchVisible.value;
   if (isSidebarSearchVisible.value) {
-    nextTick(() => sidebarSearchInputRef.value?.focus())
+    nextTick(() => sidebarSearchInputRef.value?.focus());
   } else {
-    sidebarSearchQuery.value = ''
+    sidebarSearchQuery.value = "";
   }
 }
 
 function clearSidebarSearch(): void {
-  sidebarSearchQuery.value = ''
-  sidebarSearchInputRef.value?.focus()
+  sidebarSearchQuery.value = "";
+  sidebarSearchInputRef.value?.focus();
 }
 
 function getSidebarScrollableElement(): HTMLElement | null {
-  if (sidebarScrollableRef.value) return sidebarScrollableRef.value
-  if (typeof document === 'undefined') return null
-  return document.querySelector<HTMLElement>('.mobile-drawer .sidebar-scrollable, .sidebar-scrollable')
+  if (sidebarScrollableRef.value) return sidebarScrollableRef.value;
+  if (typeof document === "undefined") return null;
+  return document.querySelector<HTMLElement>(
+    ".mobile-drawer .sidebar-scrollable, .sidebar-scrollable",
+  );
 }
 
 function onSidebarScroll(event?: Event): void {
-  if (isSidebarCollapsed.value) return
-  if (isRestoringSidebarScroll) return
-  const target = event?.currentTarget
-  const container = target instanceof HTMLElement ? target : getSidebarScrollableElement()
-  sidebarScrollTop = container?.scrollTop ?? sidebarScrollTop
+  if (isSidebarCollapsed.value) return;
+  if (isRestoringSidebarScroll) return;
+  const target = event?.currentTarget;
+  const container =
+    target instanceof HTMLElement ? target : getSidebarScrollableElement();
+  sidebarScrollTop = container?.scrollTop ?? sidebarScrollTop;
 }
 
 function restoreSidebarScrollPosition(): void {
-  const requestId = ++sidebarScrollRestoreRequestId
-  const targetScrollTop = sidebarScrollTop
-  const maxRestoreAttempts = 90
-  isRestoringSidebarScroll = true
+  const requestId = ++sidebarScrollRestoreRequestId;
+  const targetScrollTop = sidebarScrollTop;
+  const maxRestoreAttempts = 90;
+  isRestoringSidebarScroll = true;
   const finishRestore = () => {
     if (requestId === sidebarScrollRestoreRequestId) {
-      sidebarScrollTop = targetScrollTop
-      isRestoringSidebarScroll = false
+      sidebarScrollTop = targetScrollTop;
+      isRestoringSidebarScroll = false;
     }
-  }
+  };
   const restore = (attempt: number) => {
-    if (requestId !== sidebarScrollRestoreRequestId) return
+    if (requestId !== sidebarScrollRestoreRequestId) return;
     if (isSidebarCollapsed.value) {
-      finishRestore()
-      return
+      finishRestore();
+      return;
     }
 
-    const container = getSidebarScrollableElement()
+    const container = getSidebarScrollableElement();
     if (container) {
-      container.scrollTop = targetScrollTop
-      if (Math.abs(container.scrollTop - targetScrollTop) <= 1 || attempt >= maxRestoreAttempts) {
-        finishRestore()
-        return
+      container.scrollTop = targetScrollTop;
+      if (
+        Math.abs(container.scrollTop - targetScrollTop) <= 1 ||
+        attempt >= maxRestoreAttempts
+      ) {
+        finishRestore();
+        return;
       }
     }
 
-    if (attempt >= maxRestoreAttempts || typeof window === 'undefined') {
-      finishRestore()
-      return
+    if (attempt >= maxRestoreAttempts || typeof window === "undefined") {
+      finishRestore();
+      return;
     }
-    window.requestAnimationFrame(() => restore(attempt + 1))
-  }
+    window.requestAnimationFrame(() => restore(attempt + 1));
+  };
 
-  void nextTick(() => restore(0))
+  void nextTick(() => restore(0));
 }
 
 function onSidebarSearchKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    isSidebarSearchVisible.value = false
-    sidebarSearchQuery.value = ''
+  if (event.key === "Escape") {
+    isSidebarSearchVisible.value = false;
+    sidebarSearchQuery.value = "";
   }
 }
 
 function onSelectThread(threadId: string): void {
-  if (!threadId) return
+  if (!threadId) return;
   if (isThreadRoute.value && routeThreadId.value === threadId) {
     // Re-tapping the active thread in the mobile drawer dismisses it without
     // changing the hash route or touching the composer draft.
-    if (isMobile.value) setSidebarCollapsed(true)
-    return
+    if (isMobile.value) setSidebarCollapsed(true);
+    return;
   }
-  void router.push(appRoute('thread', { threadId }))
-  if (isMobile.value) setSidebarCollapsed(true)
+  void router.push(appRoute("thread", { threadId }));
+  if (isMobile.value) setSidebarCollapsed(true);
 }
 
 function onSelectAutomationInPanel(automationId: string): void {
-  if (!isAutomationsRoute.value) return
-  if (routeAutomationId.value === automationId) return
-  void router.replace(appRoute('automations', {}, automationId ? { automationId } : {}))
+  if (!isAutomationsRoute.value) return;
+  if (routeAutomationId.value === automationId) return;
+  void router.replace(
+    appRoute("automations", {}, automationId ? { automationId } : {}),
+  );
 }
 
-async function onEditAutomationFromPanel(payload: AutomationEditRequest): Promise<void> {
+async function onEditAutomationFromPanel(
+  payload: AutomationEditRequest,
+): Promise<void> {
   if (isSidebarCollapsed.value) {
-    setSidebarCollapsed(false)
-    await nextTick()
+    setSidebarCollapsed(false);
+    await nextTick();
   }
-  sidebarThreadTreeRef.value?.openAutomationEditorFromPanel(payload)
+  sidebarThreadTreeRef.value?.openAutomationEditorFromPanel(payload);
 }
 
 async function onCreateAutomationFromPanel(): Promise<void> {
   if (isSidebarCollapsed.value) {
-    setSidebarCollapsed(false)
-    await nextTick()
+    setSidebarCollapsed(false);
+    await nextTick();
   }
-  sidebarThreadTreeRef.value?.openAutomationCreatorFromPanel()
+  sidebarThreadTreeRef.value?.openAutomationCreatorFromPanel();
 }
 
 function onAutomationsChanged(): void {
-  if (!isAutomationsRoute.value) return
-  void automationsPanelRef.value?.loadAutomations()
+  if (!isAutomationsRoute.value) return;
+  void automationsPanelRef.value?.loadAutomations();
 }
 
 async function onCopyThreadChat(threadId: string): Promise<void> {
-  if (!threadId) return
-  if (selectedThreadId.value !== threadId) return
-  await copySelectedThreadChat()
+  if (!threadId) return;
+  if (selectedThreadId.value !== threadId) return;
+  await copySelectedThreadChat();
 }
 
 function shortAccountId(accountId: string): string {
-  return accountId.length > 8 ? accountId.slice(-8) : accountId
+  return accountId.length > 8 ? accountId.slice(-8) : accountId;
 }
 
 function formatAccountMeta(account: UiAccountEntry): string {
-  const segments = [account.planType || t('unknown')]
+  const segments = [account.planType || t("unknown")];
   if (account.authMode) {
-    segments.unshift(account.authMode)
+    segments.unshift(account.authMode);
   }
-  return segments.join(' · ')
+  return segments.join(" · ");
 }
 
 function isPaymentRequiredErrorMessage(value: string | null): boolean {
-  if (!value) return false
-  const normalized = value.toLowerCase()
-  return normalized.includes('payment required') || /\b402\b/.test(normalized)
+  if (!value) return false;
+  const normalized = value.toLowerCase();
+  return normalized.includes("payment required") || /\b402\b/.test(normalized);
 }
 
 function isAccountUnavailable(account: UiAccountEntry): boolean {
-  return account.unavailableReason === 'payment_required' || isPaymentRequiredErrorMessage(account.quotaError)
+  return (
+    account.unavailableReason === "payment_required" ||
+    isPaymentRequiredErrorMessage(account.quotaError)
+  );
 }
 
 function isAccountActionDisabled(account: UiAccountEntry): boolean {
-  return isRefreshingAccounts.value || isSwitchingAccounts.value || isStartingCodexLogin.value || isCompletingCodexLogin.value || removingAccountId.value.length > 0
-    || (account.isActive && removingAccountId.value !== account.storageId && isAccountSwitchBlocked.value)
+  return (
+    isRefreshingAccounts.value ||
+    isSwitchingAccounts.value ||
+    isStartingCodexLogin.value ||
+    isCompletingCodexLogin.value ||
+    removingAccountId.value.length > 0 ||
+    (account.isActive &&
+      removingAccountId.value !== account.storageId &&
+      isAccountSwitchBlocked.value)
+  );
 }
 
 function isRemoveConfirmationActive(account: UiAccountEntry): boolean {
-  return confirmingRemoveAccountId.value === account.storageId
+  return confirmingRemoveAccountId.value === account.storageId;
 }
 
 function isRemoveVisible(account: UiAccountEntry): boolean {
-  return hoveredAccountId.value === account.storageId || isRemoveConfirmationActive(account)
+  return (
+    hoveredAccountId.value === account.storageId ||
+    isRemoveConfirmationActive(account)
+  );
 }
 
 function getAccountSwitchLabel(account: UiAccountEntry): string {
-  if (isAccountUnavailable(account)) return t('Unavailable')
-  if (account.isActive) return t('Active')
-  if (isSwitchingAccounts.value) return t('Switching…')
-  return t('Switch')
+  if (isAccountUnavailable(account)) return t("Unavailable");
+  if (account.isActive) return t("Active");
+  if (isSwitchingAccounts.value) return t("Switching…");
+  return t("Switch");
 }
 
 function getAccountRemoveLabel(account: UiAccountEntry): string {
-  if (removingAccountId.value === account.storageId) return t('Removing…')
-  if (isRemoveConfirmationActive(account)) return t('Click again to remove')
-  return t('Remove')
+  if (removingAccountId.value === account.storageId) return t("Removing…");
+  if (isRemoveConfirmationActive(account)) return t("Click again to remove");
+  return t("Remove");
 }
 
 function onAccountCardPointerEnter(accountId: string): void {
-  hoveredAccountId.value = accountId
+  hoveredAccountId.value = accountId;
 }
 
 function onAccountCardPointerLeave(accountId: string): void {
   if (hoveredAccountId.value === accountId) {
-    hoveredAccountId.value = ''
+    hoveredAccountId.value = "";
   }
-  if (removingAccountId.value === accountId) return
+  if (removingAccountId.value === accountId) return;
   if (confirmingRemoveAccountId.value === accountId) {
-    confirmingRemoveAccountId.value = ''
+    confirmingRemoveAccountId.value = "";
   }
 }
 
 function pickWeeklyQuotaWindow(account: UiAccountEntry) {
-  const quota = account.quotaSnapshot
-  if (!quota) return null
-  const windows = [quota?.primary, quota?.secondary].filter((quotaWindow): quotaWindow is UiRateLimitWindow => quotaWindow !== null)
-  const exactWeekly = windows.find((quotaWindow) => quotaWindow.windowMinutes === 7 * 24 * 60)
+  const quota = account.quotaSnapshot;
+  if (!quota) return null;
+  const windows = [quota?.primary, quota?.secondary].filter(
+    (quotaWindow): quotaWindow is UiRateLimitWindow => quotaWindow !== null,
+  );
+  const exactWeekly = windows.find(
+    (quotaWindow) => quotaWindow.windowMinutes === 7 * 24 * 60,
+  );
   if (exactWeekly) {
-    return exactWeekly
+    return exactWeekly;
   }
-  const longerWindow = windows
-    .filter((quotaWindow) => typeof quotaWindow.windowMinutes === 'number' && quotaWindow.windowMinutes >= 7 * 24 * 60)
-    .sort((first, second) => (first.windowMinutes ?? 0) - (second.windowMinutes ?? 0))[0] ?? null
+  const longerWindow =
+    windows
+      .filter(
+        (quotaWindow) =>
+          typeof quotaWindow.windowMinutes === "number" &&
+          quotaWindow.windowMinutes >= 7 * 24 * 60,
+      )
+      .sort(
+        (first, second) =>
+          (first.windowMinutes ?? 0) - (second.windowMinutes ?? 0),
+      )[0] ?? null;
   if (longerWindow) {
-    return longerWindow
+    return longerWindow;
   }
-  return quota.secondary ?? null
+  return quota.secondary ?? null;
 }
 
 function formatResetDateCompact(resetsAt: number | null): string {
-  if (typeof resetsAt !== 'number' || !Number.isFinite(resetsAt)) return ''
-  const date = new Date(resetsAt * 1000)
-  return `${date.getMonth() + 1}月${date.getDate()}日`
+  if (typeof resetsAt !== "number" || !Number.isFinite(resetsAt)) return "";
+  const date = new Date(resetsAt * 1000);
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
 function formatAccountQuota(account: UiAccountEntry): string {
   if (isAccountUnavailable(account)) {
-    return account.quotaError || t('402 Payment Required')
+    return account.quotaError || t("402 Payment Required");
   }
-  const quota = account.quotaSnapshot
-  const window = pickWeeklyQuotaWindow(account)
-  const fallbackWindow = quota?.primary ?? quota?.secondary ?? null
-  const displayWindow = window ?? fallbackWindow
+  const quota = account.quotaSnapshot;
+  const window = pickWeeklyQuotaWindow(account);
+  const fallbackWindow = quota?.primary ?? quota?.secondary ?? null;
+  const displayWindow = window ?? fallbackWindow;
   if (displayWindow) {
-    const remainingPercent = Math.max(0, Math.min(100, 100 - Math.round(displayWindow.usedPercent)))
-    const refreshDate = formatResetDateCompact(displayWindow.resetsAt)
+    const remainingPercent = Math.max(
+      0,
+      Math.min(100, 100 - Math.round(displayWindow.usedPercent)),
+    );
+    const refreshDate = formatResetDateCompact(displayWindow.resetsAt);
     return refreshDate
-      ? `${remainingPercent}% ${t('weekly remaining')} · ${refreshDate}`
-      : `${remainingPercent}% ${t('weekly remaining')}`
+      ? `${remainingPercent}% ${t("weekly remaining")} · ${refreshDate}`
+      : `${remainingPercent}% ${t("weekly remaining")}`;
   }
   if (quota?.credits?.unlimited) {
-    return t('Unlimited credits')
+    return t("Unlimited credits");
   }
   if (quota?.credits?.hasCredits && quota.credits.balance) {
-    return `${quota.credits.balance} ${t('credits')}`
+    return `${quota.credits.balance} ${t("credits")}`;
   }
-  if (account.quotaStatus === 'loading') {
-    return t('Loading quota…')
+  if (account.quotaStatus === "loading") {
+    return t("Loading quota…");
   }
-  if (account.quotaStatus === 'error') {
-    return account.quotaError || t('Quota unavailable')
+  if (account.quotaStatus === "error") {
+    return account.quotaError || t("Quota unavailable");
   }
-  if (account.quotaStatus === 'ready' || account.quotaStatus === 'idle') {
-    return t('Quota unavailable')
+  if (account.quotaStatus === "ready" || account.quotaStatus === "idle") {
+    return t("Quota unavailable");
   }
-  return t('Fetching account details…')
+  return t("Fetching account details…");
 }
 
 function buildAccountTitle(account: UiAccountEntry): string {
   return [
-    account.email || t('Account'),
+    account.email || t("Account"),
     formatAccountMeta(account),
-    isAccountUnavailable(account) ? t('Unavailable account') : null,
+    isAccountUnavailable(account) ? t("Unavailable account") : null,
     formatAccountQuota(account),
-    `${t('Workspace')} ${account.accountId}`,
-  ].filter(Boolean).join('\n')
+    `${t("Workspace")} ${account.accountId}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
-async function loadAccountsState(options: { silent?: boolean } = {}): Promise<void> {
+async function loadAccountsState(
+  options: { silent?: boolean } = {},
+): Promise<void> {
   try {
-    const result = await getAccounts()
-    accounts.value = result.accounts
-    if (!result.accounts.some((account) => account.storageId === hoveredAccountId.value)) {
-      hoveredAccountId.value = ''
+    const result = await getAccounts();
+    accounts.value = result.accounts;
+    if (
+      !result.accounts.some(
+        (account) => account.storageId === hoveredAccountId.value,
+      )
+    ) {
+      hoveredAccountId.value = "";
     }
-    if (!result.accounts.some((account) => account.storageId === confirmingRemoveAccountId.value)) {
-      confirmingRemoveAccountId.value = ''
+    if (
+      !result.accounts.some(
+        (account) => account.storageId === confirmingRemoveAccountId.value,
+      )
+    ) {
+      confirmingRemoveAccountId.value = "";
     }
   } catch (error) {
-    if (options.silent === true) return
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to load accounts')
+    if (options.silent === true) return;
+    accountActionError.value =
+      error instanceof Error ? error.message : t("Failed to load accounts");
   }
 }
 
 async function onRefreshAccounts(): Promise<void> {
-  if (isRefreshingAccounts.value || isSwitchingAccounts.value || isStartingCodexLogin.value || isCompletingCodexLogin.value) return
-  accountActionError.value = ''
-  hoveredAccountId.value = ''
-  confirmingRemoveAccountId.value = ''
-  isRefreshingAccounts.value = true
+  if (
+    isRefreshingAccounts.value ||
+    isSwitchingAccounts.value ||
+    isStartingCodexLogin.value ||
+    isCompletingCodexLogin.value
+  )
+    return;
+  accountActionError.value = "";
+  hoveredAccountId.value = "";
+  confirmingRemoveAccountId.value = "";
+  isRefreshingAccounts.value = true;
   try {
-    const result = await refreshAccountsFromAuth()
-    accounts.value = result.accounts
-    stopPolling()
-    startPolling()
+    const result = await refreshAccountsFromAuth();
+    accounts.value = result.accounts;
+    stopPolling();
+    startPolling();
     void refreshAll({
       includeSelectedThreadMessages: true,
-    })
+    });
   } catch (error) {
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to refresh accounts')
+    accountActionError.value =
+      error instanceof Error ? error.message : t("Failed to refresh accounts");
   } finally {
-    isRefreshingAccounts.value = false
+    isRefreshingAccounts.value = false;
   }
 }
 
 async function onSwitchAccount(storageId: string): Promise<void> {
-  if (isSwitchingAccounts.value || isRefreshingAccounts.value || isStartingCodexLogin.value || isCompletingCodexLogin.value) return
+  if (
+    isSwitchingAccounts.value ||
+    isRefreshingAccounts.value ||
+    isStartingCodexLogin.value ||
+    isCompletingCodexLogin.value
+  )
+    return;
   if (isAccountSwitchBlocked.value) {
-    accountActionError.value = t('Finish the current turn and pending requests before switching accounts.')
-    return
+    accountActionError.value = t(
+      "Finish the current turn and pending requests before switching accounts.",
+    );
+    return;
   }
-  accountActionError.value = ''
-  hoveredAccountId.value = ''
-  confirmingRemoveAccountId.value = ''
-  isSwitchingAccounts.value = true
+  accountActionError.value = "";
+  hoveredAccountId.value = "";
+  confirmingRemoveAccountId.value = "";
+  isSwitchingAccounts.value = true;
   try {
-    const nextActiveAccount = await switchAccount(storageId)
-    accounts.value = accounts.value.map((account) => (
+    const nextActiveAccount = await switchAccount(storageId);
+    accounts.value = accounts.value.map((account) =>
       account.storageId === storageId
         ? nextActiveAccount
-        : { ...account, isActive: false }
-    ))
-    stopPolling()
-    startPolling()
+        : { ...account, isActive: false },
+    );
+    stopPolling();
+    startPolling();
     void refreshAll({
       includeSelectedThreadMessages: true,
-    })
-    void loadAccountsState({ silent: true })
+    });
+    void loadAccountsState({ silent: true });
   } catch (error) {
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to switch account')
+    accountActionError.value =
+      error instanceof Error ? error.message : t("Failed to switch account");
   } finally {
-    isSwitchingAccounts.value = false
+    isSwitchingAccounts.value = false;
   }
 }
 
 async function onStartCodexLogin(): Promise<void> {
-  if (isRefreshingAccounts.value || isSwitchingAccounts.value || isStartingCodexLogin.value || isCompletingCodexLogin.value) return
-  accountActionError.value = ''
-  codexLoginCallbackUrl.value = ''
-  isStartingCodexLogin.value = true
+  if (
+    isRefreshingAccounts.value ||
+    isSwitchingAccounts.value ||
+    isStartingCodexLogin.value ||
+    isCompletingCodexLogin.value
+  )
+    return;
+  accountActionError.value = "";
+  codexLoginCallbackUrl.value = "";
+  isStartingCodexLogin.value = true;
   try {
-    const loginUrl = await startCodexLogin()
-    codexLoginUrl.value = loginUrl
-    isCodexLoginModalOpen.value = true
-    window.open(loginUrl, '_blank', 'noopener,noreferrer')
-    await nextTick()
-    codexLoginCallbackInputRef.value?.focus()
+    const loginUrl = await startCodexLogin();
+    codexLoginUrl.value = loginUrl;
+    isCodexLoginModalOpen.value = true;
+    window.open(loginUrl, "_blank", "noopener,noreferrer");
+    await nextTick();
+    codexLoginCallbackInputRef.value?.focus();
   } catch (error) {
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to start Codex login')
+    accountActionError.value =
+      error instanceof Error ? error.message : t("Failed to start Codex login");
   } finally {
-    isStartingCodexLogin.value = false
+    isStartingCodexLogin.value = false;
   }
 }
 
 function onCancelCodexLoginModal(): void {
-  if (isCompletingCodexLogin.value) return
-  isCodexLoginModalOpen.value = false
-  codexLoginCallbackUrl.value = ''
+  if (isCompletingCodexLogin.value) return;
+  isCodexLoginModalOpen.value = false;
+  codexLoginCallbackUrl.value = "";
 }
 
 async function onSubmitCodexLoginCallback(): Promise<void> {
-  const callbackUrl = codexLoginCallbackUrl.value.trim()
-  if (!callbackUrl) return
-  await completeCodexLoginFromCallback(callbackUrl)
+  const callbackUrl = codexLoginCallbackUrl.value.trim();
+  if (!callbackUrl) return;
+  await completeCodexLoginFromCallback(callbackUrl);
 }
 
-async function completeCodexLoginFromCallback(callbackUrl: string): Promise<void> {
-  if (isCompletingCodexLogin.value || callbackUrl.length === 0) return
-  accountActionError.value = ''
-  isCompletingCodexLogin.value = true
+async function completeCodexLoginFromCallback(
+  callbackUrl: string,
+): Promise<void> {
+  if (isCompletingCodexLogin.value || callbackUrl.length === 0) return;
+  accountActionError.value = "";
+  isCompletingCodexLogin.value = true;
   try {
-    const result = await completeCodexLogin(callbackUrl)
-    accounts.value = result.accounts
-    codexLoginUrl.value = ''
-    codexLoginCallbackUrl.value = ''
-    isCodexLoginModalOpen.value = false
-    stopPolling()
-    startPolling()
+    const result = await completeCodexLogin(callbackUrl);
+    accounts.value = result.accounts;
+    codexLoginUrl.value = "";
+    codexLoginCallbackUrl.value = "";
+    isCodexLoginModalOpen.value = false;
+    stopPolling();
+    startPolling();
     void refreshAll({
       includeSelectedThreadMessages: true,
-    })
+    });
   } catch (error) {
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to complete Codex login')
+    accountActionError.value =
+      error instanceof Error
+        ? error.message
+        : t("Failed to complete Codex login");
   } finally {
-    isCompletingCodexLogin.value = false
+    isCompletingCodexLogin.value = false;
   }
 }
 
 async function onRemoveAccount(storageId: string): Promise<void> {
-  if (isRefreshingAccounts.value || isSwitchingAccounts.value || isStartingCodexLogin.value || isCompletingCodexLogin.value || removingAccountId.value.length > 0) return
-  const targetAccount = accounts.value.find((account) => account.storageId === storageId) ?? null
-  if (!targetAccount) return
+  if (
+    isRefreshingAccounts.value ||
+    isSwitchingAccounts.value ||
+    isStartingCodexLogin.value ||
+    isCompletingCodexLogin.value ||
+    removingAccountId.value.length > 0
+  )
+    return;
+  const targetAccount =
+    accounts.value.find((account) => account.storageId === storageId) ?? null;
+  if (!targetAccount) return;
   if (confirmingRemoveAccountId.value !== storageId) {
-    confirmingRemoveAccountId.value = storageId
-    return
+    confirmingRemoveAccountId.value = storageId;
+    return;
   }
   if (targetAccount.isActive && isAccountSwitchBlocked.value) {
-    accountActionError.value = t('Finish the current turn and pending requests before removing the active account.')
-    return
+    accountActionError.value = t(
+      "Finish the current turn and pending requests before removing the active account.",
+    );
+    return;
   }
 
-  const removedWasActive = targetAccount.isActive
-  accountActionError.value = ''
-  confirmingRemoveAccountId.value = ''
-  removingAccountId.value = storageId
+  const removedWasActive = targetAccount.isActive;
+  accountActionError.value = "";
+  confirmingRemoveAccountId.value = "";
+  removingAccountId.value = storageId;
   try {
-    const result = await removeAccount(storageId)
-    accounts.value = result.accounts
-    stopPolling()
-    startPolling()
+    const result = await removeAccount(storageId);
+    accounts.value = result.accounts;
+    stopPolling();
+    startPolling();
     if (removedWasActive) {
       void refreshAll({
         includeSelectedThreadMessages: true,
-      })
+      });
     }
-    void loadAccountsState({ silent: true })
+    void loadAccountsState({ silent: true });
   } catch (error) {
-    accountActionError.value = error instanceof Error ? error.message : t('Failed to remove account')
+    accountActionError.value =
+      error instanceof Error ? error.message : t("Failed to remove account");
   } finally {
-    removingAccountId.value = ''
+    removingAccountId.value = "";
   }
 }
 
 function onArchiveThread(threadId: string): void {
-  void archiveThreadById(threadId)
+  void archiveThreadById(threadId);
 }
 
 async function onForkThread(threadId: string): Promise<void> {
-  const nextThreadId = await forkThreadById(threadId)
-  if (!nextThreadId) return
+  const nextThreadId = await forkThreadById(threadId);
+  if (!nextThreadId) return;
   if (!isHomeRoute.value) {
-    await router.push(appRoute('thread', { threadId: nextThreadId }))
+    await router.push(appRoute("thread", { threadId: nextThreadId }));
   } else {
-    await router.replace(appRoute('thread', { threadId: nextThreadId }))
+    await router.replace(appRoute("thread", { threadId: nextThreadId }));
   }
-  if (isMobile.value) setSidebarCollapsed(true)
+  if (isMobile.value) setSidebarCollapsed(true);
 }
 
 function isWorktreePath(cwdRaw: string): boolean {
-  const cwd = cwdRaw.trim().replace(/\\/gu, '/')
-  if (!cwd) return false
-  return cwd.includes('/.codex/worktrees/') || cwd.includes('/.git/worktrees/')
+  const cwd = cwdRaw.trim().replace(/\\/gu, "/");
+  if (!cwd) return false;
+  return cwd.includes("/.codex/worktrees/") || cwd.includes("/.git/worktrees/");
 }
 
-function resolvePreferredLocalCwd(projectName: string, fallbackCwd = ''): string {
-  const group = projectGroups.value.find((row) => row.projectName === projectName)
-  if (!group) return resolveWorkspaceRootCwd(projectName) || fallbackCwd.trim()
-  const nonWorktreeThread = group.threads.find((thread) => !isWorktreePath(thread.cwd))
-  const candidate = nonWorktreeThread?.cwd?.trim() ?? group.threads[0]?.cwd?.trim() ?? ''
-  return candidate || resolveWorkspaceRootCwd(projectName) || fallbackCwd.trim()
+function resolvePreferredLocalCwd(
+  projectName: string,
+  fallbackCwd = "",
+): string {
+  const group = projectGroups.value.find(
+    (row) => row.projectName === projectName,
+  );
+  if (!group) return resolveWorkspaceRootCwd(projectName) || fallbackCwd.trim();
+  const nonWorktreeThread = group.threads.find(
+    (thread) => !isWorktreePath(thread.cwd),
+  );
+  const candidate =
+    nonWorktreeThread?.cwd?.trim() ?? group.threads[0]?.cwd?.trim() ?? "";
+  return (
+    candidate || resolveWorkspaceRootCwd(projectName) || fallbackCwd.trim()
+  );
 }
 
 function onStartNewThread(projectName: string): void {
-  const projectGroup = projectGroups.value.find((group) => group.projectName === projectName)
-  const projectCwd = resolvePreferredLocalCwd(projectName, projectGroup?.threads[0]?.cwd?.trim() ?? '')
+  const projectGroup = projectGroups.value.find(
+    (group) => group.projectName === projectName,
+  );
+  const projectCwd = resolvePreferredLocalCwd(
+    projectName,
+    projectGroup?.threads[0]?.cwd?.trim() ?? "",
+  );
   if (projectCwd) {
-    newThreadCwd.value = projectCwd
+    newThreadCwd.value = projectCwd;
   }
-  if (isMobile.value) setSidebarCollapsed(true)
-  if (isHomeRoute.value) return
-  void router.push(appRoute('home'))
+  if (isMobile.value) setSidebarCollapsed(true);
+  if (isHomeRoute.value) return;
+  void router.push(appRoute("home"));
 }
 
 function onBrowseThreadFiles(threadId: string): void {
-  let targetCwd = ''
+  let targetCwd = "";
   for (const group of projectGroups.value) {
-    const thread = group.threads.find((row) => row.id === threadId)
+    const thread = group.threads.find((row) => row.id === threadId);
     if (thread?.cwd?.trim()) {
-      targetCwd = thread.cwd.trim()
-      break
+      targetCwd = thread.cwd.trim();
+      break;
     }
   }
-  if (!targetCwd || typeof window === 'undefined') return
-  window.open(`/codex-local-browse${encodeURI(targetCwd)}`, '_blank', 'noopener,noreferrer')
+  if (!targetCwd || typeof window === "undefined") return;
+  window.open(
+    `/codex-local-browse${encodeURI(targetCwd)}`,
+    "_blank",
+    "noopener,noreferrer",
+  );
 }
 
 function getProjectCwd(projectName: string): string {
-  const projectGroup = projectGroups.value.find((group) => group.projectName === projectName)
-  return resolvePreferredLocalCwd(projectName, projectGroup?.threads[0]?.cwd?.trim() ?? '')
+  const projectGroup = projectGroups.value.find(
+    (group) => group.projectName === projectName,
+  );
+  return resolvePreferredLocalCwd(
+    projectName,
+    projectGroup?.threads[0]?.cwd?.trim() ?? "",
+  );
 }
 
 const projectCwdByName = computed<Record<string, string>>(() =>
   Object.fromEntries(
     projectGroups.value
-      .map((group) => [group.projectName, getProjectCwd(group.projectName).trim()] as const)
+      .map(
+        (group) =>
+          [group.projectName, getProjectCwd(group.projectName).trim()] as const,
+      )
       .filter(([, cwd]) => cwd.length > 0),
   ),
-)
+);
 
 function getProjectDisplayNameForWorktree(projectName: string): string {
-  return (projectDisplayNameById.value[projectName] ?? projectName).trim() || projectName
+  return (
+    (projectDisplayNameById.value[projectName] ?? projectName).trim() ||
+    projectName
+  );
 }
 
 function toWorktreeFolderNameDraft(projectName: string): string {
-  const displayName = getProjectDisplayNameForWorktree(projectName)
+  const displayName = getProjectDisplayNameForWorktree(projectName);
   const sanitized = displayName
-    .replace(/[\\/]+/gu, '-')
-    .replace(/[\u0000-\u001f]+/gu, '')
-    .trim()
-  return sanitized || 'worktree'
+    .replace(/[\\/]+/gu, "-")
+    .replace(/[\u0000-\u001f]+/gu, "")
+    .trim();
+  return sanitized || "worktree";
 }
 
 function onBrowseProjectFiles(projectName: string): void {
-  const targetCwd = getProjectCwd(projectName)
-  if (!targetCwd || typeof window === 'undefined') return
-  window.open(`/codex-local-browse${encodeURI(targetCwd)}`, '_blank', 'noopener,noreferrer')
+  const targetCwd = getProjectCwd(projectName);
+  if (!targetCwd || typeof window === "undefined") return;
+  window.open(
+    `/codex-local-browse${encodeURI(targetCwd)}`,
+    "_blank",
+    "noopener,noreferrer",
+  );
 }
 
 async function onSaveProject(projectName: string): Promise<void> {
-  const targetCwd = getProjectCwd(projectName)
-  await exportProjectZipForCwd(targetCwd)
+  const targetCwd = getProjectCwd(projectName);
+  await exportProjectZipForCwd(targetCwd);
 }
 
 async function onSaveThreadProject(threadId: string): Promise<void> {
-  const targetCwd = getThreadCwd(threadId)
-  await exportProjectZipForCwd(targetCwd)
+  const targetCwd = getThreadCwd(threadId);
+  await exportProjectZipForCwd(targetCwd);
 }
 
 function getThreadCwd(threadId: string): string {
   for (const group of projectGroups.value) {
-    const thread = group.threads.find((row) => row.id === threadId)
-    if (thread?.cwd?.trim()) return thread.cwd.trim()
+    const thread = group.threads.find((row) => row.id === threadId);
+    if (thread?.cwd?.trim()) return thread.cwd.trim();
   }
-  return ''
+  return "";
 }
 
 function formatByteCount(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB']
-  let value = bytes
-  let unitIndex = 0
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  let value = bytes;
+  let unitIndex = 0;
   while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024
-    unitIndex += 1
+    value /= 1024;
+    unitIndex += 1;
   }
-  return `${value >= 10 || unitIndex === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unitIndex]}`
+  return `${value >= 10 || unitIndex === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unitIndex]}`;
 }
 
 function downloadProjectZipFallback(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 async function shareProjectZip(blob: Blob, fileName: string): Promise<void> {
-  const file = new File([blob], fileName, { type: blob.type || 'application/zip' })
+  const file = new File([blob], fileName, {
+    type: blob.type || "application/zip",
+  });
   const shareData = {
     files: [file],
     title: fileName,
-  }
-  const canShareFiles = typeof navigator !== 'undefined'
-    && typeof navigator.share === 'function'
-    && (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
+  };
+  const canShareFiles =
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    (typeof navigator.canShare !== "function" || navigator.canShare(shareData));
   if (!canShareFiles) {
-    throw new Error('File sharing is not supported in this browser.')
+    throw new Error("File sharing is not supported in this browser.");
   }
-  await navigator.share(shareData)
+  await navigator.share(shareData);
 }
 
 function onCloseProjectZipExportModal(): void {
-  if (projectZipExportStatus.value.phase === 'exporting') return
-  projectZipExportStatus.value = { phase: 'idle', loaded: 0, total: null, blob: null, fileName: '', error: '' }
+  if (projectZipExportStatus.value.phase === "exporting") return;
+  projectZipExportStatus.value = {
+    phase: "idle",
+    loaded: 0,
+    total: null,
+    blob: null,
+    fileName: "",
+    error: "",
+  };
 }
 
 function onDownloadProjectZipExport(): void {
-  const { blob, fileName } = projectZipExportStatus.value
-  if (!blob || !fileName) return
-  projectZipExportStatus.value = { ...projectZipExportStatus.value, error: '' }
-  downloadProjectZipFallback(blob, fileName)
+  const { blob, fileName } = projectZipExportStatus.value;
+  if (!blob || !fileName) return;
+  projectZipExportStatus.value = { ...projectZipExportStatus.value, error: "" };
+  downloadProjectZipFallback(blob, fileName);
 }
 
 async function onShareProjectZipExport(): Promise<void> {
-  const { blob, fileName } = projectZipExportStatus.value
-  if (!blob || !fileName) return
+  const { blob, fileName } = projectZipExportStatus.value;
+  if (!blob || !fileName) return;
   try {
-    projectZipExportStatus.value = { ...projectZipExportStatus.value, error: '' }
-    await shareProjectZip(blob, fileName)
+    projectZipExportStatus.value = {
+      ...projectZipExportStatus.value,
+      error: "",
+    };
+    await shareProjectZip(blob, fileName);
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return
-    const message = error instanceof Error ? error.message : ''
-    const wasBlocked = error instanceof DOMException && error.name === 'NotAllowedError'
-      || /permission denied|notallowed|not allowed|gesture/iu.test(message)
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    const message = error instanceof Error ? error.message : "";
+    const wasBlocked =
+      (error instanceof DOMException && error.name === "NotAllowedError") ||
+      /permission denied|notallowed|not allowed|gesture/iu.test(message);
     projectZipExportStatus.value = {
       ...projectZipExportStatus.value,
       error: wasBlocked
-        ? t('This browser blocked sharing the ZIP. Use Download instead.')
-        : (message || t('Failed to share project. Use Download instead.')),
-    }
+        ? t("This browser blocked sharing the ZIP. Use Download instead.")
+        : message || t("Failed to share project. Use Download instead."),
+    };
   }
 }
 
 async function exportProjectZipForCwd(targetCwd: string): Promise<void> {
-  if (!targetCwd || typeof document === 'undefined') return
-  projectZipExportStatus.value = { phase: 'exporting', loaded: 0, total: null, blob: null, fileName: '', error: '' }
+  if (!targetCwd || typeof document === "undefined") return;
+  projectZipExportStatus.value = {
+    phase: "exporting",
+    loaded: 0,
+    total: null,
+    blob: null,
+    fileName: "",
+    error: "",
+  };
   try {
-    const { blob, fileName } = await downloadProjectZip(targetCwd, ({ loaded, total }) => {
-      projectZipExportStatus.value = { ...projectZipExportStatus.value, phase: 'exporting', loaded, total }
-    })
-    projectZipExportStatus.value = { phase: 'ready', loaded: blob.size, total: blob.size, blob, fileName, error: '' }
+    const { blob, fileName } = await downloadProjectZip(
+      targetCwd,
+      ({ loaded, total }) => {
+        projectZipExportStatus.value = {
+          ...projectZipExportStatus.value,
+          phase: "exporting",
+          loaded,
+          total,
+        };
+      },
+    );
+    projectZipExportStatus.value = {
+      phase: "ready",
+      loaded: blob.size,
+      total: blob.size,
+      blob,
+      fileName,
+      error: "",
+    };
   } catch (error) {
-    projectZipExportStatus.value = { phase: 'idle', loaded: 0, total: null, blob: null, fileName: '', error: '' }
-    if (error instanceof DOMException && error.name === 'AbortError') return
-    const message = error instanceof Error ? error.message : 'Failed to export project.'
-    window.alert(message)
+    projectZipExportStatus.value = {
+      phase: "idle",
+      loaded: 0,
+      total: null,
+      blob: null,
+      fileName: "",
+      error: "",
+    };
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    const message =
+      error instanceof Error ? error.message : "Failed to export project.";
+    window.alert(message);
   }
 }
 
 async function onCreateProjectWorktree(projectName: string): Promise<void> {
-  const sourceCwd = getProjectCwd(projectName)
-  if (!sourceCwd || typeof window === 'undefined') return
-  await loadGitRepoStatus(sourceCwd)
-  if (gitRepoStatusByCwd.value[sourceCwd] !== true) return
+  const sourceCwd = getProjectCwd(projectName);
+  if (!sourceCwd || typeof window === "undefined") return;
+  await loadGitRepoStatus(sourceCwd);
+  if (gitRepoStatusByCwd.value[sourceCwd] !== true) return;
 
-  const suggestedName = `${toWorktreeFolderNameDraft(projectName)}-`
-  const worktreeName = window.prompt('New worktree folder name', suggestedName)
-  if (worktreeName === null) return
+  const suggestedName = `${toWorktreeFolderNameDraft(projectName)}-`;
+  const worktreeName = window.prompt("New worktree folder name", suggestedName);
+  if (worktreeName === null) return;
 
-  const normalizedWorktreeName = worktreeName.trim()
-  if (!normalizedWorktreeName) return
-  if (normalizedWorktreeName.includes('/') || normalizedWorktreeName.includes('\\') || normalizedWorktreeName === '.' || normalizedWorktreeName === '..') {
-    window.alert('Worktree name must be a single folder name.')
-    return
+  const normalizedWorktreeName = worktreeName.trim();
+  if (!normalizedWorktreeName) return;
+  if (
+    normalizedWorktreeName.includes("/") ||
+    normalizedWorktreeName.includes("\\") ||
+    normalizedWorktreeName === "." ||
+    normalizedWorktreeName === ".."
+  ) {
+    window.alert("Worktree name must be a single folder name.");
+    return;
   }
 
   try {
-    const created = await createPermanentWorktree(sourceCwd, normalizedWorktreeName)
+    const created = await createPermanentWorktree(
+      sourceCwd,
+      normalizedWorktreeName,
+    );
     const normalizedPath = await openProjectRoot(created.cwd, {
       createIfMissing: false,
-      label: '',
-    })
-    if (!normalizedPath) return
+      label: "",
+    });
+    if (!normalizedPath) return;
 
-    newThreadCwd.value = normalizedPath
-    newThreadRuntime.value = 'local'
-    pinProjectToTop(getProjectOrderNameForPath(normalizedPath))
-    await loadWorkspaceRootOptionsState()
-    if (isMobile.value) setSidebarCollapsed(true)
+    newThreadCwd.value = normalizedPath;
+    newThreadRuntime.value = "local";
+    pinProjectToTop(getProjectOrderNameForPath(normalizedPath));
+    await loadWorkspaceRootOptionsState();
+    if (isMobile.value) setSidebarCollapsed(true);
     if (!isHomeRoute.value) {
-      await router.push(appRoute('home'))
+      await router.push(appRoute("home"));
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to create worktree.'
-    window.alert(message)
+    const message =
+      error instanceof Error ? error.message : "Failed to create worktree.";
+    window.alert(message);
   }
 }
 
 function resolveSelectedThreadProjectCwd(): string {
-  const thread = selectedThread.value
-  if (!thread) return ''
-  const projectName = thread.projectName?.trim() ?? ''
-  if (!projectName) return thread.cwd?.trim() ?? ''
-  return resolvePreferredLocalCwd(projectName, thread.cwd?.trim() ?? '')
+  const thread = selectedThread.value;
+  if (!thread) return "";
+  const projectName = thread.projectName?.trim() ?? "";
+  if (!projectName) return thread.cwd?.trim() ?? "";
+  return resolvePreferredLocalCwd(projectName, thread.cwd?.trim() ?? "");
 }
 
 function onStartNewThreadFromToolbar(): void {
-  const resolvedCwd = resolveSelectedThreadProjectCwd()
+  const resolvedCwd = resolveSelectedThreadProjectCwd();
   if (resolvedCwd) {
-    newThreadCwd.value = resolvedCwd
+    newThreadCwd.value = resolvedCwd;
   }
-  newThreadRuntime.value = 'local'
-  if (isMobile.value) setSidebarCollapsed(true)
-  if (isHomeRoute.value) return
-  void router.push(appRoute('home'))
+  newThreadRuntime.value = "local";
+  if (isMobile.value) setSidebarCollapsed(true);
+  if (isHomeRoute.value) return;
+  void router.push(appRoute("home"));
 }
 
 function onStartProjectlessNewChat(): void {
-  newThreadCwd.value = ''
-  newThreadRuntime.value = 'local'
-  if (isMobile.value) setSidebarCollapsed(true)
-  if (isHomeRoute.value) return
-  void router.push(appRoute('home'))
+  newThreadCwd.value = "";
+  newThreadRuntime.value = "local";
+  if (isMobile.value) setSidebarCollapsed(true);
+  if (isHomeRoute.value) return;
+  void router.push(appRoute("home"));
 }
 
 async function loadGitRepoStatus(cwdRaw: string): Promise<void> {
-  const cwd = cwdRaw.trim()
-  if (!cwd || Object.prototype.hasOwnProperty.call(gitRepoStatusByCwd.value, cwd)) return
+  const cwd = cwdRaw.trim();
+  if (
+    !cwd ||
+    Object.prototype.hasOwnProperty.call(gitRepoStatusByCwd.value, cwd)
+  )
+    return;
 
-  const existingRequest = gitRepoStatusRequestByCwd.get(cwd)
+  const existingRequest = gitRepoStatusRequestByCwd.get(cwd);
   if (existingRequest) {
-    const isGitRepo = await existingRequest
+    const isGitRepo = await existingRequest;
     if (!Object.prototype.hasOwnProperty.call(gitRepoStatusByCwd.value, cwd)) {
       gitRepoStatusByCwd.value = {
         ...gitRepoStatusByCwd.value,
         [cwd]: isGitRepo,
-      }
+      };
     }
-    return
+    return;
   }
 
   const request = getGitRepositoryStatus(cwd)
     .then((status) => status.isGitRepo)
     .catch(() => false)
     .finally(() => {
-      gitRepoStatusRequestByCwd.delete(cwd)
-    })
-  gitRepoStatusRequestByCwd.set(cwd, request)
+      gitRepoStatusRequestByCwd.delete(cwd);
+    });
+  gitRepoStatusRequestByCwd.set(cwd, request);
 
-  const isGitRepo = await request
-  if (Object.prototype.hasOwnProperty.call(gitRepoStatusByCwd.value, cwd)) return
+  const isGitRepo = await request;
+  if (Object.prototype.hasOwnProperty.call(gitRepoStatusByCwd.value, cwd))
+    return;
   gitRepoStatusByCwd.value = {
     ...gitRepoStatusByCwd.value,
     [cwd]: isGitRepo,
-  }
+  };
 }
 
-function onRenameProject(payload: { projectName: string; displayName: string }): void {
-  renameProject(payload.projectName, payload.displayName)
+function onRenameProject(payload: {
+  projectName: string;
+  displayName: string;
+}): void {
+  renameProject(payload.projectName, payload.displayName);
 }
 
 function onRenameThread(payload: { threadId: string; title: string }): void {
-  void renameThreadById(payload.threadId, payload.title)
+  void renameThreadById(payload.threadId, payload.title);
 }
 
 async function onRemoveProject(projectName: string): Promise<void> {
-  await removeProject(projectName)
-  await loadWorkspaceRootOptionsState()
+  await removeProject(projectName);
+  await loadWorkspaceRootOptionsState();
 }
 
-function onReorderProject(payload: { projectName: string; toIndex: number }): void {
-  reorderProject(payload.projectName, payload.toIndex)
+function onReorderProject(payload: {
+  projectName: string;
+  toIndex: number;
+}): void {
+  reorderProject(payload.projectName, payload.toIndex);
 }
 
 function onRequestProjectGitStatus(projectName: string): void {
-  const group = projectGroups.value.find((entry) => entry.projectName === projectName)
-  const cwd = resolvePreferredLocalCwd(projectName, group?.threads[0]?.cwd?.trim() ?? '')
-  void loadGitRepoStatus(cwd)
+  const group = projectGroups.value.find(
+    (entry) => entry.projectName === projectName,
+  );
+  const cwd = resolvePreferredLocalCwd(
+    projectName,
+    group?.threads[0]?.cwd?.trim() ?? "",
+  );
+  void loadGitRepoStatus(cwd);
 }
 
 function onRespondServerRequest(payload: UiServerRequestReply): void {
-  void handleServerRequestResponse(payload)
+  void handleServerRequestResponse(payload);
 }
 
-async function handleServerRequestResponse(payload: UiServerRequestReply): Promise<void> {
-  const responded = await respondToPendingServerRequest(payload)
-  const followUpMessageText = payload.followUpMessageText?.trim() ?? ''
-  if (!responded || !followUpMessageText || isHomeRoute.value) return
+async function handleServerRequestResponse(
+  payload: UiServerRequestReply,
+): Promise<void> {
+  const responded = await respondToPendingServerRequest(payload);
+  const followUpMessageText = payload.followUpMessageText?.trim() ?? "";
+  if (!responded || !followUpMessageText || isHomeRoute.value) return;
 
   try {
-    await sendMessageToSelectedThread(followUpMessageText, [], [], 'steer', [])
+    await sendMessageToSelectedThread(followUpMessageText, [], [], "steer", []);
   } catch {
     // sendMessageToSelectedThread already surfaces the error through shared state.
   }
 }
 
-async function onForkThreadFromMessage(payload: { threadId: string; turnIndex: number }): Promise<void> {
-  const forkedThreadId = await forkThreadFromTurn(payload.threadId, payload.turnIndex)
-  if (!forkedThreadId) return
-  await router.push(appRoute('thread', { threadId: forkedThreadId }))
+async function onForkThreadFromMessage(payload: {
+  threadId: string;
+  turnIndex: number;
+}): Promise<void> {
+  const forkedThreadId = await forkThreadFromTurn(
+    payload.threadId,
+    payload.turnIndex,
+  );
+  if (!forkedThreadId) return;
+  await router.push(appRoute("thread", { threadId: forkedThreadId }));
   if (selectedThreadId.value !== forkedThreadId) {
-    await selectThread(forkedThreadId)
+    await selectThread(forkedThreadId);
   }
-  if (isMobile.value) setSidebarCollapsed(true)
+  if (isMobile.value) setSidebarCollapsed(true);
 }
 
 function setSidebarCollapsed(nextValue: boolean): void {
-  if (isSidebarCollapsed.value === nextValue) return
+  if (isSidebarCollapsed.value === nextValue) return;
   if (nextValue) {
-    const currentScrollTop = getSidebarScrollableElement()?.scrollTop
-    if (typeof currentScrollTop === 'number' && (currentScrollTop > 0 || sidebarScrollTop === 0)) {
-      sidebarScrollTop = currentScrollTop
+    const currentScrollTop = getSidebarScrollableElement()?.scrollTop;
+    if (
+      typeof currentScrollTop === "number" &&
+      (currentScrollTop > 0 || sidebarScrollTop === 0)
+    ) {
+      sidebarScrollTop = currentScrollTop;
     }
   }
-  isSidebarCollapsed.value = nextValue
-  saveSidebarCollapsed(nextValue)
+  isSidebarCollapsed.value = nextValue;
+  saveSidebarCollapsed(nextValue);
   if (!nextValue) {
-    restoreSidebarScrollPosition()
+    restoreSidebarScrollPosition();
   }
 }
 
 function onWindowKeyDown(event: KeyboardEvent): void {
-  if (event.defaultPrevented) return
-  if (event.key === 'Escape' && isSettingsOpen.value) {
-    isSettingsOpen.value = false
-    return
+  if (event.defaultPrevented) return;
+  if (event.key === "Escape" && isSettingsOpen.value) {
+    isSettingsOpen.value = false;
+    return;
   }
-  if (!event.ctrlKey && !event.metaKey) return
-  if (event.shiftKey || event.altKey) return
-  const key = event.key.toLowerCase()
-  if (key === 'b') {
-    event.preventDefault()
-    setSidebarCollapsed(!isSidebarCollapsed.value)
-    return
+  if (!event.ctrlKey && !event.metaKey) return;
+  if (event.shiftKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "b") {
+    event.preventDefault();
+    setSidebarCollapsed(!isSidebarCollapsed.value);
+    return;
   }
-  if (key === 'j' && isThreadRoute.value && selectedThreadId.value) {
-    event.preventDefault()
-    toggleComposerTerminal()
-    return
+  if (key === "j" && isThreadRoute.value && selectedThreadId.value) {
+    event.preventDefault();
+    toggleComposerTerminal();
+    return;
   }
-  if (key === 'j' && isHomeRoute.value && composerCwd.value) {
-    event.preventDefault()
-    toggleComposerTerminal()
+  if (key === "j" && isHomeRoute.value && composerCwd.value) {
+    event.preventDefault();
+    toggleComposerTerminal();
   }
 }
 
 function toggleComposerTerminal(): void {
-  if (!isThreadTerminalAvailable.value) return
+  if (!isThreadTerminalAvailable.value) return;
   if (isHomeRoute.value) {
-    if (!composerCwd.value) return
-    homeTerminalOpen.value = !homeTerminalOpen.value
+    if (!composerCwd.value) return;
+    homeTerminalOpen.value = !homeTerminalOpen.value;
     if (!homeTerminalOpen.value) {
-      resetTerminalKeyboardFocusState()
+      resetTerminalKeyboardFocusState();
     }
-    return
+    return;
   }
-  toggleSelectedThreadTerminal()
+  toggleSelectedThreadTerminal();
   if (!selectedThreadTerminalOpen.value) {
-    resetTerminalKeyboardFocusState()
+    resetTerminalKeyboardFocusState();
   }
 }
 
 function onSelectHeaderTerminalCommand(command: string): void {
-  terminalHeaderDropdownValue.value = ''
-  if (!command) return
+  terminalHeaderDropdownValue.value = "";
+  if (!command) return;
   if (command === TOGGLE_TERMINAL_COMMAND_VALUE) {
-    toggleComposerTerminal()
-    return
+    toggleComposerTerminal();
+    return;
   }
-  void openTerminalAndRunCommand(command)
+  void openTerminalAndRunCommand(command);
 }
 
 async function openTerminalAndRunCommand(command: string): Promise<void> {
-  if (!isThreadTerminalAvailable.value || !composerCwd.value) return
+  if (!isThreadTerminalAvailable.value || !composerCwd.value) return;
   if (isHomeRoute.value) {
-    homeTerminalOpen.value = true
+    homeTerminalOpen.value = true;
   } else if (selectedThreadId.value) {
-    setThreadTerminalOpen(selectedThreadId.value, true)
+    setThreadTerminalOpen(selectedThreadId.value, true);
   } else {
-    return
+    return;
   }
-  const panel = await waitForTerminalPanel()
-  if (!panel) return
+  const panel = await waitForTerminalPanel();
+  if (!panel) return;
   try {
-    await panel.runQuickCommand(command)
-    recordHeaderTerminalCommandUse(command)
+    await panel.runQuickCommand(command);
+    recordHeaderTerminalCommandUse(command);
   } catch {
     // ThreadTerminalPanel renders the terminal-specific error in place.
   }
@@ -3198,34 +4261,44 @@ async function openTerminalAndRunCommand(command: string): Promise<void> {
 
 async function waitForTerminalPanel(): Promise<ThreadTerminalPanelExposed | null> {
   for (let attempt = 0; attempt < 20; attempt += 1) {
-    await nextTick()
-    const panel = isHomeRoute.value ? homeTerminalPanelRef.value : threadTerminalPanelRef.value
-    if (panel) return panel
-    await new Promise((resolve) => window.setTimeout(resolve, 25))
+    await nextTick();
+    const panel = isHomeRoute.value
+      ? homeTerminalPanelRef.value
+      : threadTerminalPanelRef.value;
+    if (panel) return panel;
+    await new Promise((resolve) => window.setTimeout(resolve, 25));
   }
-  return null
+  return null;
 }
 
 async function refreshTerminalQuickCommands(): Promise<void> {
-  const cwd = composerCwd.value.trim()
+  const cwd = composerCwd.value.trim();
   if (!cwd) {
-    terminalProjectQuickCommands.value = []
-    return
+    terminalProjectQuickCommands.value = [];
+    return;
   }
   try {
-    terminalProjectQuickCommands.value = await getThreadTerminalQuickCommands(cwd)
+    terminalProjectQuickCommands.value =
+      await getThreadTerminalQuickCommands(cwd);
   } catch {
-    terminalProjectQuickCommands.value = []
+    terminalProjectQuickCommands.value = [];
   }
 }
 
 function recordHeaderTerminalCommandUse(command: string): void {
-  const normalized = normalizeTerminalQuickCommandValue(command)
-  if (!normalized) return
-  const existing = terminalStoredQuickCommands.value.find((row) => row.value === normalized)
-  const projectCommandIndex = terminalProjectQuickCommands.value.findIndex((row) => row.value === normalized)
-  const projectCommand = projectCommandIndex >= 0 ? terminalProjectQuickCommands.value[projectCommandIndex] : null
-  if (!projectCommand) return
+  const normalized = normalizeTerminalQuickCommandValue(command);
+  if (!normalized) return;
+  const existing = terminalStoredQuickCommands.value.find(
+    (row) => row.value === normalized,
+  );
+  const projectCommandIndex = terminalProjectQuickCommands.value.findIndex(
+    (row) => row.value === normalized,
+  );
+  const projectCommand =
+    projectCommandIndex >= 0
+      ? terminalProjectQuickCommands.value[projectCommandIndex]
+      : null;
+  if (!projectCommand) return;
   const nextCommand: TerminalHeaderQuickCommand = {
     label: existing?.label || projectCommand?.label || normalized,
     value: normalized,
@@ -3233,596 +4306,736 @@ function recordHeaderTerminalCommandUse(command: string): void {
     usageCount: (existing?.usageCount ?? 0) + 1,
     lastUsedAt: Date.now(),
     sourceIndex: projectCommandIndex >= 0 ? projectCommandIndex : undefined,
-  }
+  };
   const next = [
-    ...terminalStoredQuickCommands.value.filter((row) => row.value !== normalized),
+    ...terminalStoredQuickCommands.value.filter(
+      (row) => row.value !== normalized,
+    ),
     nextCommand,
-  ]
-  terminalStoredQuickCommands.value = next
-  saveTerminalStoredQuickCommands(next)
+  ];
+  terminalStoredQuickCommands.value = next;
+  saveTerminalStoredQuickCommands(next);
 }
 
 function normalizeTerminalQuickCommandValue(value: string): string {
-  return value.trim().replace(/\s+/g, ' ')
+  return value.trim().replace(/\s+/g, " ");
 }
 
-function compareTerminalQuickCommands(first: TerminalHeaderQuickCommand, second: TerminalHeaderQuickCommand): number {
-  if (second.usageCount !== first.usageCount) return second.usageCount - first.usageCount
-  if (second.lastUsedAt !== first.lastUsedAt) return second.lastUsedAt - first.lastUsedAt
-  const firstSource = typeof first.sourceIndex === 'number' ? first.sourceIndex : Number.MAX_SAFE_INTEGER
-  const secondSource = typeof second.sourceIndex === 'number' ? second.sourceIndex : Number.MAX_SAFE_INTEGER
-  return firstSource - secondSource
+function compareTerminalQuickCommands(
+  first: TerminalHeaderQuickCommand,
+  second: TerminalHeaderQuickCommand,
+): number {
+  if (second.usageCount !== first.usageCount)
+    return second.usageCount - first.usageCount;
+  if (second.lastUsedAt !== first.lastUsedAt)
+    return second.lastUsedAt - first.lastUsedAt;
+  const firstSource =
+    typeof first.sourceIndex === "number"
+      ? first.sourceIndex
+      : Number.MAX_SAFE_INTEGER;
+  const secondSource =
+    typeof second.sourceIndex === "number"
+      ? second.sourceIndex
+      : Number.MAX_SAFE_INTEGER;
+  return firstSource - secondSource;
 }
 
 function loadTerminalStoredQuickCommands(): TerminalHeaderQuickCommand[] {
-  if (typeof window === 'undefined') return []
+  if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(TERMINAL_QUICK_COMMAND_STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) return []
-    const seen = new Set<string>()
-    const commands: TerminalHeaderQuickCommand[] = []
+    const raw = window.localStorage.getItem(TERMINAL_QUICK_COMMAND_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const commands: TerminalHeaderQuickCommand[] = [];
     for (const row of parsed) {
-      const record = row !== null && typeof row === 'object' && !Array.isArray(row)
-        ? row as Record<string, unknown>
-        : null
-      const value = normalizeTerminalQuickCommandValue(readTerminalString(record?.value))
-      if (!value || seen.has(value)) continue
-      seen.add(value)
+      const record =
+        row !== null && typeof row === "object" && !Array.isArray(row)
+          ? (row as Record<string, unknown>)
+          : null;
+      const value = normalizeTerminalQuickCommandValue(
+        readTerminalString(record?.value),
+      );
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
       commands.push({
         label: readTerminalString(record?.label) || value,
         value,
         custom: record?.custom !== false,
         usageCount: readTerminalPositiveInteger(record?.usageCount),
         lastUsedAt: readTerminalPositiveInteger(record?.lastUsedAt),
-      })
+      });
     }
-    return commands
+    return commands;
   } catch {
-    return []
+    return [];
   }
 }
 
-function saveTerminalStoredQuickCommands(commands: TerminalHeaderQuickCommand[]): void {
-  if (typeof window === 'undefined') return
+function saveTerminalStoredQuickCommands(
+  commands: TerminalHeaderQuickCommand[],
+): void {
+  if (typeof window === "undefined") return;
   window.localStorage.setItem(
     TERMINAL_QUICK_COMMAND_STORAGE_KEY,
-    JSON.stringify(commands.map((command) => ({
-      label: command.label,
-      value: command.value,
-      custom: command.custom === true,
-      usageCount: command.usageCount,
-      lastUsedAt: command.lastUsedAt,
-    }))),
-  )
+    JSON.stringify(
+      commands.map((command) => ({
+        label: command.label,
+        value: command.value,
+        custom: command.custom === true,
+        usageCount: command.usageCount,
+        lastUsedAt: command.lastUsedAt,
+      })),
+    ),
+  );
 }
 
 function readTerminalString(value: unknown): string {
-  return typeof value === 'string' ? value : ''
+  return typeof value === "string" ? value : "";
 }
 
 function readTerminalPositiveInteger(value: unknown): number {
-  if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.trunc(value))
-  if (typeof value === 'string') {
-    const parsed = Number(value)
-    if (Number.isFinite(parsed)) return Math.max(0, Math.trunc(parsed))
+  if (typeof value === "number" && Number.isFinite(value))
+    return Math.max(0, Math.trunc(value));
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return Math.max(0, Math.trunc(parsed));
   }
-  return 0
+  return 0;
 }
 
 function onTerminalFocusChange(focused: boolean): void {
-  isTerminalInputFocused.value = focused
+  isTerminalInputFocused.value = focused;
   if (!focused) {
-    isTerminalKeyboardFocusFallbackActive.value = false
-    clearTerminalKeyboardFocusFallbackTimer()
-    return
+    isTerminalKeyboardFocusFallbackActive.value = false;
+    clearTerminalKeyboardFocusFallbackTimer();
+    return;
   }
-  isTerminalKeyboardFocusFallbackActive.value = true
-  clearTerminalKeyboardFocusFallbackTimer()
+  isTerminalKeyboardFocusFallbackActive.value = true;
+  clearTerminalKeyboardFocusFallbackTimer();
   terminalKeyboardFocusFallbackTimer = setTimeout(() => {
-    terminalKeyboardFocusFallbackTimer = null
+    terminalKeyboardFocusFallbackTimer = null;
     if (!isVirtualKeyboardOpen.value) {
-      isTerminalKeyboardFocusFallbackActive.value = false
+      isTerminalKeyboardFocusFallbackActive.value = false;
     }
-  }, 1500)
+  }, 1500);
 }
 
 function onHideHomeTerminal(): void {
-  homeTerminalOpen.value = false
-  resetTerminalKeyboardFocusState()
+  homeTerminalOpen.value = false;
+  resetTerminalKeyboardFocusState();
 }
 
 function onHideSelectedThreadTerminal(): void {
   if (selectedThreadId.value) {
-    setThreadTerminalOpen(selectedThreadId.value, false)
+    setThreadTerminalOpen(selectedThreadId.value, false);
   }
-  resetTerminalKeyboardFocusState()
+  resetTerminalKeyboardFocusState();
 }
 
 function resetTerminalKeyboardFocusState(): void {
-  isTerminalInputFocused.value = false
-  isTerminalKeyboardFocusFallbackActive.value = false
-  clearTerminalKeyboardFocusFallbackTimer()
+  isTerminalInputFocused.value = false;
+  isTerminalKeyboardFocusFallbackActive.value = false;
+  clearTerminalKeyboardFocusFallbackTimer();
 }
 
 function clearTerminalKeyboardFocusFallbackTimer(): void {
-  if (!terminalKeyboardFocusFallbackTimer) return
-  clearTimeout(terminalKeyboardFocusFallbackTimer)
-  terminalKeyboardFocusFallbackTimer = null
+  if (!terminalKeyboardFocusFallbackTimer) return;
+  clearTimeout(terminalKeyboardFocusFallbackTimer);
+  terminalKeyboardFocusFallbackTimer = null;
 }
 
 async function refreshThreadTerminalStatus(): Promise<void> {
   try {
-    const status = await getThreadTerminalStatus()
-    isThreadTerminalAvailable.value = status.available
+    const status = await getThreadTerminalStatus();
+    isThreadTerminalAvailable.value = status.available;
     if (!status.available) {
-      homeTerminalOpen.value = false
+      homeTerminalOpen.value = false;
       if (selectedThreadId.value) {
-        setThreadTerminalOpen(selectedThreadId.value, false)
+        setThreadTerminalOpen(selectedThreadId.value, false);
       }
     }
   } catch {
-    isThreadTerminalAvailable.value = false
-    homeTerminalOpen.value = false
+    isThreadTerminalAvailable.value = false;
+    homeTerminalOpen.value = false;
   }
 }
 
 function onDocumentPointerDown(event: PointerEvent): void {
-  const target = event.target
-  if (!(target instanceof Node)) return
+  const target = event.target;
+  if (!(target instanceof Node)) return;
   if (isTerminalInputFocused.value) {
-    const targetElement = target instanceof Element ? target : target.parentElement
-    if (!targetElement?.closest('.thread-terminal-panel')) {
-      resetTerminalKeyboardFocusState()
+    const targetElement =
+      target instanceof Element ? target : target.parentElement;
+    if (!targetElement?.closest(".thread-terminal-panel")) {
+      resetTerminalKeyboardFocusState();
     }
   }
-  if (!isSettingsOpen.value) return
-  if (settingsPanelRef.value?.contains(target)) return
-  if (settingsButtonRef.value?.contains(target)) return
-  isSettingsOpen.value = false
+  if (!isSettingsOpen.value) return;
+  if (settingsPanelRef.value?.contains(target)) return;
+  if (settingsButtonRef.value?.contains(target)) return;
+  isSettingsOpen.value = false;
 }
 
 function onSettingsAreaClick(event: MouseEvent): void {
-  if (!isSettingsOpen.value) return
-  const target = event.target
-  if (!(target instanceof Node)) return
-  if (settingsPanelRef.value?.contains(target)) return
-  if (settingsButtonRef.value?.contains(target)) return
-  isSettingsOpen.value = false
+  if (!isSettingsOpen.value) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (settingsPanelRef.value?.contains(target)) return;
+  if (settingsButtonRef.value?.contains(target)) return;
+  isSettingsOpen.value = false;
 }
 
 function onDocumentVisibilityChange(): void {
-  if (typeof document === 'undefined') return
-  if (!isMobile.value) return
+  if (typeof document === "undefined") return;
+  if (!isMobile.value) return;
 
-  if (document.visibilityState === 'hidden') {
-    mobileHiddenAtMs.value = Date.now()
-    mobileResumeReloadTriggered.value = false
-    return
+  if (document.visibilityState === "hidden") {
+    mobileHiddenAtMs.value = Date.now();
+    mobileResumeReloadTriggered.value = false;
+    return;
   }
 
-  maybeSyncAfterMobileResume()
+  maybeSyncAfterMobileResume();
 }
 
 function onWindowPageShow(event: PageTransitionEvent): void {
-  if (!event.persisted) return
-  maybeSyncAfterMobileResume()
+  if (!event.persisted) return;
+  maybeSyncAfterMobileResume();
 }
 
 function onWindowFocus(): void {
   if (isHomeRoute.value) {
-    void loadWorkspaceRootOptionsState()
+    void loadWorkspaceRootOptionsState();
   }
-  maybeSyncAfterMobileResume()
+  maybeSyncAfterMobileResume();
 }
 
 function maybeSyncAfterMobileResume(): void {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
-  if (!isMobile.value) return
-  if (document.visibilityState !== 'visible') return
-  if (mobileResumeReloadTriggered.value) return
-  if (mobileHiddenAtMs.value === null) return
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (!isMobile.value) return;
+  if (document.visibilityState !== "visible") return;
+  if (mobileResumeReloadTriggered.value) return;
+  if (mobileHiddenAtMs.value === null) return;
 
-  const hiddenForMs = Date.now() - mobileHiddenAtMs.value
-  if (hiddenForMs < MOBILE_RESUME_RELOAD_MIN_HIDDEN_MS) return
+  const hiddenForMs = Date.now() - mobileHiddenAtMs.value;
+  if (hiddenForMs < MOBILE_RESUME_RELOAD_MIN_HIDDEN_MS) return;
 
-  mobileResumeReloadTriggered.value = true
-  mobileHiddenAtMs.value = null
-  void syncAfterMobileResume()
+  mobileResumeReloadTriggered.value = true;
+  mobileHiddenAtMs.value = null;
+  void syncAfterMobileResume();
 }
 
 async function syncAfterMobileResume(): Promise<void> {
-  if (mobileResumeSyncInProgress.value) return
-  mobileResumeSyncInProgress.value = true
+  if (mobileResumeSyncInProgress.value) return;
+  mobileResumeSyncInProgress.value = true;
 
   try {
     await refreshAll({
       includeSelectedThreadMessages: true,
       awaitAncillaryRefreshes: true,
-    })
-    await syncThreadSelectionWithRoute()
+    });
+    await syncThreadSelectionWithRoute();
   } finally {
-    mobileResumeSyncInProgress.value = false
+    mobileResumeSyncInProgress.value = false;
   }
 }
 
-function onSubmitThreadMessage(payload: { text: string; imageUrls: string[]; fileAttachments: Array<{ label: string; path: string; fsPath: string }>; skills: Array<{ name: string; path: string }>; mode: 'steer' | 'queue' }): void {
-  const text = payload.text
-  scheduleMobileConversationJumpToLatest()
-  const editingState = editingQueuedMessageState.value
+function onSubmitThreadMessage(payload: {
+  text: string;
+  imageUrls: string[];
+  fileAttachments: Array<{ label: string; path: string; fsPath: string }>;
+  skills: Array<{ name: string; path: string }>;
+  mode: "steer" | "queue";
+}): void {
+  const text = payload.text;
+  scheduleMobileConversationJumpToLatest();
+  const editingState = editingQueuedMessageState.value;
   const queueInsertIndex =
-    payload.mode === 'queue'
-    && editingState
-    && editingState.threadId === selectedThreadId.value
+    payload.mode === "queue" &&
+    editingState &&
+    editingState.threadId === selectedThreadId.value
       ? editingState.queueIndex
-      : undefined
-  editingQueuedMessageState.value = null
+      : undefined;
+  editingQueuedMessageState.value = null;
   if (isHomeRoute.value) {
-    void submitFirstMessageForNewThread(text, payload.imageUrls, payload.skills, payload.fileAttachments)
-    return
+    void submitFirstMessageForNewThread(
+      text,
+      payload.imageUrls,
+      payload.skills,
+      payload.fileAttachments,
+    );
+    return;
   }
-  void sendMessageToSelectedThread(text, payload.imageUrls, payload.skills, payload.mode, payload.fileAttachments, queueInsertIndex)
+  void sendMessageToSelectedThread(
+    text,
+    payload.imageUrls,
+    payload.skills,
+    payload.mode,
+    payload.fileAttachments,
+    queueInsertIndex,
+  );
 }
 
 function onEditQueuedMessage(messageId: string): void {
-  const queueIndex = selectedThreadQueuedMessages.value.findIndex((item) => item.id === messageId)
-  const message = queueIndex >= 0 ? selectedThreadQueuedMessages.value[queueIndex] : undefined
-  const composer = threadComposerRef.value
-  if (!message || !composer) return
+  const queueIndex = selectedThreadQueuedMessages.value.findIndex(
+    (item) => item.id === messageId,
+  );
+  const message =
+    queueIndex >= 0
+      ? selectedThreadQueuedMessages.value[queueIndex]
+      : undefined;
+  const composer = threadComposerRef.value;
+  if (!message || !composer) return;
 
   if (composer.hasUnsavedDraft()) {
-    const shouldReplace = window.confirm('Replace the current draft with this queued message for editing?')
-    if (!shouldReplace) return
+    const shouldReplace = window.confirm(
+      "Replace the current draft with this queued message for editing?",
+    );
+    if (!shouldReplace) return;
   }
 
   editingQueuedMessageState.value = selectedThreadId.value
     ? { threadId: selectedThreadId.value, queueIndex }
-    : null
+    : null;
   const payload: ComposerDraftPayload = {
     text: message.text,
     imageUrls: [...message.imageUrls],
-    fileAttachments: message.fileAttachments.map((attachment) => ({ ...attachment })),
+    fileAttachments: message.fileAttachments.map((attachment) => ({
+      ...attachment,
+    })),
     skills: message.skills.map((skill) => ({ ...skill })),
-  }
-  composer.hydrateDraft(payload)
-  removeQueuedMessage(messageId)
+  };
+  composer.hydrateDraft(payload);
+  removeQueuedMessage(messageId);
 }
 
-
 function scheduleMobileConversationJumpToLatest(): void {
-  if (!isMobile.value || isHomeRoute.value) return
+  if (!isMobile.value || isHomeRoute.value) return;
 
   const jumpToLatest = () => {
-    threadConversationRef.value?.jumpToLatest()
-  }
+    threadConversationRef.value?.jumpToLatest();
+  };
 
-  jumpToLatest()
+  jumpToLatest();
   void nextTick(() => {
-    jumpToLatest()
-    if (typeof window === 'undefined') return
+    jumpToLatest();
+    if (typeof window === "undefined") return;
     window.requestAnimationFrame(() => {
-      jumpToLatest()
-      window.requestAnimationFrame(jumpToLatest)
-    })
-  })
+      jumpToLatest();
+      window.requestAnimationFrame(jumpToLatest);
+    });
+  });
 }
 
 function onSelectNewThreadFolder(cwd: string): void {
-  newThreadCwd.value = cwd.trim()
-  createFolderError.value = ''
+  newThreadCwd.value = cwd.trim();
+  createFolderError.value = "";
 }
 
 function onSelectNewWorktreeBranch(branch: string): void {
-  newWorktreeBaseBranch.value = branch.trim()
+  newWorktreeBaseBranch.value = branch.trim();
 }
 
 function canLoadBranchStateForCwd(cwd: string): boolean {
-  const currentCwd = composerCwd.value.trim()
-  if (!cwd || currentCwd !== cwd) return false
-  return isThreadRoute.value || (isHomeRoute.value && isNewThreadCwdGitRepo.value)
+  const currentCwd = composerCwd.value.trim();
+  if (!cwd || currentCwd !== cwd) return false;
+  return (
+    isThreadRoute.value || (isHomeRoute.value && isNewThreadCwdGitRepo.value)
+  );
 }
 
 function resetThreadBranchState(): void {
-  threadBranchesRequestId += 1
-  threadBranchCommitsRequestId += 1
-  threadCommitFilesRequestId += 1
-  threadWorktreeSummaryRequestId += 1
-  threadBranchOptions.value = []
-  currentThreadBranch.value = null
-  currentThreadHeadSha.value = null
-  currentThreadHeadSubject.value = null
-  currentThreadHeadDate.value = null
-  isThreadDetachedHead.value = false
-  isThreadWorktreeDirty.value = false
-  threadWorktreeChangeSummary.value = { addedLineCount: 0, removedLineCount: 0 }
-  threadBranchCommitsByBranch.value = {}
-  threadBranchCommitsLoadingFor.value = ''
-  threadBranchCommitsError.value = ''
-  threadCommitFilesBySha.value = {}
-  threadCommitFilesLoadingFor.value = ''
-  threadCommitFilesError.value = ''
-  threadBranchError.value = ''
-  isLoadingThreadBranches.value = false
+  threadBranchesRequestId += 1;
+  threadBranchCommitsRequestId += 1;
+  threadCommitFilesRequestId += 1;
+  threadWorktreeSummaryRequestId += 1;
+  threadBranchOptions.value = [];
+  currentThreadBranch.value = null;
+  currentThreadHeadSha.value = null;
+  currentThreadHeadSubject.value = null;
+  currentThreadHeadDate.value = null;
+  isThreadDetachedHead.value = false;
+  isThreadWorktreeDirty.value = false;
+  threadWorktreeChangeSummary.value = {
+    addedLineCount: 0,
+    removedLineCount: 0,
+  };
+  threadBranchCommitsByBranch.value = {};
+  threadBranchCommitsLoadingFor.value = "";
+  threadBranchCommitsError.value = "";
+  threadCommitFilesBySha.value = {};
+  threadCommitFilesLoadingFor.value = "";
+  threadCommitFilesError.value = "";
+  threadBranchError.value = "";
+  isLoadingThreadBranches.value = false;
 }
 
 function loadThreadWorktreeChangeSummary(cwd: string): void {
-  const targetCwd = cwd.trim()
+  const targetCwd = cwd.trim();
   if (!targetCwd) {
-    threadWorktreeChangeSummary.value = { addedLineCount: 0, removedLineCount: 0 }
-    return
+    threadWorktreeChangeSummary.value = {
+      addedLineCount: 0,
+      removedLineCount: 0,
+    };
+    return;
   }
-  const requestId = ++threadWorktreeSummaryRequestId
-  void getReviewSummary(targetCwd, 'unstaged')
+  const requestId = ++threadWorktreeSummaryRequestId;
+  void getReviewSummary(targetCwd, "unstaged")
     .then((summary) => {
-      if (requestId !== threadWorktreeSummaryRequestId || !canLoadBranchStateForCwd(targetCwd)) return
+      if (
+        requestId !== threadWorktreeSummaryRequestId ||
+        !canLoadBranchStateForCwd(targetCwd)
+      )
+        return;
       threadWorktreeChangeSummary.value = {
         addedLineCount: summary.addedLineCount,
         removedLineCount: summary.removedLineCount,
-      }
+      };
     })
     .catch(() => {
-      if (requestId !== threadWorktreeSummaryRequestId || !canLoadBranchStateForCwd(targetCwd)) return
-      threadWorktreeChangeSummary.value = { addedLineCount: 0, removedLineCount: 0 }
-    })
+      if (
+        requestId !== threadWorktreeSummaryRequestId ||
+        !canLoadBranchStateForCwd(targetCwd)
+      )
+        return;
+      threadWorktreeChangeSummary.value = {
+        addedLineCount: 0,
+        removedLineCount: 0,
+      };
+    });
 }
 
 async function loadThreadBranches(cwd: string): Promise<void> {
-  const targetCwd = cwd.trim()
+  const targetCwd = cwd.trim();
   if (!targetCwd) {
-    resetThreadBranchState()
-    return
+    resetThreadBranchState();
+    return;
   }
-  const requestId = ++threadBranchesRequestId
-  isLoadingThreadBranches.value = true
-  threadBranchError.value = ''
+  const requestId = ++threadBranchesRequestId;
+  isLoadingThreadBranches.value = true;
+  threadBranchError.value = "";
   try {
-    const state = await getGitBranchState(targetCwd)
-    if (requestId !== threadBranchesRequestId || !canLoadBranchStateForCwd(targetCwd)) return
-    threadBranchOptions.value = state.options
-    currentThreadBranch.value = state.currentBranch
-    currentThreadHeadSha.value = state.headSha
-    currentThreadHeadSubject.value = state.headSubject
-    currentThreadHeadDate.value = state.headDate
-    isThreadDetachedHead.value = state.detached
-    isThreadWorktreeDirty.value = state.dirty
-    loadThreadWorktreeChangeSummary(targetCwd)
-    const defaultBranchForCommits = state.currentBranch?.trim() || state.options[0]?.value?.trim() || ''
-    if (defaultBranchForCommits) loadThreadBranchCommits({ branch: defaultBranchForCommits, includeResetHistory: true })
+    const state = await getGitBranchState(targetCwd);
+    if (
+      requestId !== threadBranchesRequestId ||
+      !canLoadBranchStateForCwd(targetCwd)
+    )
+      return;
+    threadBranchOptions.value = state.options;
+    currentThreadBranch.value = state.currentBranch;
+    currentThreadHeadSha.value = state.headSha;
+    currentThreadHeadSubject.value = state.headSubject;
+    currentThreadHeadDate.value = state.headDate;
+    isThreadDetachedHead.value = state.detached;
+    isThreadWorktreeDirty.value = state.dirty;
+    loadThreadWorktreeChangeSummary(targetCwd);
+    const defaultBranchForCommits =
+      state.currentBranch?.trim() || state.options[0]?.value?.trim() || "";
+    if (defaultBranchForCommits)
+      loadThreadBranchCommits({
+        branch: defaultBranchForCommits,
+        includeResetHistory: true,
+      });
   } catch {
-    if (requestId !== threadBranchesRequestId || !canLoadBranchStateForCwd(targetCwd)) return
-    threadBranchOptions.value = []
-    currentThreadBranch.value = null
-    currentThreadHeadSha.value = null
-    currentThreadHeadSubject.value = null
-    currentThreadHeadDate.value = null
-    isThreadDetachedHead.value = false
-    isThreadWorktreeDirty.value = false
-    threadWorktreeChangeSummary.value = { addedLineCount: 0, removedLineCount: 0 }
+    if (
+      requestId !== threadBranchesRequestId ||
+      !canLoadBranchStateForCwd(targetCwd)
+    )
+      return;
+    threadBranchOptions.value = [];
+    currentThreadBranch.value = null;
+    currentThreadHeadSha.value = null;
+    currentThreadHeadSubject.value = null;
+    currentThreadHeadDate.value = null;
+    isThreadDetachedHead.value = false;
+    isThreadWorktreeDirty.value = false;
+    threadWorktreeChangeSummary.value = {
+      addedLineCount: 0,
+      removedLineCount: 0,
+    };
   } finally {
     if (requestId === threadBranchesRequestId) {
-      isLoadingThreadBranches.value = false
+      isLoadingThreadBranches.value = false;
     }
   }
 }
 
-function applyThreadGitState(state: { currentBranch: string | null; headSha: string | null; headSubject: string | null; headDate: string | null; detached: boolean; dirty: boolean }): void {
-  currentThreadBranch.value = state.currentBranch
-  currentThreadHeadSha.value = state.headSha
-  currentThreadHeadSubject.value = state.headSubject
-  currentThreadHeadDate.value = state.headDate
-  isThreadDetachedHead.value = state.detached
-  isThreadWorktreeDirty.value = state.dirty
-  loadThreadWorktreeChangeSummary(composerCwd.value)
+function applyThreadGitState(state: {
+  currentBranch: string | null;
+  headSha: string | null;
+  headSubject: string | null;
+  headDate: string | null;
+  detached: boolean;
+  dirty: boolean;
+}): void {
+  currentThreadBranch.value = state.currentBranch;
+  currentThreadHeadSha.value = state.headSha;
+  currentThreadHeadSubject.value = state.headSubject;
+  currentThreadHeadDate.value = state.headDate;
+  isThreadDetachedHead.value = state.detached;
+  isThreadWorktreeDirty.value = state.dirty;
+  loadThreadWorktreeChangeSummary(composerCwd.value);
 }
 
 function onCheckoutContentHeaderBranch(value: string): void {
-  if (isSwitchingThreadBranch.value) return
-  const targetBranch = value.trim()
-  if (!targetBranch || targetBranch === (currentThreadBranch.value ?? '')) return
-  const cwd = composerCwd.value.trim()
-  if (!cwd) return
+  if (isSwitchingThreadBranch.value) return;
+  const targetBranch = value.trim();
+  if (!targetBranch || targetBranch === (currentThreadBranch.value ?? ""))
+    return;
+  const cwd = composerCwd.value.trim();
+  if (!cwd) return;
 
-  isSwitchingThreadBranch.value = true
-  threadBranchError.value = ''
+  isSwitchingThreadBranch.value = true;
+  threadBranchError.value = "";
   void checkoutGitBranch(cwd, targetBranch)
     .then((branch) => {
-      currentThreadBranch.value = branch || targetBranch
-      currentThreadHeadSha.value = null
-      currentThreadHeadSubject.value = null
-      currentThreadHeadDate.value = null
-      isThreadDetachedHead.value = false
-      isReviewPaneOpen.value = false
-      return loadThreadBranches(cwd)
+      currentThreadBranch.value = branch || targetBranch;
+      currentThreadHeadSha.value = null;
+      currentThreadHeadSubject.value = null;
+      currentThreadHeadDate.value = null;
+      isThreadDetachedHead.value = false;
+      isReviewPaneOpen.value = false;
+      return loadThreadBranches(cwd);
     })
     .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : 'Failed to switch branch'
+      const message =
+        error instanceof Error ? error.message : "Failed to switch branch";
       void loadThreadBranches(cwd).finally(() => {
-        threadBranchError.value = message
-      })
+        threadBranchError.value = message;
+      });
     })
     .finally(() => {
-      isSwitchingThreadBranch.value = false
-    })
+      isSwitchingThreadBranch.value = false;
+    });
 }
 
-function onResetContentHeaderBranchToCommit(payload: { branch: string; sha: string }): void {
-  if (isSwitchingThreadBranch.value) return
-  const targetBranch = payload.branch.trim()
-  const targetSha = payload.sha.trim()
-  const cwd = composerCwd.value.trim()
-  if (!targetBranch || !targetSha || !cwd) return
-  isSwitchingThreadBranch.value = true
-  threadBranchError.value = ''
+function onResetContentHeaderBranchToCommit(payload: {
+  branch: string;
+  sha: string;
+}): void {
+  if (isSwitchingThreadBranch.value) return;
+  const targetBranch = payload.branch.trim();
+  const targetSha = payload.sha.trim();
+  const cwd = composerCwd.value.trim();
+  if (!targetBranch || !targetSha || !cwd) return;
+  isSwitchingThreadBranch.value = true;
+  threadBranchError.value = "";
   void resetGitBranchToCommit(cwd, targetBranch, targetSha)
     .then((state) => {
-      applyThreadGitState(state)
-      isReviewPaneOpen.value = false
-      return loadThreadBranches(cwd)
+      applyThreadGitState(state);
+      isReviewPaneOpen.value = false;
+      return loadThreadBranches(cwd);
     })
     .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : 'Failed to reset branch to commit'
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to reset branch to commit";
       void loadThreadBranches(cwd).finally(() => {
-        threadBranchError.value = message
-      })
+        threadBranchError.value = message;
+      });
     })
     .finally(() => {
-      isSwitchingThreadBranch.value = false
-    })
+      isSwitchingThreadBranch.value = false;
+    });
 }
 
-function loadThreadBranchCommits(payload: string | { branch: string; includeResetHistory?: boolean }): void {
-  const targetBranch = (typeof payload === 'string' ? payload : payload.branch).trim()
-  const includeResetHistory = typeof payload === 'string' ? true : payload.includeResetHistory !== false
-  const cwd = composerCwd.value.trim()
-  const cacheKey = toThreadBranchCommitsKey(targetBranch, includeResetHistory)
-  if (!targetBranch || !cwd || threadBranchCommitsLoadingFor.value === cacheKey) return
-  threadBranchCommitsError.value = ''
-  if (threadBranchCommitsByBranch.value[cacheKey]) return
-  const requestId = ++threadBranchCommitsRequestId
-  threadBranchCommitsLoadingFor.value = cacheKey
+function loadThreadBranchCommits(
+  payload: string | { branch: string; includeResetHistory?: boolean },
+): void {
+  const targetBranch = (
+    typeof payload === "string" ? payload : payload.branch
+  ).trim();
+  const includeResetHistory =
+    typeof payload === "string" ? true : payload.includeResetHistory !== false;
+  const cwd = composerCwd.value.trim();
+  const cacheKey = toThreadBranchCommitsKey(targetBranch, includeResetHistory);
+  if (!targetBranch || !cwd || threadBranchCommitsLoadingFor.value === cacheKey)
+    return;
+  threadBranchCommitsError.value = "";
+  if (threadBranchCommitsByBranch.value[cacheKey]) return;
+  const requestId = ++threadBranchCommitsRequestId;
+  threadBranchCommitsLoadingFor.value = cacheKey;
   void getGitBranchCommits(cwd, targetBranch, { includeResetHistory })
     .then((commits) => {
-      if (requestId !== threadBranchCommitsRequestId || !canLoadBranchStateForCwd(cwd)) return
+      if (
+        requestId !== threadBranchCommitsRequestId ||
+        !canLoadBranchStateForCwd(cwd)
+      )
+        return;
       threadBranchCommitsByBranch.value = {
         ...threadBranchCommitsByBranch.value,
         [cacheKey]: commits,
-      }
+      };
     })
     .catch((error: unknown) => {
-      if (requestId !== threadBranchCommitsRequestId || !canLoadBranchStateForCwd(cwd)) return
-      threadBranchCommitsError.value = error instanceof Error ? error.message : 'Failed to load branch commits'
+      if (
+        requestId !== threadBranchCommitsRequestId ||
+        !canLoadBranchStateForCwd(cwd)
+      )
+        return;
+      threadBranchCommitsError.value =
+        error instanceof Error
+          ? error.message
+          : "Failed to load branch commits";
     })
     .finally(() => {
-      if (requestId === threadBranchCommitsRequestId && threadBranchCommitsLoadingFor.value === cacheKey) {
-        threadBranchCommitsLoadingFor.value = ''
+      if (
+        requestId === threadBranchCommitsRequestId &&
+        threadBranchCommitsLoadingFor.value === cacheKey
+      ) {
+        threadBranchCommitsLoadingFor.value = "";
       }
-    })
+    });
 }
 
 function loadThreadCommitFiles(sha: string): void {
-  const targetSha = sha.trim()
-  const cwd = composerCwd.value.trim()
-  if (!targetSha || !cwd || threadCommitFilesLoadingFor.value === targetSha) return
-  threadCommitFilesError.value = ''
-  if (threadCommitFilesBySha.value[targetSha]) return
-  const requestId = ++threadCommitFilesRequestId
-  threadCommitFilesLoadingFor.value = targetSha
+  const targetSha = sha.trim();
+  const cwd = composerCwd.value.trim();
+  if (!targetSha || !cwd || threadCommitFilesLoadingFor.value === targetSha)
+    return;
+  threadCommitFilesError.value = "";
+  if (threadCommitFilesBySha.value[targetSha]) return;
+  const requestId = ++threadCommitFilesRequestId;
+  threadCommitFilesLoadingFor.value = targetSha;
   void getGitCommitFiles(cwd, targetSha)
     .then((files) => {
-      if (requestId !== threadCommitFilesRequestId || !canLoadBranchStateForCwd(cwd)) return
+      if (
+        requestId !== threadCommitFilesRequestId ||
+        !canLoadBranchStateForCwd(cwd)
+      )
+        return;
       threadCommitFilesBySha.value = {
         ...threadCommitFilesBySha.value,
         [targetSha]: files,
-      }
+      };
     })
     .catch((error: unknown) => {
-      if (requestId !== threadCommitFilesRequestId || !canLoadBranchStateForCwd(cwd)) return
-      threadCommitFilesError.value = error instanceof Error ? error.message : 'Failed to load commit files'
+      if (
+        requestId !== threadCommitFilesRequestId ||
+        !canLoadBranchStateForCwd(cwd)
+      )
+        return;
+      threadCommitFilesError.value =
+        error instanceof Error ? error.message : "Failed to load commit files";
     })
     .finally(() => {
-      if (requestId === threadCommitFilesRequestId && threadCommitFilesLoadingFor.value === targetSha) {
-        threadCommitFilesLoadingFor.value = ''
+      if (
+        requestId === threadCommitFilesRequestId &&
+        threadCommitFilesLoadingFor.value === targetSha
+      ) {
+        threadCommitFilesLoadingFor.value = "";
       }
-    })
+    });
 }
 
-function onOpenContentHeaderCommitFile(payload: { sha: string; path: string }): void {
-  const targetPath = payload.path.trim()
-  const targetSha = payload.sha.trim()
-  if (!targetPath || !targetSha) return
-  reviewInitialFilePath.value = targetPath
-  reviewInitialCommitSha.value = targetSha
-  isReviewPaneOpen.value = true
+function onOpenContentHeaderCommitFile(payload: {
+  sha: string;
+  path: string;
+}): void {
+  const targetPath = payload.path.trim();
+  const targetSha = payload.sha.trim();
+  if (!targetPath || !targetSha) return;
+  reviewInitialFilePath.value = targetPath;
+  reviewInitialCommitSha.value = targetSha;
+  isReviewPaneOpen.value = true;
 }
 
 function onToggleContentHeaderReview(): void {
-  reviewInitialFilePath.value = ''
-  reviewInitialCommitSha.value = ''
-  isReviewPaneOpen.value = !isReviewPaneOpen.value
+  reviewInitialFilePath.value = "";
+  reviewInitialCommitSha.value = "";
+  isReviewPaneOpen.value = !isReviewPaneOpen.value;
 }
 
 function clearCommitReviewContext(): void {
-  if (!reviewInitialFilePath.value && !reviewInitialCommitSha.value) return
-  reviewInitialFilePath.value = ''
-  reviewInitialCommitSha.value = ''
-  isReviewPaneOpen.value = false
+  if (!reviewInitialFilePath.value && !reviewInitialCommitSha.value) return;
+  reviewInitialFilePath.value = "";
+  reviewInitialCommitSha.value = "";
+  isReviewPaneOpen.value = false;
 }
 
 async function onOpenProjectSetupModal(): Promise<void> {
-  const baseDir = await resolveProjectBaseDirectory()
-  if (!baseDir) return
+  const baseDir = await resolveProjectBaseDirectory();
+  if (!baseDir) return;
 
-  await refreshDefaultProjectName(baseDir)
-  projectSetupBaseDir.value = baseDir
-  projectNameDraft.value = defaultNewProjectName.value.trim() || 'New Project (1)'
-  githubCloneUrlDraft.value = ''
-  projectSetupError.value = ''
-  projectSetupMode.value = 'create'
-  isProjectSetupModalOpen.value = true
-  void nextTick(() => projectSetupPrimaryInputRef.value?.focus())
+  await refreshDefaultProjectName(baseDir);
+  projectSetupBaseDir.value = baseDir;
+  projectNameDraft.value =
+    defaultNewProjectName.value.trim() || "New Project (1)";
+  githubCloneUrlDraft.value = "";
+  projectSetupError.value = "";
+  projectSetupMode.value = "create";
+  isProjectSetupModalOpen.value = true;
+  void nextTick(() => projectSetupPrimaryInputRef.value?.focus());
 }
 
 function onCloseProjectSetupModal(): void {
-  if (isProjectSetupSubmitting.value) return
-  isProjectSetupModalOpen.value = false
-  projectSetupError.value = ''
+  if (isProjectSetupSubmitting.value) return;
+  isProjectSetupModalOpen.value = false;
+  projectSetupError.value = "";
 }
 
 async function createProjectFromSetupModal(): Promise<string> {
-  const baseDir = projectSetupBaseDir.value.trim()
-  const normalizedProjectName = projectNameDraft.value.trim()
+  const baseDir = projectSetupBaseDir.value.trim();
+  const normalizedProjectName = projectNameDraft.value.trim();
   if (!isProjectNameDraftValid.value) {
-    throw new Error('Enter a single project folder name.')
+    throw new Error("Enter a single project folder name.");
   }
-  const targetPath = normalizeAbsolutePath(joinPath(baseDir, normalizedProjectName))
-  if (!targetPath) return ''
+  const targetPath = normalizeAbsolutePath(
+    joinPath(baseDir, normalizedProjectName),
+  );
+  if (!targetPath) return "";
 
   return openProjectRoot(targetPath, {
     createIfMissing: true,
-    label: '',
-  })
+    label: "",
+  });
 }
 
 async function cloneGithubRepositoryFromSetupModal(): Promise<string> {
-  const baseDir = projectSetupBaseDir.value.trim()
-  const normalizedRepoUrl = githubCloneUrlDraft.value.trim()
-  if (!normalizedRepoUrl) return ''
+  const baseDir = projectSetupBaseDir.value.trim();
+  const normalizedRepoUrl = githubCloneUrlDraft.value.trim();
+  if (!normalizedRepoUrl) return "";
 
-  return cloneGithubRepository(normalizedRepoUrl, baseDir)
+  return cloneGithubRepository(normalizedRepoUrl, baseDir);
 }
 
 async function onSubmitProjectSetup(): Promise<void> {
-  if (!canSubmitProjectSetup.value || isProjectSetupSubmitting.value) return
+  if (!canSubmitProjectSetup.value || isProjectSetupSubmitting.value) return;
 
-  projectSetupError.value = ''
-  isProjectSetupSubmitting.value = true
+  projectSetupError.value = "";
+  isProjectSetupSubmitting.value = true;
   try {
     const normalizedPath =
-      projectSetupMode.value === 'clone'
+      projectSetupMode.value === "clone"
         ? await cloneGithubRepositoryFromSetupModal()
-        : await createProjectFromSetupModal()
-    if (!normalizedPath) return
+        : await createProjectFromSetupModal();
+    if (!normalizedPath) return;
 
-    newThreadCwd.value = normalizedPath
-    pinProjectToTop(getProjectOrderNameForPath(normalizedPath))
-    await loadWorkspaceRootOptionsState()
-    isProjectSetupModalOpen.value = false
+    newThreadCwd.value = normalizedPath;
+    pinProjectToTop(getProjectOrderNameForPath(normalizedPath));
+    await loadWorkspaceRootOptionsState();
+    isProjectSetupModalOpen.value = false;
   } catch (error) {
-    projectSetupError.value = error instanceof Error ? error.message : 'Failed to create or clone project.'
+    projectSetupError.value =
+      error instanceof Error
+        ? error.message
+        : "Failed to create or clone project.";
   } finally {
-    isProjectSetupSubmitting.value = false
+    isProjectSetupSubmitting.value = false;
   }
 }
 
 function onChooseProjectImportZip(): void {
-  openProjectImportInput(projectImportInputRef.value)
+  openProjectImportInput(projectImportInputRef.value);
 }
 
 function openProjectImportInput(input: HTMLInputElement | null): void {
-  if (isProjectImporting.value || !input) return
-  input.value = ''
-  input.click()
+  if (isProjectImporting.value || !input) return;
+  input.value = "";
+  input.click();
 }
 
 async function finishProjectImport(
@@ -3830,706 +5043,807 @@ async function finishProjectImport(
   importer: (baseDir: string) => Promise<{ path: string }>,
   fallbackMessage: string,
 ): Promise<void> {
-  isProjectImporting.value = true
+  isProjectImporting.value = true;
   try {
-    const baseDir = await resolveProjectBaseDirectory()
-    if (!baseDir) return
-    const result = await importer(baseDir)
-    if (!result.path) return
-    newThreadCwd.value = result.path
-    pinProjectToTop(getProjectOrderNameForPath(result.path))
-    await loadWorkspaceRootOptionsState()
-    await refreshAll({ includeSelectedThreadMessages: false, forceThreadRefresh: true })
+    const baseDir = await resolveProjectBaseDirectory();
+    if (!baseDir) return;
+    const result = await importer(baseDir);
+    if (!result.path) return;
+    newThreadCwd.value = result.path;
+    pinProjectToTop(getProjectOrderNameForPath(result.path));
+    await loadWorkspaceRootOptionsState();
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      forceThreadRefresh: true,
+    });
   } catch (error) {
-    const message = error instanceof Error ? error.message : fallbackMessage
-    window.alert(message)
+    const message = error instanceof Error ? error.message : fallbackMessage;
+    window.alert(message);
   } finally {
-    isProjectImporting.value = false
-    if (input) input.value = ''
+    isProjectImporting.value = false;
+    if (input) input.value = "";
   }
 }
 
 async function onDirectProjectImportFileChange(event: Event): Promise<void> {
-  const input = event.target instanceof HTMLInputElement ? event.target : null
-  const file = input?.files?.[0] ?? null
-  if (!file || isProjectImporting.value) return
+  const input = event.target instanceof HTMLInputElement ? event.target : null;
+  const file = input?.files?.[0] ?? null;
+  if (!file || isProjectImporting.value) return;
 
-  await finishProjectImport(input, (baseDir) => importProjectZip(file, baseDir), 'Failed to import project.')
+  await finishProjectImport(
+    input,
+    (baseDir) => importProjectZip(file, baseDir),
+    "Failed to import project.",
+  );
 }
 
 async function onOpenExistingFolder(): Promise<void> {
-  const startPath = newThreadCwd.value.trim() || await resolveProjectBaseDirectory()
-  if (!startPath) return
-  isCreateFolderOpen.value = false
-  isExistingFolderPickerOpen.value = true
-  existingFolderFilter.value = ''
-  await loadExistingFolderListing(startPath)
+  const startPath =
+    newThreadCwd.value.trim() || (await resolveProjectBaseDirectory());
+  if (!startPath) return;
+  isCreateFolderOpen.value = false;
+  isExistingFolderPickerOpen.value = true;
+  existingFolderFilter.value = "";
+  await loadExistingFolderListing(startPath);
   if (!existingFolderError.value) {
-    void nextTick(() => existingFolderPathInputRef.value?.focus())
+    void nextTick(() => existingFolderPathInputRef.value?.focus());
   }
 }
 
 function onCloseExistingFolderPanel(): void {
-  existingFolderBrowseRequestId += 1
-  isExistingFolderPickerOpen.value = false
-  isExistingFolderLoading.value = false
-  existingFolderError.value = ''
-  existingFolderFilter.value = ''
-  existingFolderPathDraft.value = ''
-  onCloseCreateFolderPanel()
+  existingFolderBrowseRequestId += 1;
+  isExistingFolderPickerOpen.value = false;
+  isExistingFolderLoading.value = false;
+  existingFolderError.value = "";
+  existingFolderFilter.value = "";
+  existingFolderPathDraft.value = "";
+  onCloseCreateFolderPanel();
 }
 
 async function onBrowseExistingFolder(path: string): Promise<void> {
-  if (!path || isExistingFolderLoading.value) return
-  existingFolderFilter.value = ''
-  await loadExistingFolderListing(path)
+  if (!path || isExistingFolderLoading.value) return;
+  existingFolderFilter.value = "";
+  await loadExistingFolderListing(path);
 }
 
 function onToggleHiddenFolders(): void {
-  const currentPath = existingFolderBrowsePath.value.trim()
-  if (!isExistingFolderPickerOpen.value || !currentPath) return
-  void loadExistingFolderListing(currentPath)
+  const currentPath = existingFolderBrowsePath.value.trim();
+  if (!isExistingFolderPickerOpen.value || !currentPath) return;
+  void loadExistingFolderListing(currentPath);
 }
 
 function onRetryExistingFolderBrowse(): void {
-  const currentPath = resolvedExistingFolderPath.value
-  if (!isExistingFolderPickerOpen.value || !currentPath || isExistingFolderLoading.value) return
-  void loadExistingFolderListing(currentPath)
+  const currentPath = resolvedExistingFolderPath.value;
+  if (
+    !isExistingFolderPickerOpen.value ||
+    !currentPath ||
+    isExistingFolderLoading.value
+  )
+    return;
+  void loadExistingFolderListing(currentPath);
 }
 
 function onExistingFolderPathBlur(): void {
-  if (!isExistingFolderPickerOpen.value || isExistingFolderLoading.value || isOpeningExistingFolder.value) return
-  const draftedPath = resolvedExistingFolderPath.value
-  const currentPath = existingFolderBrowsePath.value.trim()
-  if (!draftedPath || draftedPath === currentPath) return
-  void loadExistingFolderListing(draftedPath)
+  if (
+    !isExistingFolderPickerOpen.value ||
+    isExistingFolderLoading.value ||
+    isOpeningExistingFolder.value
+  )
+    return;
+  const draftedPath = resolvedExistingFolderPath.value;
+  const currentPath = existingFolderBrowsePath.value.trim();
+  if (!draftedPath || draftedPath === currentPath) return;
+  void loadExistingFolderListing(draftedPath);
 }
 
 function onSubmitExistingFolderPath(): void {
-  const draftedPath = resolvedExistingFolderPath.value
-  const currentPath = existingFolderBrowsePath.value.trim()
-  if (!draftedPath) return
+  const draftedPath = resolvedExistingFolderPath.value;
+  const currentPath = existingFolderBrowsePath.value.trim();
+  if (!draftedPath) return;
   if (draftedPath !== currentPath) {
-    void loadExistingFolderListing(draftedPath)
-    return
+    void loadExistingFolderListing(draftedPath);
+    return;
   }
-  void onConfirmExistingFolder(draftedPath)
+  void onConfirmExistingFolder(draftedPath);
 }
 
-async function onConfirmExistingFolder(path = resolvedExistingFolderPath.value): Promise<void> {
-  const targetPath = normalizePathForUi(path).trim()
-  if (!targetPath) return
+async function onConfirmExistingFolder(
+  path = resolvedExistingFolderPath.value,
+): Promise<void> {
+  const targetPath = normalizePathForUi(path).trim();
+  if (!targetPath) return;
 
-  existingFolderError.value = ''
-  isOpeningExistingFolder.value = true
+  existingFolderError.value = "";
+  isOpeningExistingFolder.value = true;
   try {
     const normalizedPath = await openProjectRoot(targetPath, {
       createIfMissing: false,
-      label: '',
-    })
+      label: "",
+    });
     if (!normalizedPath) {
-      existingFolderError.value = 'Failed to open the selected folder.'
-      return
+      existingFolderError.value = "Failed to open the selected folder.";
+      return;
     }
 
-    newThreadCwd.value = normalizedPath
-    pinProjectToTop(getProjectOrderNameForPath(normalizedPath))
-    await loadWorkspaceRootOptionsState()
-    await refreshAll({ includeSelectedThreadMessages: false, forceThreadRefresh: true })
-    onCloseExistingFolderPanel()
+    newThreadCwd.value = normalizedPath;
+    pinProjectToTop(getProjectOrderNameForPath(normalizedPath));
+    await loadWorkspaceRootOptionsState();
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      forceThreadRefresh: true,
+    });
+    onCloseExistingFolderPanel();
   } catch (error) {
-    existingFolderError.value = error instanceof Error ? error.message : 'Failed to open the selected folder.'
+    existingFolderError.value =
+      error instanceof Error
+        ? error.message
+        : "Failed to open the selected folder.";
   } finally {
-    isOpeningExistingFolder.value = false
+    isOpeningExistingFolder.value = false;
   }
 }
 
 async function onOpenCreateFolderPanel(): Promise<void> {
-  createFolderError.value = ''
+  createFolderError.value = "";
   if (isCreateFolderOpen.value) {
-    onCloseCreateFolderPanel()
-    return
+    onCloseCreateFolderPanel();
+    return;
   }
   if (!isExistingFolderPickerOpen.value) {
-    const startPath = newThreadCwd.value.trim() || await resolveProjectBaseDirectory()
-    if (!startPath) return
-    isExistingFolderPickerOpen.value = true
-    existingFolderFilter.value = ''
-    await loadExistingFolderListing(startPath)
-    if (existingFolderError.value) return
+    const startPath =
+      newThreadCwd.value.trim() || (await resolveProjectBaseDirectory());
+    if (!startPath) return;
+    isExistingFolderPickerOpen.value = true;
+    existingFolderFilter.value = "";
+    await loadExistingFolderListing(startPath);
+    if (existingFolderError.value) return;
   }
-  if (existingFolderError.value) return
-  createFolderDraft.value = defaultNewProjectName.value
-  isCreateFolderOpen.value = true
-  void nextTick(() => createFolderInputRef.value?.focus())
+  if (existingFolderError.value) return;
+  createFolderDraft.value = defaultNewProjectName.value;
+  isCreateFolderOpen.value = true;
+  void nextTick(() => createFolderInputRef.value?.focus());
 }
 
 function onCloseCreateFolderPanel(): void {
-  createFolderError.value = ''
-  createFolderDraft.value = ''
-  isCreateFolderOpen.value = false
+  createFolderError.value = "";
+  createFolderDraft.value = "";
+  isCreateFolderOpen.value = false;
 }
 
 async function onCreateFolder(): Promise<void> {
-  const normalizedInput = createFolderDraft.value.trim()
-  if (!normalizedInput) return
+  const normalizedInput = createFolderDraft.value.trim();
+  if (!normalizedInput) return;
 
-  createFolderError.value = ''
+  createFolderError.value = "";
   if (existingFolderError.value) {
-    createFolderError.value = 'Reload the current folder before creating a new one.'
-    return
+    createFolderError.value =
+      "Reload the current folder before creating a new one.";
+    return;
   }
-  isCreatingFolder.value = true
+  isCreatingFolder.value = true;
 
-  const baseDir = createFolderParentPath.value.trim()
-  const targetPath = normalizeAbsolutePath(joinPath(baseDir, normalizedInput))
+  const baseDir = createFolderParentPath.value.trim();
+  const targetPath = normalizeAbsolutePath(joinPath(baseDir, normalizedInput));
 
   if (!targetPath) {
-    createFolderError.value = 'Unable to determine where the new folder should be created.'
-    isCreatingFolder.value = false
-    return
+    createFolderError.value =
+      "Unable to determine where the new folder should be created.";
+    isCreatingFolder.value = false;
+    return;
   }
 
   if (!isCreateFolderNameValid.value) {
-    createFolderError.value = 'Enter a single folder name.'
-    isCreatingFolder.value = false
-    return
+    createFolderError.value = "Enter a single folder name.";
+    isCreatingFolder.value = false;
+    return;
   }
 
   try {
-    const normalizedPath = await createLocalDirectory(targetPath)
+    const normalizedPath = await createLocalDirectory(targetPath);
     if (!normalizedPath) {
-      createFolderError.value = 'Failed to create the folder.'
-      return
+      createFolderError.value = "Failed to create the folder.";
+      return;
     }
 
-    createFolderError.value = ''
-    existingFolderFilter.value = ''
-    await loadExistingFolderListing(normalizedPath)
-    onCloseCreateFolderPanel()
+    createFolderError.value = "";
+    existingFolderFilter.value = "";
+    await loadExistingFolderListing(normalizedPath);
+    onCloseCreateFolderPanel();
   } catch (error) {
-    createFolderError.value = error instanceof Error ? error.message : 'Failed to create folder.'
+    createFolderError.value =
+      error instanceof Error ? error.message : "Failed to create folder.";
   } finally {
-    isCreatingFolder.value = false
+    isCreatingFolder.value = false;
   }
 }
 
 async function applyLaunchProjectPathFromUrl(): Promise<boolean> {
-  if (typeof window === 'undefined') return false
-  const launchProjectPath = new URLSearchParams(window.location.search).get('openProjectPath')?.trim() ?? ''
-  if (!launchProjectPath) return false
+  if (typeof window === "undefined") return false;
+  const launchProjectPath =
+    new URLSearchParams(window.location.search)
+      .get("openProjectPath")
+      ?.trim() ?? "";
+  if (!launchProjectPath) return false;
   try {
     const normalizedPath = await openProjectRoot(launchProjectPath, {
       createIfMissing: false,
-      label: '',
-    })
-    if (!normalizedPath) return false
-    newThreadCwd.value = normalizedPath
-    pinProjectToTop(getProjectOrderNameForPath(normalizedPath))
-    await router.replace(appRoute('home'))
-    await loadWorkspaceRootOptionsState()
-    const nextUrl = new URL(window.location.href)
-    nextUrl.searchParams.delete('openProjectPath')
-    window.history.replaceState({}, '', nextUrl.toString())
-    return true
+      label: "",
+    });
+    if (!normalizedPath) return false;
+    newThreadCwd.value = normalizedPath;
+    pinProjectToTop(getProjectOrderNameForPath(normalizedPath));
+    await router.replace(appRoute("home"));
+    await loadWorkspaceRootOptionsState();
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.delete("openProjectPath");
+    window.history.replaceState({}, "", nextUrl.toString());
+    return true;
   } catch {
     // If launch path is invalid, keep normal startup behavior.
-    return false
+    return false;
   }
 }
 
 async function resolveProjectBaseDirectory(): Promise<string> {
-  const baseDir = getProjectBaseDirectory()
-  if (baseDir) return baseDir
+  const baseDir = getProjectBaseDirectory();
+  if (baseDir) return baseDir;
   try {
-    const loadedHomeDirectory = await getHomeDirectory()
+    const loadedHomeDirectory = await getHomeDirectory();
     if (loadedHomeDirectory) {
-      homeDirectory.value = loadedHomeDirectory
-      return loadedHomeDirectory
+      homeDirectory.value = loadedHomeDirectory;
+      return loadedHomeDirectory;
     }
   } catch {
     // Fallback handled by empty return.
   }
-  return ''
+  return "";
 }
 
 async function refreshDefaultProjectName(baseDir: string): Promise<void> {
   if (!baseDir) {
-    defaultNewProjectName.value = 'New Project (1)'
-    return
+    defaultNewProjectName.value = "New Project (1)";
+    return;
   }
 
   try {
-    const suggestion = await getProjectRootSuggestion(baseDir)
-    defaultNewProjectName.value = suggestion.name || 'New Project (1)'
+    const suggestion = await getProjectRootSuggestion(baseDir);
+    defaultNewProjectName.value = suggestion.name || "New Project (1)";
   } catch {
-    defaultNewProjectName.value = 'New Project (1)'
+    defaultNewProjectName.value = "New Project (1)";
   }
 }
 
 function getProjectBaseDirectory(): string {
-  const selected = newThreadCwd.value.trim()
-  if (selected) return getPathParent(selected)
-  const first = newThreadFolderOptions.value[0]?.value?.trim() ?? ''
-  if (first) return getPathParent(first)
-  return homeDirectory.value.trim()
+  const selected = newThreadCwd.value.trim();
+  if (selected) return getPathParent(selected);
+  const first = newThreadFolderOptions.value[0]?.value?.trim() ?? "";
+  if (first) return getPathParent(first);
+  return homeDirectory.value.trim();
 }
 
 async function loadHomeDirectory(): Promise<void> {
   try {
-    homeDirectory.value = await getHomeDirectory()
+    homeDirectory.value = await getHomeDirectory();
   } catch {
-    homeDirectory.value = ''
+    homeDirectory.value = "";
   }
 }
 
 async function loadWorkspaceRootOptionsState(): Promise<void> {
   try {
-    const state = await getWorkspaceRootsState()
+    const state = await getWorkspaceRootsState();
     workspaceRootOptionsState.value = {
       order: [...state.order],
       labels: { ...state.labels },
       projectOrder: [...state.projectOrder],
-    }
+    };
   } catch {
-    workspaceRootOptionsState.value = { order: [], labels: {}, projectOrder: [] }
+    workspaceRootOptionsState.value = {
+      order: [],
+      labels: {},
+      projectOrder: [],
+    };
   }
 }
 
 async function loadExistingFolderListing(path: string): Promise<void> {
-  const requestId = ++existingFolderBrowseRequestId
-  const normalizedRequestedPath = normalizePathForUi(path).trim()
-  existingFolderPathDraft.value = normalizedRequestedPath
-  existingFolderBrowsePath.value = normalizedRequestedPath
-  existingFolderError.value = ''
-  isExistingFolderLoading.value = true
+  const requestId = ++existingFolderBrowseRequestId;
+  const normalizedRequestedPath = normalizePathForUi(path).trim();
+  existingFolderPathDraft.value = normalizedRequestedPath;
+  existingFolderBrowsePath.value = normalizedRequestedPath;
+  existingFolderError.value = "";
+  isExistingFolderLoading.value = true;
 
   try {
-    const listing = await listLocalDirectories(path, { showHidden: showHiddenFolders.value })
-    if (requestId !== existingFolderBrowseRequestId) return
-    existingFolderPathDraft.value = listing.path
-    existingFolderBrowsePath.value = listing.path
-    existingFolderParentPath.value = listing.parentPath
-    existingFolderEntries.value = listing.entries
+    const listing = await listLocalDirectories(path, {
+      showHidden: showHiddenFolders.value,
+    });
+    if (requestId !== existingFolderBrowseRequestId) return;
+    existingFolderPathDraft.value = listing.path;
+    existingFolderBrowsePath.value = listing.path;
+    existingFolderParentPath.value = listing.parentPath;
+    existingFolderEntries.value = listing.entries;
   } catch (error) {
-    if (requestId !== existingFolderBrowseRequestId) return
-    existingFolderError.value = error instanceof Error ? error.message : 'Failed to load local folders.'
-    existingFolderParentPath.value = getPathParent(existingFolderBrowsePath.value)
-    existingFolderEntries.value = []
-    onCloseCreateFolderPanel()
+    if (requestId !== existingFolderBrowseRequestId) return;
+    existingFolderError.value =
+      error instanceof Error ? error.message : "Failed to load local folders.";
+    existingFolderParentPath.value = getPathParent(
+      existingFolderBrowsePath.value,
+    );
+    existingFolderEntries.value = [];
+    onCloseCreateFolderPanel();
   } finally {
     if (requestId === existingFolderBrowseRequestId) {
-      isExistingFolderLoading.value = false
+      isExistingFolderLoading.value = false;
     }
   }
 }
 
 function joinPath(parent: string, child: string): string {
-  const rawParent = normalizePathForUi(parent).trim()
-  const normalizedChild = normalizePathForUi(child).trim().replace(/^[\\/]+/u, '')
-  if (!rawParent || !normalizedChild) return ''
-  const separator = rawParent.includes('\\') && !rawParent.includes('/') ? '\\' : '/'
+  const rawParent = normalizePathForUi(parent).trim();
+  const normalizedChild = normalizePathForUi(child)
+    .trim()
+    .replace(/^[\\/]+/u, "");
+  if (!rawParent || !normalizedChild) return "";
+  const separator =
+    rawParent.includes("\\") && !rawParent.includes("/") ? "\\" : "/";
   if (/^[a-zA-Z]:[\\/]?$/u.test(rawParent)) {
-    return `${rawParent.slice(0, 2)}${separator}${normalizedChild}`
+    return `${rawParent.slice(0, 2)}${separator}${normalizedChild}`;
   }
   if (/^\/+$/u.test(rawParent)) {
-    return `/${normalizedChild}`
+    return `/${normalizedChild}`;
   }
-  const normalizedParent = rawParent.replace(/[\\/]+$/u, '')
-  if (!normalizedParent) return ''
-  return `${normalizedParent}${separator}${normalizedChild}`
+  const normalizedParent = rawParent.replace(/[\\/]+$/u, "");
+  if (!normalizedParent) return "";
+  return `${normalizedParent}${separator}${normalizedChild}`;
 }
 
 function normalizeAbsolutePath(value: string): string {
-  const normalizedValue = normalizePathForUi(value).trim()
-  if (!normalizedValue) return ''
+  const normalizedValue = normalizePathForUi(value).trim();
+  if (!normalizedValue) return "";
 
-  const uncMatch = normalizedValue.match(/^\\\\([^\\/]+)[\\/]+([^\\/]+)([\\/].*)?$/u)
+  const uncMatch = normalizedValue.match(
+    /^\\\\([^\\/]+)[\\/]+([^\\/]+)([\\/].*)?$/u,
+  );
   if (uncMatch) {
-    const [, server, share, suffix = ''] = uncMatch
-    const segments = collapsePathSegments(suffix.split(/[\\/]+/u))
+    const [, server, share, suffix = ""] = uncMatch;
+    const segments = collapsePathSegments(suffix.split(/[\\/]+/u));
     return segments.length > 0
-      ? `\\\\${server}\\${share}\\${segments.join('\\')}`
-      : `\\\\${server}\\${share}`
+      ? `\\\\${server}\\${share}\\${segments.join("\\")}`
+      : `\\\\${server}\\${share}`;
   }
 
-  const driveMatch = normalizedValue.match(/^([a-zA-Z]:)([\\/].*)?$/u)
+  const driveMatch = normalizedValue.match(/^([a-zA-Z]:)([\\/].*)?$/u);
   if (driveMatch) {
-    const [, drive, suffix = ''] = driveMatch
-    const separator = normalizedValue.includes('\\') && !normalizedValue.includes('/') ? '\\' : '/'
-    const segments = collapsePathSegments(suffix.split(/[\\/]+/u))
-    return segments.length > 0 ? `${drive}${separator}${segments.join(separator)}` : `${drive}${separator}`
+    const [, drive, suffix = ""] = driveMatch;
+    const separator =
+      normalizedValue.includes("\\") && !normalizedValue.includes("/")
+        ? "\\"
+        : "/";
+    const segments = collapsePathSegments(suffix.split(/[\\/]+/u));
+    return segments.length > 0
+      ? `${drive}${separator}${segments.join(separator)}`
+      : `${drive}${separator}`;
   }
 
-  if (normalizedValue.startsWith('/')) {
-    const segments = collapsePathSegments(normalizedValue.split('/'))
-    return segments.length > 0 ? `/${segments.join('/')}` : '/'
+  if (normalizedValue.startsWith("/")) {
+    const segments = collapsePathSegments(normalizedValue.split("/"));
+    return segments.length > 0 ? `/${segments.join("/")}` : "/";
   }
 
-  return normalizedValue
+  return normalizedValue;
 }
 
 function collapsePathSegments(rawSegments: readonly string[]): string[] {
-  const segments: string[] = []
+  const segments: string[] = [];
   for (const rawSegment of rawSegments) {
-    const segment = rawSegment.trim()
-    if (!segment || segment === '.') continue
-    if (segment === '..') {
+    const segment = rawSegment.trim();
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
       if (segments.length > 0) {
-        segments.pop()
+        segments.pop();
       }
-      continue
+      continue;
     }
-    segments.push(segment)
+    segments.push(segment);
   }
-  return segments
+  return segments;
 }
 
-function onReorderQueuedMessage(payload: { draggedId: string; targetId: string }): void {
-  reorderQueuedMessage(payload.draggedId, payload.targetId)
+function onReorderQueuedMessage(payload: {
+  draggedId: string;
+  targetId: string;
+}): void {
+  reorderQueuedMessage(payload.draggedId, payload.targetId);
 }
 
 function onSelectModel(modelId: string): void {
-  setSelectedModelIdForThread(composerThreadContextId.value, modelId)
+  setSelectedModelIdForThread(composerThreadContextId.value, modelId);
 }
 
-function onSelectReasoningEffort(effort: ReasoningEffort | ''): void {
-  setSelectedReasoningEffort(effort)
+function onSelectReasoningEffort(effort: ReasoningEffort | ""): void {
+  setSelectedReasoningEffort(effort);
 }
 
 function onSelectSpeedMode(mode: SpeedMode): void {
-  void updateSelectedSpeedMode(mode)
+  void updateSelectedSpeedMode(mode);
 }
 
 function onInterruptTurn(): void {
-  void interruptSelectedThreadTurn()
+  void interruptSelectedThreadTurn();
 }
 
 function onRollback(payload: { turnId: string }): void {
-  const targetTurnId = payload.turnId.trim()
+  const targetTurnId = payload.turnId.trim();
   if (targetTurnId.length > 0) {
     const rollbackUserMessage = [...filteredMessages.value]
       .reverse()
-      .find((message) => (
-        message.role === 'user'
-        && (message.turnId?.trim() ?? '') === targetTurnId
-        && message.text.trim().length > 0
-      ))
+      .find(
+        (message) =>
+          message.role === "user" &&
+          (message.turnId?.trim() ?? "") === targetTurnId &&
+          message.text.trim().length > 0,
+      );
     if (rollbackUserMessage?.text && threadComposerRef.value) {
-      threadComposerRef.value.appendTextToDraft(rollbackUserMessage.text)
+      threadComposerRef.value.appendTextToDraft(rollbackUserMessage.text);
     }
   }
-  void rollbackSelectedThread(payload.turnId)
+  void rollbackSelectedThread(payload.turnId);
 }
 
 async function copySelectedThreadChat(): Promise<void> {
-  if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value) return
-  if (!selectedThread.value || filteredMessages.value.length === 0) return
-  const markdown = buildThreadMarkdown()
+  if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value)
+    return;
+  if (!selectedThread.value || filteredMessages.value.length === 0) return;
+  const markdown = buildThreadMarkdown();
   try {
-    await copyTextToClipboard(markdown)
+    await copyTextToClipboard(markdown);
   } catch {
     // Clipboard writes can be blocked by browser permissions; keep the menu action best-effort.
   }
 }
 
 function buildThreadMarkdown(): string {
-  const lines: string[] = []
-  const threadTitle = selectedThread.value?.title?.trim() || 'Untitled thread'
-  lines.push(`# ${escapeMarkdownText(threadTitle)}`)
-  lines.push('')
-  lines.push(`- Exported: ${new Date().toISOString()}`)
-  lines.push(`- Thread ID: ${selectedThread.value?.id ?? ''}`)
-  lines.push('')
-  lines.push('---')
-  lines.push('')
+  const lines: string[] = [];
+  const threadTitle = selectedThread.value?.title?.trim() || "Untitled thread";
+  lines.push(`# ${escapeMarkdownText(threadTitle)}`);
+  lines.push("");
+  lines.push(`- Exported: ${new Date().toISOString()}`);
+  lines.push(`- Thread ID: ${selectedThread.value?.id ?? ""}`);
+  lines.push("");
+  lines.push("---");
+  lines.push("");
 
   for (const message of filteredMessages.value) {
-    const roleLabel = message.role ? message.role.toUpperCase() : 'MESSAGE'
-    lines.push(`## ${roleLabel}`)
-    lines.push('')
+    const roleLabel = message.role ? message.role.toUpperCase() : "MESSAGE";
+    lines.push(`## ${roleLabel}`);
+    lines.push("");
 
-    const normalizedText = message.text.trim()
+    const normalizedText = message.text.trim();
     if (normalizedText) {
-      lines.push(normalizedText)
-      lines.push('')
+      lines.push(normalizedText);
+      lines.push("");
     }
 
     if (message.commandExecution) {
-      lines.push('```text')
-      lines.push(`command: ${message.commandExecution.command}`)
-      lines.push(`status: ${message.commandExecution.status}`)
+      lines.push("```text");
+      lines.push(`command: ${message.commandExecution.command}`);
+      lines.push(`status: ${message.commandExecution.status}`);
       if (message.commandExecution.cwd) {
-        lines.push(`cwd: ${message.commandExecution.cwd}`)
+        lines.push(`cwd: ${message.commandExecution.cwd}`);
       }
       if (message.commandExecution.exitCode !== null) {
-        lines.push(`exitCode: ${message.commandExecution.exitCode}`)
+        lines.push(`exitCode: ${message.commandExecution.exitCode}`);
       }
-      lines.push(message.commandExecution.aggregatedOutput || '(no output)')
-      lines.push('```')
-      lines.push('')
+      lines.push(message.commandExecution.aggregatedOutput || "(no output)");
+      lines.push("```");
+      lines.push("");
     }
 
     if (message.fileAttachments && message.fileAttachments.length > 0) {
-      lines.push('Attachments:')
+      lines.push("Attachments:");
       for (const attachment of message.fileAttachments) {
-        lines.push(`- ${attachment.path}`)
+        lines.push(`- ${attachment.path}`);
       }
-      lines.push('')
+      lines.push("");
     }
 
     if (message.images && message.images.length > 0) {
-      lines.push('Images:')
+      lines.push("Images:");
       for (const imageUrl of message.images) {
-        lines.push(`- ${imageUrl}`)
+        lines.push(`- ${imageUrl}`);
       }
-      lines.push('')
+      lines.push("");
     }
   }
 
-  return `${lines.join('\n').trimEnd()}\n`
+  return `${lines.join("\n").trimEnd()}\n`;
 }
 
 function escapeMarkdownText(value: string): string {
-  return value.replace(/([\\`*_{}\[\]()#+\-.!])/g, '\\$1')
+  return value.replace(/([\\`*_{}\[\]()#+\-.!])/g, "\\$1");
 }
 
 function loadBoolPref(key: string, fallback: boolean): boolean {
-  if (typeof window === 'undefined') return fallback
-  const v = window.localStorage.getItem(key)
-  if (v === null) return fallback
-  return v === '1'
+  if (typeof window === "undefined") return fallback;
+  const v = window.localStorage.getItem(key);
+  if (v === null) return fallback;
+  return v === "1";
 }
 
-function loadDarkModePref(): 'system' | 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'system'
-  const v = window.localStorage.getItem(DARK_MODE_KEY)
-  if (v === 'light' || v === 'dark') return v
-  return 'system'
+function loadDarkModePref(): "system" | "light" | "dark" {
+  if (typeof window === "undefined") return "system";
+  const v = window.localStorage.getItem(DARK_MODE_KEY);
+  if (v === "light" || v === "dark") return v;
+  return "system";
 }
 
-function loadInProgressSendModePref(): 'steer' | 'queue' {
-  if (typeof window === 'undefined') return 'steer'
-  const v = window.localStorage.getItem(IN_PROGRESS_SEND_MODE_KEY)
-  if (v === 'steer' || v === 'queue') return v
-  return 'queue'
+function loadInProgressSendModePref(): "steer" | "queue" {
+  if (typeof window === "undefined") return "steer";
+  const v = window.localStorage.getItem(IN_PROGRESS_SEND_MODE_KEY);
+  if (v === "steer" || v === "queue") return v;
+  return "queue";
 }
 
 function loadChatWidthPref(): ChatWidthMode {
-  if (typeof window === 'undefined') return 'standard'
-  const value = window.localStorage.getItem(CHAT_WIDTH_KEY)
-  return value === 'standard' || value === 'wide' || value === 'extra-wide' ? value : 'standard'
+  if (typeof window === "undefined") return "standard";
+  const value = window.localStorage.getItem(CHAT_WIDTH_KEY);
+  return value === "standard" || value === "wide" || value === "extra-wide"
+    ? value
+    : "standard";
 }
 
 function toggleSendWithEnter(): void {
-  sendWithEnter.value = !sendWithEnter.value
-  window.localStorage.setItem(SEND_WITH_ENTER_KEY, sendWithEnter.value ? '1' : '0')
+  sendWithEnter.value = !sendWithEnter.value;
+  window.localStorage.setItem(
+    SEND_WITH_ENTER_KEY,
+    sendWithEnter.value ? "1" : "0",
+  );
 }
 
 function cycleInProgressSendMode(): void {
-  inProgressSendMode.value = inProgressSendMode.value === 'steer' ? 'queue' : 'steer'
-  window.localStorage.setItem(IN_PROGRESS_SEND_MODE_KEY, inProgressSendMode.value)
+  inProgressSendMode.value =
+    inProgressSendMode.value === "steer" ? "queue" : "steer";
+  window.localStorage.setItem(
+    IN_PROGRESS_SEND_MODE_KEY,
+    inProgressSendMode.value,
+  );
 }
 
 function cycleDarkMode(): void {
-  const order: Array<'system' | 'light' | 'dark'> = ['system', 'light', 'dark']
-  const idx = order.indexOf(darkMode.value)
-  darkMode.value = order[(idx + 1) % order.length]
-  window.localStorage.setItem(DARK_MODE_KEY, darkMode.value)
-  applyDarkMode()
+  const order: Array<"system" | "light" | "dark"> = ["system", "light", "dark"];
+  const idx = order.indexOf(darkMode.value);
+  darkMode.value = order[(idx + 1) % order.length];
+  window.localStorage.setItem(DARK_MODE_KEY, darkMode.value);
+  applyDarkMode();
 }
 
 function cycleChatWidth(): void {
-  const order: ChatWidthMode[] = ['standard', 'wide', 'extra-wide']
-  const idx = order.indexOf(chatWidth.value)
-  chatWidth.value = order[(idx + 1) % order.length]
-  window.localStorage.setItem(CHAT_WIDTH_KEY, chatWidth.value)
+  const order: ChatWidthMode[] = ["standard", "wide", "extra-wide"];
+  const idx = order.indexOf(chatWidth.value);
+  chatWidth.value = order[(idx + 1) % order.length];
+  window.localStorage.setItem(CHAT_WIDTH_KEY, chatWidth.value);
 }
 
 function toggleDictationClickToToggle(): void {
-  dictationClickToToggle.value = !dictationClickToToggle.value
-  window.localStorage.setItem(DICTATION_CLICK_TO_TOGGLE_KEY, dictationClickToToggle.value ? '1' : '0')
+  dictationClickToToggle.value = !dictationClickToToggle.value;
+  window.localStorage.setItem(
+    DICTATION_CLICK_TO_TOGGLE_KEY,
+    dictationClickToToggle.value ? "1" : "0",
+  );
 }
 
 function toggleDictationAutoSend(): void {
-  dictationAutoSend.value = !dictationAutoSend.value
-  window.localStorage.setItem(DICTATION_AUTO_SEND_KEY, dictationAutoSend.value ? '1' : '0')
+  dictationAutoSend.value = !dictationAutoSend.value;
+  window.localStorage.setItem(
+    DICTATION_AUTO_SEND_KEY,
+    dictationAutoSend.value ? "1" : "0",
+  );
 }
 
-
 async function onProviderChange(provider: string): Promise<void> {
-  if (freeModeLoading.value) return
-  freeModeLoading.value = true
+  if (freeModeLoading.value) return;
+  freeModeLoading.value = true;
   try {
-    if (provider === 'codex') {
-      selectedProvider.value = 'codex'
-      const result = await setFreeMode(false)
-      freeModeEnabled.value = result.enabled
-    } else if (provider === 'openrouter') {
-      selectedProvider.value = 'openrouter'
-      const result = await setFreeMode(true)
-      freeModeEnabled.value = result.enabled
-      await setCustomProvider('', '', {
+    if (provider === "codex") {
+      selectedProvider.value = "codex";
+      const result = await setFreeMode(false);
+      freeModeEnabled.value = result.enabled;
+    } else if (provider === "openrouter") {
+      selectedProvider.value = "openrouter";
+      const result = await setFreeMode(true);
+      freeModeEnabled.value = result.enabled;
+      await setCustomProvider("", "", {
         wireApi: openRouterWireApi.value,
-        provider: 'openrouter',
-      })
-    } else if (provider === 'opencode-zen') {
-      selectedProvider.value = 'opencode-zen'
-      await setCustomProvider('', opencodeZenKey.value.trim(), {
-        wireApi: 'responses',
-        provider: 'opencode-zen',
-      })
-      freeModeEnabled.value = true
-    } else if (provider === 'custom') {
-      selectedProvider.value = 'custom'
+        provider: "openrouter",
+      });
+    } else if (provider === "opencode-zen") {
+      selectedProvider.value = "opencode-zen";
+      await setCustomProvider("", opencodeZenKey.value.trim(), {
+        wireApi: "responses",
+        provider: "opencode-zen",
+      });
+      freeModeEnabled.value = true;
+    } else if (provider === "custom") {
+      selectedProvider.value = "custom";
       if (customEndpointUrl.value.trim() && customEndpointKey.value.trim()) {
-        await setCustomProvider(customEndpointUrl.value.trim(), customEndpointKey.value.trim(), {
-          wireApi: customEndpointWireApi.value,
-        })
-        freeModeEnabled.value = true
+        await setCustomProvider(
+          customEndpointUrl.value.trim(),
+          customEndpointKey.value.trim(),
+          {
+            wireApi: customEndpointWireApi.value,
+          },
+        );
+        freeModeEnabled.value = true;
       }
     }
-    providerError.value = ''
-    await refreshAll({ includeSelectedThreadMessages: false, providerChanged: true, awaitAncillaryRefreshes: true })
+    providerError.value = "";
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      providerChanged: true,
+      awaitAncillaryRefreshes: true,
+    });
   } catch (err) {
-    providerError.value = err instanceof Error ? err.message : 'Failed to switch provider'
+    providerError.value =
+      err instanceof Error ? err.message : "Failed to switch provider";
   } finally {
-    freeModeLoading.value = false
+    freeModeLoading.value = false;
   }
 }
 
 async function saveCustomEndpoint(): Promise<void> {
-  if (freeModeCustomKeySaving.value) return
-  const url = customEndpointUrl.value.trim()
-  if (!url) return
-  freeModeCustomKeySaving.value = true
+  if (freeModeCustomKeySaving.value) return;
+  const url = customEndpointUrl.value.trim();
+  if (!url) return;
+  freeModeCustomKeySaving.value = true;
   try {
-    providerError.value = ''
+    providerError.value = "";
     await setCustomProvider(url, customEndpointKey.value.trim(), {
       wireApi: customEndpointWireApi.value,
-    })
-    freeModeEnabled.value = true
-    await refreshAll({ includeSelectedThreadMessages: false, providerChanged: true, awaitAncillaryRefreshes: true })
+    });
+    freeModeEnabled.value = true;
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      providerChanged: true,
+      awaitAncillaryRefreshes: true,
+    });
   } catch (err) {
-    providerError.value = err instanceof Error ? err.message : 'Failed to save custom endpoint'
+    providerError.value =
+      err instanceof Error ? err.message : "Failed to save custom endpoint";
   } finally {
-    freeModeCustomKeySaving.value = false
+    freeModeCustomKeySaving.value = false;
   }
 }
 
-async function setOpenRouterWireApi(nextWireApi: 'responses' | 'chat'): Promise<void> {
-  if (freeModeCustomKeySaving.value || freeModeLoading.value) return
-  if (openRouterWireApi.value === nextWireApi) return
-  const previousWireApi = openRouterWireApi.value
-  openRouterWireApi.value = nextWireApi
-  freeModeCustomKeySaving.value = true
+async function setOpenRouterWireApi(
+  nextWireApi: "responses" | "chat",
+): Promise<void> {
+  if (freeModeCustomKeySaving.value || freeModeLoading.value) return;
+  if (openRouterWireApi.value === nextWireApi) return;
+  const previousWireApi = openRouterWireApi.value;
+  openRouterWireApi.value = nextWireApi;
+  freeModeCustomKeySaving.value = true;
   try {
-    providerError.value = ''
-    await setCustomProvider('', '', {
+    providerError.value = "";
+    await setCustomProvider("", "", {
       wireApi: nextWireApi,
-      provider: 'openrouter',
-    })
-    freeModeEnabled.value = true
-    await refreshAll({ includeSelectedThreadMessages: false, providerChanged: true, awaitAncillaryRefreshes: true })
+      provider: "openrouter",
+    });
+    freeModeEnabled.value = true;
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      providerChanged: true,
+      awaitAncillaryRefreshes: true,
+    });
   } catch (err) {
-    openRouterWireApi.value = previousWireApi
-    providerError.value = err instanceof Error ? err.message : 'Failed to save OpenRouter API format'
+    openRouterWireApi.value = previousWireApi;
+    providerError.value =
+      err instanceof Error
+        ? err.message
+        : "Failed to save OpenRouter API format";
   } finally {
-    freeModeCustomKeySaving.value = false
+    freeModeCustomKeySaving.value = false;
   }
 }
 
 async function saveOpencodeZen(): Promise<void> {
-  if (freeModeCustomKeySaving.value) return
-  const key = opencodeZenKey.value.trim()
-  if (!key) return
-  freeModeCustomKeySaving.value = true
+  if (freeModeCustomKeySaving.value) return;
+  const key = opencodeZenKey.value.trim();
+  if (!key) return;
+  freeModeCustomKeySaving.value = true;
   try {
-    providerError.value = ''
-    await setCustomProvider('', key, {
-      wireApi: 'responses',
-      provider: 'opencode-zen',
-    })
-    freeModeEnabled.value = true
-    await refreshAll({ includeSelectedThreadMessages: false, providerChanged: true, awaitAncillaryRefreshes: true })
+    providerError.value = "";
+    await setCustomProvider("", key, {
+      wireApi: "responses",
+      provider: "opencode-zen",
+    });
+    freeModeEnabled.value = true;
+    await refreshAll({
+      includeSelectedThreadMessages: false,
+      providerChanged: true,
+      awaitAncillaryRefreshes: true,
+    });
   } catch (err) {
-    providerError.value = err instanceof Error ? err.message : 'Failed to save OpenCode Zen config'
+    providerError.value =
+      err instanceof Error ? err.message : "Failed to save OpenCode Zen config";
   } finally {
-    freeModeCustomKeySaving.value = false
+    freeModeCustomKeySaving.value = false;
   }
 }
 
 async function saveFreeModeCustomKey(): Promise<void> {
-  if (freeModeCustomKeySaving.value) return
-  freeModeCustomKeySaving.value = true
+  if (freeModeCustomKeySaving.value) return;
+  freeModeCustomKeySaving.value = true;
   try {
-    const key = freeModeCustomKey.value.trim()
-    await setFreeModeCustomKey(key)
-    freeModeCustomKey.value = ''
-    await loadFreeModeStatus()
-    await refreshAll({ includeSelectedThreadMessages: false })
+    const key = freeModeCustomKey.value.trim();
+    await setFreeModeCustomKey(key);
+    freeModeCustomKey.value = "";
+    await loadFreeModeStatus();
+    await refreshAll({ includeSelectedThreadMessages: false });
   } catch {
     // Silently fail
   } finally {
-    freeModeCustomKeySaving.value = false
+    freeModeCustomKeySaving.value = false;
   }
 }
 
 async function clearFreeModeCustomKey(): Promise<void> {
-  if (freeModeCustomKeySaving.value) return
-  freeModeCustomKeySaving.value = true
+  if (freeModeCustomKeySaving.value) return;
+  freeModeCustomKeySaving.value = true;
   try {
-    await setFreeModeCustomKey('')
-    freeModeCustomKey.value = ''
-    await loadFreeModeStatus()
-    await refreshAll({ includeSelectedThreadMessages: false })
+    await setFreeModeCustomKey("");
+    freeModeCustomKey.value = "";
+    await loadFreeModeStatus();
+    await refreshAll({ includeSelectedThreadMessages: false });
   } catch {
     // Silently fail
   } finally {
-    freeModeCustomKeySaving.value = false
+    freeModeCustomKeySaving.value = false;
   }
 }
 
 async function loadFreeModeStatus(): Promise<void> {
   try {
-    const previousProvider = selectedProvider.value
-    const status = await getFreeModeStatus()
-    freeModeEnabled.value = status.enabled
-    freeModeHasCustomKey.value = status.customKey ?? false
-    freeModeCustomKeyMasked.value = status.maskedKey ?? null
+    const previousProvider = selectedProvider.value;
+    const status = await getFreeModeStatus();
+    freeModeEnabled.value = status.enabled;
+    freeModeHasCustomKey.value = status.customKey ?? false;
+    freeModeCustomKeyMasked.value = status.maskedKey ?? null;
     if (status.enabled) {
-      if (status.provider === 'opencode-zen') {
-        selectedProvider.value = 'opencode-zen'
-      } else if (status.provider === 'custom') {
-        selectedProvider.value = 'custom'
-        customEndpointUrl.value = status.customBaseUrl ?? ''
-        customEndpointWireApi.value = status.wireApi === 'chat' ? 'chat' : 'responses'
+      if (status.provider === "opencode-zen") {
+        selectedProvider.value = "opencode-zen";
+      } else if (status.provider === "custom") {
+        selectedProvider.value = "custom";
+        customEndpointUrl.value = status.customBaseUrl ?? "";
+        customEndpointWireApi.value =
+          status.wireApi === "chat" ? "chat" : "responses";
       } else {
-        selectedProvider.value = 'openrouter'
-        openRouterWireApi.value = status.wireApi === 'chat' ? 'chat' : 'responses'
+        selectedProvider.value = "openrouter";
+        openRouterWireApi.value =
+          status.wireApi === "chat" ? "chat" : "responses";
       }
     } else {
-      selectedProvider.value = 'codex'
+      selectedProvider.value = "codex";
     }
-    externalCodexAuthAvailable = status.hasCodexAuth === true
+    externalCodexAuthAvailable = status.hasCodexAuth === true;
     if (!externalCodexAuthAvailable) {
-      externalAuthImportAttempted = false
+      externalAuthImportAttempted = false;
     }
-    const providerChanged = selectedProvider.value !== previousProvider
+    const providerChanged = selectedProvider.value !== previousProvider;
     if (providerChanged) {
       await refreshAll({
         includeSelectedThreadMessages: false,
         providerChanged: true,
         awaitAncillaryRefreshes: true,
-      })
+      });
     }
-    const importedExternalAuth = await maybeImportExternalCodexAuthAccount()
+    const importedExternalAuth = await maybeImportExternalCodexAuthAccount();
     if (importedExternalAuth) {
       await refreshAll({
         includeSelectedThreadMessages: false,
         providerChanged: providerChanged || importedExternalAuth,
         awaitAncillaryRefreshes: true,
-      })
+      });
     }
   } catch {
     // Ignore — free mode status unknown
@@ -4537,173 +5851,197 @@ async function loadFreeModeStatus(): Promise<void> {
 }
 
 function onDictationLanguageChange(nextValue: string): void {
-  const normalized = normalizeToWhisperLanguage(nextValue.trim())
-  const value = normalized || 'auto'
-  dictationLanguage.value = value
-  window.localStorage.setItem(DICTATION_LANGUAGE_KEY, value)
+  const normalized = normalizeToWhisperLanguage(nextValue.trim());
+  const value = normalized || "auto";
+  dictationLanguage.value = value;
+  window.localStorage.setItem(DICTATION_LANGUAGE_KEY, value);
 }
 
 function loadDictationLanguagePref(): string {
-  if (typeof window === 'undefined') return 'auto'
-  const value = window.localStorage.getItem(DICTATION_LANGUAGE_KEY)?.trim() || 'auto'
-  const normalized = normalizeToWhisperLanguage(value)
-  return normalized || 'auto'
+  if (typeof window === "undefined") return "auto";
+  const value =
+    window.localStorage.getItem(DICTATION_LANGUAGE_KEY)?.trim() || "auto";
+  const normalized = normalizeToWhisperLanguage(value);
+  return normalized || "auto";
 }
 
-function buildDictationLanguageOptions(): Array<{ value: string; label: string }> {
-  const options: Array<{ value: string; label: string }> = [{ value: 'auto', label: t('Auto-detect') }]
-  const seen = new Set<string>(['auto'])
+function buildDictationLanguageOptions(): Array<{
+  value: string;
+  label: string;
+}> {
+  const options: Array<{ value: string; label: string }> = [
+    { value: "auto", label: t("Auto-detect") },
+  ];
+  const seen = new Set<string>(["auto"]);
   function formatLanguageLabel(value: string): string {
-    const languageName = WHISPER_LANGUAGES[value] || value
-    const title = languageName.charAt(0).toUpperCase() + languageName.slice(1)
-    return `${title} (${value})`
+    const languageName = WHISPER_LANGUAGES[value] || value;
+    const title = languageName.charAt(0).toUpperCase() + languageName.slice(1);
+    return `${title} (${value})`;
   }
 
-  for (const raw of typeof navigator !== 'undefined' ? (navigator.languages ?? []) : []) {
-    const value = normalizeToWhisperLanguage(raw)
-    if (!value || seen.has(value)) continue
-    seen.add(value)
+  for (const raw of typeof navigator !== "undefined"
+    ? (navigator.languages ?? [])
+    : []) {
+    const value = normalizeToWhisperLanguage(raw);
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
     options.push({
       value,
       label: `Preferred: ${formatLanguageLabel(value)}`,
-    })
+    });
   }
 
   for (const value of Object.keys(WHISPER_LANGUAGES)) {
-    if (seen.has(value)) continue
-    seen.add(value)
+    if (seen.has(value)) continue;
+    seen.add(value);
     options.push({
       value,
       label: formatLanguageLabel(value),
-    })
+    });
   }
 
-  const current = dictationLanguage.value.trim()
+  const current = dictationLanguage.value.trim();
   if (current && !seen.has(current)) {
     options.push({
       value: current,
       label: formatLanguageLabel(current),
-    })
+    });
   }
 
-  return options
+  return options;
 }
 
 function normalizeToWhisperLanguage(raw: string): string {
-  const value = raw.trim().toLowerCase()
-  if (!value || value === 'auto') return ''
-  if (value in WHISPER_LANGUAGES) return value
-  const base = value.split('-')[0] ?? value
-  if (base in WHISPER_LANGUAGES) return base
-  return ''
+  const value = raw.trim().toLowerCase();
+  if (!value || value === "auto") return "";
+  if (value in WHISPER_LANGUAGES) return value;
+  const base = value.split("-")[0] ?? value;
+  if (base in WHISPER_LANGUAGES) return base;
+  return "";
 }
 
 function applyDarkMode(): void {
-  const root = document.documentElement
-  if (darkMode.value === 'dark') {
-    root.classList.add('dark')
-  } else if (darkMode.value === 'light') {
-    root.classList.remove('dark')
+  const root = document.documentElement;
+  if (darkMode.value === "dark") {
+    root.classList.add("dark");
+  } else if (darkMode.value === "light") {
+    root.classList.remove("dark");
   } else {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    root.classList.toggle('dark', prefersDark)
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    root.classList.toggle("dark", prefersDark);
   }
 }
 
 function loadSidebarCollapsed(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === '1'
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "1";
 }
 
 function saveSidebarCollapsed(value: boolean): void {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, value ? '1' : '0')
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, value ? "1" : "0");
 }
 
 function loadAccountsSectionCollapsed(): boolean {
-  if (typeof window === 'undefined') return true
-  const value = window.localStorage.getItem(ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY)
-  if (value === null) return true
-  return value === '1'
+  if (typeof window === "undefined") return true;
+  const value = window.localStorage.getItem(
+    ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY,
+  );
+  if (value === null) return true;
+  return value === "1";
 }
 
 function toggleAccountsSectionCollapsed(): void {
-  isAccountsSectionCollapsed.value = !isAccountsSectionCollapsed.value
-  if (typeof window === 'undefined') return
+  isAccountsSectionCollapsed.value = !isAccountsSectionCollapsed.value;
+  if (typeof window === "undefined") return;
   window.localStorage.setItem(
     ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY,
-    isAccountsSectionCollapsed.value ? '1' : '0',
-  )
+    isAccountsSectionCollapsed.value ? "1" : "0",
+  );
 }
 
-function normalizeMessageType(rawType: string | undefined, role: string): string {
-  const normalized = (rawType ?? '').trim()
+function normalizeMessageType(
+  rawType: string | undefined,
+  role: string,
+): string {
+  const normalized = (rawType ?? "").trim();
   if (normalized.length > 0) {
-    return normalized
+    return normalized;
   }
-  return role.trim() || 'message'
+  return role.trim() || "message";
 }
 
-function onSelectCollaborationMode(mode: 'default' | 'plan'): void {
-  setSelectedCollaborationMode(mode)
+function onSelectCollaborationMode(mode: "default" | "plan"): void {
+  setSelectedCollaborationMode(mode);
 }
 
 async function initialize(): Promise<void> {
-  await router.isReady()
+  await router.isReady();
 
   if (isThreadRoute.value && routeThreadId.value) {
-    primeSelectedThread(routeThreadId.value)
-  } else if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value) {
-    primeSelectedThread('', { persist: false })
+    primeSelectedThread(routeThreadId.value);
+  } else if (
+    isHomeRoute.value ||
+    isSkillsRoute.value ||
+    isAutomationsRoute.value
+  ) {
+    primeSelectedThread("", { persist: false });
   }
 
   await refreshAll({
     includeSelectedThreadMessages: isThreadRoute.value,
-  })
-  void loadAccountsState({ silent: true })
-  await applyLaunchProjectPathFromUrl()
-  hasInitialized.value = true
-  await syncThreadSelectionWithRoute()
-  startPolling()
+  });
+  void loadAccountsState({ silent: true });
+  await applyLaunchProjectPathFromUrl();
+  hasInitialized.value = true;
+  await syncThreadSelectionWithRoute();
+  startPolling();
 }
 
 async function syncThreadSelectionWithRoute(): Promise<void> {
   if (isRouteSyncInProgress.value) {
-    hasPendingRouteSync = true
-    return
+    hasPendingRouteSync = true;
+    return;
   }
-  isRouteSyncInProgress.value = true
+  isRouteSyncInProgress.value = true;
 
   try {
     do {
-      hasPendingRouteSync = false
+      hasPendingRouteSync = false;
 
-      if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value) {
-        if (selectedThreadId.value !== '') {
-          await selectThread('')
+      if (
+        isHomeRoute.value ||
+        isSkillsRoute.value ||
+        isAutomationsRoute.value
+      ) {
+        if (selectedThreadId.value !== "") {
+          await selectThread("");
         }
-        continue
+        continue;
       }
 
       if (isThreadRoute.value) {
-        const threadId = routeThreadId.value
-        if (!threadId) continue
+        const threadId = routeThreadId.value;
+        if (!threadId) continue;
 
         if (selectedThreadId.value !== threadId) {
-          const result = await selectThread(threadId)
-          if (result === 'not-found') {
-            continue
+          const result = await selectThread(threadId);
+          if (result === "not-found") {
+            continue;
           }
         } else {
-          void ensureThreadMessagesLoaded(threadId, { silent: true }).catch(() => {
-            // The conversation overlay receives the error from useDesktopState.
-          })
+          void ensureThreadMessagesLoaded(threadId, { silent: true }).catch(
+            () => {
+              // The conversation overlay receives the error from useDesktopState.
+            },
+          );
         }
       }
-    } while (hasPendingRouteSync)
-
+    } while (hasPendingRouteSync);
   } finally {
-    isRouteSyncInProgress.value = false
+    isRouteSyncInProgress.value = false;
   }
 }
 
@@ -4717,219 +6055,229 @@ watch(
       selectedThreadId.value,
     ] as const,
   async () => {
-    if (!hasInitialized.value) return
-    await syncThreadSelectionWithRoute()
+    if (!hasInitialized.value) return;
+    await syncThreadSelectionWithRoute();
   },
-)
+);
 
 watch(
   () => composerCwd.value,
   () => {
-    void refreshTerminalQuickCommands()
+    void refreshTerminalQuickCommands();
   },
-)
+);
 
 watch(
   () => [selectedThreadId.value, composerCwd.value] as const,
   () => {
-    clearCommitReviewContext()
+    clearCommitReviewContext();
   },
-)
+);
 
 watch(
   () => [currentAppRouteView.value, composerCwd.value] as const,
   ([routeView, cwd]) => {
-    if (routeView !== 'thread') return
-    void loadGitRepoStatus(cwd)
+    if (routeView !== "thread") return;
+    void loadGitRepoStatus(cwd);
   },
   { immediate: true },
-)
+);
 
 watch(
   () => selectedThreadId.value,
   async (threadId) => {
-    if (!hasInitialized.value) return
-    if (isRouteSyncInProgress.value) return
-    if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value) return
+    if (!hasInitialized.value) return;
+    if (isRouteSyncInProgress.value) return;
+    if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value)
+      return;
 
     if (!threadId) {
       if (!isHomeRoute.value) {
-        await router.replace(appRoute('home'))
+        await router.replace(appRoute("home"));
       }
-      return
+      return;
     }
 
-    if (isThreadRoute.value && routeThreadId.value === threadId) return
-    await router.replace(appRoute('thread', { threadId }))
+    if (isThreadRoute.value && routeThreadId.value === threadId) return;
+    await router.replace(appRoute("thread", { threadId }));
   },
-)
+);
 
 watch(routeDeviceId, async (deviceId, previousDeviceId) => {
-  if (!hasInitialized.value || deviceId === previousDeviceId) return
-  stopPolling()
-  startPolling()
+  if (!hasInitialized.value || deviceId === previousDeviceId) return;
+  stopPolling();
+  startPolling();
   if (isThreadRoute.value && routeThreadId.value) {
-    primeSelectedThread(routeThreadId.value)
+    primeSelectedThread(routeThreadId.value);
   } else {
-    primeSelectedThread('', { persist: false })
+    primeSelectedThread("", { persist: false });
   }
-  await refreshAll({ includeSelectedThreadMessages: isThreadRoute.value })
-  await syncThreadSelectionWithRoute()
-})
+  await refreshAll({ includeSelectedThreadMessages: isThreadRoute.value });
+  await syncThreadSelectionWithRoute();
+});
 
 watch(
   () => newThreadFolderOptions.value,
   (options) => {
     if (options.length === 0) {
-      newThreadCwd.value = ''
-      return
+      newThreadCwd.value = "";
+      return;
     }
-    const selected = newThreadCwd.value.trim()
+    const selected = newThreadCwd.value.trim();
     if (selected) {
-      const hasSelected = options.some((option) => option.value === selected)
+      const hasSelected = options.some((option) => option.value === selected);
       if (!hasSelected) {
-        newThreadCwd.value = ''
+        newThreadCwd.value = "";
       }
     }
   },
   { immediate: true },
-)
+);
 
 watch(
   () => newThreadCwd.value,
   () => {
-    worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
+    worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   },
-)
-const selectedPlanProgress = computed(() => selectLatestPlanProgress(messages.value))
+);
+const selectedPlanProgress = computed(() =>
+  selectLatestPlanProgress(messages.value),
+);
 
 watch(
   () => [currentAppRouteView.value, newThreadCwd.value] as const,
   ([routeView, cwd]) => {
-    if (routeView !== 'home') return
-    void loadGitRepoStatus(cwd)
+    if (routeView !== "home") return;
+    void loadGitRepoStatus(cwd);
   },
   { immediate: true },
-)
+);
 
 watch(
   isNewThreadCwdGitRepo,
   (isGitRepo) => {
-    if (!isGitRepo && newThreadRuntime.value === 'worktree') {
-      newThreadRuntime.value = 'local'
+    if (!isGitRepo && newThreadRuntime.value === "worktree") {
+      newThreadRuntime.value = "local";
     }
   },
   { immediate: true },
-)
+);
 
 watch(
   () => [newThreadRuntime.value, newThreadCwd.value] as const,
   ([runtime, cwd]) => {
-    if (runtime !== 'worktree' || !isNewThreadCwdGitRepo.value) return
-    void loadWorktreeBranches(cwd)
+    if (runtime !== "worktree" || !isNewThreadCwdGitRepo.value) return;
+    void loadWorktreeBranches(cwd);
   },
   { immediate: true },
-)
+);
 
 watch(
   () => newThreadRuntime.value,
   (runtime) => {
-    if (runtime === 'local') {
-      worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
-      const current = newThreadCwd.value.trim()
+    if (runtime === "local") {
+      worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
+      const current = newThreadCwd.value.trim();
       if (current && isWorktreePath(current)) {
-        const fallbackProjectName = selectedThread.value?.projectName ?? getPathLeafName(current)
-        const localCwd = resolvePreferredLocalCwd(fallbackProjectName, '')
+        const fallbackProjectName =
+          selectedThread.value?.projectName ?? getPathLeafName(current);
+        const localCwd = resolvePreferredLocalCwd(fallbackProjectName, "");
         if (localCwd) {
-          newThreadCwd.value = localCwd
+          newThreadCwd.value = localCwd;
         }
       }
-      return
+      return;
     }
     if (isNewThreadCwdGitRepo.value) {
-      void loadWorktreeBranches(newThreadCwd.value)
+      void loadWorktreeBranches(newThreadCwd.value);
     }
   },
-)
+);
 
-watch(
-  currentAppRouteView,
-  (view) => {
-    if (view !== 'home') {
-      worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
-    }
-    if (view !== 'thread') {
-      isReviewPaneOpen.value = false
-    }
-  },
-)
+watch(currentAppRouteView, (view) => {
+  if (view !== "home") {
+    worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
+  }
+  if (view !== "thread") {
+    isReviewPaneOpen.value = false;
+  }
+});
 
 watch(
   () => selectedThreadId.value,
   () => {
-    worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
+    worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   },
-)
+);
 
 watch(
-  () => [currentAppRouteView.value, composerCwd.value, isNewThreadCwdGitRepo.value] as const,
+  () =>
+    [
+      currentAppRouteView.value,
+      composerCwd.value,
+      isNewThreadCwdGitRepo.value,
+    ] as const,
   ([routeView, cwd, isNewThreadGitRepo]) => {
-    const shouldLoadBranches = routeView === 'thread' || (routeView === 'home' && isNewThreadGitRepo)
+    const shouldLoadBranches =
+      routeView === "thread" || (routeView === "home" && isNewThreadGitRepo);
     if (!shouldLoadBranches) {
-      resetThreadBranchState()
-      return
+      resetThreadBranchState();
+      return;
     }
-    threadBranchCommitsRequestId += 1
-    threadBranchCommitsByBranch.value = {}
-    threadBranchCommitsLoadingFor.value = ''
-    threadBranchCommitsError.value = ''
-    void loadThreadBranches(cwd)
+    threadBranchCommitsRequestId += 1;
+    threadBranchCommitsByBranch.value = {};
+    threadBranchCommitsLoadingFor.value = "";
+    threadBranchCommitsError.value = "";
+    void loadThreadBranches(cwd);
   },
   { immediate: true },
-)
+);
 
 watch(
   pageTitle,
   (value) => {
-    if (typeof document === 'undefined') return
-    document.title = value
+    if (typeof document === "undefined") return;
+    document.title = value;
   },
   { immediate: true },
-)
+);
 
-
-const AUTO_OPEN_DRAWER_HASH = /^#\/device\/[A-Za-z0-9._:-]+$/
+const AUTO_OPEN_DRAWER_HASH = /^#\/device\/[A-Za-z0-9._:-]+$/;
 let autoOpenDrawer =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(max-width: 767px)').matches &&
-  AUTO_OPEN_DRAWER_HASH.test(window.location.hash)
-let autoOpenDrawerTimer: ReturnType<typeof setTimeout> | null = null
+  typeof window !== "undefined" &&
+  window.matchMedia("(max-width: 767px)").matches &&
+  AUTO_OPEN_DRAWER_HASH.test(window.location.hash);
+let autoOpenDrawerTimer: ReturnType<typeof setTimeout> | null = null;
 
 function stopAutoOpenDrawer(): void {
-  autoOpenDrawer = false
+  autoOpenDrawer = false;
   if (autoOpenDrawerTimer !== null) {
-    clearTimeout(autoOpenDrawerTimer)
-    autoOpenDrawerTimer = null
+    clearTimeout(autoOpenDrawerTimer);
+    autoOpenDrawerTimer = null;
   }
-  window.removeEventListener('pointerdown', stopAutoOpenDrawer, true)
-  window.removeEventListener('keydown', stopAutoOpenDrawer, true)
+  window.removeEventListener("pointerdown", stopAutoOpenDrawer, true);
+  window.removeEventListener("keydown", stopAutoOpenDrawer, true);
 }
 
 if (autoOpenDrawer) {
-  window.addEventListener('pointerdown', stopAutoOpenDrawer, true)
-  window.addEventListener('keydown', stopAutoOpenDrawer, true)
-  autoOpenDrawerTimer = setTimeout(stopAutoOpenDrawer, 6000)
+  window.addEventListener("pointerdown", stopAutoOpenDrawer, true);
+  window.addEventListener("keydown", stopAutoOpenDrawer, true);
+  autoOpenDrawerTimer = setTimeout(stopAutoOpenDrawer, 6000);
 }
 
-watch(isMobile, (mobile) => {
-  if (mobile && !isSidebarCollapsed.value && !autoOpenDrawer) {
-    setSidebarCollapsed(true)
-  }
-}, { immediate: true })
+watch(
+  isMobile,
+  (mobile) => {
+    if (mobile && !isSidebarCollapsed.value && !autoOpenDrawer) {
+      setSidebarCollapsed(true);
+    }
+  },
+  { immediate: true },
+);
 
 watch(route, () => {
-  if (autoOpenDrawer) stopAutoOpenDrawer()
-})
+  if (autoOpenDrawer) stopAutoOpenDrawer();
+});
 
 async function submitFirstMessageForNewThread(
   text: string,
@@ -4938,103 +6286,128 @@ async function submitFirstMessageForNewThread(
   fileAttachments: Array<{ label: string; path: string; fsPath: string }> = [],
 ): Promise<void> {
   try {
-    worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
-    let targetCwd = newThreadCwd.value
-    if (newThreadRuntime.value === 'worktree') {
+    worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
+    let targetCwd = newThreadCwd.value;
+    if (newThreadRuntime.value === "worktree") {
       worktreeInitStatus.value = {
-        phase: 'running',
-        title: t('Creating worktree'),
-        message: t('Creating a worktree and running setup.'),
-      }
+        phase: "running",
+        title: t("Creating worktree"),
+        message: t("Creating a worktree and running setup."),
+      };
       try {
-        const created = await createWorktree(newThreadCwd.value, newWorktreeBaseBranch.value)
-        targetCwd = created.cwd
-        newThreadCwd.value = created.cwd
-        worktreeInitStatus.value = { phase: 'idle', title: '', message: '' }
+        const created = await createWorktree(
+          newThreadCwd.value,
+          newWorktreeBaseBranch.value,
+        );
+        targetCwd = created.cwd;
+        newThreadCwd.value = created.cwd;
+        worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
       } catch {
         worktreeInitStatus.value = {
-          phase: 'error',
-          title: t('Worktree setup failed'),
-          message: t('Unable to create worktree. Try again or switch to Local project.'),
-        }
-        return
+          phase: "error",
+          title: t("Worktree setup failed"),
+          message: t(
+            "Unable to create worktree. Try again or switch to Local project.",
+          ),
+        };
+        return;
       }
     } else if (!targetCwd.trim()) {
-      const directory = await createProjectlessThreadDirectory(text)
-      targetCwd = directory.cwd
-      newThreadCwd.value = directory.cwd
+      const directory = await createProjectlessThreadDirectory(text);
+      targetCwd = directory.cwd;
+      newThreadCwd.value = directory.cwd;
     }
-    const threadId = await sendMessageToNewThread(text, targetCwd, imageUrls, skills, fileAttachments)
-    if (!threadId) return
-    await router.replace(appRoute('thread', { threadId }))
-    scheduleMobileConversationJumpToLatest()
+    const threadId = await sendMessageToNewThread(
+      text,
+      targetCwd,
+      imageUrls,
+      skills,
+      fileAttachments,
+    );
+    if (!threadId) return;
+    await router.replace(appRoute("thread", { threadId }));
+    scheduleMobileConversationJumpToLatest();
   } catch {
     // Error is already reflected in state.
   }
 }
 
 function buildDirectoryTryPrompt(payload: DirectoryTryItemPayload): string {
-  if (payload.prompt?.trim()) return payload.prompt.trim()
-  const label = payload.displayName.trim() || payload.name.trim()
-  const itemType = payload.kind === 'skill'
-    ? 'skill'
-    : payload.kind === 'plugin'
-      ? 'plugin'
-      : payload.kind === 'composio'
-        ? 'Composio connector'
-        : 'app'
-  return `Test ${label} ${itemType}. Give me a list of what it can do and one useful example.`
+  if (payload.prompt?.trim()) return payload.prompt.trim();
+  const label = payload.displayName.trim() || payload.name.trim();
+  const itemType =
+    payload.kind === "skill"
+      ? "skill"
+      : payload.kind === "plugin"
+        ? "plugin"
+        : payload.kind === "composio"
+          ? "Composio connector"
+          : "app";
+  return `Test ${label} ${itemType}. Give me a list of what it can do and one useful example.`;
 }
 
 function getDirectoryTryItemKey(payload: DirectoryTryItemPayload): string {
-  return `${payload.kind}:${payload.name}:${payload.skillPath ?? ''}`
+  return `${payload.kind}:${payload.name}:${payload.skillPath ?? ""}`;
 }
 
-async function onTryDirectoryItem(payload: DirectoryTryItemPayload): Promise<void> {
-  if (directoryTryInFlightKey.value) return
-  directoryTryInFlightKey.value = getDirectoryTryItemKey(payload)
-  const text = buildDirectoryTryPrompt(payload)
+async function onTryDirectoryItem(
+  payload: DirectoryTryItemPayload,
+): Promise<void> {
+  if (directoryTryInFlightKey.value) return;
+  directoryTryInFlightKey.value = getDirectoryTryItemKey(payload);
+  const text = buildDirectoryTryPrompt(payload);
   const skills = payload.attachedSkills?.length
     ? payload.attachedSkills
-    : payload.kind === 'skill' && payload.skillPath
-    ? [{ name: payload.name, path: payload.skillPath }]
-    : []
+    : payload.kind === "skill" && payload.skillPath
+      ? [{ name: payload.name, path: payload.skillPath }]
+      : [];
   try {
-    const targetCwd = directoryCwd.value.trim() || composerCwd.value.trim()
-    const threadId = await sendMessageToNewThread(text, targetCwd, [], skills, [])
-    if (!threadId) return
-    await router.replace(appRoute('thread', { threadId }))
-    scheduleMobileConversationJumpToLatest()
+    const targetCwd = directoryCwd.value.trim() || composerCwd.value.trim();
+    const threadId = await sendMessageToNewThread(
+      text,
+      targetCwd,
+      [],
+      skills,
+      [],
+    );
+    if (!threadId) return;
+    await router.replace(appRoute("thread", { threadId }));
+    scheduleMobileConversationJumpToLatest();
   } catch {
     // Error is already reflected in shared thread state.
   } finally {
-    directoryTryInFlightKey.value = ''
+    directoryTryInFlightKey.value = "";
   }
 }
 
 async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
-  const normalizedSourceCwd = sourceCwd.trim()
+  const normalizedSourceCwd = sourceCwd.trim();
   if (!normalizedSourceCwd) {
-    worktreeBranchOptions.value = []
-    newWorktreeBaseBranch.value = ''
-    return
+    worktreeBranchOptions.value = [];
+    newWorktreeBaseBranch.value = "";
+    return;
   }
 
-  isLoadingWorktreeBranches.value = true
+  isLoadingWorktreeBranches.value = true;
   try {
-    const options = await getWorktreeBranchOptions(normalizedSourceCwd)
-    worktreeBranchOptions.value = options
-    const currentSelection = newWorktreeBaseBranch.value.trim()
-    const hasCurrentSelection = currentSelection.length > 0 && options.some((option) => option.value === currentSelection)
+    const options = await getWorktreeBranchOptions(normalizedSourceCwd);
+    worktreeBranchOptions.value = options;
+    const currentSelection = newWorktreeBaseBranch.value.trim();
+    const hasCurrentSelection =
+      currentSelection.length > 0 &&
+      options.some((option) => option.value === currentSelection);
     if (!hasCurrentSelection) {
-      const preferredMainOption = options.find((option) => option.value.trim() === 'main')
-      newWorktreeBaseBranch.value = preferredMainOption?.value ?? options[0]?.value ?? ''
+      const preferredMainOption = options.find(
+        (option) => option.value.trim() === "main",
+      );
+      newWorktreeBaseBranch.value =
+        preferredMainOption?.value ?? options[0]?.value ?? "";
     }
   } catch {
-    worktreeBranchOptions.value = []
-    newWorktreeBaseBranch.value = ''
+    worktreeBranchOptions.value = [];
+    newWorktreeBaseBranch.value = "";
   } finally {
-    isLoadingWorktreeBranches.value = false
+    isLoadingWorktreeBranches.value = false;
   }
 }
 </script>
@@ -5073,7 +6446,7 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply h-6.75 w-6.75 rounded-md border border-transparent bg-transparent text-zinc-600 flex items-center justify-center transition hover:border-zinc-200 hover:bg-zinc-50;
 }
 
-.sidebar-search-toggle[aria-pressed='true'] {
+.sidebar-search-toggle[aria-pressed="true"] {
   @apply border-zinc-300 bg-zinc-100 text-zinc-700;
 }
 
@@ -5186,8 +6559,6 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   display: none;
 }
 
-
-
 .content-error {
   @apply m-0 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700;
 }
@@ -5281,11 +6652,13 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   right: 0;
 }
 
-.content-header-branch-dropdown.is-review-open :deep(.composer-dropdown-trigger) {
+.content-header-branch-dropdown.is-review-open
+  :deep(.composer-dropdown-trigger) {
   @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800;
 }
 
-.content-header-branch-dropdown.is-review-open :deep(.composer-dropdown-chevron) {
+.content-header-branch-dropdown.is-review-open
+  :deep(.composer-dropdown-chevron) {
   @apply text-white;
 }
 
@@ -5495,7 +6868,7 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 }
 
 .new-thread-open-folder-toggle-input::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 4px;
   top: 1px;
@@ -5531,7 +6904,7 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply shrink-0;
 }
 
-.new-thread-folder-action[aria-pressed='true'] {
+.new-thread-folder-action[aria-pressed="true"] {
   @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800;
 }
 
@@ -5929,13 +7302,12 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply text-xs text-zinc-500 bg-zinc-100 rounded px-1.5 py-0.5;
 }
 
-
 .sidebar-settings-toggle {
   @apply relative w-9 h-5 rounded-full bg-zinc-300 transition-colors shrink-0;
 }
 
 .sidebar-settings-toggle::after {
-  content: '';
+  content: "";
   @apply absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform shadow-sm;
 }
 
@@ -6157,15 +7529,15 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   @apply text-xs font-semibold text-zinc-700 text-right;
 }
 
-.sidebar-settings-context-value[data-state='ok'] {
+.sidebar-settings-context-value[data-state="ok"] {
   @apply text-emerald-700;
 }
 
-.sidebar-settings-context-value[data-state='warning'] {
+.sidebar-settings-context-value[data-state="warning"] {
   @apply text-amber-700;
 }
 
-.sidebar-settings-context-value[data-state='danger'] {
+.sidebar-settings-context-value[data-state="danger"] {
   @apply text-rose-700;
 }
 
@@ -6180,5 +7552,4 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 .sidebar-settings-build-label {
   @apply border-t border-zinc-100 px-3 py-2 text-[11px] text-zinc-500;
 }
-
 </style>
