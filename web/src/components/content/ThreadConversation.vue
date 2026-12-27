@@ -2172,7 +2172,7 @@ const CODE_LANGUAGE_ALIASES: Record<string, string> = {
 };
 type InlineSegment =
   | { kind: "text"; value: string }
-  | { kind: "bold"; value: string }
+  | { kind: "bold"; value: string; children?: InlineSegment[] }
   | { kind: "italic"; value: string }
   | { kind: "strikethrough"; value: string }
   | { kind: "code"; value: string }
@@ -3534,21 +3534,46 @@ function applyDelimitedMarkersAcrossTextSegments(
 ): InlineSegment[] {
   const output: InlineSegment[] = [];
   let isOpen = false;
-  let buffer = "";
+  let bufferSegments: InlineSegment[] = [];
+  let textBuffer = "";
 
-  const pushText = (value: string): void => {
-    if (!value) return;
-    output.push({ kind: "text", value });
+  const flushTextBuffer = (): void => {
+    if (textBuffer) {
+      bufferSegments.push({ kind: "text", value: textBuffer });
+      textBuffer = "";
+    }
+  };
+  const plainTextOf = (list: InlineSegment[]): string =>
+    list.map((s) => (s.kind === "text" || s.kind === "code" ? s.value : s.value)).join("");
+  const closeBuffer = (): void => {
+    flushTextBuffer();
+    const content = plainTextOf(bufferSegments);
+    const trimmedLeft = content.replace(/^\s+/u, "");
+    const valid =
+      content.length > 0 &&
+      (options.isValidContent ? options.isValidContent(content) : true);
+    if (valid) {
+      if (options.kind === "bold" && bufferSegments.some((s) => s.kind !== "text")) {
+        output.push({ kind: "bold", value: content, children: [...bufferSegments] });
+      } else {
+        output.push({ kind: options.kind, value: content } as InlineSegment);
+      }
+    } else {
+      output.push({ kind: "text", value: options.marker + content + options.marker });
+    }
+    bufferSegments = [];
+    isOpen = false;
   };
 
   for (const segment of segments) {
     if (segment.kind !== "text") {
       if (isOpen) {
-        pushText(`${options.marker}${buffer}`);
-        isOpen = false;
-        buffer = "";
+        flushTextBuffer();
+        // Only keep inline segments inside emphasis (code/url/file); leave block-like segments outside.
+        bufferSegments.push(segment);
+      } else {
+        output.push(segment);
       }
-      output.push(segment);
       continue;
     }
 
@@ -3556,38 +3581,30 @@ function applyDelimitedMarkersAcrossTextSegments(
     while (remaining.length > 0) {
       const markerIndex = remaining.indexOf(options.marker);
       if (markerIndex < 0) {
-        if (isOpen) buffer += remaining;
-        else pushText(remaining);
+        if (isOpen) textBuffer += remaining;
+        else output.push({ kind: "text", value: remaining });
         break;
       }
-
       const before = remaining.slice(0, markerIndex);
-      if (isOpen) buffer += before;
-      else pushText(before);
+      if (isOpen) textBuffer += before;
+      else if (before) output.push({ kind: "text", value: before });
 
       remaining = remaining.slice(markerIndex + options.marker.length);
-      if (isOpen) {
-        const content = buffer;
-        if (
-          content.length > 0 &&
-          (options.isValidContent ? options.isValidContent(content) : true)
-        ) {
-          output.push({ kind: options.kind, value: content });
-        } else {
-          pushText(`${options.marker}${content}${options.marker}`);
+      if (isOpen) closeBuffer();
+      else {
+        // Do not open if next char is whitespace or immediately closing with only whitespace.
+        if (!remaining.startsWith(options.marker) && (remaining.length === 0 || !/^\s/u.test(remaining[0]))) {
+          isOpen = true;
         }
-        buffer = "";
-        isOpen = false;
-      } else {
-        isOpen = true;
       }
     }
   }
 
   if (isOpen) {
-    pushText(`${options.marker}${buffer}`);
+    flushTextBuffer();
+    const content = plainTextOf(bufferSegments);
+    output.push({ kind: "text", value: options.marker + content });
   }
-
   return output;
 }
 
