@@ -8,8 +8,14 @@
       :disabled="disabled"
       @click="onToggle"
     >
-      <component :is="selectedPrefixIcon" v-if="selectedPrefixIcon" class="composer-dropdown-prefix-icon" />
-      <span v-if="!iconOnly" class="composer-dropdown-value">{{ selectedLabel }}</span>
+      <component
+        :is="selectedPrefixIcon"
+        v-if="selectedPrefixIcon"
+        class="composer-dropdown-prefix-icon"
+      />
+      <span v-if="!iconOnly" class="composer-dropdown-value">{{
+        selectedLabel
+      }}</span>
       <IconTablerChevronDown class="composer-dropdown-chevron" />
     </button>
 
@@ -46,180 +52,211 @@
               {{ option.label }}
             </button>
           </li>
-          <li v-if="filteredOptions.length === 0" class="composer-dropdown-empty">
+          <li
+            v-if="filteredOptions.length === 0"
+            class="composer-dropdown-empty"
+          >
             {{ emptyText }}
           </li>
         </ul>
-
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
-import IconTablerChevronDown from '../icons/IconTablerChevronDown.vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type Component,
+} from "vue";
+import IconTablerChevronDown from "../icons/IconTablerChevronDown.vue";
 
 type DropdownOption = {
-  value: string
-  label: string
-}
+  value: string;
+  label: string;
+};
 
 const props = defineProps<{
-  modelValue: string
-  options: DropdownOption[]
-  placeholder?: string
-  disabled?: boolean
-  selectedPrefixIcon?: Component | null
-  iconOnly?: boolean
-  openDirection?: 'up' | 'down'
-  menuAlign?: 'start' | 'end'
-  enableSearch?: boolean
-  searchPlaceholder?: string
-  emptyLabel?: string
-}>()
+  modelValue: string;
+  options: DropdownOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  selectedPrefixIcon?: Component | null;
+  iconOnly?: boolean;
+  triggerLabel?: string;
+  openDirection?: "up" | "down";
+  menuAlign?: "start" | "end";
+  enableSearch?: boolean;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+}>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: string]
-}>()
+  "update:modelValue": [value: string];
+}>();
 
-const rootRef = ref<HTMLElement | null>(null)
-const menuWrapRef = ref<HTMLElement | null>(null)
-const menuRef = ref<HTMLElement | null>(null)
-const searchInputRef = ref<HTMLInputElement | null>(null)
-const isOpen = ref(false)
-const searchQuery = ref('')
-const menuWrapStyle = ref<Record<string, string>>({})
-let isLayoutListenerAttached = false
+const rootRef = ref<HTMLElement | null>(null);
+const menuWrapRef = ref<HTMLElement | null>(null);
+const menuRef = ref<HTMLElement | null>(null);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const isOpen = ref(false);
+const searchQuery = ref("");
+const menuWrapStyle = ref<Record<string, string>>({});
+let isLayoutListenerAttached = false;
 
 const selectedLabel = computed(() => {
-  const selected = props.options.find((option) => option.value === props.modelValue)
-  if (selected) return selected.label
-  return props.placeholder?.trim() || ''
-})
+  if (props.triggerLabel?.trim()) return props.triggerLabel;
+  const selected = props.options.find(
+    (option) => option.value === props.modelValue,
+  );
+  if (selected) return selected.label;
+  return props.placeholder?.trim() || "";
+});
 
-const openDirection = computed(() => props.openDirection ?? 'down')
-const menuAlign = computed(() => props.menuAlign ?? 'start')
-const iconOnly = computed(() => props.iconOnly === true)
-const enableSearch = computed(() => props.enableSearch === true)
-const searchPlaceholderText = computed(() => props.searchPlaceholder?.trim() || 'Quick search projects')
-const emptyText = computed(() => props.emptyLabel?.trim() || 'No results')
-const triggerAccessibleLabel = computed(() => selectedLabel.value || props.placeholder?.trim() || 'Select option')
+const openDirection = computed(() => props.openDirection ?? "down");
+const menuAlign = computed(() => props.menuAlign ?? "start");
+const iconOnly = computed(() => props.iconOnly === true);
+const enableSearch = computed(() => props.enableSearch === true);
+const searchPlaceholderText = computed(
+  () => props.searchPlaceholder?.trim() || "Quick search projects",
+);
+const emptyText = computed(() => props.emptyLabel?.trim() || "No results");
+const triggerAccessibleLabel = computed(
+  () => selectedLabel.value || props.placeholder?.trim() || "Select option",
+);
 const filteredOptions = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return props.options
+  const query = searchQuery.value.trim().toLowerCase();
+  if (!query) return props.options;
   return props.options.filter((option) => {
-    return option.label.toLowerCase().includes(query) || option.value.toLowerCase().includes(query)
-  })
-})
+    return (
+      option.label.toLowerCase().includes(query) ||
+      option.value.toLowerCase().includes(query)
+    );
+  });
+});
 
 function onToggle(): void {
-  if (props.disabled) return
-  isOpen.value = !isOpen.value
+  if (props.disabled) return;
+  isOpen.value = !isOpen.value;
 }
 
 function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value))
+  return Math.min(max, Math.max(min, value));
 }
 
 function updateMenuPosition(): void {
-  if (!isOpen.value) return
-  const root = rootRef.value
-  if (!root || typeof window === 'undefined') return
+  if (!isOpen.value) return;
+  const root = rootRef.value;
+  if (!root || typeof window === "undefined") return;
 
-  const rect = root.getBoundingClientRect()
-  const viewportWidth = window.innerWidth
-  const viewportHeight = window.innerHeight
-  const viewportPadding = 8
-  const gap = 8
-  const maxMenuWidth = Math.max(0, viewportWidth - viewportPadding * 2)
-  const measuredWidth = menuRef.value?.offsetWidth ?? menuWrapRef.value?.offsetWidth ?? 224
-  const measuredHeight = menuRef.value?.offsetHeight ?? menuWrapRef.value?.offsetHeight ?? 0
-  const menuWidth = Math.min(measuredWidth, maxMenuWidth)
-  const maxLeft = Math.max(viewportPadding, viewportWidth - menuWidth - viewportPadding)
-  const desiredLeft = menuAlign.value === 'end' ? rect.right - menuWidth : rect.left
-  const left = clamp(desiredLeft, viewportPadding, maxLeft)
+  const rect = root.getBoundingClientRect();
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const viewportPadding = 8;
+  const gap = 8;
+  const maxMenuWidth = Math.max(0, viewportWidth - viewportPadding * 2);
+  const measuredWidth =
+    menuRef.value?.offsetWidth ?? menuWrapRef.value?.offsetWidth ?? 224;
+  const measuredHeight =
+    menuRef.value?.offsetHeight ?? menuWrapRef.value?.offsetHeight ?? 0;
+  const menuWidth = Math.min(measuredWidth, maxMenuWidth);
+  const maxLeft = Math.max(
+    viewportPadding,
+    viewportWidth - menuWidth - viewportPadding,
+  );
+  const desiredLeft =
+    menuAlign.value === "end" ? rect.right - menuWidth : rect.left;
+  const left = clamp(desiredLeft, viewportPadding, maxLeft);
 
-  let top = openDirection.value === 'up'
-    ? rect.top - measuredHeight - gap
-    : rect.bottom + gap
-  if (measuredHeight > 0 && top + measuredHeight > viewportHeight - viewportPadding) {
-    top = viewportHeight - measuredHeight - viewportPadding
+  let top =
+    openDirection.value === "up"
+      ? rect.top - measuredHeight - gap
+      : rect.bottom + gap;
+  if (
+    measuredHeight > 0 &&
+    top + measuredHeight > viewportHeight - viewportPadding
+  ) {
+    top = viewportHeight - measuredHeight - viewportPadding;
   }
-  top = Math.max(viewportPadding, top)
+  top = Math.max(viewportPadding, top);
 
   menuWrapStyle.value = {
-    position: 'fixed',
+    position: "fixed",
     left: `${left}px`,
-    right: 'auto',
+    right: "auto",
     top: `${top}px`,
-    bottom: 'auto',
+    bottom: "auto",
     width: `${menuWidth}px`,
-  }
+  };
 }
 
 function addLayoutListeners(): void {
-  if (isLayoutListenerAttached || typeof window === 'undefined') return
-  window.addEventListener('resize', updateMenuPosition)
-  window.addEventListener('scroll', updateMenuPosition, true)
-  isLayoutListenerAttached = true
+  if (isLayoutListenerAttached || typeof window === "undefined") return;
+  window.addEventListener("resize", updateMenuPosition);
+  window.addEventListener("scroll", updateMenuPosition, true);
+  isLayoutListenerAttached = true;
 }
 
 function removeLayoutListeners(): void {
-  if (!isLayoutListenerAttached || typeof window === 'undefined') return
-  window.removeEventListener('resize', updateMenuPosition)
-  window.removeEventListener('scroll', updateMenuPosition, true)
-  isLayoutListenerAttached = false
+  if (!isLayoutListenerAttached || typeof window === "undefined") return;
+  window.removeEventListener("resize", updateMenuPosition);
+  window.removeEventListener("scroll", updateMenuPosition, true);
+  isLayoutListenerAttached = false;
 }
 
 function onSelect(value: string): void {
-  emit('update:modelValue', value)
-  isOpen.value = false
-  searchQuery.value = ''
+  emit("update:modelValue", value);
+  isOpen.value = false;
+  searchQuery.value = "";
 }
 
 function onEscapeSearch(): void {
   if (searchQuery.value.length > 0) {
-    searchQuery.value = ''
-    return
+    searchQuery.value = "";
+    return;
   }
-  isOpen.value = false
+  isOpen.value = false;
 }
 
 function onDocumentPointerDown(event: PointerEvent): void {
-  if (!isOpen.value) return
-  const root = rootRef.value
-  if (!root) return
+  if (!isOpen.value) return;
+  const root = rootRef.value;
+  if (!root) return;
 
-  const target = event.target
-  if (!(target instanceof Node)) return
-  if (root.contains(target)) return
-  isOpen.value = false
-  searchQuery.value = ''
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (root.contains(target)) return;
+  isOpen.value = false;
+  searchQuery.value = "";
 }
 
 watch(isOpen, (open) => {
   if (!open) {
-    removeLayoutListeners()
-    menuWrapStyle.value = {}
-    return
+    removeLayoutListeners();
+    menuWrapStyle.value = {};
+    return;
   }
-  addLayoutListeners()
+  addLayoutListeners();
   nextTick(() => {
-    updateMenuPosition()
-    window.requestAnimationFrame(updateMenuPosition)
-    if (enableSearch.value) searchInputRef.value?.focus()
-  })
-})
+    updateMenuPosition();
+    window.requestAnimationFrame(updateMenuPosition);
+    if (enableSearch.value) searchInputRef.value?.focus();
+  });
+});
 
 onMounted(() => {
-  window.addEventListener('pointerdown', onDocumentPointerDown)
-})
+  window.addEventListener("pointerdown", onDocumentPointerDown);
+});
 
 onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', onDocumentPointerDown)
-  removeLayoutListeners()
-})
+  window.removeEventListener("pointerdown", onDocumentPointerDown);
+  removeLayoutListeners();
+});
 </script>
 
 <style scoped>

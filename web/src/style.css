@@ -2422,17 +2422,16 @@
     flex: 0 1 auto;
     min-width: 0;
   }
-  .thread-composer
-    .thread-composer-controls
-    > .thread-composer-control:first-child {
-    max-width: 34vw;
+  .thread-composer .thread-composer-controls > .composer-model-control {
+    max-width: min(52vw, 210px);
+    flex: 0 1 auto;
   }
   .thread-composer
     .thread-composer-controls
-    > .thread-composer-control:first-child
+    > .composer-model-control
     .composer-dropdown-value {
     display: block;
-    max-width: calc(34vw - 28px);
+    max-width: min(52vw, 210px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

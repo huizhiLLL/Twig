@@ -351,34 +351,17 @@
 
         <template v-if="!isDictationRecording">
           <ComposerDropdown
-            class="thread-composer-control"
+            class="thread-composer-control composer-model-control"
             :model-value="selectedModel"
             :options="modelOptions"
+            :trigger-label="compactModelLabel"
             :selected-prefix-icon="
               showFastModeModelIcon ? IconTablerBolt : null
             "
             :placeholder="t('Model')"
             open-direction="up"
             :disabled="isComposerConfigDisabled || models.length === 0"
-            enable-search
-            :search-placeholder="t('Search models...')"
             @update:model-value="onModelSelect"
-          />
-
-          <ComposerSearchDropdown
-            class="thread-composer-control"
-            :options="skillDropdownOptions"
-            :selected-values="selectedSkillPaths"
-            :placeholder="t('Skills')"
-            :search-placeholder="t('Search skills and prompts...')"
-            :create-label="t('Add new prompt')"
-            :allow-remove="true"
-            :remove-label="t('Remove prompt')"
-            open-direction="up"
-            :disabled="isComposerConfigDisabled"
-            @toggle="onSkillDropdownToggle"
-            @create="onCreatePrompt"
-            @remove="onRemovePrompt"
           />
 
           <ComposerDropdown
@@ -750,6 +733,12 @@ const reasoningOptions = computed<
 function formatModelLabel(modelId: string): string {
   return modelId.trim().replace(/^gpt/i, "GPT");
 }
+
+const compactModelLabel = computed(() => {
+  const current = props.selectedModel.trim();
+  const bare = current.split("/").filter(Boolean).pop() || current;
+  return bare ? formatModelLabel(bare) : t("Model");
+});
 
 const modelOptions = computed(() =>
   props.models.map((modelId) => ({
@@ -2658,3 +2647,4 @@ watch(inProgressMode, (nextMode) => {
   @apply hidden;
 }
 </style>
+
