@@ -1998,14 +1998,15 @@ const groupsContainerStyle = computed<Record<string, string>>(() => {
 function formatRelative(timestamp: number): string {
   if (Number.isNaN(timestamp)) return "n/a";
 
+  const zh = document.documentElement.lang === "zh-CN";
   const diffMs = Math.abs(Date.now() - timestamp);
-  if (diffMs < 60000) return "now";
+  if (diffMs < 60000) return zh ? "刚刚" : "now";
   const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return `${minutes}${zh ? "分钟" : "m"}`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return `${hours}${zh ? "小时" : "h"}`;
   const days = Math.floor(hours / 24);
-  return `${days}d`;
+  return zh ? `${days}天` : `${days}d`;
 }
 
 function formatRelativeThread(thread: UiThread): string {

@@ -283,10 +283,6 @@
                     cy="6"
                     r="5"
                     class="cp-context-ring-bar"
-                    :class="{
-                      'is-high': contextUsageUsedPercent >= 75,
-                      'is-critical': contextUsageUsedPercent >= 90,
-                    }"
                     stroke-width="2"
                     stroke-dasharray="31.416"
                     :stroke-dashoffset="

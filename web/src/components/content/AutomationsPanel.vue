@@ -2,9 +2,9 @@
   <div class="automations-panel">
     <div class="automations-toolbar">
       <div class="automations-summary">
-        <span>{{ automationRows.length }} total</span>
-        <span>{{ activeCount }} active</span>
-        <span>{{ pausedCount }} paused</span>
+        <span>{{ t("{count} total", { count: automationRows.length }) }}</span>
+        <span>{{ t("{count} active", { count: activeCount }) }}</span>
+        <span>{{ t("{count} paused", { count: pausedCount }) }}</span>
       </div>
       <div class="automations-actions">
         <button
@@ -21,7 +21,7 @@
           :disabled="isLoading"
           @click="loadAutomations"
         >
-          {{ isLoading ? "Refreshing..." : "Refresh" }}
+          {{ isLoading ? t("Refreshing...") : t("Refresh") }}
         </button>
       </div>
     </div>
@@ -83,7 +83,7 @@
             type="button"
             @click.stop="emitEditAutomation(row)"
           >
-            Edit
+            {{ t("Edit") }}
           </button>
         </div>
       </section>
@@ -112,21 +112,21 @@
             type="button"
             @click="emitEditAutomation(selectedRow)"
           >
-            Edit
+            {{ t("Edit") }}
           </button>
         </div>
 
         <dl class="automation-detail-grid">
           <div>
-            <dt>Status</dt>
+            <dt>{{ t("Status") }}</dt>
             <dd>{{ statusLabel(selectedRow.automation.status) }}</dd>
           </div>
           <div>
-            <dt>Schedule</dt>
+            <dt>{{ t("Schedule") }}</dt>
             <dd>{{ selectedRow.scheduleLabel }}</dd>
           </div>
           <div>
-            <dt>Target</dt>
+            <dt>{{ t("Target") }}</dt>
             <dd :title="selectedRow.targetTitle">
               {{ selectedRow.targetLabel }}
             </dd>
@@ -138,7 +138,7 @@
         </dl>
 
         <section class="automation-detail-prompt">
-          <h3>Prompt</h3>
+          <h3>{{ t("Prompt") }}</h3>
           <p>{{ selectedRow.automation.prompt }}</p>
         </section>
       </aside>
@@ -231,7 +231,7 @@ const automationRows = computed<AutomationRow[]>(() => {
         rowKey: getAutomationRowKey("thread", threadId, automation.id),
         automation,
         scope: "thread",
-        scopeLabel: "Heartbeat",
+        scopeLabel: t("Conversation"),
         targetLabel: threadTitle,
         targetTitle: threadId,
         scheduleLabel: describeAutomationSchedule(automation),
@@ -245,7 +245,7 @@ const automationRows = computed<AutomationRow[]>(() => {
         rowKey: getAutomationRowKey("project", cwd, automation.id),
         automation,
         scope: "project",
-        scopeLabel: "Project",
+        scopeLabel: t("Project"),
         targetLabel: projectLabel,
         targetTitle: cwd,
         scheduleLabel: describeAutomationSchedule(automation),
@@ -356,7 +356,7 @@ async function loadAutomations(): Promise<void> {
 }
 
 function statusLabel(status: UiThreadAutomationStatus): string {
-  return status === "PAUSED" ? "Paused" : "Active";
+  return status === "PAUSED" ? t("Paused") : t("Active");
 }
 
 function emitEditAutomation(row: AutomationRow): void {
@@ -392,21 +392,25 @@ function getAutomationRowKey(
 }
 
 function describeAutomationSchedule(automation: UiThreadAutomation): string {
-  if (automation.status === "PAUSED") return "Paused";
+  if (automation.status === "PAUSED") return t("Paused");
   if (automation.nextRunAtMs)
-    return `Next ${formatDateTime(automation.nextRunAtMs)}`;
+    return t("Next {time}", { time: formatDateTime(automation.nextRunAtMs) });
   const rrule = automation.rrule.trim();
   if (/FREQ=MINUTELY/i.test(rrule)) {
     const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? "1";
-    return interval === "1" ? "Every minute" : `Every ${interval} minutes`;
+    return interval === "1"
+      ? t("Every minute")
+      : t("Every {count} minutes", { count: interval });
   }
   if (/FREQ=HOURLY/i.test(rrule)) {
     const interval = /INTERVAL=(\d+)/i.exec(rrule)?.[1] ?? "1";
-    return interval === "1" ? "Hourly" : `Every ${interval} hours`;
+    return interval === "1"
+      ? t("Hourly")
+      : t("Every {count} hours", { count: interval });
   }
-  if (/FREQ=DAILY/i.test(rrule)) return "Daily";
-  if (/FREQ=WEEKLY/i.test(rrule)) return "Weekly";
-  return "Custom schedule";
+  if (/FREQ=DAILY/i.test(rrule)) return t("Daily");
+  if (/FREQ=WEEKLY/i.test(rrule)) return t("Weekly");
+  return t("Custom schedule");
 }
 
 function formatDateTime(value: number): string {

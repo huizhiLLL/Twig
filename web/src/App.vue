@@ -324,28 +324,6 @@
                 />
               </svg>
             </button>
-            <SidebarThreadControls
-              v-if="false && (isSidebarCollapsed || isMobile)"
-              class="sidebar-thread-controls-header-host"
-              :is-sidebar-collapsed="isSidebarCollapsed"
-              :show-new-thread-button="true"
-              @toggle-sidebar="setSidebarCollapsed(!isSidebarCollapsed)"
-              @start-new-thread="onStartNewThreadFromToolbar"
-            />
-            <span
-              v-if="isSkillsRoute"
-              class="skills-route-header-icon"
-              aria-hidden="true"
-            >
-              <IconTablerBolt />
-            </span>
-            <span
-              v-else-if="isAutomationsRoute"
-              class="skills-route-header-icon automations-route-header-icon"
-              aria-hidden="true"
-            >
-              <IconTablerBolt />
-            </span>
           </template>
           <template #actions>
             <ComposerDropdown

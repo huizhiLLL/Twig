@@ -880,7 +880,9 @@
     )) {
       if (parent.querySelector(".cp-act-trigger")) continue;
       const drawer = parent.classList.contains("sidebar-scrollable");
-      const anchor = parent.querySelector(".thread-composer-actions");
+      const anchor =
+        parent.querySelector(".cp-model-effort-group") ||
+        parent.querySelector(".thread-composer-actions");
       if (!anchor) continue;
       const b = button(
         "cp-act-trigger " + (drawer ? "cp-act-drawer" : "cp-act-inline"),
@@ -889,7 +891,7 @@
         "activity",
       );
       if (drawer) b.append(el("span", "", title));
-      anchor.before(b);
+      anchor.prepend(b);
       if (!drawer) parent.classList.add("cp-has-activity");
     }
     badge();

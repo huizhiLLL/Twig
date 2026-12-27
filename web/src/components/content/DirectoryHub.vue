@@ -3,7 +3,7 @@
     <div class="directory-header">
       <div>
         <h2 class="directory-title">{{ t("Skills & Apps") }}</h2>
-        <p class="directory-subtitle">{{ activeCopy.subtitle }}</p>
+        <p class="directory-subtitle">{{ t(activeCopy.subtitle) }}</p>
       </div>
       <div class="directory-header-actions">
         <button
@@ -12,7 +12,7 @@
           :disabled="isManualRefreshInFlight"
           @click="manualRefreshActiveTab"
         >
-          {{ isManualRefreshInFlight ? "Refreshing..." : "Refresh" }}
+          {{ isManualRefreshInFlight ? t("Refreshing...") : t("Refresh") }}
         </button>
       </div>
     </div>
@@ -28,7 +28,7 @@
         :aria-selected="activeTab === tab.id"
         @click="activeTab = tab.id"
       >
-        {{ tab.label }}
+        {{ t(tab.label) }}
       </button>
     </div>
 
