@@ -63,7 +63,8 @@
   // A successful answer can race an older GET. An uncertain result must be
   // checked by the user even if a later snapshot still contains the request.
   const uncertain = new Set(),
-    reviewed = new Set();
+    reviewed = new Set(),
+    dismissed = new Set();
   const eligible = () =>
     device &&
     device === route().device &&
@@ -88,6 +89,33 @@
     )
       placeBanner();
   });
+  function maybeAutoOpen() {
+    if (ui || !eligible()) return;
+    const all = [...items.values()];
+    const here = all.find((x) => x.conversationId === route().thread);
+    if (!here || dismissed.has(here.token)) return;
+    const sameThread = all.filter(
+      (x) => x.conversationId === here.conversationId,
+    );
+    if (sameThread.length === 1) open(here.token, true);
+  }
+  function isInlinePanel() {
+    return Boolean(
+      ui &&
+        (String(ui.panel.attrs?.class || "")
+          .split(/\s+/)
+          .includes("cp-inbox-inline") ||
+          String(ui.panel.className || "")
+            .split(/\s+/)
+            .includes("cp-inbox-inline")),
+    );
+  }
+  function dismissInline() {
+    if (!ui) return;
+    const target = current && items.get(current);
+    if (target) dismissed.add(target.token);
+    close();
+  }
   function updateBanner() {
     const all = [...items.values()];
     const here = all.find((item) => item.conversationId === route().thread);
@@ -110,6 +138,7 @@
         open(
           (local.length === 1 ? local[0] : rows.length === 1 ? rows[0] : null)
             ?.token,
+          true,
         );
       });
       const label = el("strong", ""),
@@ -416,6 +445,7 @@
   function close() {
     if (!ui) return false;
     ui.panel.close();
+    ui.panel.classList.toggle("cp-inbox-inline", false);
     ui.panel.remove();
     ui = current = null;
     queueMicrotask(() =>
@@ -428,7 +458,16 @@
     renderList();
     return true;
   }
-  function open(token) {
+  function open(token, inline = false) {
+    const targetItem = token && items.get(token);
+    if (
+      !inline &&
+      targetItem &&
+      targetItem.conversationId === route().thread &&
+      matchMedia("(max-width: 767px)").matches
+    )
+      inline = true;
+    if (ui && inline && !isInlinePanel()) close();
     if (!ui) {
       const panel = el("dialog", "cp-inbox");
       panel.setAttribute("aria-label", t("待办", "Inbox"));
@@ -444,7 +483,12 @@
         button("", t("返回", "Back"), back, "back"),
         heading,
         refresh,
-        button("", t("关闭待办", "Close inbox"), close, "close"),
+        button(
+          "",
+          t("关闭待办", "Close inbox"),
+          () => (ui && isInlinePanel() ? dismissInline() : close()),
+          "close",
+        ),
       );
       const notice = el("div", "cp-inbox-notice");
       notice.setAttribute("role", "status");
@@ -456,8 +500,30 @@
         back();
       });
       ui = { panel, heading, refresh, notice, body, footer };
+      const trackBottom = () => {
+        if (!panel.style) return;
+        if (!isInlinePanel()) {
+          panel.style.bottom = "";
+          return;
+        }
+        const h =
+          document.querySelector(".thread-composer")?.getBoundingClientRect?.()
+            .height || 0;
+        panel.style.bottom = Math.max(156, Math.round(h + 28)) + "px";
+      };
+      trackBottom();
+      window.addEventListener("resize", trackBottom, { passive: true });
+      panel.addEventListener("close", () =>
+        window.removeEventListener("resize", trackBottom),
+      );
       document.body.append(panel);
-      panel.showModal();
+      if (inline && matchMedia("(max-width: 767px)").matches) {
+        panel.classList.toggle("cp-inbox-inline", true);
+        if (typeof panel.show === "function") panel.show();
+        else panel.open = true;
+      } else {
+        panel.showModal();
+      }
     }
     if (items.has(token)) detail(items.get(token));
     else renderList();
@@ -475,6 +541,8 @@
     for (const token of uncertain)
       if (!items.has(token)) uncertain.delete(token);
     for (const token of reviewed) if (!items.has(token)) reviewed.delete(token);
+    for (const token of dismissed)
+      if (!items.has(token)) dismissed.delete(token);
     updateBanner();
     if (changed) activity.inboxChanged([...items.values()]);
     if (current && !items.has(current))
@@ -488,6 +556,7 @@
     else if (!current && ui && (changed || !items.size || message))
       renderList(message || ui.notice.textContent);
     else updateControls();
+    if (changed && !submitting) maybeAutoOpen();
   }
   function cancelRead() {
     loading?.abort();

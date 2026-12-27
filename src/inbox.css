@@ -391,3 +391,99 @@
   background: #c5d0dc !important;
   color: #171819 !important;
 }
+
+/* Inline request card anchored above the composer (no fullscreen takeover) */
+@media (max-width: 767px) {
+  :root dialog.cp-inbox.cp-inbox-inline[open] {
+    inset: auto 12px 156px 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    height: auto;
+    max-height: min(46vh, 420px);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ds-border, #e6e6e9);
+    border-radius: 16px;
+    background: var(--ds-bg, #fff);
+    color: var(--ds-text, #202124);
+    box-shadow:
+      0 12px 32px rgba(15, 18, 22, 0.14),
+      0 2px 8px rgba(15, 18, 22, 0.06);
+    z-index: 260;
+    animation: cp-card-rise 0.2s cubic-bezier(0.2, 0, 0, 1);
+  }
+  :root.dark dialog.cp-inbox.cp-inbox-inline[open] {
+    background: #232426;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  dialog.cp-inbox.cp-inbox-inline::backdrop {
+    background: transparent !important;
+  }
+  .cp-inbox-inline .cp-inbox-top {
+    padding: 6px 8px 6px 16px;
+    border-bottom: 1px solid var(--ds-border, #e6e6e9);
+  }
+  .cp-inbox-inline .cp-inbox-top h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cp-inbox-inline .cp-inbox-top button {
+    width: 36px;
+    height: 36px;
+  }
+  .cp-inbox-inline .cp-inbox-body {
+    padding: 8px 16px 8px;
+  }
+  .cp-inbox-inline .cp-inbox-body p {
+    font-size: 14px;
+    margin: 6px 0 12px;
+  }
+  .cp-inbox-inline pre {
+    font-size: 12px;
+    padding: 10px 12px;
+    margin: 4px 0 12px;
+    border-radius: 10px;
+    max-height: 96px;
+    overflow: auto;
+  }
+  .cp-inbox-inline .cp-inbox-question {
+    margin: 4px 0 12px;
+    gap: 8px;
+  }
+  .cp-inbox-inline .cp-inbox-question legend {
+    padding-bottom: 8px;
+    font-size: 13px;
+  }
+  .cp-inbox-inline .cp-inbox-choice {
+    padding: 10px 12px 10px 38px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .cp-inbox-inline .cp-inbox-choice::before {
+    left: 12px;
+    top: 13px;
+    width: 16px;
+    height: 16px;
+  }
+  .cp-inbox-inline .cp-inbox-actions {
+    padding: 8px 16px 12px;
+    border-top: 0;
+  }
+  .cp-inbox-inline .cp-inbox-actions button {
+    min-height: 38px;
+  }
+  /* Hide generic green banner when the inline card for it is already visible */
+  body:has(.cp-inbox-inline[open]) .cp-inbox-banner {
+    display: none !important;
+  }
+}
+@keyframes cp-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
