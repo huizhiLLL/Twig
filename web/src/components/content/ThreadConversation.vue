@@ -47,121 +47,11 @@
         >
           <div
             v-if="isCommandMessage(message)"
-            class="message-row"
+            class="message-row cp-cmd-row-minimal"
             data-role="system"
           >
             <div class="message-stack" data-role="system">
-              <section
-                v-if="getGroupedCommandsForLatest(message).length > 0"
-                class="command-activity"
-                :class="commandGroupStatusClass(message)"
-              >
-                <button
-                  type="button"
-                  class="command-activity-header"
-                  :aria-expanded="isCommandGroupExpanded(message)"
-                  @click="toggleCommandGroup(message)"
-                >
-                  <span class="command-activity-icon" aria-hidden="true">
-                    <IconTablerTerminal class="icon-svg" />
-                  </span>
-                  <span class="command-activity-meta">
-                    <span class="command-activity-title">命令活动</span>
-                    <span class="command-activity-count">{{
-                      commandGroupCountLabel(message)
-                    }}</span>
-                    <span class="command-activity-composition">{{
-                      commandGroupCompositionLabel(message)
-                    }}</span>
-                  </span>
-                  <span class="command-activity-state">
-                    <span
-                      class="command-activity-status-dot"
-                      aria-hidden="true"
-                    />
-                    <span class="command-activity-status">{{
-                      commandGroupStatusLabel(message)
-                    }}</span>
-                    <span
-                      class="cmd-chevron"
-                      :class="{
-                        'cmd-chevron-open': isCommandGroupExpanded(message),
-                      }"
-                      >▶</span
-                    >
-                  </span>
-                </button>
-                <div
-                  class="cmd-group-wrap"
-                  :class="{
-                    'cmd-group-visible': isCommandGroupExpanded(message),
-                  }"
-                >
-                  <div class="command-activity-body">
-                    <div
-                      v-for="cmd in getCommandBlockForLatest(message)"
-                      :key="`grouped-cmd-${cmd.id}`"
-                      class="command-activity-item"
-                    >
-                      <button
-                        type="button"
-                        class="command-activity-row"
-                        :class="commandStatusClass(cmd)"
-                        :aria-expanded="isCommandExpanded(cmd)"
-                        @click="toggleCommandExpand(cmd)"
-                      >
-                        <span
-                          class="command-activity-row-icon"
-                          aria-hidden="true"
-                        >
-                          <IconTablerTerminal class="icon-svg" />
-                        </span>
-                        <span class="command-activity-tool-name">Shell</span>
-                        <code class="command-activity-command">{{
-                          cmd.commandExecution?.command || "(command)"
-                        }}</code>
-                        <span class="command-activity-row-state">
-                          <span
-                            class="command-activity-status-dot"
-                            aria-hidden="true"
-                          />
-                          <span class="command-activity-status">{{
-                            commandStatusLabel(cmd)
-                          }}</span>
-                          <span
-                            class="cmd-chevron"
-                            :class="{
-                              'cmd-chevron-open': isCommandExpanded(cmd),
-                            }"
-                            >▶</span
-                          >
-                        </span>
-                      </button>
-                      <div
-                        class="cmd-output-wrap command-activity-output"
-                        :class="{
-                          'cmd-output-visible': isCommandExpanded(cmd),
-                        }"
-                      >
-                        <div class="cmd-output-inner">
-                          <pre
-                            class="cmd-output"
-                            :class="{
-                              'cmd-output-condensed':
-                                isCommandOutputCondensed(cmd),
-                            }"
-                            v-text="
-                              cmd.commandExecution?.aggregatedOutput ||
-                              '(no output)'
-                            "
-                          ></pre>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-              <template v-else>
+              <template>
                 <button
                   type="button"
                   class="cmd-row"
@@ -174,20 +64,31 @@
                   ]"
                   @click="toggleCommandExpand(message)"
                 >
+                  <span class="cp-cmd-dot" aria-hidden="true" />
+                  <code
+                    class="cmd-label"
+                    :title="message.commandExecution?.command || ''"
+                    >{{
+                      cleanCommandLabel(message.commandExecution?.command || "")
+                    }}</code
+                  >
+                  <span class="cmd-status">{{
+                    message.commandExecution?.status === "failed"
+                      ? t("Failed")
+                      : message.commandExecution?.exitCode &&
+                          message.commandExecution.exitCode !== 0
+                        ? "exit " + message.commandExecution.exitCode
+                        : ""
+                  }}</span>
                   <span
                     class="cmd-chevron"
                     :class="{ 'cmd-chevron-open': isCommandExpanded(message) }"
-                    >▶</span
+                    aria-hidden="true"
+                    >▸</span
                   >
-                  <code class="cmd-label">{{
-                    message.commandExecution?.command || "(command)"
-                  }}</code>
-                  <span class="cmd-status">{{
-                    commandStatusLabel(message)
-                  }}</span>
                 </button>
                 <div
-                  class="cmd-output-wrap"
+                  class="cmd-output-wrap cp-cmd-output-minimal"
                   :class="{ 'cmd-output-visible': isCommandExpanded(message) }"
                 >
                   <div class="cmd-output-inner">
@@ -1982,6 +1883,32 @@ function selectDiffViewerChange(change: UiFileChange): void {
   if (isMobile.value) {
     isDiffViewerFileListOpen.value = false;
   }
+}
+
+function cleanCommandLabel(raw: string): string {
+  let text = raw.trim();
+  for (let pass = 0; pass < 3; pass += 1) {
+    const before = text;
+    const cmdMatch =
+      /^"?[A-Za-z0-9_:-]*cmd(?:\.exe)?"?\s+\/c\s+([\s\S]*)$/i.exec(text);
+    const psMatch = cmdMatch
+      ? null
+      : /^"?[A-Za-z0-9_:-]*(?:powershell|pwsh)(?:\.exe)?"?\s+(?:-[A-Za-z]+(?:\s+[^\s]+)?\s+)*?-(?:Command|c)\s+([\s\S]*)$/i.exec(
+          text,
+        );
+    const inner = (cmdMatch ?? psMatch)?.[1]?.trim();
+    if (inner) {
+      text =
+        inner.length >= 2 &&
+        inner.startsWith('"') &&
+        inner.endsWith('"') &&
+        !inner.slice(1, -1).includes('"')
+          ? inner.slice(1, -1)
+          : inner;
+    }
+    if (text === before) break;
+  }
+  return text || raw.trim();
 }
 
 function commandStatusLabel(message: UiMessage): string {
