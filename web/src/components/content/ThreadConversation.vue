@@ -441,7 +441,9 @@
                         }"
                         >▶</span
                       >
-                      <p class="worked-separator-text">{{ message.text }}</p>
+                      <p class="worked-separator-text">
+                        {{ formatWorkedLabel(message.text) }}
+                      </p>
                       <span class="worked-separator-line" aria-hidden="true" />
                     </button>
                     <div
@@ -1283,17 +1285,17 @@
       <li ref="bottomAnchorRef" class="conversation-bottom-anchor" />
     </ul>
 
-    <button
-      v-if="showJumpToLatestButton"
-      type="button"
-      class="jump-to-latest-button"
-      title="Jump to latest"
-      :aria-label="t('Jump to latest output')"
-      @click="jumpToLatest"
-    >
-      <IconTablerArrowUp class="icon-svg jump-to-latest-icon" />
-      <span class="cp-latest">{{ t("Jump to latest short") }}</span>
-    </button>
+    <Transition name="cp-state-fade">
+      <button
+        v-if="showJumpToLatestButton"
+        type="button"
+        class="jump-to-latest-button"
+        :aria-label="t('Jump to latest output')"
+        @click="jumpToLatest"
+      >
+        <IconTablerArrowUp class="icon-svg jump-to-latest-icon" />
+      </button>
+    </Transition>
 
     <div
       v-if="modalImageUrl.length > 0"
@@ -1910,6 +1912,17 @@ function selectDiffViewerChange(change: UiFileChange): void {
   if (isMobile.value) {
     isDiffViewerFileListOpen.value = false;
   }
+}
+
+function formatWorkedLabel(text: string): string {
+  const trimmed = text.trim();
+  const m = /^Worked for (\d+)s$/i.exec(trimmed);
+  if (m) return `已执行 ${m[1]} 秒`;
+  const m2 = /^(\d+)m\s*(\d+)s$/i.exec(trimmed);
+  if (m2) return `已执行 ${m2[1]} 分 ${m2[2]} 秒`;
+  if (/^Worked for /i.test(trimmed))
+    return trimmed.replace(/^Worked for /i, "已执行 ");
+  return trimmed;
 }
 
 function cleanCommandLabel(raw: string): string {

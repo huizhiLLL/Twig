@@ -9,10 +9,13 @@
         @click="togglePinnedSection"
       >
         <template #left>
-          <IconTablerChevronRight v-if="!isPinnedSectionExpanded" class="thread-icon" />
+          <IconTablerChevronRight
+            v-if="!isPinnedSectionExpanded"
+            class="thread-icon"
+          />
           <IconTablerChevronDown v-else class="thread-icon" />
         </template>
-        <span class="thread-tree-header">{{ t('Pinned') }}</span>
+        <span class="thread-tree-header">{{ t("Pinned") }}</span>
       </SidebarMenuRow>
 
       <ul v-if="isPinnedSectionExpanded" class="thread-list">
@@ -34,31 +37,54 @@
           >
             <template #left>
               <span class="thread-left-stack">
-                <span v-if="shouldShowThreadIndicator(thread)" class="thread-status-indicator" :data-state="getThreadState(thread)" />
+                <span
+                  v-if="shouldShowThreadIndicator(thread)"
+                  class="thread-status-indicator"
+                  :data-state="getThreadState(thread)"
+                />
                 <button
                   class="thread-delete-button"
                   type="button"
                   :data-confirming="isInlineDeleteConfirming(thread.id)"
-                  :title="isInlineDeleteConfirming(thread.id) ? 'Confirm delete' : t('Delete thread')"
+                  :title="
+                    isInlineDeleteConfirming(thread.id)
+                      ? t('Confirm delete')
+                      : t('Delete thread')
+                  "
                   @click.stop="onInlineDeleteClick(thread.id)"
                 >
-                  <span v-if="isInlineDeleteConfirming(thread.id)" class="thread-delete-confirm-label">Confirm</span>
+                  <span
+                    v-if="isInlineDeleteConfirming(thread.id)"
+                    class="thread-delete-confirm-label"
+                    >{{ t("Confirm") }}</span
+                  >
                   <IconTablerTrash v-else class="thread-icon" />
                 </button>
               </span>
             </template>
-            <button class="thread-main-button" type="button" @click.stop="onSelect(thread.id)">
+            <button
+              class="thread-main-button"
+              type="button"
+              @click.stop="onSelect(thread.id)"
+            >
               <span class="thread-row-title-wrap">
                 <span class="thread-row-title-line">
                   <span class="thread-row-title">{{ thread.title }}</span>
-                  <IconTablerGitFork v-if="thread.hasWorktree" class="thread-row-worktree-icon" :title="t('Worktree thread')" />
+                  <IconTablerGitFork
+                    v-if="thread.hasWorktree"
+                    class="thread-row-worktree-icon"
+                    :title="t('Worktree thread')"
+                  />
                   <span
                     v-if="threadHasAutomation(thread.id)"
                     class="thread-row-automation-chip"
                     :title="threadAutomationTooltip(thread.id)"
                   >
                     <IconTablerBolt class="thread-row-automation-icon" />
-                    <span v-if="threadAutomationCount(thread.id) > 1" class="thread-row-automation-count">
+                    <span
+                      v-if="threadAutomationCount(thread.id) > 1"
+                      class="thread-row-automation-count"
+                    >
                       {{ threadAutomationCount(thread.id) }}
                     </span>
                   </span>
@@ -73,10 +99,15 @@
               </span>
             </button>
             <template #right>
-              <span class="thread-row-time">{{ formatRelativeThread(thread) }}</span>
+              <span class="thread-row-time">{{
+                formatRelativeThread(thread)
+              }}</span>
             </template>
             <template #right-hover>
-              <div :ref="(el) => setThreadMenuWrapRef(thread.id, el)" class="thread-menu-wrap">
+              <div
+                :ref="(el) => setThreadMenuWrapRef(thread.id, el)"
+                class="thread-menu-wrap"
+              >
                 <button
                   class="thread-menu-trigger"
                   type="button"
@@ -101,10 +132,13 @@
         @click="toggleProjectsSection"
       >
         <template #left>
-          <IconTablerChevronRight v-if="!isProjectsSectionExpanded" class="thread-icon" />
+          <IconTablerChevronRight
+            v-if="!isProjectsSectionExpanded"
+            class="thread-icon"
+          />
           <IconTablerChevronDown v-else class="thread-icon" />
         </template>
-        <span class="thread-tree-header">{{ t('Projects') }}</span>
+        <span class="thread-tree-header">{{ t("Projects") }}</span>
         <template #right>
           <div ref="organizeMenuWrapRef" class="organize-menu-wrap">
             <button
@@ -118,15 +152,19 @@
               <IconTablerDots class="thread-icon" />
             </button>
 
-            <div v-if="isOrganizeMenuOpen" class="organize-menu-panel" @click.stop>
-              <p class="organize-menu-title">{{ t('Organize') }}</p>
+            <div
+              v-if="isOrganizeMenuOpen"
+              class="organize-menu-panel"
+              @click.stop
+            >
+              <p class="organize-menu-title">{{ t("Organize") }}</p>
               <button
                 class="organize-menu-item"
                 :data-active="threadViewMode === 'project'"
                 type="button"
                 @click="setThreadViewMode('project')"
               >
-                <span>{{ t('By project') }}</span>
+                <span>{{ t("By project") }}</span>
                 <span v-if="threadViewMode === 'project'">✓</span>
               </button>
               <button
@@ -135,7 +173,7 @@
                 type="button"
                 @click="setThreadViewMode('chronological')"
               >
-                <span>{{ t('Chronological list') }}</span>
+                <span>{{ t("Chronological list") }}</span>
                 <span v-if="threadViewMode === 'chronological'">✓</span>
               </button>
               <button
@@ -144,18 +182,18 @@
                 type="button"
                 @click="toggleShowChatsFirst"
               >
-                <span>{{ t('Chats first') }}</span>
+                <span>{{ t("Chats first") }}</span>
                 <span v-if="showChatsFirst">✓</span>
               </button>
               <div class="organize-menu-separator" />
-              <p class="organize-menu-title">{{ t('Sort by') }}</p>
+              <p class="organize-menu-title">{{ t("Sort by") }}</p>
               <button
                 class="organize-menu-item"
                 :data-active="chatSortMode === 'created'"
                 type="button"
                 @click="setChatSortMode('created')"
               >
-                <span>{{ t('Created') }}</span>
+                <span>{{ t("Created") }}</span>
                 <span v-if="chatSortMode === 'created'">✓</span>
               </button>
               <button
@@ -164,7 +202,7 @@
                 type="button"
                 @click="setChatSortMode('updated')"
               >
-                <span>{{ t('Updated') }}</span>
+                <span>{{ t("Updated") }}</span>
                 <span v-if="chatSortMode === 'updated'">✓</span>
               </button>
             </div>
@@ -173,314 +211,434 @@
       </SidebarMenuRow>
 
       <template v-if="isProjectsSectionExpanded">
-      <p v-if="projectAutomationActionError" class="thread-tree-action-error">{{ projectAutomationActionError }}</p>
+        <p v-if="projectAutomationActionError" class="thread-tree-action-error">
+          {{ projectAutomationActionError }}
+        </p>
 
-      <p v-if="isSearchActive && filteredGroups.length === 0" class="thread-tree-no-results">{{ t('No matching threads') }}</p>
-
-      <p v-else-if="isLoading && groups.length === 0" class="thread-tree-loading">{{ t('Loading threads...') }}</p>
-
-      <ul v-else-if="isChronologicalView" class="thread-list thread-list-global">
-      <li
-        v-for="thread in globalThreads"
-        :key="thread.id"
-        class="thread-row-item"
-        :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
-      >
-        <SidebarMenuRow
-          class="thread-row"
-          :data-active="thread.id === selectedThreadId"
-          :data-pinned="isPinned(thread.id)"
-          :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
-          :force-right-hover="isThreadMenuOpen(thread.id)"
-          @click="onSelect(thread.id)"
-          @mouseleave="onThreadRowLeave(thread.id, $event)"
-          @contextmenu="onThreadRowContextMenu($event, thread.id)"
+        <p
+          v-if="isSearchActive && filteredGroups.length === 0"
+          class="thread-tree-no-results"
         >
-          <template #left>
-            <span class="thread-left-stack">
-              <span
-                v-if="shouldShowThreadIndicator(thread)"
-                class="thread-status-indicator"
-                :data-state="getThreadState(thread)"
-              />
+          {{ t("No matching threads") }}
+        </p>
+
+        <p
+          v-else-if="isLoading && groups.length === 0"
+          class="thread-tree-loading"
+        >
+          {{ t("Loading threads...") }}
+        </p>
+
+        <ul
+          v-else-if="isChronologicalView"
+          class="thread-list thread-list-global"
+        >
+          <li
+            v-for="thread in globalThreads"
+            :key="thread.id"
+            class="thread-row-item"
+            :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
+          >
+            <SidebarMenuRow
+              class="thread-row"
+              :data-active="thread.id === selectedThreadId"
+              :data-pinned="isPinned(thread.id)"
+              :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
+              :force-right-hover="isThreadMenuOpen(thread.id)"
+              @click="onSelect(thread.id)"
+              @mouseleave="onThreadRowLeave(thread.id, $event)"
+              @contextmenu="onThreadRowContextMenu($event, thread.id)"
+            >
+              <template #left>
+                <span class="thread-left-stack">
+                  <span
+                    v-if="shouldShowThreadIndicator(thread)"
+                    class="thread-status-indicator"
+                    :data-state="getThreadState(thread)"
+                  />
+                  <button
+                    class="thread-delete-button"
+                    type="button"
+                    :data-confirming="isInlineDeleteConfirming(thread.id)"
+                    :title="
+                      isInlineDeleteConfirming(thread.id)
+                        ? t('Confirm delete')
+                        : t('Delete thread')
+                    "
+                    @click.stop="onInlineDeleteClick(thread.id)"
+                  >
+                    <span
+                      v-if="isInlineDeleteConfirming(thread.id)"
+                      class="thread-delete-confirm-label"
+                      >{{ t("Confirm") }}</span
+                    >
+                    <IconTablerTrash v-else class="thread-icon" />
+                  </button>
+                </span>
+              </template>
               <button
-                class="thread-delete-button"
+                class="thread-main-button"
                 type="button"
-                :data-confirming="isInlineDeleteConfirming(thread.id)"
-                :title="isInlineDeleteConfirming(thread.id) ? 'Confirm delete' : t('Delete thread')"
-                @click.stop="onInlineDeleteClick(thread.id)"
+                @click.stop="onSelect(thread.id)"
               >
-                <span v-if="isInlineDeleteConfirming(thread.id)" class="thread-delete-confirm-label">Confirm</span>
-                <IconTablerTrash v-else class="thread-icon" />
-              </button>
-            </span>
-          </template>
-          <button class="thread-main-button" type="button" @click.stop="onSelect(thread.id)">
-            <span class="thread-row-title-wrap">
-              <span class="thread-row-title-line">
-                <span class="thread-row-title">{{ thread.title }}</span>
-                <IconTablerGitFork v-if="thread.hasWorktree" class="thread-row-worktree-icon" :title="t('Worktree thread')" />
-                <span
-                  v-if="threadHasAutomation(thread.id)"
-                  class="thread-row-automation-chip"
-                  :title="threadAutomationTooltip(thread.id)"
-                >
-                  <IconTablerBolt class="thread-row-automation-icon" />
-                  <span v-if="threadAutomationCount(thread.id) > 1" class="thread-row-automation-count">
-                    {{ threadAutomationCount(thread.id) }}
+                <span class="thread-row-title-wrap">
+                  <span class="thread-row-title-line">
+                    <span class="thread-row-title">{{ thread.title }}</span>
+                    <IconTablerGitFork
+                      v-if="thread.hasWorktree"
+                      class="thread-row-worktree-icon"
+                      :title="t('Worktree thread')"
+                    />
+                    <span
+                      v-if="threadHasAutomation(thread.id)"
+                      class="thread-row-automation-chip"
+                      :title="threadAutomationTooltip(thread.id)"
+                    >
+                      <IconTablerBolt class="thread-row-automation-icon" />
+                      <span
+                        v-if="threadAutomationCount(thread.id) > 1"
+                        class="thread-row-automation-count"
+                      >
+                        {{ threadAutomationCount(thread.id) }}
+                      </span>
+                    </span>
+                    <span
+                      v-if="thread.pendingRequestState"
+                      class="thread-row-request-chip"
+                      :data-state="thread.pendingRequestState"
+                    >
+                      {{ threadRequestLabel(thread) }}
+                    </span>
                   </span>
                 </span>
-                <span
-                  v-if="thread.pendingRequestState"
-                  class="thread-row-request-chip"
-                  :data-state="thread.pendingRequestState"
-                >
-                  {{ threadRequestLabel(thread) }}
-                </span>
-              </span>
-            </span>
-          </button>
-          <template #right>
-            <span class="thread-row-time">{{ formatRelativeThread(thread) }}</span>
-          </template>
-          <template #right-hover>
-            <div :ref="(el) => setThreadMenuWrapRef(thread.id, el)" class="thread-menu-wrap">
-              <button
-                class="thread-menu-trigger"
-                type="button"
-                title="thread_menu"
-                @click.stop="toggleThreadMenu(thread.id)"
-              >
-                <IconTablerDots class="thread-icon" />
               </button>
-            </div>
-          </template>
-        </SidebarMenuRow>
-      </li>
-    </ul>
-
-    <div v-else ref="groupsContainerRef" class="thread-tree-groups" :style="groupsContainerStyle">
-      <article
-        v-for="group in filteredGroups"
-        :key="group.projectName"
-        :ref="(el) => setProjectGroupRef(group.projectName, el)"
-        class="project-group"
-        :data-project-name="group.projectName"
-        :data-expanded="!isCollapsed(group.projectName)"
-        :data-dragging="isDraggingProject(group.projectName)"
-        :style="projectGroupStyle(group.projectName)"
-      >
-          <SidebarMenuRow
-            as="div"
-            class="project-header-row"
-            role="button"
-            tabindex="0"
-            @click="toggleProjectCollapse(group.projectName)"
-            @contextmenu.prevent="openProjectContextMenu(group.projectName)"
-            @keydown="onProjectHeaderKeyDown($event, group.projectName)"
-            @keydown.enter.prevent="toggleProjectCollapse(group.projectName)"
-            @keydown.space.prevent="toggleProjectCollapse(group.projectName)"
-          >
-            <template #left>
-              <span class="project-icon-stack">
-                <span class="project-icon-folder">
-                  <IconTablerFolder v-if="isCollapsed(group.projectName)" class="thread-icon" />
-                  <IconTablerFolderOpen v-else class="thread-icon" />
-                </span>
-                <span class="project-icon-chevron">
-                  <IconTablerChevronRight v-if="isCollapsed(group.projectName)" class="thread-icon" />
-                  <IconTablerChevronDown v-else class="thread-icon" />
-                </span>
-              </span>
-            </template>
-            <span
-              class="project-main-button"
-              :data-dragging-handle="isDraggingProject(group.projectName)"
-              @mousedown.left="onProjectHandleMouseDown($event, group.projectName)"
-            >
-              <span class="project-title" :title="getProjectTooltipTitle(group.projectName)">
-                {{ getProjectVisibleName(group) }}
-              </span>
-              <span
-                v-if="projectHasAutomation(group.projectName)"
-                class="thread-row-automation-chip"
-                :title="projectAutomationTooltip(group.projectName)"
-              >
-                <IconTablerBolt class="thread-row-automation-icon" />
-                <span v-if="projectAutomationCount(group.projectName) > 1" class="thread-row-automation-count">
-                  {{ projectAutomationCount(group.projectName) }}
-                </span>
-              </span>
-            </span>
-            <template #right>
-              <div class="project-hover-controls">
-                <div :ref="(el) => setProjectMenuWrapRef(group.projectName, el)" class="project-menu-wrap">
+              <template #right>
+                <span class="thread-row-time">{{
+                  formatRelativeThread(thread)
+                }}</span>
+              </template>
+              <template #right-hover>
+                <div
+                  :ref="(el) => setThreadMenuWrapRef(thread.id, el)"
+                  class="thread-menu-wrap"
+                >
                   <button
-                    class="project-menu-trigger"
+                    class="thread-menu-trigger"
                     type="button"
-                    title="project_menu"
-                    @click.stop="toggleProjectMenu(group.projectName)"
+                    title="thread_menu"
+                    @click.stop="toggleThreadMenu(thread.id)"
                   >
                     <IconTablerDots class="thread-icon" />
                   </button>
-
-                  <div
-                    v-if="isProjectMenuOpen(group.projectName)"
-                    class="project-menu-panel"
-                    :data-open-direction="projectMenuDirectionById[group.projectName] ?? 'down'"
-                    @click.stop
-                  >
-                    <template v-if="projectMenuMode === 'actions'">
-                      <button class="project-menu-item" type="button" @click="onBrowseProjectFiles(group.projectName)">
-                        Browse files
-                      </button>
-                      <button class="project-menu-item" type="button" @click="onSaveProject(group.projectName)">
-                        Export Project
-                      </button>
-                      <button class="project-menu-item" type="button" @click="openProjectAutomationDialog(group.projectName)">
-                        {{ projectHasAutomation(group.projectName) ? 'Manage automations…' : 'Add automation…' }}
-                      </button>
-                      <button
-                        v-if="projectGitRepoByName[group.projectName]"
-                        class="project-menu-item"
-                        type="button"
-                        @click="onCreateProjectWorktree(group.projectName)"
-                      >
-                        New worktree
-                      </button>
-                      <button class="project-menu-item" type="button" @click="openRenameProjectMenu(group)">
-                        Rename project
-                      </button>
-                      <button
-                        class="project-menu-item project-menu-item-danger"
-                        type="button"
-                        @click="onRemoveProject(group.projectName)"
-                      >
-                        Remove
-                      </button>
-                    </template>
-                    <template v-else>
-                      <label class="project-menu-label">{{ t('Project name') }}</label>
-                      <input
-                        v-model="projectRenameDraft"
-                        class="project-menu-input"
-                        type="text"
-                        @input="onProjectNameInput(group.projectName)"
-                      />
-                    </template>
-                  </div>
                 </div>
+              </template>
+            </SidebarMenuRow>
+          </li>
+        </ul>
 
-                <button
-                  class="thread-start-button"
-                  type="button"
-                  :aria-label="getNewThreadButtonAriaLabel(group.projectName)"
-                  :title="getNewThreadButtonAriaLabel(group.projectName)"
-                  @click.stop="onStartNewThread(group.projectName)"
-                >
-                  <IconTablerFilePencil class="thread-icon" />
-                </button>
-              </div>
-            </template>
-          </SidebarMenuRow>
-
-          <ul v-if="hasThreads(group)" class="thread-list">
-            <li
-              v-for="thread in visibleThreads(group)"
-              :key="thread.id"
-              class="thread-row-item"
-              :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
+        <div
+          v-else
+          ref="groupsContainerRef"
+          class="thread-tree-groups"
+          :style="groupsContainerStyle"
+        >
+          <article
+            v-for="group in filteredGroups"
+            :key="group.projectName"
+            :ref="(el) => setProjectGroupRef(group.projectName, el)"
+            class="project-group"
+            :data-project-name="group.projectName"
+            :data-expanded="!isCollapsed(group.projectName)"
+            :data-dragging="isDraggingProject(group.projectName)"
+            :style="projectGroupStyle(group.projectName)"
+          >
+            <SidebarMenuRow
+              as="div"
+              class="project-header-row"
+              role="button"
+              tabindex="0"
+              @click="toggleProjectCollapse(group.projectName)"
+              @contextmenu.prevent="openProjectContextMenu(group.projectName)"
+              @keydown="onProjectHeaderKeyDown($event, group.projectName)"
+              @keydown.enter.prevent="toggleProjectCollapse(group.projectName)"
+              @keydown.space.prevent="toggleProjectCollapse(group.projectName)"
             >
-              <SidebarMenuRow
-                class="thread-row"
-                :data-active="thread.id === selectedThreadId"
-                :data-pinned="isPinned(thread.id)"
-                :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
-                :force-right-hover="isThreadMenuOpen(thread.id)"
-                @click="onSelect(thread.id)"
-                @mouseleave="onThreadRowLeave(thread.id, $event)"
-                @contextmenu="onThreadRowContextMenu($event, thread.id)"
-              >
-                <template #left>
-                  <span class="thread-left-stack">
-                    <span
-                      v-if="shouldShowThreadIndicator(thread)"
-                      class="thread-status-indicator"
-                      :data-state="getThreadState(thread)"
+              <template #left>
+                <span class="project-icon-stack">
+                  <span class="project-icon-folder">
+                    <IconTablerFolder
+                      v-if="isCollapsed(group.projectName)"
+                      class="thread-icon"
                     />
-                    <button
-                      class="thread-delete-button"
-                      type="button"
-                      :data-confirming="isInlineDeleteConfirming(thread.id)"
-                      :title="isInlineDeleteConfirming(thread.id) ? 'Confirm delete' : t('Delete thread')"
-                      @click.stop="onInlineDeleteClick(thread.id)"
-                    >
-                      <span v-if="isInlineDeleteConfirming(thread.id)" class="thread-delete-confirm-label">Confirm</span>
-                      <IconTablerTrash v-else class="thread-icon" />
-                    </button>
+                    <IconTablerFolderOpen v-else class="thread-icon" />
                   </span>
-                </template>
-                <button class="thread-main-button" type="button" @click.stop="onSelect(thread.id)">
-                  <span class="thread-row-title-wrap">
-                    <span class="thread-row-title-line">
-                      <span class="thread-row-title">{{ thread.title }}</span>
-                      <IconTablerGitFork v-if="thread.hasWorktree" class="thread-row-worktree-icon" :title="t('Worktree thread')" />
-                      <span
-                        v-if="threadHasAutomation(thread.id)"
-                        class="thread-row-automation-chip"
-                        :title="threadAutomationTooltip(thread.id)"
-                      >
-                        <IconTablerBolt class="thread-row-automation-icon" />
-                        <span v-if="threadAutomationCount(thread.id) > 1" class="thread-row-automation-count">
-                          {{ threadAutomationCount(thread.id) }}
-                        </span>
-                      </span>
-                      <span
-                        v-if="thread.pendingRequestState"
-                        class="thread-row-request-chip"
-                        :data-state="thread.pendingRequestState"
-                      >
-                        {{ threadRequestLabel(thread) }}
-                      </span>
-                    </span>
+                  <span class="project-icon-chevron">
+                    <IconTablerChevronRight
+                      v-if="isCollapsed(group.projectName)"
+                      class="thread-icon"
+                    />
+                    <IconTablerChevronDown v-else class="thread-icon" />
                   </span>
-                </button>
-                <template #right>
-                  <span class="thread-row-time">{{ formatRelativeThread(thread) }}</span>
-                </template>
-                <template #right-hover>
-                  <div :ref="(el) => setThreadMenuWrapRef(thread.id, el)" class="thread-menu-wrap">
+                </span>
+              </template>
+              <span
+                class="project-main-button"
+                :data-dragging-handle="isDraggingProject(group.projectName)"
+                @mousedown.left="
+                  onProjectHandleMouseDown($event, group.projectName)
+                "
+              >
+                <span
+                  class="project-title"
+                  :title="getProjectTooltipTitle(group.projectName)"
+                >
+                  {{ getProjectVisibleName(group) }}
+                </span>
+                <span
+                  v-if="projectHasAutomation(group.projectName)"
+                  class="thread-row-automation-chip"
+                  :title="projectAutomationTooltip(group.projectName)"
+                >
+                  <IconTablerBolt class="thread-row-automation-icon" />
+                  <span
+                    v-if="projectAutomationCount(group.projectName) > 1"
+                    class="thread-row-automation-count"
+                  >
+                    {{ projectAutomationCount(group.projectName) }}
+                  </span>
+                </span>
+              </span>
+              <template #right>
+                <div class="project-hover-controls">
+                  <div
+                    :ref="(el) => setProjectMenuWrapRef(group.projectName, el)"
+                    class="project-menu-wrap"
+                  >
                     <button
-                      class="thread-menu-trigger"
+                      class="project-menu-trigger"
                       type="button"
-                      title="thread_menu"
-                      @click.stop="toggleThreadMenu(thread.id)"
+                      title="project_menu"
+                      @click.stop="toggleProjectMenu(group.projectName)"
                     >
                       <IconTablerDots class="thread-icon" />
                     </button>
+
+                    <div
+                      v-if="isProjectMenuOpen(group.projectName)"
+                      class="project-menu-panel"
+                      :data-open-direction="
+                        projectMenuDirectionById[group.projectName] ?? 'down'
+                      "
+                      @click.stop
+                    >
+                      <template v-if="projectMenuMode === 'actions'">
+                        <button
+                          class="project-menu-item"
+                          type="button"
+                          @click="onBrowseProjectFiles(group.projectName)"
+                        >
+                          Browse files
+                        </button>
+                        <button
+                          class="project-menu-item"
+                          type="button"
+                          @click="onSaveProject(group.projectName)"
+                        >
+                          Export Project
+                        </button>
+                        <button
+                          class="project-menu-item"
+                          type="button"
+                          @click="
+                            openProjectAutomationDialog(group.projectName)
+                          "
+                        >
+                          {{
+                            projectHasAutomation(group.projectName)
+                              ? "Manage automations…"
+                              : "Add automation…"
+                          }}
+                        </button>
+                        <button
+                          v-if="projectGitRepoByName[group.projectName]"
+                          class="project-menu-item"
+                          type="button"
+                          @click="onCreateProjectWorktree(group.projectName)"
+                        >
+                          New worktree
+                        </button>
+                        <button
+                          class="project-menu-item"
+                          type="button"
+                          @click="openRenameProjectMenu(group)"
+                        >
+                          Rename project
+                        </button>
+                        <button
+                          class="project-menu-item project-menu-item-danger"
+                          type="button"
+                          @click="onRemoveProject(group.projectName)"
+                        >
+                          Remove
+                        </button>
+                      </template>
+                      <template v-else>
+                        <label class="project-menu-label">{{
+                          t("Project name")
+                        }}</label>
+                        <input
+                          v-model="projectRenameDraft"
+                          class="project-menu-input"
+                          type="text"
+                          @input="onProjectNameInput(group.projectName)"
+                        />
+                      </template>
+                    </div>
                   </div>
-                </template>
-              </SidebarMenuRow>
-            </li>
-          </ul>
 
-          <SidebarMenuRow v-else as="p" class="project-empty-row">
-            <template #left>
-              <span class="project-empty-spacer" />
-            </template>
-            <span class="project-empty">{{ t('No threads') }}</span>
-          </SidebarMenuRow>
+                  <button
+                    class="thread-start-button"
+                    type="button"
+                    :aria-label="getNewThreadButtonAriaLabel(group.projectName)"
+                    :title="getNewThreadButtonAriaLabel(group.projectName)"
+                    @click.stop="onStartNewThread(group.projectName)"
+                  >
+                    <IconTablerFilePencil class="thread-icon" />
+                  </button>
+                </div>
+              </template>
+            </SidebarMenuRow>
 
-          <SidebarMenuRow v-if="hasHiddenThreads(group)" class="thread-show-more-row">
-            <template #left>
-              <span class="thread-show-more-spacer" />
-            </template>
-            <button class="thread-show-more-button" type="button" @click="toggleProjectExpansion(group.projectName)">
-              {{ isExpanded(group.projectName) ? 'Show less' : 'Show more' }}
-            </button>
-          </SidebarMenuRow>
-      </article>
-    </div>
+            <ul v-if="hasThreads(group)" class="thread-list">
+              <li
+                v-for="thread in visibleThreads(group)"
+                :key="thread.id"
+                class="thread-row-item"
+                :data-menu-open="isThreadMenuOpen(thread.id) ? 'true' : 'false'"
+              >
+                <SidebarMenuRow
+                  class="thread-row"
+                  :data-active="thread.id === selectedThreadId"
+                  :data-pinned="isPinned(thread.id)"
+                  :data-menu-open="
+                    isThreadMenuOpen(thread.id) ? 'true' : 'false'
+                  "
+                  :force-right-hover="isThreadMenuOpen(thread.id)"
+                  @click="onSelect(thread.id)"
+                  @mouseleave="onThreadRowLeave(thread.id, $event)"
+                  @contextmenu="onThreadRowContextMenu($event, thread.id)"
+                >
+                  <template #left>
+                    <span class="thread-left-stack">
+                      <span
+                        v-if="shouldShowThreadIndicator(thread)"
+                        class="thread-status-indicator"
+                        :data-state="getThreadState(thread)"
+                      />
+                      <button
+                        class="thread-delete-button"
+                        type="button"
+                        :data-confirming="isInlineDeleteConfirming(thread.id)"
+                        :title="
+                          isInlineDeleteConfirming(thread.id)
+                            ? t('Confirm delete')
+                            : t('Delete thread')
+                        "
+                        @click.stop="onInlineDeleteClick(thread.id)"
+                      >
+                        <span
+                          v-if="isInlineDeleteConfirming(thread.id)"
+                          class="thread-delete-confirm-label"
+                          >{{ t("Confirm") }}</span
+                        >
+                        <IconTablerTrash v-else class="thread-icon" />
+                      </button>
+                    </span>
+                  </template>
+                  <button
+                    class="thread-main-button"
+                    type="button"
+                    @click.stop="onSelect(thread.id)"
+                  >
+                    <span class="thread-row-title-wrap">
+                      <span class="thread-row-title-line">
+                        <span class="thread-row-title">{{ thread.title }}</span>
+                        <IconTablerGitFork
+                          v-if="thread.hasWorktree"
+                          class="thread-row-worktree-icon"
+                          :title="t('Worktree thread')"
+                        />
+                        <span
+                          v-if="threadHasAutomation(thread.id)"
+                          class="thread-row-automation-chip"
+                          :title="threadAutomationTooltip(thread.id)"
+                        >
+                          <IconTablerBolt class="thread-row-automation-icon" />
+                          <span
+                            v-if="threadAutomationCount(thread.id) > 1"
+                            class="thread-row-automation-count"
+                          >
+                            {{ threadAutomationCount(thread.id) }}
+                          </span>
+                        </span>
+                        <span
+                          v-if="thread.pendingRequestState"
+                          class="thread-row-request-chip"
+                          :data-state="thread.pendingRequestState"
+                        >
+                          {{ threadRequestLabel(thread) }}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <template #right>
+                    <span class="thread-row-time">{{
+                      formatRelativeThread(thread)
+                    }}</span>
+                  </template>
+                  <template #right-hover>
+                    <div
+                      :ref="(el) => setThreadMenuWrapRef(thread.id, el)"
+                      class="thread-menu-wrap"
+                    >
+                      <button
+                        class="thread-menu-trigger"
+                        type="button"
+                        title="thread_menu"
+                        @click.stop="toggleThreadMenu(thread.id)"
+                      >
+                        <IconTablerDots class="thread-icon" />
+                      </button>
+                    </div>
+                  </template>
+                </SidebarMenuRow>
+              </li>
+            </ul>
+
+            <SidebarMenuRow v-else as="p" class="project-empty-row">
+              <template #left>
+                <span class="project-empty-spacer" />
+              </template>
+              <span class="project-empty">{{ t("No threads") }}</span>
+            </SidebarMenuRow>
+
+            <SidebarMenuRow
+              v-if="hasHiddenThreads(group)"
+              class="thread-show-more-row"
+            >
+              <template #left>
+                <span class="thread-show-more-spacer" />
+              </template>
+              <button
+                class="thread-show-more-button"
+                type="button"
+                @click="toggleProjectExpansion(group.projectName)"
+              >
+                {{ isExpanded(group.projectName) ? "Show less" : "Show more" }}
+              </button>
+            </SidebarMenuRow>
+          </article>
+        </div>
       </template>
     </section>
 
@@ -493,10 +651,13 @@
         @click="toggleChatsSection"
       >
         <template #left>
-          <IconTablerChevronRight v-if="!isChatsSectionExpanded" class="thread-icon" />
+          <IconTablerChevronRight
+            v-if="!isChatsSectionExpanded"
+            class="thread-icon"
+          />
           <IconTablerChevronDown v-else class="thread-icon" />
         </template>
-        <span class="thread-tree-header">{{ t('Chats') }}</span>
+        <span class="thread-tree-header">{{ t("Chats") }}</span>
         <template #right>
           <div class="chats-section-actions">
             <button
@@ -512,8 +673,16 @@
         </template>
       </SidebarMenuRow>
 
-      <p v-if="isChatsSectionExpanded && chatThreads.length === 0" class="thread-tree-no-results">{{ t('No chats') }}</p>
-      <ul v-else-if="isChatsSectionExpanded" class="thread-list thread-list-global">
+      <p
+        v-if="isChatsSectionExpanded && chatThreads.length === 0"
+        class="thread-tree-no-results"
+      >
+        {{ t("No chats") }}
+      </p>
+      <ul
+        v-else-if="isChatsSectionExpanded"
+        class="thread-list thread-list-global"
+      >
         <li
           v-for="thread in visibleChatThreads"
           :key="thread.id"
@@ -541,26 +710,45 @@
                   class="thread-delete-button"
                   type="button"
                   :data-confirming="isInlineDeleteConfirming(thread.id)"
-                  :title="isInlineDeleteConfirming(thread.id) ? 'Confirm delete' : t('Delete thread')"
+                  :title="
+                    isInlineDeleteConfirming(thread.id)
+                      ? t('Confirm delete')
+                      : t('Delete thread')
+                  "
                   @click.stop="onInlineDeleteClick(thread.id)"
                 >
-                  <span v-if="isInlineDeleteConfirming(thread.id)" class="thread-delete-confirm-label">Confirm</span>
+                  <span
+                    v-if="isInlineDeleteConfirming(thread.id)"
+                    class="thread-delete-confirm-label"
+                    >{{ t("Confirm") }}</span
+                  >
                   <IconTablerTrash v-else class="thread-icon" />
                 </button>
               </span>
             </template>
-            <button class="thread-main-button" type="button" @click.stop="onSelect(thread.id)">
+            <button
+              class="thread-main-button"
+              type="button"
+              @click.stop="onSelect(thread.id)"
+            >
               <span class="thread-row-title-wrap">
                 <span class="thread-row-title-line">
                   <span class="thread-row-title">{{ thread.title }}</span>
-                  <IconTablerGitFork v-if="thread.hasWorktree" class="thread-row-worktree-icon" :title="t('Worktree thread')" />
+                  <IconTablerGitFork
+                    v-if="thread.hasWorktree"
+                    class="thread-row-worktree-icon"
+                    :title="t('Worktree thread')"
+                  />
                   <span
                     v-if="threadHasAutomation(thread.id)"
                     class="thread-row-automation-chip"
                     :title="threadAutomationTooltip(thread.id)"
                   >
                     <IconTablerBolt class="thread-row-automation-icon" />
-                    <span v-if="threadAutomationCount(thread.id) > 1" class="thread-row-automation-count">
+                    <span
+                      v-if="threadAutomationCount(thread.id) > 1"
+                      class="thread-row-automation-count"
+                    >
                       {{ threadAutomationCount(thread.id) }}
                     </span>
                   </span>
@@ -575,10 +763,15 @@
               </span>
             </button>
             <template #right>
-              <span class="thread-row-time">{{ formatRelativeThread(thread) }}</span>
+              <span class="thread-row-time">{{
+                formatRelativeThread(thread)
+              }}</span>
             </template>
             <template #right-hover>
-              <div :ref="(el) => setThreadMenuWrapRef(thread.id, el)" class="thread-menu-wrap">
+              <div
+                :ref="(el) => setThreadMenuWrapRef(thread.id, el)"
+                class="thread-menu-wrap"
+              >
                 <button
                   class="thread-menu-trigger"
                   type="button"
@@ -593,12 +786,19 @@
         </li>
       </ul>
 
-      <SidebarMenuRow v-if="isChatsSectionExpanded && hasHiddenChatThreads" class="thread-show-more-row">
+      <SidebarMenuRow
+        v-if="isChatsSectionExpanded && hasHiddenChatThreads"
+        class="thread-show-more-row"
+      >
         <template #left>
           <span class="thread-show-more-spacer" />
         </template>
-        <button class="thread-show-more-button" type="button" @click="toggleChatsListExpansion">
-          {{ isChatsListExpanded ? 'Show less' : 'Show more' }}
+        <button
+          class="thread-show-more-button"
+          type="button"
+          @click="toggleChatsListExpansion"
+        >
+          {{ isChatsListExpanded ? "Show less" : "Show more" }}
         </button>
       </SidebarMenuRow>
     </section>
@@ -612,46 +812,107 @@
         :data-open-direction="getThreadMenuDirection(openThreadMenuThread.id)"
         @click.stop
       >
-        <button class="thread-menu-item" type="button" @click="openAutomationDialog(openThreadMenuThread.id)">
-          {{ threadHasAutomation(openThreadMenuThread.id) ? 'Manage automations…' : 'Add automation…' }}
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="openAutomationDialog(openThreadMenuThread.id)"
+        >
+          {{
+            threadHasAutomation(openThreadMenuThread.id)
+              ? "Manage automations…"
+              : "Add automation…"
+          }}
         </button>
-        <button class="thread-menu-item" type="button" @click="onBrowseThreadFiles(openThreadMenuThread.id)">
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="onBrowseThreadFiles(openThreadMenuThread.id)"
+        >
           Browse files
         </button>
-        <button class="thread-menu-item" type="button" @click="onSaveThreadProject(openThreadMenuThread.id)">
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="onSaveThreadProject(openThreadMenuThread.id)"
+        >
           Export Project
         </button>
-        <button class="thread-menu-item" type="button" @click="onCopyThreadPath(openThreadMenuThread.id)">
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="onCopyThreadPath(openThreadMenuThread.id)"
+        >
           Copy path
         </button>
         <button
           class="thread-menu-item"
           type="button"
           :disabled="openThreadMenuThread.id !== selectedThreadId"
-          :title="openThreadMenuThread.id === selectedThreadId ? 'Copy chat' : 'Open this chat before copying'"
+          :title="
+            openThreadMenuThread.id === selectedThreadId
+              ? 'Copy chat'
+              : 'Open this chat before copying'
+          "
           @click="onCopyThreadChat(openThreadMenuThread.id)"
         >
           Copy chat
         </button>
-        <button class="thread-menu-item" type="button" @click="onForkThread(openThreadMenuThread.id)">
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="onForkThread(openThreadMenuThread.id)"
+        >
           Create chat fork
         </button>
-        <button class="thread-menu-item" type="button" @click="onTogglePinFromMenu(openThreadMenuThread.id)">
-          {{ isPinned(openThreadMenuThread.id) ? 'Unpin thread' : 'Pin thread' }}
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="onTogglePinFromMenu(openThreadMenuThread.id)"
+        >
+          {{
+            isPinned(openThreadMenuThread.id) ? "Unpin thread" : "Pin thread"
+          }}
         </button>
-        <button class="thread-menu-item" type="button" @click="openRenameThreadDialog(openThreadMenuThread.id, openThreadMenuThread.title)">
-          {{ t('Rename thread') }}
+        <button
+          class="thread-menu-item"
+          type="button"
+          @click="
+            openRenameThreadDialog(
+              openThreadMenuThread.id,
+              openThreadMenuThread.title,
+            )
+          "
+        >
+          {{ t("Rename thread") }}
         </button>
-        <button class="thread-menu-item thread-menu-item-danger" type="button" @click="openDeleteThreadDialog(openThreadMenuThread.id, openThreadMenuThread.title)">
-          {{ t('Delete thread') }}
+        <button
+          class="thread-menu-item thread-menu-item-danger"
+          type="button"
+          @click="
+            openDeleteThreadDialog(
+              openThreadMenuThread.id,
+              openThreadMenuThread.title,
+            )
+          "
+        >
+          {{ t("Delete thread") }}
         </button>
       </div>
     </Teleport>
 
     <Teleport to="body">
-      <div v-if="renameThreadDialogVisible" class="rename-thread-overlay" @click.self="closeRenameThreadDialog">
-        <div class="rename-thread-panel" role="dialog" aria-modal="true" aria-label="Thread title">
-          <h3 class="rename-thread-title">{{ t('Rename thread') }}</h3>
+      <div
+        v-if="renameThreadDialogVisible"
+        class="rename-thread-overlay"
+        @click.self="closeRenameThreadDialog"
+      >
+        <div
+          class="rename-thread-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Thread title"
+        >
+          <h3 class="rename-thread-title">{{ t("Rename thread") }}</h3>
           <p class="rename-thread-subtitle">Make it short and recognizable.</p>
           <input
             ref="renameThreadInputRef"
@@ -663,29 +924,19 @@
             @keydown.esc.prevent="closeRenameThreadDialog"
           />
           <div class="rename-thread-actions">
-            <button class="rename-thread-button" type="button" @click="closeRenameThreadDialog">{{ t('Cancel') }}</button>
-            <button class="rename-thread-button rename-thread-button-primary" type="button" @click="submitRenameThread">{{ t('Save') }}</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
-    <Teleport to="body">
-      <div v-if="deleteThreadDialogVisible" class="rename-thread-overlay" @click.self="closeDeleteThreadDialog">
-        <div class="rename-thread-panel" role="dialog" aria-modal="true" aria-label="Delete thread">
-          <h3 class="rename-thread-title">{{ deleteThreadHasAutomation ? 'Archive chat and remove automations?' : 'Delete thread?' }}</h3>
-          <p class="rename-thread-subtitle">
-            <template v-if="deleteThreadHasAutomation">
-              This will archive the thread "{{ deleteThreadTitle }}" and remove the attached heartbeat automations.
-            </template>
-            <template v-else>
-              This will archive the thread "{{ deleteThreadTitle }}". You can find it later in archived threads.
-            </template>
-          </p>
-          <div class="rename-thread-actions">
-            <button class="rename-thread-button" type="button" @click="closeDeleteThreadDialog">Cancel</button>
-            <button class="rename-thread-button rename-thread-button-danger" type="button" @click="submitDeleteThread">
-              {{ deleteThreadHasAutomation ? 'Archive and remove' : 'Delete' }}
+            <button
+              class="rename-thread-button"
+              type="button"
+              @click="closeRenameThreadDialog"
+            >
+              {{ t("Cancel") }}
+            </button>
+            <button
+              class="rename-thread-button rename-thread-button-primary"
+              type="button"
+              @click="submitRenameThread"
+            >
+              {{ t("Save") }}
             </button>
           </div>
         </div>
@@ -693,14 +944,91 @@
     </Teleport>
 
     <Teleport to="body">
-      <div v-if="automationDialogVisible" class="rename-thread-overlay" @click.self="closeAutomationDialog">
-        <div class="rename-thread-panel automation-thread-panel" role="dialog" aria-modal="true" :aria-label="automationDialogScope === 'project' ? 'Project automation' : 'Thread automation'">
-          <h3 class="rename-thread-title">{{ automationDialogMode === 'edit' ? 'Edit automation' : 'Add automation' }}</h3>
+      <div
+        v-if="deleteThreadDialogVisible"
+        class="rename-thread-overlay"
+        @click.self="closeDeleteThreadDialog"
+      >
+        <div
+          class="rename-thread-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete thread"
+        >
+          <h3 class="rename-thread-title">
+            {{
+              deleteThreadHasAutomation
+                ? "Archive chat and remove automations?"
+                : "Delete thread?"
+            }}
+          </h3>
+          <p class="rename-thread-subtitle">
+            <template v-if="deleteThreadHasAutomation">
+              This will archive the thread "{{ deleteThreadTitle }}" and remove
+              the attached heartbeat automations.
+            </template>
+            <template v-else>
+              This will archive the thread "{{ deleteThreadTitle }}". You can
+              find it later in archived threads.
+            </template>
+          </p>
+          <div class="rename-thread-actions">
+            <button
+              class="rename-thread-button"
+              type="button"
+              @click="closeDeleteThreadDialog"
+            >
+              Cancel
+            </button>
+            <button
+              class="rename-thread-button rename-thread-button-danger"
+              type="button"
+              @click="submitDeleteThread"
+            >
+              {{ deleteThreadHasAutomation ? "Archive and remove" : "Delete" }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <Teleport to="body">
+      <div
+        v-if="automationDialogVisible"
+        class="rename-thread-overlay"
+        @click.self="closeAutomationDialog"
+      >
+        <div
+          class="rename-thread-panel automation-thread-panel"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="
+            automationDialogScope === 'project'
+              ? 'Project automation'
+              : 'Thread automation'
+          "
+        >
+          <h3 class="rename-thread-title">
+            {{
+              automationDialogMode === "edit"
+                ? "Edit automation"
+                : "Add automation"
+            }}
+          </h3>
           <p class="rename-thread-subtitle">{{ automationDialogSubtitle }}</p>
 
-          <div v-if="automationTargetPickerVisible && automationDialogMode === 'create'" class="automation-target-picker">
+          <div
+            v-if="
+              automationTargetPickerVisible && automationDialogMode === 'create'
+            "
+            class="automation-target-picker"
+          >
             <span class="automation-thread-label">Target</span>
-            <div class="automation-target-mode-group" role="radiogroup" aria-label="Automation target type">
+            <div
+              class="automation-target-mode-group"
+              role="radiogroup"
+              aria-label="Automation target type"
+            >
               <button
                 class="automation-target-mode"
                 :class="{ 'is-active': automationTargetMode === 'thread' }"
@@ -724,46 +1052,86 @@
                 v-model="automationTargetValue"
                 class="automation-thread-dropdown"
                 :options="automationTargetDropdownOptions"
-                :placeholder="automationTargetMode === 'project' ? 'Select project' : 'Select chat'"
+                :placeholder="
+                  automationTargetMode === 'project'
+                    ? 'Select project'
+                    : 'Select chat'
+                "
                 enable-search
-                :search-placeholder="automationTargetMode === 'project' ? 'Search projects' : 'Search chats'"
+                :search-placeholder="
+                  automationTargetMode === 'project'
+                    ? 'Search projects'
+                    : 'Search chats'
+                "
               />
             </div>
           </div>
 
-          <div v-if="automationDialogAutomations.length > 0" class="automation-thread-list" :aria-label="automationDialogScope === 'project' ? 'Project automations' : 'Thread automations'">
+          <div
+            v-if="automationDialogAutomations.length > 0"
+            class="automation-thread-list"
+            :aria-label="
+              automationDialogScope === 'project'
+                ? 'Project automations'
+                : 'Thread automations'
+            "
+          >
             <button
               v-for="automation in automationDialogAutomations"
               :key="automation.id"
               class="automation-thread-list-item"
-              :class="{ 'is-active': automation.id === automationDialogAutomationId }"
+              :class="{
+                'is-active': automation.id === automationDialogAutomationId,
+              }"
               type="button"
               @click="selectAutomationForEditing(automation.id)"
             >
               <span>{{ automation.name }}</span>
-              <small>{{ automation.status === 'PAUSED' ? 'Paused' : 'Active' }}</small>
+              <small>{{
+                automation.status === "PAUSED" ? "Paused" : "Active"
+              }}</small>
             </button>
-            <button class="automation-thread-list-item automation-thread-list-add" type="button" @click="startNewAutomationDraft">
+            <button
+              class="automation-thread-list-item automation-thread-list-add"
+              type="button"
+              @click="startNewAutomationDraft"
+            >
               Add another automation
             </button>
           </div>
 
           <label class="automation-thread-field">
             <span class="automation-thread-label">Name</span>
-            <input v-model="automationDraft.name" class="rename-thread-input" type="text" placeholder="Automation name" />
+            <input
+              v-model="automationDraft.name"
+              class="rename-thread-input"
+              type="text"
+              placeholder="Automation name"
+            />
           </label>
 
           <label class="automation-thread-field">
             <span class="automation-thread-label">Prompt</span>
-            <textarea v-model="automationDraft.prompt" class="automation-thread-textarea" rows="6" placeholder="Describe what the automation should do"></textarea>
+            <textarea
+              v-model="automationDraft.prompt"
+              class="automation-thread-textarea"
+              rows="6"
+              placeholder="Describe what the automation should do"
+            ></textarea>
           </label>
 
           <div class="automation-thread-field">
             <span class="automation-thread-label">Schedule</span>
-            <div class="automation-schedule-mode-group" role="radiogroup" aria-label="Automation schedule type">
+            <div
+              class="automation-schedule-mode-group"
+              role="radiogroup"
+              aria-label="Automation schedule type"
+            >
               <button
                 class="automation-schedule-mode"
-                :class="{ 'is-active': automationScheduleDraft.mode === 'daily' }"
+                :class="{
+                  'is-active': automationScheduleDraft.mode === 'daily',
+                }"
                 type="button"
                 @click="setAutomationScheduleMode('daily')"
               >
@@ -771,7 +1139,9 @@
               </button>
               <button
                 class="automation-schedule-mode"
-                :class="{ 'is-active': automationScheduleDraft.mode === 'interval' }"
+                :class="{
+                  'is-active': automationScheduleDraft.mode === 'interval',
+                }"
                 type="button"
                 @click="setAutomationScheduleMode('interval')"
               >
@@ -779,7 +1149,9 @@
               </button>
               <button
                 class="automation-schedule-mode"
-                :class="{ 'is-active': automationScheduleDraft.mode === 'advanced' }"
+                :class="{
+                  'is-active': automationScheduleDraft.mode === 'advanced',
+                }"
                 type="button"
                 @click="setAutomationScheduleMode('advanced')"
               >
@@ -787,7 +1159,10 @@
               </button>
             </div>
 
-            <div v-if="automationScheduleDraft.mode === 'daily'" class="automation-schedule-row">
+            <div
+              v-if="automationScheduleDraft.mode === 'daily'"
+              class="automation-schedule-row"
+            >
               <span class="automation-schedule-copy">Run every day at</span>
               <input
                 v-model="automationScheduleDraft.dailyTime"
@@ -797,7 +1172,10 @@
               />
             </div>
 
-            <div v-else-if="automationScheduleDraft.mode === 'interval'" class="automation-schedule-row">
+            <div
+              v-else-if="automationScheduleDraft.mode === 'interval'"
+              class="automation-schedule-row"
+            >
               <span class="automation-schedule-copy">Run every</span>
               <input
                 v-model.number="automationScheduleDraft.interval"
@@ -824,7 +1202,9 @@
               placeholder="FREQ=DAILY;BYHOUR=9;BYMINUTE=0"
               @input="syncAutomationScheduleDraftFromRrule"
             />
-            <p class="automation-schedule-preview">{{ automationSchedulePreview }}</p>
+            <p class="automation-schedule-preview">
+              {{ automationSchedulePreview }}
+            </p>
           </div>
 
           <div class="automation-thread-field">
@@ -838,18 +1218,31 @@
             />
           </div>
 
-          <p v-if="automationDialogError" class="rename-thread-subtitle automation-thread-error">{{ automationDialogError }}</p>
-          <p v-else-if="automationDialogNotice" class="rename-thread-subtitle automation-thread-notice">{{ automationDialogNotice }}</p>
+          <p
+            v-if="automationDialogError"
+            class="rename-thread-subtitle automation-thread-error"
+          >
+            {{ automationDialogError }}
+          </p>
+          <p
+            v-else-if="automationDialogNotice"
+            class="rename-thread-subtitle automation-thread-notice"
+          >
+            {{ automationDialogNotice }}
+          </p>
 
           <div class="rename-thread-actions">
             <button
-              v-if="automationDialogMode === 'edit' && automationDialogScope === 'thread'"
+              v-if="
+                automationDialogMode === 'edit' &&
+                automationDialogScope === 'thread'
+              "
               class="rename-thread-button"
               type="button"
               :disabled="isSavingAutomation || isRunningAutomation"
               @click="onRunAutomationFromDialog"
             >
-              {{ isRunningAutomation ? 'Running…' : 'Run now' }}
+              {{ isRunningAutomation ? "Running…" : "Run now" }}
             </button>
             <button
               v-if="automationDialogMode === 'edit'"
@@ -860,11 +1253,21 @@
             >
               Remove
             </button>
-            <button class="rename-thread-button" type="button" :disabled="isSavingAutomation || isRunningAutomation" @click="closeAutomationDialog">
-              {{ t('Cancel') }}
+            <button
+              class="rename-thread-button"
+              type="button"
+              :disabled="isSavingAutomation || isRunningAutomation"
+              @click="closeAutomationDialog"
+            >
+              {{ t("Cancel") }}
             </button>
-            <button class="rename-thread-button rename-thread-button-primary" type="button" :disabled="isSavingAutomation || isRunningAutomation" @click="submitAutomationDialog">
-              {{ isSavingAutomation ? 'Saving…' : 'Save' }}
+            <button
+              class="rename-thread-button rename-thread-button-primary"
+              type="button"
+              :disabled="isSavingAutomation || isRunningAutomation"
+              @click="submitAutomationDialog"
+            >
+              {{ isSavingAutomation ? "Saving…" : "Save" }}
             </button>
           </div>
         </div>
@@ -874,8 +1277,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { ComponentPublicInstance } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
+import type { ComponentPublicInstance } from "vue";
 import {
   deleteThreadAutomation,
   deleteProjectAutomation,
@@ -887,317 +1297,346 @@ import {
   runThreadAutomationNow,
   upsertProjectAutomation,
   upsertThreadAutomation,
-} from '../../api/codexGateway'
-import type { UiProjectGroup, UiThread, UiThreadAutomation, UiThreadAutomationStatus } from '../../types/codex'
-import IconTablerChevronDown from '../icons/IconTablerChevronDown.vue'
-import IconTablerChevronRight from '../icons/IconTablerChevronRight.vue'
-import IconTablerDots from '../icons/IconTablerDots.vue'
-import IconTablerFilePencil from '../icons/IconTablerFilePencil.vue'
-import IconTablerFolder from '../icons/IconTablerFolder.vue'
-import IconTablerFolderOpen from '../icons/IconTablerFolderOpen.vue'
-import IconTablerGitFork from '../icons/IconTablerGitFork.vue'
-import IconTablerBolt from '../icons/IconTablerBolt.vue'
-import IconTablerTrash from '../icons/IconTablerTrash.vue'
-import { useUiLanguage } from '../../composables/useUiLanguage'
-import { useFeedbackDiagnostics } from '../../composables/useFeedbackDiagnostics'
-import { getPathLeafName, getPathParent, isAbsoluteLikePath, isProjectlessChatPath } from '../../pathUtils.js'
-import ComposerDropdown from '../content/ComposerDropdown.vue'
-import SidebarMenuRow from './SidebarMenuRow.vue'
-import { reconcilePinnedThreadIds } from './pinnedThreadUtils'
+} from "../../api/codexGateway";
+import type {
+  UiProjectGroup,
+  UiThread,
+  UiThreadAutomation,
+  UiThreadAutomationStatus,
+} from "../../types/codex";
+import IconTablerChevronDown from "../icons/IconTablerChevronDown.vue";
+import IconTablerChevronRight from "../icons/IconTablerChevronRight.vue";
+import IconTablerDots from "../icons/IconTablerDots.vue";
+import IconTablerFilePencil from "../icons/IconTablerFilePencil.vue";
+import IconTablerFolder from "../icons/IconTablerFolder.vue";
+import IconTablerFolderOpen from "../icons/IconTablerFolderOpen.vue";
+import IconTablerGitFork from "../icons/IconTablerGitFork.vue";
+import IconTablerBolt from "../icons/IconTablerBolt.vue";
+import IconTablerTrash from "../icons/IconTablerTrash.vue";
+import { useUiLanguage } from "../../composables/useUiLanguage";
+import { useFeedbackDiagnostics } from "../../composables/useFeedbackDiagnostics";
+import {
+  getPathLeafName,
+  getPathParent,
+  isAbsoluteLikePath,
+  isProjectlessChatPath,
+} from "../../pathUtils.js";
+import ComposerDropdown from "../content/ComposerDropdown.vue";
+import SidebarMenuRow from "./SidebarMenuRow.vue";
+import { reconcilePinnedThreadIds } from "./pinnedThreadUtils";
 
 const props = defineProps<{
-  groups: UiProjectGroup[]
-  projectDisplayNameById: Record<string, string>
-  projectGitRepoByName: Record<string, boolean>
-  projectCwdByName: Record<string, string>
-  selectedThreadId: string
-  isLoading: boolean
-  isThreadListFullyLoaded: boolean
-  searchQuery: string
-  searchMatchedThreadIds: string[] | null
-}>()
+  groups: UiProjectGroup[];
+  projectDisplayNameById: Record<string, string>;
+  projectGitRepoByName: Record<string, boolean>;
+  projectCwdByName: Record<string, string>;
+  selectedThreadId: string;
+  isLoading: boolean;
+  isThreadListFullyLoaded: boolean;
+  searchQuery: string;
+  searchMatchedThreadIds: string[] | null;
+}>();
 
-const { t } = useUiLanguage()
-const { recordVisibleFailure } = useFeedbackDiagnostics()
+const { t } = useUiLanguage();
+const { recordVisibleFailure } = useFeedbackDiagnostics();
 
 const emit = defineEmits<{
-  select: [threadId: string]
-  archive: [threadId: string]
-  'start-new-thread': [projectName: string]
-  'browse-thread-files': [threadId: string]
-  'save-thread-project': [threadId: string]
-  'browse-project-files': [projectName: string]
-  'save-project': [projectName: string]
-  'request-project-git-status': [projectName: string]
-  'create-project-worktree': [projectName: string]
-  'rename-project': [payload: { projectName: string; displayName: string }]
-  'rename-thread': [payload: { threadId: string; title: string }]
-  'remove-project': [projectName: string]
-  'reorder-project': [payload: { projectName: string; toIndex: number }]
-  'copy-thread-chat': [threadId: string]
-  'fork-thread': [threadId: string]
-  'start-new-chat': []
-  'automations-changed': []
-}>()
+  select: [threadId: string];
+  archive: [threadId: string];
+  "start-new-thread": [projectName: string];
+  "browse-thread-files": [threadId: string];
+  "save-thread-project": [threadId: string];
+  "browse-project-files": [projectName: string];
+  "save-project": [projectName: string];
+  "request-project-git-status": [projectName: string];
+  "create-project-worktree": [projectName: string];
+  "rename-project": [payload: { projectName: string; displayName: string }];
+  "rename-thread": [payload: { threadId: string; title: string }];
+  "remove-project": [projectName: string];
+  "reorder-project": [payload: { projectName: string; toIndex: number }];
+  "copy-thread-chat": [threadId: string];
+  "fork-thread": [threadId: string];
+  "start-new-chat": [];
+  "automations-changed": [];
+}>();
 
 type PendingProjectDrag = {
-  projectName: string
-  fromIndex: number
-  startClientX: number
-  startClientY: number
-  pointerOffsetY: number
-  groupLeft: number
-  groupWidth: number
-  groupHeight: number
-  groupOuterHeight: number
-}
+  projectName: string;
+  fromIndex: number;
+  startClientX: number;
+  startClientY: number;
+  pointerOffsetY: number;
+  groupLeft: number;
+  groupWidth: number;
+  groupHeight: number;
+  groupOuterHeight: number;
+};
 
 type ActiveProjectDrag = {
-  projectName: string
-  fromIndex: number
-  pointerOffsetY: number
-  groupLeft: number
-  groupWidth: number
-  groupHeight: number
-  groupOuterHeight: number
-  ghostTop: number
-  dropTargetIndexFull: number | null
-}
+  projectName: string;
+  fromIndex: number;
+  pointerOffsetY: number;
+  groupLeft: number;
+  groupWidth: number;
+  groupHeight: number;
+  groupOuterHeight: number;
+  ghostTop: number;
+  dropTargetIndexFull: number | null;
+};
 
 type DragPointerSample = {
-  clientX: number
-  clientY: number
-}
+  clientX: number;
+  clientY: number;
+};
 
-type MenuDirection = 'up' | 'down'
-type ChatSortMode = 'created' | 'updated'
-type AutomationScheduleMode = 'daily' | 'interval' | 'advanced'
-type AutomationIntervalUnit = 'minutes' | 'hours' | 'days'
-type AutomationTargetMode = 'thread' | 'project'
+type MenuDirection = "up" | "down";
+type ChatSortMode = "created" | "updated";
+type AutomationScheduleMode = "daily" | "interval" | "advanced";
+type AutomationIntervalUnit = "minutes" | "hours" | "days";
+type AutomationTargetMode = "thread" | "project";
 
 type AutomationScheduleDraft = {
-  mode: AutomationScheduleMode
-  dailyTime: string
-  interval: number
-  intervalUnit: AutomationIntervalUnit
-}
+  mode: AutomationScheduleMode;
+  dailyTime: string;
+  interval: number;
+  intervalUnit: AutomationIntervalUnit;
+};
 
-const DRAG_START_THRESHOLD_PX = 4
-const PROJECT_GROUP_EXPANDED_GAP_PX = 6
-const SECTION_EXPANSION_STORAGE_KEY = 'codex-web-local.sidebar-section-expansion.v1'
-const CHATS_FIRST_STORAGE_KEY = 'codex-web-local.sidebar-chats-first.v1'
-const CHAT_SORT_MODE_STORAGE_KEY = 'codex-web-local.sidebar-chat-sort-mode.v1'
-const expandedProjects = ref<Record<string, boolean>>({})
-const collapsedProjects = ref<Record<string, boolean>>({})
-const isPinnedSectionExpanded = ref(true)
-const isProjectsSectionExpanded = ref(true)
-const isChatsSectionExpanded = ref(true)
-const isChatsListExpanded = ref(false)
-const showChatsFirst = ref(loadBooleanStorage(CHATS_FIRST_STORAGE_KEY, false))
-const chatSortMode = ref<ChatSortMode>(loadChatSortMode())
-let hasLoadedPinnedThreadState = false
-const pinnedThreadIds = ref<string[]>([])
-const hydratedPinnedThreadById = ref<Record<string, UiThread>>({})
-const inlineDeleteConfirmThreadId = ref('')
-const optimisticallyArchivedThreadIds = ref<string[]>([])
-const openProjectMenuId = ref('')
-const openThreadMenuId = ref('')
-const projectMenuDirectionById = ref<Record<string, MenuDirection>>({})
-const threadMenuDirectionById = ref<Record<string, MenuDirection>>({})
-const openThreadMenuStyle = ref<Record<string, string>>({})
-const projectMenuMode = ref<'actions' | 'rename'>('actions')
-const projectRenameDraft = ref('')
-const renameThreadDialogVisible = ref(false)
-const renameThreadDialogThreadId = ref('')
-const renameThreadDraft = ref('')
-const renameThreadInputRef = ref<HTMLInputElement | null>(null)
-const deleteThreadDialogVisible = ref(false)
-const deleteThreadDialogThreadId = ref('')
-const deleteThreadTitle = ref('')
-const automationByThreadId = ref<Record<string, UiThreadAutomation[]>>({})
-const automationByProjectName = ref<Record<string, UiThreadAutomation[]>>({})
-const automationDialogVisible = ref(false)
-const automationDialogScope = ref<'thread' | 'project'>('thread')
-const automationDialogThreadId = ref('')
-const automationDialogProjectName = ref('')
-const automationDialogAutomationId = ref('')
-const automationDialogMode = ref<'create' | 'edit'>('create')
-const automationTargetPickerVisible = ref(false)
-const automationTargetMode = ref<AutomationTargetMode>('thread')
-const automationTargetValue = ref('')
-const automationDialogError = ref('')
-const automationDialogNotice = ref('')
-const projectAutomationActionError = ref('')
-const isSavingAutomation = ref(false)
-const isRunningAutomation = ref(false)
+const DRAG_START_THRESHOLD_PX = 4;
+const PROJECT_GROUP_EXPANDED_GAP_PX = 6;
+const SECTION_EXPANSION_STORAGE_KEY =
+  "codex-web-local.sidebar-section-expansion.v1";
+const CHATS_FIRST_STORAGE_KEY = "codex-web-local.sidebar-chats-first.v1";
+const CHAT_SORT_MODE_STORAGE_KEY = "codex-web-local.sidebar-chat-sort-mode.v1";
+const expandedProjects = ref<Record<string, boolean>>({});
+const collapsedProjects = ref<Record<string, boolean>>({});
+const isPinnedSectionExpanded = ref(true);
+const isProjectsSectionExpanded = ref(true);
+const isChatsSectionExpanded = ref(true);
+const isChatsListExpanded = ref(false);
+const showChatsFirst = ref(loadBooleanStorage(CHATS_FIRST_STORAGE_KEY, false));
+const chatSortMode = ref<ChatSortMode>(loadChatSortMode());
+let hasLoadedPinnedThreadState = false;
+const pinnedThreadIds = ref<string[]>([]);
+const hydratedPinnedThreadById = ref<Record<string, UiThread>>({});
+const inlineDeleteConfirmThreadId = ref("");
+const optimisticallyArchivedThreadIds = ref<string[]>([]);
+const openProjectMenuId = ref("");
+const openThreadMenuId = ref("");
+const projectMenuDirectionById = ref<Record<string, MenuDirection>>({});
+const threadMenuDirectionById = ref<Record<string, MenuDirection>>({});
+const openThreadMenuStyle = ref<Record<string, string>>({});
+const projectMenuMode = ref<"actions" | "rename">("actions");
+const projectRenameDraft = ref("");
+const renameThreadDialogVisible = ref(false);
+const renameThreadDialogThreadId = ref("");
+const renameThreadDraft = ref("");
+const renameThreadInputRef = ref<HTMLInputElement | null>(null);
+const deleteThreadDialogVisible = ref(false);
+const deleteThreadDialogThreadId = ref("");
+const deleteThreadTitle = ref("");
+const automationByThreadId = ref<Record<string, UiThreadAutomation[]>>({});
+const automationByProjectName = ref<Record<string, UiThreadAutomation[]>>({});
+const automationDialogVisible = ref(false);
+const automationDialogScope = ref<"thread" | "project">("thread");
+const automationDialogThreadId = ref("");
+const automationDialogProjectName = ref("");
+const automationDialogAutomationId = ref("");
+const automationDialogMode = ref<"create" | "edit">("create");
+const automationTargetPickerVisible = ref(false);
+const automationTargetMode = ref<AutomationTargetMode>("thread");
+const automationTargetValue = ref("");
+const automationDialogError = ref("");
+const automationDialogNotice = ref("");
+const projectAutomationActionError = ref("");
+const isSavingAutomation = ref(false);
+const isRunningAutomation = ref(false);
 const automationDraft = ref<{
-  name: string
-  prompt: string
-  rrule: string
-  status: UiThreadAutomationStatus
+  name: string;
+  prompt: string;
+  rrule: string;
+  status: UiThreadAutomationStatus;
 }>({
-  name: '',
-  prompt: '',
-  rrule: 'FREQ=DAILY;BYHOUR=9;BYMINUTE=0',
-  status: 'ACTIVE',
-})
+  name: "",
+  prompt: "",
+  rrule: "FREQ=DAILY;BYHOUR=9;BYMINUTE=0",
+  status: "ACTIVE",
+});
 const automationScheduleDraft = ref<AutomationScheduleDraft>({
-  mode: 'daily',
-  dailyTime: '09:00',
+  mode: "daily",
+  dailyTime: "09:00",
   interval: 1,
-  intervalUnit: 'hours',
-})
+  intervalUnit: "hours",
+});
 const automationDialogAutomations = computed(() => {
-  if (automationDialogScope.value === 'project') {
-    const projectName = automationDialogProjectName.value
-    return projectName ? (automationByProjectName.value[projectName] ?? []) : []
+  if (automationDialogScope.value === "project") {
+    const projectName = automationDialogProjectName.value;
+    return projectName
+      ? (automationByProjectName.value[projectName] ?? [])
+      : [];
   }
-  const threadId = automationDialogThreadId.value
-  return threadId ? (automationByThreadId.value[threadId] ?? []) : []
-})
-const automationSchedulePreview = computed(() => describeAutomationSchedule(automationDraft.value.rrule))
+  const threadId = automationDialogThreadId.value;
+  return threadId ? (automationByThreadId.value[threadId] ?? []) : [];
+});
+const automationSchedulePreview = computed(() =>
+  describeAutomationSchedule(automationDraft.value.rrule),
+);
 const automationDialogSubtitle = computed(() => {
-  if (automationTargetPickerVisible.value && automationDialogMode.value === 'create') {
-    if (automationTargetMode.value === 'thread') return 'This creates a heartbeat automation attached to the selected chat.'
-    return 'This creates a project automation attached to the selected project folder.'
+  if (
+    automationTargetPickerVisible.value &&
+    automationDialogMode.value === "create"
+  ) {
+    if (automationTargetMode.value === "thread")
+      return "This creates a heartbeat automation attached to the selected chat.";
+    return "This creates a project automation attached to the selected project folder.";
   }
-  return automationDialogScope.value === 'project'
-    ? 'This creates project automations attached to the selected project folder.'
-    : 'This creates heartbeat automations attached to the selected thread.'
-})
+  return automationDialogScope.value === "project"
+    ? "This creates project automations attached to the selected project folder."
+    : "This creates heartbeat automations attached to the selected thread.";
+});
 const automationThreadTargetOptions = computed(() => {
-  const rows: Array<{ value: string; label: string; searchText: string }> = []
+  const rows: Array<{ value: string; label: string; searchText: string }> = [];
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      const title = thread.title?.trim() || thread.id
-      const project = getProjectDisplayName(group.projectName)
+      const title = thread.title?.trim() || thread.id;
+      const project = getProjectDisplayName(group.projectName);
       rows.push({
         value: thread.id,
         label: `${title} · ${project}`,
         searchText: `${title} ${project} ${thread.id}`.toLowerCase(),
-      })
+      });
     }
   }
-  return rows
-})
+  return rows;
+});
 const automationProjectTargetOptions = computed(() => {
-  const rows: Array<{ value: string; label: string; searchText: string }> = []
+  const rows: Array<{ value: string; label: string; searchText: string }> = [];
   for (const group of props.groups) {
-    const cwd = getProjectAutomationKey(group.projectName)
-    if (!cwd) continue
-    const label = getProjectDisplayName(group.projectName)
+    const cwd = getProjectAutomationKey(group.projectName);
+    if (!cwd) continue;
+    const label = getProjectDisplayName(group.projectName);
     rows.push({
       value: cwd,
       label,
       searchText: `${label} ${cwd}`.toLowerCase(),
-    })
+    });
   }
-  return rows
-})
+  return rows;
+});
 const automationTargetDropdownOptions = computed(() => {
-  const source = automationTargetMode.value === 'project'
-    ? automationProjectTargetOptions.value
-    : automationThreadTargetOptions.value
-  return source.map((option) => ({ value: option.value, label: option.label }))
-})
+  const source =
+    automationTargetMode.value === "project"
+      ? automationProjectTargetOptions.value
+      : automationThreadTargetOptions.value;
+  return source.map((option) => ({ value: option.value, label: option.label }));
+});
 const automationIntervalUnitOptions = [
-  { value: 'minutes', label: 'minutes' },
-  { value: 'hours', label: 'hours' },
-  { value: 'days', label: 'days' },
-]
+  { value: "minutes", label: "minutes" },
+  { value: "hours", label: "hours" },
+  { value: "days", label: "days" },
+];
 const automationStatusOptions = computed(() => [
-  { value: 'ACTIVE', label: t('Active') },
-  { value: 'PAUSED', label: t('Paused') },
-])
+  { value: "ACTIVE", label: t("Active") },
+  { value: "PAUSED", label: t("Paused") },
+]);
 watch(automationTargetDropdownOptions, (options) => {
-  if (!automationTargetPickerVisible.value) return
-  if (options.some((option) => option.value === automationTargetValue.value)) return
-  automationTargetValue.value = options[0]?.value ?? ''
-})
-const groupsContainerRef = ref<HTMLElement | null>(null)
-const pendingProjectDrag = ref<PendingProjectDrag | null>(null)
-const activeProjectDrag = ref<ActiveProjectDrag | null>(null)
-let pendingDragPointerSample: DragPointerSample | null = null
-let dragPointerRafId: number | null = null
-const suppressNextProjectToggleId = ref('')
-const measuredHeightByProject = ref<Record<string, number>>({})
-const projectGroupElementByName = new Map<string, HTMLElement>()
-const projectMenuWrapElementByName = new Map<string, HTMLElement>()
-const threadMenuWrapElementById = new Map<string, HTMLElement>()
-const projectNameByElement = new WeakMap<HTMLElement, string>()
-const organizeMenuWrapRef = ref<HTMLElement | null>(null)
-const openThreadMenuPanelRef = ref<HTMLElement | null>(null)
-const isOrganizeMenuOpen = ref(false)
-const THREAD_VIEW_MODE_STORAGE_KEY = 'codex-web-local.thread-view-mode.v1'
-const threadViewMode = ref<'project' | 'chronological'>(loadThreadViewMode())
+  if (!automationTargetPickerVisible.value) return;
+  if (options.some((option) => option.value === automationTargetValue.value))
+    return;
+  automationTargetValue.value = options[0]?.value ?? "";
+});
+const groupsContainerRef = ref<HTMLElement | null>(null);
+const pendingProjectDrag = ref<PendingProjectDrag | null>(null);
+const activeProjectDrag = ref<ActiveProjectDrag | null>(null);
+let pendingDragPointerSample: DragPointerSample | null = null;
+let dragPointerRafId: number | null = null;
+const suppressNextProjectToggleId = ref("");
+const measuredHeightByProject = ref<Record<string, number>>({});
+const projectGroupElementByName = new Map<string, HTMLElement>();
+const projectMenuWrapElementByName = new Map<string, HTMLElement>();
+const threadMenuWrapElementById = new Map<string, HTMLElement>();
+const projectNameByElement = new WeakMap<HTMLElement, string>();
+const organizeMenuWrapRef = ref<HTMLElement | null>(null);
+const openThreadMenuPanelRef = ref<HTMLElement | null>(null);
+const isOrganizeMenuOpen = ref(false);
+const THREAD_VIEW_MODE_STORAGE_KEY = "codex-web-local.thread-view-mode.v1";
+const threadViewMode = ref<"project" | "chronological">(loadThreadViewMode());
 const projectGroupResizeObserver =
-  typeof window !== 'undefined'
+  typeof window !== "undefined"
     ? new ResizeObserver((entries) => {
         for (const entry of entries) {
-          const element = entry.target as HTMLElement
-          const projectName = projectNameByElement.get(element)
-          if (!projectName) continue
-          updateMeasuredProjectHeight(projectName, element)
+          const element = entry.target as HTMLElement;
+          const projectName = projectNameByElement.get(element);
+          if (!projectName) continue;
+          updateMeasuredProjectHeight(projectName, element);
         }
       })
-    : null
-const COLLAPSED_STORAGE_KEY = 'codex-web-local.collapsed-projects.v1'
+    : null;
+const COLLAPSED_STORAGE_KEY = "codex-web-local.collapsed-projects.v1";
 
 function loadCollapsedState(): Record<string, boolean> {
-  if (typeof window === 'undefined') return {}
+  if (typeof window === "undefined") return {};
 
   try {
-    const raw = window.localStorage.getItem(COLLAPSED_STORAGE_KEY)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-    return parsed as Record<string, boolean>
+    const raw = window.localStorage.getItem(COLLAPSED_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return {};
+    return parsed as Record<string, boolean>;
   } catch {
-    return {}
+    return {};
   }
 }
 
-function loadThreadViewMode(): 'project' | 'chronological' {
-  if (typeof window === 'undefined') return 'project'
+function loadThreadViewMode(): "project" | "chronological" {
+  if (typeof window === "undefined") return "project";
 
-  const raw = window.localStorage.getItem(THREAD_VIEW_MODE_STORAGE_KEY)
-  return raw === 'chronological' ? 'chronological' : 'project'
+  const raw = window.localStorage.getItem(THREAD_VIEW_MODE_STORAGE_KEY);
+  return raw === "chronological" ? "chronological" : "project";
 }
 
 function loadBooleanStorage(key: string, fallback: boolean): boolean {
-  if (typeof window === 'undefined') return fallback
-  const raw = window.localStorage.getItem(key)
-  if (raw === 'true') return true
-  if (raw === 'false') return false
-  return fallback
+  if (typeof window === "undefined") return fallback;
+  const raw = window.localStorage.getItem(key);
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return fallback;
 }
 
 function loadChatSortMode(): ChatSortMode {
-  if (typeof window === 'undefined') return 'updated'
-  return window.localStorage.getItem(CHAT_SORT_MODE_STORAGE_KEY) === 'created' ? 'created' : 'updated'
+  if (typeof window === "undefined") return "updated";
+  return window.localStorage.getItem(CHAT_SORT_MODE_STORAGE_KEY) === "created"
+    ? "created"
+    : "updated";
 }
 
-collapsedProjects.value = loadCollapsedState()
+collapsedProjects.value = loadCollapsedState();
 
 function loadSectionExpansionState(): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === "undefined") return;
 
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(SECTION_EXPANSION_STORAGE_KEY) || '{}') as {
-      pinned?: unknown
-      projects?: unknown
-      chats?: unknown
-    }
-    if (typeof parsed.pinned === 'boolean') isPinnedSectionExpanded.value = parsed.pinned
-    if (typeof parsed.projects === 'boolean') isProjectsSectionExpanded.value = parsed.projects
-    if (typeof parsed.chats === 'boolean') isChatsSectionExpanded.value = parsed.chats
+    const parsed = JSON.parse(
+      window.localStorage.getItem(SECTION_EXPANSION_STORAGE_KEY) || "{}",
+    ) as {
+      pinned?: unknown;
+      projects?: unknown;
+      chats?: unknown;
+    };
+    if (typeof parsed.pinned === "boolean")
+      isPinnedSectionExpanded.value = parsed.pinned;
+    if (typeof parsed.projects === "boolean")
+      isProjectsSectionExpanded.value = parsed.projects;
+    if (typeof parsed.chats === "boolean")
+      isChatsSectionExpanded.value = parsed.chats;
   } catch {
     // Keep default expanded state when saved state is invalid.
   }
 }
 
 function persistSectionExpansionState(): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === "undefined") return;
   window.localStorage.setItem(
     SECTION_EXPANSION_STORAGE_KEY,
     JSON.stringify({
@@ -1205,802 +1644,941 @@ function persistSectionExpansionState(): void {
       projects: isProjectsSectionExpanded.value,
       chats: isChatsSectionExpanded.value,
     }),
-  )
+  );
 }
 
-loadSectionExpansionState()
+loadSectionExpansionState();
 
 watch(
   collapsedProjects,
   (value) => {
-    if (typeof window === 'undefined') return
-    window.localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(value))
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(value));
   },
   { deep: true },
-)
+);
 
 watch(threadViewMode, (value) => {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(THREAD_VIEW_MODE_STORAGE_KEY, value)
-})
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(THREAD_VIEW_MODE_STORAGE_KEY, value);
+});
 
 watch(showChatsFirst, (value) => {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(CHATS_FIRST_STORAGE_KEY, String(value))
-})
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CHATS_FIRST_STORAGE_KEY, String(value));
+});
 
 watch(chatSortMode, (value) => {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(CHAT_SORT_MODE_STORAGE_KEY, value)
-})
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CHAT_SORT_MODE_STORAGE_KEY, value);
+});
 
-watch([isPinnedSectionExpanded, isProjectsSectionExpanded, isChatsSectionExpanded], persistSectionExpansionState)
+watch(
+  [isPinnedSectionExpanded, isProjectsSectionExpanded, isChatsSectionExpanded],
+  persistSectionExpansionState,
+);
 
-const normalizedSearchQuery = computed(() => props.searchQuery.trim().toLowerCase())
+const normalizedSearchQuery = computed(() =>
+  props.searchQuery.trim().toLowerCase(),
+);
 
-const isSearchActive = computed(() => normalizedSearchQuery.value.length > 0)
+const isSearchActive = computed(() => normalizedSearchQuery.value.length > 0);
 const matchedThreadIdSet = computed(() => {
-  if (!props.searchMatchedThreadIds) return null
-  return new Set(props.searchMatchedThreadIds)
-})
-const pinnedThreadIdSet = computed(() => new Set(pinnedThreadIds.value))
-const optimisticallyArchivedThreadIdSet = computed(() => new Set(optimisticallyArchivedThreadIds.value))
+  if (!props.searchMatchedThreadIds) return null;
+  return new Set(props.searchMatchedThreadIds);
+});
+const pinnedThreadIdSet = computed(() => new Set(pinnedThreadIds.value));
+const optimisticallyArchivedThreadIdSet = computed(
+  () => new Set(optimisticallyArchivedThreadIds.value),
+);
 
 function threadMatchesSearch(thread: UiThread): boolean {
-  if (optimisticallyArchivedThreadIdSet.value.has(thread.id)) return false
-  if (!isSearchActive.value) return true
+  if (optimisticallyArchivedThreadIdSet.value.has(thread.id)) return false;
+  if (!isSearchActive.value) return true;
   if (matchedThreadIdSet.value) {
-    return matchedThreadIdSet.value.has(thread.id)
+    return matchedThreadIdSet.value.has(thread.id);
   }
-  const q = normalizedSearchQuery.value
-  return thread.title.toLowerCase().includes(q) || thread.preview.toLowerCase().includes(q)
+  const q = normalizedSearchQuery.value;
+  return (
+    thread.title.toLowerCase().includes(q) ||
+    thread.preview.toLowerCase().includes(q)
+  );
 }
 
 const filteredGroups = computed<UiProjectGroup[]>(() => {
   return props.groups.flatMap((group) => {
-    const threads = group.threads.filter((thread) => !isProjectlessChatPath(thread.cwd) && threadMatchesSearch(thread))
-    if (threads.length > 0) return [{ ...group, threads }]
-    return !isSearchActive.value && group.threads.length === 0 ? [{ ...group, threads }] : []
-  })
-})
+    const threads = group.threads.filter(
+      (thread) =>
+        !isProjectlessChatPath(thread.cwd) && threadMatchesSearch(thread),
+    );
+    if (threads.length > 0) return [{ ...group, threads }];
+    return !isSearchActive.value && group.threads.length === 0
+      ? [{ ...group, threads }]
+      : [];
+  });
+});
 
-const isChronologicalView = computed(() => threadViewMode.value === 'chronological')
+const isChronologicalView = computed(
+  () => threadViewMode.value === "chronological",
+);
 
 const globalThreads = computed<UiThread[]>(() => {
-  const rows: UiThread[] = []
+  const rows: UiThread[] = [];
 
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      if (pinnedThreadIdSet.value.has(thread.id)) continue
-      if (!threadMatchesSearch(thread)) continue
-      rows.push(thread)
+      if (pinnedThreadIdSet.value.has(thread.id)) continue;
+      if (!threadMatchesSearch(thread)) continue;
+      rows.push(thread);
     }
   }
 
   return rows.sort((first, second) => {
-    const firstTimestamp = new Date(first.updatedAtIso || first.createdAtIso).getTime()
-    const secondTimestamp = new Date(second.updatedAtIso || second.createdAtIso).getTime()
-    return secondTimestamp - firstTimestamp
-  })
-})
+    const firstTimestamp = new Date(
+      first.updatedAtIso || first.createdAtIso,
+    ).getTime();
+    const secondTimestamp = new Date(
+      second.updatedAtIso || second.createdAtIso,
+    ).getTime();
+    return secondTimestamp - firstTimestamp;
+  });
+});
 
 const chatThreads = computed(() => {
-  const rows = globalThreads.value.filter((thread) => isProjectlessChatPath(thread.cwd))
-  const timestampKey = chatSortMode.value === 'created' ? 'createdAtIso' : 'updatedAtIso'
-  return rows
-    .sort((first, second) => {
-      const firstTimestamp = new Date(first[timestampKey] || first.updatedAtIso || first.createdAtIso).getTime()
-      const secondTimestamp = new Date(second[timestampKey] || second.updatedAtIso || second.createdAtIso).getTime()
-      return secondTimestamp - firstTimestamp
-    })
-})
+  const rows = globalThreads.value.filter((thread) =>
+    isProjectlessChatPath(thread.cwd),
+  );
+  const timestampKey =
+    chatSortMode.value === "created" ? "createdAtIso" : "updatedAtIso";
+  return rows.sort((first, second) => {
+    const firstTimestamp = new Date(
+      first[timestampKey] || first.updatedAtIso || first.createdAtIso,
+    ).getTime();
+    const secondTimestamp = new Date(
+      second[timestampKey] || second.updatedAtIso || second.createdAtIso,
+    ).getTime();
+    return secondTimestamp - firstTimestamp;
+  });
+});
 
 const visibleChatThreads = computed(() => {
-  if (isSearchActive.value) return chatThreads.value
-  return isChatsListExpanded.value ? chatThreads.value : chatThreads.value.slice(0, 10)
-})
+  if (isSearchActive.value) return chatThreads.value;
+  return isChatsListExpanded.value
+    ? chatThreads.value
+    : chatThreads.value.slice(0, 10);
+});
 
 const hasHiddenChatThreads = computed(() => {
-  if (isSearchActive.value) return false
-  return chatThreads.value.length > 10
-})
+  if (isSearchActive.value) return false;
+  return chatThreads.value.length > 10;
+});
 
 const threadById = computed(() => {
-  const map = new Map<string, UiThread>()
+  const map = new Map<string, UiThread>();
 
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      if (optimisticallyArchivedThreadIdSet.value.has(thread.id)) continue
-      map.set(thread.id, thread)
+      if (optimisticallyArchivedThreadIdSet.value.has(thread.id)) continue;
+      map.set(thread.id, thread);
     }
   }
 
-  return map
-})
+  return map;
+});
 
-watch(
-  pinnedThreadIds,
-  (threadIds) => {
-    if (!hasLoadedPinnedThreadState) return
-    void persistPinnedThreadIds(threadIds)
-  },
-)
+watch(pinnedThreadIds, (threadIds) => {
+  if (!hasLoadedPinnedThreadState) return;
+  void persistPinnedThreadIds(threadIds);
+});
 
 watch([threadById, () => props.isThreadListFullyLoaded], ([threadsById]) => {
-  const filtered = reconcilePinnedThreadIds(pinnedThreadIds.value, new Set(threadsById.keys()), {
-    canPruneMissing: props.isThreadListFullyLoaded,
-  })
-  if (filtered.length === pinnedThreadIds.value.length) return
-  const filteredIdSet = new Set(filtered)
+  const filtered = reconcilePinnedThreadIds(
+    pinnedThreadIds.value,
+    new Set(threadsById.keys()),
+    {
+      canPruneMissing: props.isThreadListFullyLoaded,
+    },
+  );
+  if (filtered.length === pinnedThreadIds.value.length) return;
+  const filteredIdSet = new Set(filtered);
   const nextHydratedPinnedThreads = Object.fromEntries(
-    Object.entries(hydratedPinnedThreadById.value).filter(([threadId]) => filteredIdSet.has(threadId)),
-  )
-  hydratedPinnedThreadById.value = nextHydratedPinnedThreads
-  pinnedThreadIds.value = filtered
-})
+    Object.entries(hydratedPinnedThreadById.value).filter(([threadId]) =>
+      filteredIdSet.has(threadId),
+    ),
+  );
+  hydratedPinnedThreadById.value = nextHydratedPinnedThreads;
+  pinnedThreadIds.value = filtered;
+});
 
-let pinnedThreadHydrationVersion = 0
+let pinnedThreadHydrationVersion = 0;
 
 async function hydrateMissingPinnedThreads(): Promise<void> {
-  if (props.isLoading) return
-  const missingThreadIds = pinnedThreadIds.value.filter((threadId) => !threadById.value.has(threadId) && !hydratedPinnedThreadById.value[threadId])
-  if (missingThreadIds.length === 0) return
+  if (props.isLoading) return;
+  const missingThreadIds = pinnedThreadIds.value.filter(
+    (threadId) =>
+      !threadById.value.has(threadId) &&
+      !hydratedPinnedThreadById.value[threadId],
+  );
+  if (missingThreadIds.length === 0) return;
 
-  const version = (pinnedThreadHydrationVersion += 1)
+  const version = (pinnedThreadHydrationVersion += 1);
   const loadedThreads = await Promise.all(
     missingThreadIds.map(async (threadId) => {
       try {
-        return await getThreadSummary(threadId)
+        return await getThreadSummary(threadId);
       } catch {
-        return null
+        return null;
       }
     }),
-  )
-  if (version !== pinnedThreadHydrationVersion) return
+  );
+  if (version !== pinnedThreadHydrationVersion) return;
 
-  const next = { ...hydratedPinnedThreadById.value }
+  const next = { ...hydratedPinnedThreadById.value };
   for (const thread of loadedThreads) {
-    if (thread) next[thread.id] = thread
+    if (thread) next[thread.id] = thread;
   }
-  hydratedPinnedThreadById.value = next
+  hydratedPinnedThreadById.value = next;
 }
 
 watch([pinnedThreadIds, threadById, () => props.isLoading], () => {
-  if (!hasLoadedPinnedThreadState) return
-  void hydrateMissingPinnedThreads()
-})
+  if (!hasLoadedPinnedThreadState) return;
+  void hydrateMissingPinnedThreads();
+});
 
 onMounted(async () => {
-  const { threadIds } = await getPinnedThreadState()
+  const { threadIds } = await getPinnedThreadState();
   const normalized = Array.isArray(threadIds)
     ? threadIds
-      .filter((item): item is string => typeof item === 'string')
-      .map((item) => item.trim())
-      .filter((item, index, rows) => item.length > 0 && rows.indexOf(item) === index)
-    : []
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(
+          (item, index, rows) =>
+            item.length > 0 && rows.indexOf(item) === index,
+        )
+    : [];
 
   if (normalized.length > 0) {
-    pinnedThreadIds.value = normalized
+    pinnedThreadIds.value = normalized;
   }
   try {
-    automationByThreadId.value = await getThreadAutomationMap()
+    automationByThreadId.value = await getThreadAutomationMap();
   } catch {
-    automationByThreadId.value = {}
+    automationByThreadId.value = {};
   }
   try {
-    await reloadProjectAutomations()
+    await reloadProjectAutomations();
   } catch {
-    automationByProjectName.value = {}
+    automationByProjectName.value = {};
   }
-  hasLoadedPinnedThreadState = true
-  void hydrateMissingPinnedThreads()
-})
+  hasLoadedPinnedThreadState = true;
+  void hydrateMissingPinnedThreads();
+});
 
-const deleteThreadHasAutomation = computed(() => threadHasAutomation(deleteThreadDialogThreadId.value))
+const deleteThreadHasAutomation = computed(() =>
+  threadHasAutomation(deleteThreadDialogThreadId.value),
+);
 
 const threadProjectNameById = computed(() => {
-  const map = new Map<string, string>()
+  const map = new Map<string, string>();
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      map.set(thread.id, group.projectName)
+      map.set(thread.id, group.projectName);
     }
   }
-  return map
-})
+  return map;
+});
 const unpinnedThreadsByProjectName = computed(() => {
-  const map = new Map<string, UiThread[]>()
+  const map = new Map<string, UiThread[]>();
   for (const group of props.groups) {
-    const rows = group.threads.filter((thread) => !pinnedThreadIdSet.value.has(thread.id) && !optimisticallyArchivedThreadIdSet.value.has(thread.id))
-    map.set(group.projectName, rows)
+    const rows = group.threads.filter(
+      (thread) =>
+        !pinnedThreadIdSet.value.has(thread.id) &&
+        !optimisticallyArchivedThreadIdSet.value.has(thread.id),
+    );
+    map.set(group.projectName, rows);
   }
-  return map
-})
+  return map;
+});
 const threadTimestampById = computed(() => {
-  const map = new Map<string, number>()
+  const map = new Map<string, number>();
   for (const group of props.groups) {
     for (const thread of group.threads) {
-      const timestamp = new Date(thread.updatedAtIso || thread.createdAtIso).getTime()
-      map.set(thread.id, timestamp)
+      const timestamp = new Date(
+        thread.updatedAtIso || thread.createdAtIso,
+      ).getTime();
+      map.set(thread.id, timestamp);
     }
   }
-  return map
-})
+  return map;
+});
 
 const openThreadMenuThread = computed(() => {
-  const threadId = openThreadMenuId.value
-  return threadId ? (threadById.value.get(threadId) ?? null) : null
-})
+  const threadId = openThreadMenuId.value;
+  return threadId ? (threadById.value.get(threadId) ?? null) : null;
+});
 
 const pinnedThreads = computed(() =>
   pinnedThreadIds.value
-    .map((threadId) => threadById.value.get(threadId) ?? hydratedPinnedThreadById.value[threadId] ?? null)
+    .map(
+      (threadId) =>
+        threadById.value.get(threadId) ??
+        hydratedPinnedThreadById.value[threadId] ??
+        null,
+    )
     .filter((thread): thread is UiThread => thread !== null)
     .filter(threadMatchesSearch),
-)
+);
 
 function togglePinnedSection(): void {
-  isPinnedSectionExpanded.value = !isPinnedSectionExpanded.value
+  isPinnedSectionExpanded.value = !isPinnedSectionExpanded.value;
 }
 
 function toggleProjectsSection(): void {
-  isProjectsSectionExpanded.value = !isProjectsSectionExpanded.value
+  isProjectsSectionExpanded.value = !isProjectsSectionExpanded.value;
 }
 
 function toggleChatsSection(): void {
-  isChatsSectionExpanded.value = !isChatsSectionExpanded.value
+  isChatsSectionExpanded.value = !isChatsSectionExpanded.value;
 }
 
 const projectedDropProjectIndex = computed<number | null>(() => {
-  const drag = activeProjectDrag.value
-  if (!drag || drag.dropTargetIndexFull === null || props.groups.length === 0) return null
+  const drag = activeProjectDrag.value;
+  if (!drag || drag.dropTargetIndexFull === null || props.groups.length === 0)
+    return null;
 
-  const boundedDropIndex = Math.max(0, Math.min(drag.dropTargetIndexFull, props.groups.length))
-  const projectedIndex = boundedDropIndex > drag.fromIndex ? boundedDropIndex - 1 : boundedDropIndex
-  const boundedProjectedIndex = Math.max(0, Math.min(projectedIndex, props.groups.length - 1))
-  return boundedProjectedIndex === drag.fromIndex ? null : boundedProjectedIndex
-})
+  const boundedDropIndex = Math.max(
+    0,
+    Math.min(drag.dropTargetIndexFull, props.groups.length),
+  );
+  const projectedIndex =
+    boundedDropIndex > drag.fromIndex ? boundedDropIndex - 1 : boundedDropIndex;
+  const boundedProjectedIndex = Math.max(
+    0,
+    Math.min(projectedIndex, props.groups.length - 1),
+  );
+  return boundedProjectedIndex === drag.fromIndex
+    ? null
+    : boundedProjectedIndex;
+});
 
 const layoutProjectOrder = computed<string[]>(() => {
-  const sourceGroups = isSearchActive.value ? filteredGroups.value : props.groups
-  const names = sourceGroups.map((group) => group.projectName)
-  const drag = activeProjectDrag.value
-  const projectedIndex = projectedDropProjectIndex.value
+  const sourceGroups = isSearchActive.value
+    ? filteredGroups.value
+    : props.groups;
+  const names = sourceGroups.map((group) => group.projectName);
+  const drag = activeProjectDrag.value;
+  const projectedIndex = projectedDropProjectIndex.value;
 
   if (!drag || projectedIndex === null) {
-    return names
+    return names;
   }
 
-  const next = [...names]
-  const [movedProject] = next.splice(drag.fromIndex, 1)
+  const next = [...names];
+  const [movedProject] = next.splice(drag.fromIndex, 1);
   if (!movedProject) {
-    return names
+    return names;
   }
-  next.splice(projectedIndex, 0, movedProject)
-  return next
-})
+  next.splice(projectedIndex, 0, movedProject);
+  return next;
+});
 
 const layoutTopByProject = computed<Record<string, number>>(() => {
-  const topByProject: Record<string, number> = {}
-  let currentTop = 0
+  const topByProject: Record<string, number> = {};
+  let currentTop = 0;
 
   for (const projectName of layoutProjectOrder.value) {
-    topByProject[projectName] = currentTop
-    currentTop += getProjectOuterHeight(projectName)
+    topByProject[projectName] = currentTop;
+    currentTop += getProjectOuterHeight(projectName);
   }
 
-  return topByProject
-})
+  return topByProject;
+});
 
 const groupsContainerStyle = computed<Record<string, string>>(() => {
-  let totalHeight = 0
+  let totalHeight = 0;
   for (const projectName of layoutProjectOrder.value) {
-    totalHeight += getProjectOuterHeight(projectName)
+    totalHeight += getProjectOuterHeight(projectName);
   }
 
   return {
     height: `${Math.max(0, totalHeight)}px`,
-  }
-})
+  };
+});
 
 function formatRelative(timestamp: number): string {
-  if (Number.isNaN(timestamp)) return 'n/a'
+  if (Number.isNaN(timestamp)) return "n/a";
 
-  const diffMs = Math.abs(Date.now() - timestamp)
-  if (diffMs < 60000) return 'now'
+  const diffMs = Math.abs(Date.now() - timestamp);
+  if (diffMs < 60000) return "now";
 
-  const minutes = Math.floor(diffMs / 60000)
-  if (minutes < 60) return `${minutes}m`
+  const minutes = Math.floor(diffMs / 60000);
+  if (minutes < 60) return `${minutes}m`;
 
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
 
-  const days = Math.floor(hours / 24)
-  return `${days}d`
+  const days = Math.floor(hours / 24);
+  return `${days}d`;
 }
 
 function formatRelativeThread(thread: UiThread): string {
-  const timestamp = threadTimestampById.value.get(thread.id)
-  if (typeof timestamp === 'number') {
-    return formatRelative(timestamp)
+  const timestamp = threadTimestampById.value.get(thread.id);
+  if (typeof timestamp === "number") {
+    return formatRelative(timestamp);
   }
-  return formatRelative(new Date(thread.updatedAtIso || thread.createdAtIso).getTime())
+  return formatRelative(
+    new Date(thread.updatedAtIso || thread.createdAtIso).getTime(),
+  );
 }
 
 function isPinned(threadId: string): boolean {
-  return pinnedThreadIdSet.value.has(threadId)
+  return pinnedThreadIdSet.value.has(threadId);
 }
 
 function togglePin(threadId: string): void {
   if (isPinned(threadId)) {
-    pinnedThreadIds.value = pinnedThreadIds.value.filter((id) => id !== threadId)
-    return
+    pinnedThreadIds.value = pinnedThreadIds.value.filter(
+      (id) => id !== threadId,
+    );
+    return;
   }
 
-  pinnedThreadIds.value = [threadId, ...pinnedThreadIds.value]
+  pinnedThreadIds.value = [threadId, ...pinnedThreadIds.value];
 }
 
 function onTogglePinFromMenu(threadId: string): void {
-  togglePin(threadId)
-  closeThreadMenu()
+  togglePin(threadId);
+  closeThreadMenu();
 }
 
 function onSelect(threadId: string): void {
-  inlineDeleteConfirmThreadId.value = ''
-  emit('select', threadId)
+  inlineDeleteConfirmThreadId.value = "";
+  emit("select", threadId);
 }
 
 function threadHasAutomation(threadId: string): boolean {
-  return threadAutomationCount(threadId) > 0
+  return threadAutomationCount(threadId) > 0;
 }
 
 function threadAutomationCount(threadId: string): number {
-  return automationByThreadId.value[threadId]?.length ?? 0
+  return automationByThreadId.value[threadId]?.length ?? 0;
 }
 
 function projectHasAutomation(projectName: string): boolean {
-  return projectAutomationCount(projectName) > 0
+  return projectAutomationCount(projectName) > 0;
 }
 
 function projectAutomationCount(projectName: string): number {
-  const key = getProjectAutomationKey(projectName)
-  return key ? (automationByProjectName.value[key]?.length ?? 0) : 0
+  const key = getProjectAutomationKey(projectName);
+  return key ? (automationByProjectName.value[key]?.length ?? 0) : 0;
 }
 
 function automationTooltip(automations: UiThreadAutomation[]): string {
-  if (automations.length === 0) return ''
+  if (automations.length === 0) return "";
   if (automations.length > 1) {
-    const activeCount = automations.filter((automation) => automation.status === 'ACTIVE').length
-    return `${automations.length} automations • ${activeCount} active`
+    const activeCount = automations.filter(
+      (automation) => automation.status === "ACTIVE",
+    ).length;
+    return `${automations.length} automations • ${activeCount} active`;
   }
-  const [automation] = automations
-  const nextRunLabel = automation.status === 'PAUSED'
-    ? '-'
-    : automation.nextRunAtMs
-      ? new Date(automation.nextRunAtMs).toLocaleString()
-      : 'Not scheduled'
-  return `${automation.name} • Next run: ${nextRunLabel}`
+  const [automation] = automations;
+  const nextRunLabel =
+    automation.status === "PAUSED"
+      ? "-"
+      : automation.nextRunAtMs
+        ? new Date(automation.nextRunAtMs).toLocaleString()
+        : "Not scheduled";
+  return `${automation.name} • Next run: ${nextRunLabel}`;
 }
 
 function threadAutomationTooltip(threadId: string): string {
-  return automationTooltip(automationByThreadId.value[threadId] ?? [])
+  return automationTooltip(automationByThreadId.value[threadId] ?? []);
 }
 
 function projectAutomationTooltip(projectName: string): string {
-  const key = getProjectAutomationKey(projectName)
-  return automationTooltip(key ? (automationByProjectName.value[key] ?? []) : [])
+  const key = getProjectAutomationKey(projectName);
+  return automationTooltip(
+    key ? (automationByProjectName.value[key] ?? []) : [],
+  );
 }
 
 function padRruleNumber(value: number): string {
-  return String(Math.max(0, value)).padStart(2, '0')
+  return String(Math.max(0, value)).padStart(2, "0");
 }
 
 function parsePositiveInteger(value: unknown, fallback: number): number {
-  const parsed = typeof value === 'number' ? value : Number(value)
-  if (!Number.isFinite(parsed)) return fallback
-  return Math.max(1, Math.floor(parsed))
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(1, Math.floor(parsed));
 }
 
 function buildDailyRrule(time: string): string {
-  const [rawHour, rawMinute] = time.split(':')
-  const hour = Math.min(23, Math.max(0, Number(rawHour) || 0))
-  const minute = Math.min(59, Math.max(0, Number(rawMinute) || 0))
-  return `FREQ=DAILY;BYHOUR=${hour};BYMINUTE=${minute}`
+  const [rawHour, rawMinute] = time.split(":");
+  const hour = Math.min(23, Math.max(0, Number(rawHour) || 0));
+  const minute = Math.min(59, Math.max(0, Number(rawMinute) || 0));
+  return `FREQ=DAILY;BYHOUR=${hour};BYMINUTE=${minute}`;
 }
 
-function buildIntervalRrule(interval: number, unit: AutomationIntervalUnit): string {
-  const normalizedInterval = parsePositiveInteger(interval, 1)
-  if (unit === 'minutes') return `FREQ=MINUTELY;INTERVAL=${normalizedInterval}`
-  if (unit === 'hours') return `FREQ=HOURLY;INTERVAL=${normalizedInterval}`
-  return `FREQ=DAILY;INTERVAL=${normalizedInterval}`
+function buildIntervalRrule(
+  interval: number,
+  unit: AutomationIntervalUnit,
+): string {
+  const normalizedInterval = parsePositiveInteger(interval, 1);
+  if (unit === "minutes") return `FREQ=MINUTELY;INTERVAL=${normalizedInterval}`;
+  if (unit === "hours") return `FREQ=HOURLY;INTERVAL=${normalizedInterval}`;
+  return `FREQ=DAILY;INTERVAL=${normalizedInterval}`;
 }
 
 function parseRruleParts(rrule: string): Record<string, string> {
   return Object.fromEntries(
     rrule
-      .split(';')
+      .split(";")
       .map((part) => part.trim())
       .filter(Boolean)
       .map((part) => {
-        const [key, ...rest] = part.split('=')
-        return [key.toUpperCase(), rest.join('=').trim()]
+        const [key, ...rest] = part.split("=");
+        return [key.toUpperCase(), rest.join("=").trim()];
       })
       .filter(([key, value]) => key && value),
-  )
+  );
 }
 
 function createScheduleDraftFromRrule(rrule: string): AutomationScheduleDraft {
-  const parts = parseRruleParts(rrule)
-  const frequency = parts.FREQ?.toUpperCase()
-  const interval = parsePositiveInteger(parts.INTERVAL, 1)
-  if (frequency === 'DAILY' && parts.BYHOUR !== undefined && parts.BYMINUTE !== undefined && interval === 1) {
-    const hour = Math.min(23, Math.max(0, Number(parts.BYHOUR) || 0))
-    const minute = Math.min(59, Math.max(0, Number(parts.BYMINUTE) || 0))
+  const parts = parseRruleParts(rrule);
+  const frequency = parts.FREQ?.toUpperCase();
+  const interval = parsePositiveInteger(parts.INTERVAL, 1);
+  if (
+    frequency === "DAILY" &&
+    parts.BYHOUR !== undefined &&
+    parts.BYMINUTE !== undefined &&
+    interval === 1
+  ) {
+    const hour = Math.min(23, Math.max(0, Number(parts.BYHOUR) || 0));
+    const minute = Math.min(59, Math.max(0, Number(parts.BYMINUTE) || 0));
     return {
-      mode: 'daily',
+      mode: "daily",
       dailyTime: `${padRruleNumber(hour)}:${padRruleNumber(minute)}`,
       interval: 1,
-      intervalUnit: 'hours',
-    }
+      intervalUnit: "hours",
+    };
   }
-  if (frequency === 'MINUTELY' || frequency === 'HOURLY' || (frequency === 'DAILY' && parts.INTERVAL !== undefined)) {
+  if (
+    frequency === "MINUTELY" ||
+    frequency === "HOURLY" ||
+    (frequency === "DAILY" && parts.INTERVAL !== undefined)
+  ) {
     return {
-      mode: 'interval',
-      dailyTime: '09:00',
+      mode: "interval",
+      dailyTime: "09:00",
       interval,
-      intervalUnit: frequency === 'MINUTELY' ? 'minutes' : frequency === 'HOURLY' ? 'hours' : 'days',
-    }
+      intervalUnit:
+        frequency === "MINUTELY"
+          ? "minutes"
+          : frequency === "HOURLY"
+            ? "hours"
+            : "days",
+    };
   }
   return {
-    mode: 'advanced',
-    dailyTime: '09:00',
+    mode: "advanced",
+    dailyTime: "09:00",
     interval: 1,
-    intervalUnit: 'hours',
-  }
+    intervalUnit: "hours",
+  };
 }
 
 function describeAutomationSchedule(rrule: string): string {
-  const parts = parseRruleParts(rrule)
-  const frequency = parts.FREQ?.toUpperCase()
-  const interval = parsePositiveInteger(parts.INTERVAL, 1)
-  if (frequency === 'DAILY' && parts.BYHOUR !== undefined && parts.BYMINUTE !== undefined && interval === 1) {
-    const hour = Math.min(23, Math.max(0, Number(parts.BYHOUR) || 0))
-    const minute = Math.min(59, Math.max(0, Number(parts.BYMINUTE) || 0))
-    return `RRULE: ${rrule} · runs daily at ${padRruleNumber(hour)}:${padRruleNumber(minute)}`
+  const parts = parseRruleParts(rrule);
+  const frequency = parts.FREQ?.toUpperCase();
+  const interval = parsePositiveInteger(parts.INTERVAL, 1);
+  if (
+    frequency === "DAILY" &&
+    parts.BYHOUR !== undefined &&
+    parts.BYMINUTE !== undefined &&
+    interval === 1
+  ) {
+    const hour = Math.min(23, Math.max(0, Number(parts.BYHOUR) || 0));
+    const minute = Math.min(59, Math.max(0, Number(parts.BYMINUTE) || 0));
+    return `RRULE: ${rrule} · runs daily at ${padRruleNumber(hour)}:${padRruleNumber(minute)}`;
   }
-  if (frequency === 'MINUTELY') return `RRULE: ${rrule} · runs every ${interval} minute${interval === 1 ? '' : 's'}`
-  if (frequency === 'HOURLY') return `RRULE: ${rrule} · runs every ${interval} hour${interval === 1 ? '' : 's'}`
-  if (frequency === 'DAILY' && parts.INTERVAL !== undefined) return `RRULE: ${rrule} · runs every ${interval} day${interval === 1 ? '' : 's'}`
-  return rrule ? `RRULE: ${rrule}` : 'RRULE is required.'
+  if (frequency === "MINUTELY")
+    return `RRULE: ${rrule} · runs every ${interval} minute${interval === 1 ? "" : "s"}`;
+  if (frequency === "HOURLY")
+    return `RRULE: ${rrule} · runs every ${interval} hour${interval === 1 ? "" : "s"}`;
+  if (frequency === "DAILY" && parts.INTERVAL !== undefined)
+    return `RRULE: ${rrule} · runs every ${interval} day${interval === 1 ? "" : "s"}`;
+  return rrule ? `RRULE: ${rrule}` : "RRULE is required.";
 }
 
 function syncAutomationRruleFromScheduleDraft(): void {
-  const draft = automationScheduleDraft.value
-  if (draft.mode === 'daily') {
-    automationDraft.value.rrule = buildDailyRrule(draft.dailyTime)
-  } else if (draft.mode === 'interval') {
-    automationDraft.value.rrule = buildIntervalRrule(draft.interval, draft.intervalUnit)
+  const draft = automationScheduleDraft.value;
+  if (draft.mode === "daily") {
+    automationDraft.value.rrule = buildDailyRrule(draft.dailyTime);
+  } else if (draft.mode === "interval") {
+    automationDraft.value.rrule = buildIntervalRrule(
+      draft.interval,
+      draft.intervalUnit,
+    );
   }
 }
 
 function onAutomationIntervalUnitChange(value: string): void {
-  if (value !== 'minutes' && value !== 'hours' && value !== 'days') return
+  if (value !== "minutes" && value !== "hours" && value !== "days") return;
   automationScheduleDraft.value = {
     ...automationScheduleDraft.value,
     intervalUnit: value,
-  }
-  syncAutomationRruleFromScheduleDraft()
+  };
+  syncAutomationRruleFromScheduleDraft();
 }
 
 function onAutomationStatusChange(value: string): void {
-  if (value !== 'ACTIVE' && value !== 'PAUSED') return
+  if (value !== "ACTIVE" && value !== "PAUSED") return;
   automationDraft.value = {
     ...automationDraft.value,
     status: value,
-  }
+  };
 }
 
 function syncAutomationScheduleDraftFromRrule(): void {
-  automationScheduleDraft.value = createScheduleDraftFromRrule(automationDraft.value.rrule)
+  automationScheduleDraft.value = createScheduleDraftFromRrule(
+    automationDraft.value.rrule,
+  );
 }
 
 function setAutomationScheduleMode(mode: AutomationScheduleMode): void {
   automationScheduleDraft.value = {
     ...automationScheduleDraft.value,
     mode,
-  }
-  syncAutomationRruleFromScheduleDraft()
+  };
+  syncAutomationRruleFromScheduleDraft();
 }
 
 function onCopyThreadChat(threadId: string): void {
-  if (threadId !== props.selectedThreadId) return
-  emit('copy-thread-chat', threadId)
-  closeThreadMenu()
+  if (threadId !== props.selectedThreadId) return;
+  emit("copy-thread-chat", threadId);
+  closeThreadMenu();
 }
 
 function onForkThread(threadId: string): void {
-  emit('fork-thread', threadId)
-  closeThreadMenu()
+  emit("fork-thread", threadId);
+  closeThreadMenu();
 }
 
 function getNewThreadButtonAriaLabel(projectName: string): string {
-  return `start new thread ${getProjectDisplayName(projectName)}`
+  return `start new thread ${getProjectDisplayName(projectName)}`;
 }
 
 function onStartNewThread(projectName: string): void {
-  emit('start-new-thread', projectName)
+  emit("start-new-thread", projectName);
 }
 
 function onBrowseThreadFiles(threadId: string): void {
-  emit('browse-thread-files', threadId)
-  closeThreadMenu()
+  emit("browse-thread-files", threadId);
+  closeThreadMenu();
 }
 
 function onSaveThreadProject(threadId: string): void {
-  emit('save-thread-project', threadId)
-  closeThreadMenu()
+  emit("save-thread-project", threadId);
+  closeThreadMenu();
 }
 
 async function onCopyThreadPath(threadId: string): Promise<void> {
-  const path = threadById.value.get(threadId)?.cwd?.trim() ?? ''
-  closeThreadMenu()
-  if (!path || typeof navigator === 'undefined' || !navigator.clipboard) return
+  const path = threadById.value.get(threadId)?.cwd?.trim() ?? "";
+  closeThreadMenu();
+  if (!path || typeof navigator === "undefined" || !navigator.clipboard) return;
   try {
-    await navigator.clipboard.writeText(path)
+    await navigator.clipboard.writeText(path);
   } catch {
     // Clipboard writes can be blocked by browser permissions; the menu action is best-effort.
   }
 }
 
 function onThreadRowLeave(threadId: string, event?: MouseEvent): void {
-  if (openThreadMenuId.value !== threadId) return
+  if (openThreadMenuId.value !== threadId) return;
   if (event) {
-    const relatedTarget = event.relatedTarget
-    const panelElement = openThreadMenuPanelRef.value
-    if (relatedTarget instanceof Node && panelElement && panelElement.contains(relatedTarget)) return
+    const relatedTarget = event.relatedTarget;
+    const panelElement = openThreadMenuPanelRef.value;
+    if (
+      relatedTarget instanceof Node &&
+      panelElement &&
+      panelElement.contains(relatedTarget)
+    )
+      return;
   }
-  closeThreadMenu()
+  closeThreadMenu();
 }
 
 function isThreadMenuOpen(threadId: string): boolean {
-  return openThreadMenuId.value === threadId
+  return openThreadMenuId.value === threadId;
 }
 
 function closeThreadMenu(): void {
-  openThreadMenuId.value = ''
-  openThreadMenuStyle.value = {}
+  openThreadMenuId.value = "";
+  openThreadMenuStyle.value = {};
 }
 
 function toggleThreadMenu(threadId: string): void {
-  inlineDeleteConfirmThreadId.value = ''
+  inlineDeleteConfirmThreadId.value = "";
   if (openThreadMenuId.value === threadId) {
-    closeThreadMenu()
-    return
+    closeThreadMenu();
+    return;
   }
 
-  closeProjectMenu()
-  isOrganizeMenuOpen.value = false
-  openThreadMenuId.value = threadId
+  closeProjectMenu();
+  isOrganizeMenuOpen.value = false;
+  openThreadMenuId.value = threadId;
   nextTick(() => {
-    updateOpenThreadMenuPlacement(threadId)
-  })
+    updateOpenThreadMenuPlacement(threadId);
+  });
 }
 
 function onThreadRowContextMenu(event: MouseEvent, threadId: string): void {
-  event.preventDefault()
-  inlineDeleteConfirmThreadId.value = ''
-  openThreadMenuId.value = threadId
+  event.preventDefault();
+  inlineDeleteConfirmThreadId.value = "";
+  openThreadMenuId.value = threadId;
 }
 
 function openRenameThreadDialog(threadId: string, currentTitle: string): void {
-  renameThreadDialogThreadId.value = threadId
-  renameThreadDraft.value = currentTitle
-  renameThreadDialogVisible.value = true
-  closeThreadMenu()
+  renameThreadDialogThreadId.value = threadId;
+  renameThreadDraft.value = currentTitle;
+  renameThreadDialogVisible.value = true;
+  closeThreadMenu();
   nextTick(() => {
-    renameThreadInputRef.value?.focus()
-    renameThreadInputRef.value?.select()
-  })
+    renameThreadInputRef.value?.focus();
+    renameThreadInputRef.value?.select();
+  });
 }
 
 function closeRenameThreadDialog(): void {
-  renameThreadDialogVisible.value = false
-  renameThreadDialogThreadId.value = ''
-  renameThreadDraft.value = ''
+  renameThreadDialogVisible.value = false;
+  renameThreadDialogThreadId.value = "";
+  renameThreadDraft.value = "";
 }
 
 function submitRenameThread(): void {
-  const threadId = renameThreadDialogThreadId.value
-  const title = renameThreadDraft.value.trim()
-  if (!threadId || !title) return
-  emit('rename-thread', { threadId, title })
-  closeRenameThreadDialog()
+  const threadId = renameThreadDialogThreadId.value;
+  const title = renameThreadDraft.value.trim();
+  if (!threadId || !title) return;
+  emit("rename-thread", { threadId, title });
+  closeRenameThreadDialog();
 }
 
 function openDeleteThreadDialog(threadId: string, currentTitle: string): void {
-  inlineDeleteConfirmThreadId.value = ''
-  deleteThreadDialogThreadId.value = threadId
-  deleteThreadTitle.value = currentTitle
-  deleteThreadDialogVisible.value = true
-  closeThreadMenu()
+  inlineDeleteConfirmThreadId.value = "";
+  deleteThreadDialogThreadId.value = threadId;
+  deleteThreadTitle.value = currentTitle;
+  deleteThreadDialogVisible.value = true;
+  closeThreadMenu();
 }
 
 function closeDeleteThreadDialog(): void {
-  deleteThreadDialogVisible.value = false
-  deleteThreadDialogThreadId.value = ''
-  deleteThreadTitle.value = ''
+  deleteThreadDialogVisible.value = false;
+  deleteThreadDialogThreadId.value = "";
+  deleteThreadTitle.value = "";
 }
 
 async function submitDeleteThread(): Promise<void> {
-  const threadId = deleteThreadDialogThreadId.value
-  if (!threadId) return
-  deleteThreadById(threadId)
-  closeDeleteThreadDialog()
+  const threadId = deleteThreadDialogThreadId.value;
+  if (!threadId) return;
+  deleteThreadById(threadId);
+  closeDeleteThreadDialog();
 }
 
 function isInlineDeleteConfirming(threadId: string): boolean {
-  return inlineDeleteConfirmThreadId.value === threadId
+  return inlineDeleteConfirmThreadId.value === threadId;
 }
 
 function onInlineDeleteClick(threadId: string): void {
   if (inlineDeleteConfirmThreadId.value !== threadId) {
-    inlineDeleteConfirmThreadId.value = threadId
-    closeThreadMenu()
-    return
+    inlineDeleteConfirmThreadId.value = threadId;
+    closeThreadMenu();
+    return;
   }
 
-  deleteThreadById(threadId)
-  inlineDeleteConfirmThreadId.value = ''
+  deleteThreadById(threadId);
+  inlineDeleteConfirmThreadId.value = "";
 }
 
 function deleteThreadById(threadId: string): void {
   if (!optimisticallyArchivedThreadIdSet.value.has(threadId)) {
-    optimisticallyArchivedThreadIds.value = [threadId, ...optimisticallyArchivedThreadIds.value]
+    optimisticallyArchivedThreadIds.value = [
+      threadId,
+      ...optimisticallyArchivedThreadIds.value,
+    ];
   }
-  inlineDeleteConfirmThreadId.value = ''
-  closeThreadMenu()
-  pinnedThreadIds.value = pinnedThreadIds.value.filter((id) => id !== threadId)
-  emit('archive', threadId)
+  inlineDeleteConfirmThreadId.value = "";
+  closeThreadMenu();
+  pinnedThreadIds.value = pinnedThreadIds.value.filter((id) => id !== threadId);
+  emit("archive", threadId);
 
   if (threadHasAutomation(threadId)) {
-    void deleteThreadAutomation(threadId).catch(() => undefined)
-    automationByThreadId.value = omitAutomationThread(automationByThreadId.value, threadId)
+    void deleteThreadAutomation(threadId).catch(() => undefined);
+    automationByThreadId.value = omitAutomationThread(
+      automationByThreadId.value,
+      threadId,
+    );
   }
 }
 
 function openAutomationDialog(threadId: string): void {
-  automationDialogScope.value = 'thread'
-  automationDialogThreadId.value = threadId
-  automationDialogProjectName.value = ''
-  automationTargetPickerVisible.value = false
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
-  const existing = automationByThreadId.value[threadId]?.[0]
+  automationDialogScope.value = "thread";
+  automationDialogThreadId.value = threadId;
+  automationDialogProjectName.value = "";
+  automationTargetPickerVisible.value = false;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
+  const existing = automationByThreadId.value[threadId]?.[0];
   if (existing) {
-    selectAutomationForEditing(existing.id)
+    selectAutomationForEditing(existing.id);
   } else {
-    startNewAutomationDraft()
+    startNewAutomationDraft();
   }
-  automationDialogVisible.value = true
-  closeThreadMenu()
+  automationDialogVisible.value = true;
+  closeThreadMenu();
 }
 
 function openProjectAutomationDialog(projectName: string): void {
-  const projectCwd = getProjectAutomationKey(projectName)
+  const projectCwd = getProjectAutomationKey(projectName);
   if (!projectCwd) {
-    automationDialogScope.value = 'project'
-    automationDialogThreadId.value = ''
-    automationDialogProjectName.value = ''
-    automationTargetPickerVisible.value = false
-    automationDialogError.value = 'Project automation requires a resolved absolute project path.'
-    automationDialogNotice.value = ''
-    automationDialogVisible.value = true
-    closeProjectMenu()
-    return
+    automationDialogScope.value = "project";
+    automationDialogThreadId.value = "";
+    automationDialogProjectName.value = "";
+    automationTargetPickerVisible.value = false;
+    automationDialogError.value =
+      "Project automation requires a resolved absolute project path.";
+    automationDialogNotice.value = "";
+    automationDialogVisible.value = true;
+    closeProjectMenu();
+    return;
   }
-  automationDialogScope.value = 'project'
-  automationDialogThreadId.value = ''
-  automationDialogProjectName.value = projectCwd
-  automationTargetPickerVisible.value = false
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
-  const existing = automationByProjectName.value[projectCwd]?.[0]
+  automationDialogScope.value = "project";
+  automationDialogThreadId.value = "";
+  automationDialogProjectName.value = projectCwd;
+  automationTargetPickerVisible.value = false;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
+  const existing = automationByProjectName.value[projectCwd]?.[0];
   if (existing) {
-    selectAutomationForEditing(existing.id)
+    selectAutomationForEditing(existing.id);
   } else {
-    startNewAutomationDraft()
+    startNewAutomationDraft();
   }
-  automationDialogVisible.value = true
-  closeProjectMenu()
+  automationDialogVisible.value = true;
+  closeProjectMenu();
 }
 
 function openAutomationEditorFromPanel(payload: {
-  scope: 'thread' | 'project'
-  target: string
-  automation: UiThreadAutomation
+  scope: "thread" | "project";
+  target: string;
+  automation: UiThreadAutomation;
 }): void {
-  automationDialogScope.value = payload.scope
-  automationDialogThreadId.value = payload.scope === 'thread' ? payload.target : ''
-  automationDialogProjectName.value = payload.scope === 'project' ? payload.target : ''
-  automationTargetPickerVisible.value = false
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
-  if (payload.scope === 'project') {
-    automationByProjectName.value = updateAutomationForProject(automationByProjectName.value, payload.target, payload.automation)
+  automationDialogScope.value = payload.scope;
+  automationDialogThreadId.value =
+    payload.scope === "thread" ? payload.target : "";
+  automationDialogProjectName.value =
+    payload.scope === "project" ? payload.target : "";
+  automationTargetPickerVisible.value = false;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
+  if (payload.scope === "project") {
+    automationByProjectName.value = updateAutomationForProject(
+      automationByProjectName.value,
+      payload.target,
+      payload.automation,
+    );
   } else {
-    automationByThreadId.value = updateAutomationForThread(automationByThreadId.value, payload.target, payload.automation)
+    automationByThreadId.value = updateAutomationForThread(
+      automationByThreadId.value,
+      payload.target,
+      payload.automation,
+    );
   }
-  selectAutomationForEditing(payload.automation.id)
-  automationDialogVisible.value = true
-  closeProjectMenu()
-  closeThreadMenu()
+  selectAutomationForEditing(payload.automation.id);
+  automationDialogVisible.value = true;
+  closeProjectMenu();
+  closeThreadMenu();
 }
 
 function openAutomationCreatorFromPanel(): void {
-  automationTargetPickerVisible.value = true
-  automationTargetMode.value = 'thread'
-  automationTargetValue.value = automationThreadTargetOptions.value[0]?.value ?? ''
-  automationDialogScope.value = 'thread'
-  automationDialogThreadId.value = ''
-  automationDialogProjectName.value = ''
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
-  startNewAutomationDraft()
-  automationDialogVisible.value = true
-  closeProjectMenu()
-  closeThreadMenu()
+  automationTargetPickerVisible.value = true;
+  automationTargetMode.value = "thread";
+  automationTargetValue.value =
+    automationThreadTargetOptions.value[0]?.value ?? "";
+  automationDialogScope.value = "thread";
+  automationDialogThreadId.value = "";
+  automationDialogProjectName.value = "";
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
+  startNewAutomationDraft();
+  automationDialogVisible.value = true;
+  closeProjectMenu();
+  closeThreadMenu();
 }
 
 function setAutomationTargetMode(mode: AutomationTargetMode): void {
-  automationTargetMode.value = mode
-  automationTargetValue.value = ''
-  automationDialogScope.value = mode === 'project' ? 'project' : 'thread'
-  automationTargetValue.value = automationTargetDropdownOptions.value[0]?.value ?? ''
+  automationTargetMode.value = mode;
+  automationTargetValue.value = "";
+  automationDialogScope.value = mode === "project" ? "project" : "thread";
+  automationTargetValue.value =
+    automationTargetDropdownOptions.value[0]?.value ?? "";
 }
 
 function startNewAutomationDraft(): void {
-  automationDialogAutomationId.value = ''
-  automationDialogMode.value = 'create'
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
+  automationDialogAutomationId.value = "";
+  automationDialogMode.value = "create";
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
   automationDraft.value = {
-    name: automationDialogScope.value === 'project' ? 'Project automation' : 'Thread automation',
-    prompt: '',
-    rrule: 'FREQ=DAILY;BYHOUR=9;BYMINUTE=0',
-    status: 'ACTIVE',
-  }
-  automationScheduleDraft.value = createScheduleDraftFromRrule(automationDraft.value.rrule)
+    name:
+      automationDialogScope.value === "project"
+        ? "Project automation"
+        : "Thread automation",
+    prompt: "",
+    rrule: "FREQ=DAILY;BYHOUR=9;BYMINUTE=0",
+    status: "ACTIVE",
+  };
+  automationScheduleDraft.value = createScheduleDraftFromRrule(
+    automationDraft.value.rrule,
+  );
 }
 
 function selectAutomationForEditing(automationId: string): void {
-  const existing = automationDialogAutomations.value.find((automation) => automation.id === automationId)
-  if (!existing) return
-  automationDialogAutomationId.value = existing.id
-  automationDialogMode.value = 'edit'
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
+  const existing = automationDialogAutomations.value.find(
+    (automation) => automation.id === automationId,
+  );
+  if (!existing) return;
+  automationDialogAutomationId.value = existing.id;
+  automationDialogMode.value = "edit";
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
   automationDraft.value = {
     name: existing.name,
     prompt: existing.prompt,
     rrule: existing.rrule,
     status: existing.status,
-  }
-  automationScheduleDraft.value = createScheduleDraftFromRrule(existing.rrule)
+  };
+  automationScheduleDraft.value = createScheduleDraftFromRrule(existing.rrule);
 }
 
 function closeAutomationDialog(): void {
-  automationDialogVisible.value = false
-  automationDialogScope.value = 'thread'
-  automationDialogThreadId.value = ''
-  automationDialogProjectName.value = ''
-  automationDialogAutomationId.value = ''
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
-  isSavingAutomation.value = false
-  isRunningAutomation.value = false
+  automationDialogVisible.value = false;
+  automationDialogScope.value = "thread";
+  automationDialogThreadId.value = "";
+  automationDialogProjectName.value = "";
+  automationDialogAutomationId.value = "";
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
+  isSavingAutomation.value = false;
+  isRunningAutomation.value = false;
 }
 
-function omitAutomationThread(state: Record<string, UiThreadAutomation[]>, threadId: string): Record<string, UiThreadAutomation[]> {
-  return Object.fromEntries(Object.entries(state).filter(([id]) => id !== threadId))
+function omitAutomationThread(
+  state: Record<string, UiThreadAutomation[]>,
+  threadId: string,
+): Record<string, UiThreadAutomation[]> {
+  return Object.fromEntries(
+    Object.entries(state).filter(([id]) => id !== threadId),
+  );
 }
 
 function updateAutomationForThread(
@@ -2008,15 +2586,15 @@ function updateAutomationForThread(
   threadId: string,
   saved: UiThreadAutomation,
 ): Record<string, UiThreadAutomation[]> {
-  const existing = state[threadId] ?? []
-  const index = existing.findIndex((automation) => automation.id === saved.id)
-  const next = [...existing]
+  const existing = state[threadId] ?? [];
+  const index = existing.findIndex((automation) => automation.id === saved.id);
+  const next = [...existing];
   if (index >= 0) {
-    next.splice(index, 1, saved)
+    next.splice(index, 1, saved);
   } else {
-    next.push(saved)
+    next.push(saved);
   }
-  return { ...state, [threadId]: next }
+  return { ...state, [threadId]: next };
 }
 
 function removeAutomationForThread(
@@ -2024,12 +2602,21 @@ function removeAutomationForThread(
   threadId: string,
   automationId: string,
 ): Record<string, UiThreadAutomation[]> {
-  const next = (state[threadId] ?? []).filter((automation) => automation.id !== automationId)
-  return next.length > 0 ? { ...state, [threadId]: next } : omitAutomationThread(state, threadId)
+  const next = (state[threadId] ?? []).filter(
+    (automation) => automation.id !== automationId,
+  );
+  return next.length > 0
+    ? { ...state, [threadId]: next }
+    : omitAutomationThread(state, threadId);
 }
 
-function omitAutomationProject(state: Record<string, UiThreadAutomation[]>, projectName: string): Record<string, UiThreadAutomation[]> {
-  return Object.fromEntries(Object.entries(state).filter(([name]) => name !== projectName))
+function omitAutomationProject(
+  state: Record<string, UiThreadAutomation[]>,
+  projectName: string,
+): Record<string, UiThreadAutomation[]> {
+  return Object.fromEntries(
+    Object.entries(state).filter(([name]) => name !== projectName),
+  );
 }
 
 function updateAutomationForProject(
@@ -2037,49 +2624,52 @@ function updateAutomationForProject(
   projectName: string,
   saved: UiThreadAutomation,
 ): Record<string, UiThreadAutomation[]> {
-  const existing = state[projectName] ?? []
-  const index = existing.findIndex((automation) => automation.id === saved.id)
-  const next = [...existing]
+  const existing = state[projectName] ?? [];
+  const index = existing.findIndex((automation) => automation.id === saved.id);
+  const next = [...existing];
   if (index >= 0) {
-    next.splice(index, 1, saved)
+    next.splice(index, 1, saved);
   } else {
-    next.push(saved)
+    next.push(saved);
   }
-  return { ...state, [projectName]: next }
+  return { ...state, [projectName]: next };
 }
 
 async function reloadProjectAutomations(): Promise<void> {
-  automationByProjectName.value = await getProjectAutomationMap()
+  automationByProjectName.value = await getProjectAutomationMap();
 }
 
 async function submitAutomationDialog(): Promise<void> {
-  let threadId = automationDialogThreadId.value
-  let projectName = automationDialogProjectName.value
-  isSavingAutomation.value = true
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
+  let threadId = automationDialogThreadId.value;
+  let projectName = automationDialogProjectName.value;
+  isSavingAutomation.value = true;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
   try {
-    syncAutomationRruleFromScheduleDraft()
-    if (automationTargetPickerVisible.value && automationDialogMode.value === 'create') {
-      if (automationTargetMode.value === 'thread') {
-        threadId = automationTargetValue.value
-        projectName = ''
-        automationDialogScope.value = 'thread'
-        automationDialogThreadId.value = threadId
-        automationDialogProjectName.value = ''
+    syncAutomationRruleFromScheduleDraft();
+    if (
+      automationTargetPickerVisible.value &&
+      automationDialogMode.value === "create"
+    ) {
+      if (automationTargetMode.value === "thread") {
+        threadId = automationTargetValue.value;
+        projectName = "";
+        automationDialogScope.value = "thread";
+        automationDialogThreadId.value = threadId;
+        automationDialogProjectName.value = "";
       } else {
-        projectName = automationTargetValue.value
-        threadId = ''
-        automationDialogScope.value = 'project'
-        automationDialogThreadId.value = ''
-        automationDialogProjectName.value = projectName
+        projectName = automationTargetValue.value;
+        threadId = "";
+        automationDialogScope.value = "project";
+        automationDialogThreadId.value = "";
+        automationDialogProjectName.value = projectName;
       }
     }
-    if (automationDialogScope.value === 'thread' && !threadId) {
-      throw new Error('Select a chat target for this automation')
+    if (automationDialogScope.value === "thread" && !threadId) {
+      throw new Error("Select a chat target for this automation");
     }
-    if (automationDialogScope.value === 'project' && !projectName) {
-      throw new Error('Select a project target for this automation')
+    if (automationDialogScope.value === "project" && !projectName) {
+      throw new Error("Select a project target for this automation");
     }
     const input = {
       id: automationDialogAutomationId.value || undefined,
@@ -2087,591 +2677,699 @@ async function submitAutomationDialog(): Promise<void> {
       prompt: automationDraft.value.prompt,
       rrule: automationDraft.value.rrule,
       status: automationDraft.value.status,
-    }
-    const saved = automationDialogScope.value === 'project'
-      ? await upsertProjectAutomation({ ...input, projectName })
-      : await upsertThreadAutomation({ ...input, threadId })
-    if (automationDialogScope.value === 'project') {
-      await reloadProjectAutomations()
+    };
+    const saved =
+      automationDialogScope.value === "project"
+        ? await upsertProjectAutomation({ ...input, projectName })
+        : await upsertThreadAutomation({ ...input, threadId });
+    if (automationDialogScope.value === "project") {
+      await reloadProjectAutomations();
     } else {
-      automationByThreadId.value = updateAutomationForThread(automationByThreadId.value, threadId, saved)
+      automationByThreadId.value = updateAutomationForThread(
+        automationByThreadId.value,
+        threadId,
+        saved,
+      );
     }
-    emit('automations-changed')
-    selectAutomationForEditing(saved.id)
-    automationDialogNotice.value = 'Automation saved.'
-    isSavingAutomation.value = false
+    emit("automations-changed");
+    selectAutomationForEditing(saved.id);
+    automationDialogNotice.value = "Automation saved.";
+    isSavingAutomation.value = false;
   } catch (error) {
-    automationDialogError.value = error instanceof Error ? error.message : 'Failed to save automation'
-    isSavingAutomation.value = false
+    automationDialogError.value =
+      error instanceof Error ? error.message : "Failed to save automation";
+    isSavingAutomation.value = false;
   }
 }
 
 async function onDeleteAutomationFromDialog(): Promise<void> {
-  const threadId = automationDialogThreadId.value
-  const projectName = automationDialogProjectName.value
-  const automationId = automationDialogAutomationId.value
-  if (!automationId) return
-  if (automationDialogScope.value === 'thread' && !threadId) return
-  if (automationDialogScope.value === 'project' && !projectName) return
-  isSavingAutomation.value = true
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
+  const threadId = automationDialogThreadId.value;
+  const projectName = automationDialogProjectName.value;
+  const automationId = automationDialogAutomationId.value;
+  if (!automationId) return;
+  if (automationDialogScope.value === "thread" && !threadId) return;
+  if (automationDialogScope.value === "project" && !projectName) return;
+  isSavingAutomation.value = true;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
   try {
-    if (automationDialogScope.value === 'project') {
-      await deleteProjectAutomation(projectName, automationId)
-      await reloadProjectAutomations()
+    if (automationDialogScope.value === "project") {
+      await deleteProjectAutomation(projectName, automationId);
+      await reloadProjectAutomations();
     } else {
-      await deleteThreadAutomation(threadId, automationId)
-      automationByThreadId.value = removeAutomationForThread(automationByThreadId.value, threadId, automationId)
+      await deleteThreadAutomation(threadId, automationId);
+      automationByThreadId.value = removeAutomationForThread(
+        automationByThreadId.value,
+        threadId,
+        automationId,
+      );
     }
-    const nextAutomation = automationDialogAutomations.value[0]
+    const nextAutomation = automationDialogAutomations.value[0];
     if (nextAutomation) {
-      selectAutomationForEditing(nextAutomation.id)
+      selectAutomationForEditing(nextAutomation.id);
     } else {
-      startNewAutomationDraft()
+      startNewAutomationDraft();
     }
-    emit('automations-changed')
-    isSavingAutomation.value = false
+    emit("automations-changed");
+    isSavingAutomation.value = false;
   } catch (error) {
-    automationDialogError.value = error instanceof Error ? error.message : 'Failed to remove automation'
-    isSavingAutomation.value = false
+    automationDialogError.value =
+      error instanceof Error ? error.message : "Failed to remove automation";
+    isSavingAutomation.value = false;
   }
 }
 
 async function onRunAutomationFromDialog(): Promise<void> {
-  const threadId = automationDialogThreadId.value
-  const automationId = automationDialogAutomationId.value
-  if (!threadId || !automationId) return
-  isRunningAutomation.value = true
-  automationDialogError.value = ''
-  automationDialogNotice.value = ''
+  const threadId = automationDialogThreadId.value;
+  const automationId = automationDialogAutomationId.value;
+  if (!threadId || !automationId) return;
+  isRunningAutomation.value = true;
+  automationDialogError.value = "";
+  automationDialogNotice.value = "";
   try {
-    await runThreadAutomationNow(threadId, automationId)
-    automationDialogNotice.value = 'Automation run queued.'
+    await runThreadAutomationNow(threadId, automationId);
+    automationDialogNotice.value = "Automation run queued.";
   } catch (error) {
-    automationDialogError.value = error instanceof Error ? error.message : 'Failed to run automation'
+    automationDialogError.value =
+      error instanceof Error ? error.message : "Failed to run automation";
   } finally {
-    isRunningAutomation.value = false
+    isRunningAutomation.value = false;
   }
 }
 
 function getProjectDisplayName(projectName: string): string {
-  return props.projectDisplayNameById[projectName] ?? projectName
+  return props.projectDisplayNameById[projectName] ?? projectName;
 }
 
 defineExpose({
   openAutomationEditorFromPanel,
   openAutomationCreatorFromPanel,
-})
+});
 
 function isPathLikeProjectName(value: string): boolean {
-  return value.includes('/') || value.includes('\\')
+  return value.includes("/") || value.includes("\\");
 }
 
 function getProjectTooltipTitle(projectName: string): string {
-  return isPathLikeProjectName(projectName) ? projectName : getProjectDisplayName(projectName)
+  return isPathLikeProjectName(projectName)
+    ? projectName
+    : getProjectDisplayName(projectName);
 }
 
 function isDuplicatePathLeafName(value: string): boolean {
-  const leafName = getPathLeafName(value)
-  if (!leafName) return false
-  let matchingCount = 0
+  const leafName = getPathLeafName(value);
+  if (!leafName) return false;
+  let matchingCount = 0;
   for (const group of props.groups) {
-    if (!isPathLikeProjectName(group.projectName)) continue
-    if (getPathLeafName(group.projectName) !== leafName) continue
-    matchingCount += 1
-    if (matchingCount > 1) return true
+    if (!isPathLikeProjectName(group.projectName)) continue;
+    if (getPathLeafName(group.projectName) !== leafName) continue;
+    matchingCount += 1;
+    if (matchingCount > 1) return true;
   }
-  return false
+  return false;
 }
 
 function getProjectVisibleName(group: UiProjectGroup): string {
-  const customDisplayName = props.projectDisplayNameById[group.projectName]
-  const displayName = getProjectDisplayName(group.projectName)
-  const projectName = group.projectName
-  if (customDisplayName && !isPathLikeProjectName(projectName) && projectName !== displayName) {
-    if (displayName.includes(projectName) || /^[0-9a-f]{8}-[0-9a-f-]{27,}$/iu.test(projectName)) return displayName
-    return `${displayName} ${projectName}`
+  const customDisplayName = props.projectDisplayNameById[group.projectName];
+  const displayName = getProjectDisplayName(group.projectName);
+  const projectName = group.projectName;
+  if (
+    customDisplayName &&
+    !isPathLikeProjectName(projectName) &&
+    projectName !== displayName
+  ) {
+    if (
+      displayName.includes(projectName) ||
+      /^[0-9a-f]{8}-[0-9a-f-]{27,}$/iu.test(projectName)
+    )
+      return displayName;
+    return `${displayName} ${projectName}`;
   }
   if (customDisplayName && isPathLikeProjectName(projectName)) {
-    const leafName = getPathLeafName(projectName)
-    const parentLeafName = getPathLeafName(getPathParent(projectName))
-    const contextName = isDuplicatePathLeafName(projectName) ? parentLeafName : leafName
-    return contextName && contextName !== displayName ? `${displayName} ${contextName}` : displayName
+    const leafName = getPathLeafName(projectName);
+    const parentLeafName = getPathLeafName(getPathParent(projectName));
+    const contextName = isDuplicatePathLeafName(projectName)
+      ? parentLeafName
+      : leafName;
+    return contextName && contextName !== displayName
+      ? `${displayName} ${contextName}`
+      : displayName;
   }
-  if (!displayName.includes('/') && !displayName.includes('\\')) return displayName
-  const leafName = getPathLeafName(displayName) || displayName
-  const parentLeafName = getPathLeafName(getPathParent(displayName))
-  if (parentLeafName.startsWith('.') && parentLeafName !== leafName) return `${leafName} ${parentLeafName}`
-  if (group.threads.length > 0 || !isDuplicatePathLeafName(projectName)) return leafName
-  return parentLeafName ? `${leafName} ${parentLeafName}` : leafName
+  if (!displayName.includes("/") && !displayName.includes("\\"))
+    return displayName;
+  const leafName = getPathLeafName(displayName) || displayName;
+  const parentLeafName = getPathLeafName(getPathParent(displayName));
+  if (parentLeafName.startsWith(".") && parentLeafName !== leafName)
+    return `${leafName} ${parentLeafName}`;
+  if (group.threads.length > 0 || !isDuplicatePathLeafName(projectName))
+    return leafName;
+  return parentLeafName ? `${leafName} ${parentLeafName}` : leafName;
 }
 
 function isProjectMenuOpen(projectName: string): boolean {
-  return openProjectMenuId.value === projectName
+  return openProjectMenuId.value === projectName;
 }
 
 function closeProjectMenu(): void {
-  openProjectMenuId.value = ''
-  projectMenuMode.value = 'actions'
-  projectRenameDraft.value = ''
+  openProjectMenuId.value = "";
+  projectMenuMode.value = "actions";
+  projectRenameDraft.value = "";
 }
 
 function toggleOrganizeMenu(): void {
-  const nextValue = !isOrganizeMenuOpen.value
+  const nextValue = !isOrganizeMenuOpen.value;
   if (nextValue) {
-    closeProjectMenu()
-    closeThreadMenu()
+    closeProjectMenu();
+    closeThreadMenu();
   }
-  isOrganizeMenuOpen.value = nextValue
+  isOrganizeMenuOpen.value = nextValue;
 }
 
-function setThreadViewMode(mode: 'project' | 'chronological'): void {
-  threadViewMode.value = mode
-  isOrganizeMenuOpen.value = false
+function setThreadViewMode(mode: "project" | "chronological"): void {
+  threadViewMode.value = mode;
+  isOrganizeMenuOpen.value = false;
 }
 
 function toggleShowChatsFirst(): void {
-  showChatsFirst.value = !showChatsFirst.value
+  showChatsFirst.value = !showChatsFirst.value;
 }
 
 function setChatSortMode(mode: ChatSortMode): void {
-  chatSortMode.value = mode
+  chatSortMode.value = mode;
 }
 
-function requestProjectGitStatusAndUpdateMenuDirection(projectName: string): void {
-  emit('request-project-git-status', projectName)
+function requestProjectGitStatusAndUpdateMenuDirection(
+  projectName: string,
+): void {
+  emit("request-project-git-status", projectName);
   nextTick(() => {
-    updateProjectMenuDirection(projectName)
-  })
+    updateProjectMenuDirection(projectName);
+  });
 }
 
 function toggleProjectMenu(projectName: string): void {
   if (openProjectMenuId.value === projectName) {
-    closeProjectMenu()
-    return
+    closeProjectMenu();
+    return;
   }
 
-  closeThreadMenu()
-  isOrganizeMenuOpen.value = false
-  openProjectMenuId.value = projectName
-  projectMenuMode.value = 'actions'
-  projectRenameDraft.value = getProjectDisplayName(projectName)
-  requestProjectGitStatusAndUpdateMenuDirection(projectName)
+  closeThreadMenu();
+  isOrganizeMenuOpen.value = false;
+  openProjectMenuId.value = projectName;
+  projectMenuMode.value = "actions";
+  projectRenameDraft.value = getProjectDisplayName(projectName);
+  requestProjectGitStatusAndUpdateMenuDirection(projectName);
 }
 
 function openProjectContextMenu(projectName: string): void {
-  closeThreadMenu()
-  isOrganizeMenuOpen.value = false
-  openProjectMenuId.value = projectName
-  projectMenuMode.value = 'actions'
-  projectRenameDraft.value = getProjectDisplayName(projectName)
-  requestProjectGitStatusAndUpdateMenuDirection(projectName)
+  closeThreadMenu();
+  isOrganizeMenuOpen.value = false;
+  openProjectMenuId.value = projectName;
+  projectMenuMode.value = "actions";
+  projectRenameDraft.value = getProjectDisplayName(projectName);
+  requestProjectGitStatusAndUpdateMenuDirection(projectName);
 }
 
 function getProjectRenameDraftName(group: UiProjectGroup): string {
-  return props.projectDisplayNameById[group.projectName] ?? getProjectVisibleName(group)
+  return (
+    props.projectDisplayNameById[group.projectName] ??
+    getProjectVisibleName(group)
+  );
 }
 
 function openRenameProjectMenu(group: UiProjectGroup): void {
-  closeThreadMenu()
-  const projectName = group.projectName
-  openProjectMenuId.value = projectName
-  projectMenuMode.value = 'rename'
-  projectRenameDraft.value = getProjectRenameDraftName(group)
+  closeThreadMenu();
+  const projectName = group.projectName;
+  openProjectMenuId.value = projectName;
+  projectMenuMode.value = "rename";
+  projectRenameDraft.value = getProjectRenameDraftName(group);
   nextTick(() => {
-    updateProjectMenuDirection(projectName)
-  })
+    updateProjectMenuDirection(projectName);
+  });
 }
 
 function onBrowseProjectFiles(projectName: string): void {
-  emit('browse-project-files', projectName)
-  closeProjectMenu()
+  emit("browse-project-files", projectName);
+  closeProjectMenu();
 }
 
 function onSaveProject(projectName: string): void {
-  emit('save-project', projectName)
-  closeProjectMenu()
+  emit("save-project", projectName);
+  closeProjectMenu();
 }
 
 function onCreateProjectWorktree(projectName: string): void {
-  emit('create-project-worktree', projectName)
-  closeProjectMenu()
+  emit("create-project-worktree", projectName);
+  closeProjectMenu();
 }
 
 function onProjectNameInput(projectName: string): void {
-  emit('rename-project', {
+  emit("rename-project", {
     projectName,
     displayName: projectRenameDraft.value,
-  })
+  });
 }
 
 function onRemoveProject(projectName: string): void {
-  const projectCwd = getProjectAutomationKey(projectName)
-  emit('remove-project', projectName)
+  const projectCwd = getProjectAutomationKey(projectName);
+  emit("remove-project", projectName);
   if (projectCwd && projectHasAutomation(projectName)) {
-    projectAutomationActionError.value = ''
-    const previousAutomationByProjectName = automationByProjectName.value
-    automationByProjectName.value = omitAutomationProject(automationByProjectName.value, projectCwd)
+    projectAutomationActionError.value = "";
+    const previousAutomationByProjectName = automationByProjectName.value;
+    automationByProjectName.value = omitAutomationProject(
+      automationByProjectName.value,
+      projectCwd,
+    );
     void deleteProjectAutomation(projectCwd)
       .then(reloadProjectAutomations)
       .catch(async (error) => {
-        automationByProjectName.value = previousAutomationByProjectName
-        const message = error instanceof Error ? error.message : 'Failed to delete project automation'
-        projectAutomationActionError.value = message
-        recordVisibleFailure(message)
+        automationByProjectName.value = previousAutomationByProjectName;
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to delete project automation";
+        projectAutomationActionError.value = message;
+        recordVisibleFailure(message);
         try {
-          await reloadProjectAutomations()
+          await reloadProjectAutomations();
         } catch {
-          automationByProjectName.value = previousAutomationByProjectName
+          automationByProjectName.value = previousAutomationByProjectName;
         }
       })
       .finally(() => {
-        emit('automations-changed')
-      })
+        emit("automations-changed");
+      });
   }
-  closeProjectMenu()
+  closeProjectMenu();
 }
 
 function getProjectAutomationKey(projectName: string): string {
-  const projectCwd = props.projectCwdByName[projectName]?.trim() ?? ''
-  return isAbsoluteLikePath(projectCwd) ? projectCwd : ''
+  const projectCwd = props.projectCwdByName[projectName]?.trim() ?? "";
+  return isAbsoluteLikePath(projectCwd) ? projectCwd : "";
 }
 
-function onProjectHeaderKeyDown(event: KeyboardEvent, projectName: string): void {
-  if (!event.altKey) return
-  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+function onProjectHeaderKeyDown(
+  event: KeyboardEvent,
+  projectName: string,
+): void {
+  if (!event.altKey) return;
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 
-  const currentIndex = props.groups.findIndex((group) => group.projectName === projectName)
-  if (currentIndex < 0) return
+  const currentIndex = props.groups.findIndex(
+    (group) => group.projectName === projectName,
+  );
+  if (currentIndex < 0) return;
 
-  const delta = event.key === 'ArrowUp' ? -1 : 1
-  const targetIndex = Math.max(0, Math.min(currentIndex + delta, props.groups.length - 1))
-  if (targetIndex === currentIndex) return
+  const delta = event.key === "ArrowUp" ? -1 : 1;
+  const targetIndex = Math.max(
+    0,
+    Math.min(currentIndex + delta, props.groups.length - 1),
+  );
+  if (targetIndex === currentIndex) return;
 
-  event.preventDefault()
-  emit('reorder-project', {
+  event.preventDefault();
+  emit("reorder-project", {
     projectName,
     toIndex: targetIndex,
-  })
+  });
 }
 
 function isExpanded(projectName: string): boolean {
-  return expandedProjects.value[projectName] === true
+  return expandedProjects.value[projectName] === true;
 }
 
 function isCollapsed(projectName: string): boolean {
-  return collapsedProjects.value[projectName] === true
+  return collapsedProjects.value[projectName] === true;
 }
 
 function toggleProjectExpansion(projectName: string): void {
   expandedProjects.value = {
     ...expandedProjects.value,
     [projectName]: !isExpanded(projectName),
-  }
+  };
 }
 
 function toggleChatsListExpansion(): void {
-  isChatsListExpanded.value = !isChatsListExpanded.value
+  isChatsListExpanded.value = !isChatsListExpanded.value;
 }
 
 function toggleProjectCollapse(projectName: string): void {
   if (suppressNextProjectToggleId.value === projectName) {
-    suppressNextProjectToggleId.value = ''
-    return
+    suppressNextProjectToggleId.value = "";
+    return;
   }
 
   collapsedProjects.value = {
     ...collapsedProjects.value,
     [projectName]: !isCollapsed(projectName),
-  }
+  };
 }
 
 function getProjectOuterHeight(projectName: string): number {
-  const measuredHeight = measuredHeightByProject.value[projectName] ?? 0
-  const drag = activeProjectDrag.value
-  const dragHeight = drag?.projectName === projectName ? drag.groupHeight : null
-  const baseHeight = dragHeight ?? measuredHeight
-  const gap = isCollapsed(projectName) ? 0 : PROJECT_GROUP_EXPANDED_GAP_PX
-  return Math.max(0, baseHeight + gap)
+  const measuredHeight = measuredHeightByProject.value[projectName] ?? 0;
+  const drag = activeProjectDrag.value;
+  const dragHeight =
+    drag?.projectName === projectName ? drag.groupHeight : null;
+  const baseHeight = dragHeight ?? measuredHeight;
+  const gap = isCollapsed(projectName) ? 0 : PROJECT_GROUP_EXPANDED_GAP_PX;
+  return Math.max(0, baseHeight + gap);
 }
 
-function setProjectMenuWrapRef(projectName: string, element: Element | ComponentPublicInstance | null): void {
+function setProjectMenuWrapRef(
+  projectName: string,
+  element: Element | ComponentPublicInstance | null,
+): void {
   const htmlElement =
     element instanceof HTMLElement
       ? element
-      : element && '$el' in element && element.$el instanceof HTMLElement
+      : element && "$el" in element && element.$el instanceof HTMLElement
         ? element.$el
-        : null
+        : null;
 
   if (htmlElement) {
-    projectMenuWrapElementByName.set(projectName, htmlElement)
-    return
+    projectMenuWrapElementByName.set(projectName, htmlElement);
+    return;
   }
 
-  projectMenuWrapElementByName.delete(projectName)
+  projectMenuWrapElementByName.delete(projectName);
 }
 
-function setThreadMenuWrapRef(threadId: string, element: Element | ComponentPublicInstance | null): void {
+function setThreadMenuWrapRef(
+  threadId: string,
+  element: Element | ComponentPublicInstance | null,
+): void {
   const htmlElement =
     element instanceof HTMLElement
       ? element
-      : element && '$el' in element && element.$el instanceof HTMLElement
+      : element && "$el" in element && element.$el instanceof HTMLElement
         ? element.$el
-        : null
+        : null;
 
   if (htmlElement) {
-    threadMenuWrapElementById.set(threadId, htmlElement)
-    return
+    threadMenuWrapElementById.set(threadId, htmlElement);
+    return;
   }
 
-  threadMenuWrapElementById.delete(threadId)
+  threadMenuWrapElementById.delete(threadId);
 }
 
 function findMenuBoundaryRect(element: HTMLElement): DOMRect {
-  let parent: HTMLElement | null = element.parentElement
+  let parent: HTMLElement | null = element.parentElement;
   while (parent) {
-    const styles = window.getComputedStyle(parent)
-    const overflowY = styles.overflowY || styles.overflow
-    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'hidden' || overflowY === 'clip') {
-      return parent.getBoundingClientRect()
+    const styles = window.getComputedStyle(parent);
+    const overflowY = styles.overflowY || styles.overflow;
+    if (
+      overflowY === "auto" ||
+      overflowY === "scroll" ||
+      overflowY === "hidden" ||
+      overflowY === "clip"
+    ) {
+      return parent.getBoundingClientRect();
     }
-    parent = parent.parentElement
+    parent = parent.parentElement;
   }
 
-  return new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  return new DOMRect(0, 0, window.innerWidth, window.innerHeight);
 }
 
-function resolveMenuDirection(menuWrapElement: HTMLElement, panelHeight: number): MenuDirection {
-  const wrapRect = menuWrapElement.getBoundingClientRect()
-  const boundaryRect = findMenuBoundaryRect(menuWrapElement)
-  const panelGap = 6
-  const spaceBelow = boundaryRect.bottom - wrapRect.bottom
-  const spaceAbove = wrapRect.top - boundaryRect.top
+function resolveMenuDirection(
+  menuWrapElement: HTMLElement,
+  panelHeight: number,
+): MenuDirection {
+  const wrapRect = menuWrapElement.getBoundingClientRect();
+  const boundaryRect = findMenuBoundaryRect(menuWrapElement);
+  const panelGap = 6;
+  const spaceBelow = boundaryRect.bottom - wrapRect.bottom;
+  const spaceAbove = wrapRect.top - boundaryRect.top;
 
-  if (spaceBelow >= panelHeight + panelGap) return 'down'
-  if (spaceAbove > spaceBelow) return 'up'
-  return 'down'
+  if (spaceBelow >= panelHeight + panelGap) return "down";
+  if (spaceAbove > spaceBelow) return "up";
+  return "down";
 }
 
-function updateThreadMenuDirection(threadId: string, panelHeight: number): MenuDirection {
-  const menuWrapElement = threadMenuWrapElementById.get(threadId)
-  if (!menuWrapElement) return 'down'
+function updateThreadMenuDirection(
+  threadId: string,
+  panelHeight: number,
+): MenuDirection {
+  const menuWrapElement = threadMenuWrapElementById.get(threadId);
+  if (!menuWrapElement) return "down";
 
-  const direction = resolveMenuDirection(menuWrapElement, panelHeight)
+  const direction = resolveMenuDirection(menuWrapElement, panelHeight);
 
   threadMenuDirectionById.value = {
     ...threadMenuDirectionById.value,
     [threadId]: direction,
-  }
-  return direction
+  };
+  return direction;
 }
 
 function getThreadMenuDirection(threadId: string): MenuDirection {
-  return threadMenuDirectionById.value[threadId] ?? 'down'
+  return threadMenuDirectionById.value[threadId] ?? "down";
 }
 
 function updateProjectMenuDirection(projectName: string): void {
-  const menuWrapElement = projectMenuWrapElementByName.get(projectName)
-  if (!menuWrapElement) return
-  const menuPanelElement = menuWrapElement.querySelector<HTMLElement>('.project-menu-panel')
-  const panelHeight = menuPanelElement?.getBoundingClientRect().height ?? 0
+  const menuWrapElement = projectMenuWrapElementByName.get(projectName);
+  if (!menuWrapElement) return;
+  const menuPanelElement = menuWrapElement.querySelector<HTMLElement>(
+    ".project-menu-panel",
+  );
+  const panelHeight = menuPanelElement?.getBoundingClientRect().height ?? 0;
 
   projectMenuDirectionById.value = {
     ...projectMenuDirectionById.value,
     [projectName]: resolveMenuDirection(menuWrapElement, panelHeight),
-  }
+  };
 }
 
 function clamp(value: number, minValue: number, maxValue: number): number {
-  return Math.min(Math.max(value, minValue), maxValue)
+  return Math.min(Math.max(value, minValue), maxValue);
 }
 
 function updateOpenThreadMenuPlacement(threadId: string): void {
-  const menuWrapElement = threadMenuWrapElementById.get(threadId)
-  if (!menuWrapElement) return
+  const menuWrapElement = threadMenuWrapElementById.get(threadId);
+  if (!menuWrapElement) return;
 
-  const panelElement = openThreadMenuPanelRef.value
-  const panelRect = panelElement?.getBoundingClientRect()
-  const panelHeight = panelRect?.height || panelElement?.offsetHeight || 112
-  const panelWidth = panelRect?.width || panelElement?.offsetWidth || 160
-  const direction = updateThreadMenuDirection(threadId, panelHeight)
-  const wrapRect = menuWrapElement.getBoundingClientRect()
-  const viewportGap = 8
-  const offset = 4
-  const maxLeft = Math.max(viewportGap, window.innerWidth - panelWidth - viewportGap)
-  const left = clamp(wrapRect.right - panelWidth, viewportGap, maxLeft)
+  const panelElement = openThreadMenuPanelRef.value;
+  const panelRect = panelElement?.getBoundingClientRect();
+  const panelHeight = panelRect?.height || panelElement?.offsetHeight || 112;
+  const panelWidth = panelRect?.width || panelElement?.offsetWidth || 160;
+  const direction = updateThreadMenuDirection(threadId, panelHeight);
+  const wrapRect = menuWrapElement.getBoundingClientRect();
+  const viewportGap = 8;
+  const offset = 4;
+  const maxLeft = Math.max(
+    viewportGap,
+    window.innerWidth - panelWidth - viewportGap,
+  );
+  const left = clamp(wrapRect.right - panelWidth, viewportGap, maxLeft);
   const top =
-    direction === 'up'
-      ? clamp(wrapRect.top - panelHeight - offset, viewportGap, Math.max(viewportGap, window.innerHeight - panelHeight - viewportGap))
-      : clamp(wrapRect.bottom + offset, viewportGap, Math.max(viewportGap, window.innerHeight - panelHeight - viewportGap))
+    direction === "up"
+      ? clamp(
+          wrapRect.top - panelHeight - offset,
+          viewportGap,
+          Math.max(viewportGap, window.innerHeight - panelHeight - viewportGap),
+        )
+      : clamp(
+          wrapRect.bottom + offset,
+          viewportGap,
+          Math.max(viewportGap, window.innerHeight - panelHeight - viewportGap),
+        );
 
   openThreadMenuStyle.value = {
     left: `${Math.round(left)}px`,
     top: `${Math.round(top)}px`,
-  }
+  };
 }
 
 function onThreadMenuViewportChange(): void {
-  const threadId = openThreadMenuId.value
-  if (!threadId) return
-  updateOpenThreadMenuPlacement(threadId)
+  const threadId = openThreadMenuId.value;
+  if (!threadId) return;
+  updateOpenThreadMenuPlacement(threadId);
 }
 
 function bindThreadMenuPositionListeners(): void {
-  window.addEventListener('resize', onThreadMenuViewportChange)
-  document.addEventListener('scroll', onThreadMenuViewportChange, true)
+  window.addEventListener("resize", onThreadMenuViewportChange);
+  document.addEventListener("scroll", onThreadMenuViewportChange, true);
 }
 
 function unbindThreadMenuPositionListeners(): void {
-  window.removeEventListener('resize', onThreadMenuViewportChange)
-  document.removeEventListener('scroll', onThreadMenuViewportChange, true)
+  window.removeEventListener("resize", onThreadMenuViewportChange);
+  document.removeEventListener("scroll", onThreadMenuViewportChange, true);
 }
 
 function isEventInsideOpenProjectMenu(event: Event): boolean {
-  const projectName = openProjectMenuId.value
-  if (!projectName) return false
+  const projectName = openProjectMenuId.value;
+  if (!projectName) return false;
 
-  const openMenuWrapElement = projectMenuWrapElementByName.get(projectName)
-  if (!openMenuWrapElement) return false
+  const openMenuWrapElement = projectMenuWrapElementByName.get(projectName);
+  if (!openMenuWrapElement) return false;
 
-  const eventPath = typeof event.composedPath === 'function' ? event.composedPath() : []
-  if (eventPath.includes(openMenuWrapElement)) return true
+  const eventPath =
+    typeof event.composedPath === "function" ? event.composedPath() : [];
+  if (eventPath.includes(openMenuWrapElement)) return true;
 
-  const target = event.target
-  return target instanceof Node ? openMenuWrapElement.contains(target) : false
+  const target = event.target;
+  return target instanceof Node ? openMenuWrapElement.contains(target) : false;
 }
 
 function isEventInsideOpenThreadMenu(event: Event): boolean {
-  const threadId = openThreadMenuId.value
-  if (!threadId) return false
+  const threadId = openThreadMenuId.value;
+  if (!threadId) return false;
 
-  const openMenuWrapElement = threadMenuWrapElementById.get(threadId)
-  if (!openMenuWrapElement) return false
+  const openMenuWrapElement = threadMenuWrapElementById.get(threadId);
+  if (!openMenuWrapElement) return false;
 
-  const eventPath = typeof event.composedPath === 'function' ? event.composedPath() : []
-  if (eventPath.includes(openMenuWrapElement)) return true
+  const eventPath =
+    typeof event.composedPath === "function" ? event.composedPath() : [];
+  if (eventPath.includes(openMenuWrapElement)) return true;
 
-  const panelElement = openThreadMenuPanelRef.value
-  if (panelElement && eventPath.includes(panelElement)) return true
+  const panelElement = openThreadMenuPanelRef.value;
+  if (panelElement && eventPath.includes(panelElement)) return true;
 
-  const target = event.target
-  if (!(target instanceof Node)) return false
-  if (openMenuWrapElement.contains(target)) return true
-  if (panelElement && panelElement.contains(target)) return true
-  return false
+  const target = event.target;
+  if (!(target instanceof Node)) return false;
+  if (openMenuWrapElement.contains(target)) return true;
+  if (panelElement && panelElement.contains(target)) return true;
+  return false;
 }
 
 function onProjectMenuPointerDown(event: PointerEvent): void {
   if (isOrganizeMenuOpen.value) {
-    const organizeElement = organizeMenuWrapRef.value
-    const eventPath = typeof event.composedPath === 'function' ? event.composedPath() : []
+    const organizeElement = organizeMenuWrapRef.value;
+    const eventPath =
+      typeof event.composedPath === "function" ? event.composedPath() : [];
     const isInsideOrganizeMenu =
       !!organizeElement &&
-      (eventPath.includes(organizeElement) || (event.target instanceof Node && organizeElement.contains(event.target)))
+      (eventPath.includes(organizeElement) ||
+        (event.target instanceof Node &&
+          organizeElement.contains(event.target)));
 
     if (!isInsideOrganizeMenu) {
-      isOrganizeMenuOpen.value = false
+      isOrganizeMenuOpen.value = false;
     }
   }
 
-  if (!openProjectMenuId.value) return
+  if (!openProjectMenuId.value) return;
   if (!isEventInsideOpenProjectMenu(event)) {
-    closeProjectMenu()
+    closeProjectMenu();
   }
 
-  if (!openThreadMenuId.value) return
-  if (isEventInsideOpenThreadMenu(event)) return
-  closeThreadMenu()
+  if (!openThreadMenuId.value) return;
+  if (isEventInsideOpenThreadMenu(event)) return;
+  closeThreadMenu();
 }
 
 function onProjectMenuFocusIn(event: FocusEvent): void {
   if (openProjectMenuId.value && !isEventInsideOpenProjectMenu(event)) {
-    closeProjectMenu()
+    closeProjectMenu();
   }
   if (openThreadMenuId.value && !isEventInsideOpenThreadMenu(event)) {
-    closeThreadMenu()
+    closeThreadMenu();
   }
 }
 
 function onWindowBlurForProjectMenu(): void {
   if (isOrganizeMenuOpen.value) {
-    isOrganizeMenuOpen.value = false
+    isOrganizeMenuOpen.value = false;
   }
   if (openProjectMenuId.value) {
-    closeProjectMenu()
+    closeProjectMenu();
   }
   if (openThreadMenuId.value) {
-    closeThreadMenu()
+    closeThreadMenu();
   }
 }
 
 function bindProjectMenuDismissListeners(): void {
-  window.addEventListener('pointerdown', onProjectMenuPointerDown, { capture: true })
-  window.addEventListener('focusin', onProjectMenuFocusIn, { capture: true })
-  window.addEventListener('blur', onWindowBlurForProjectMenu)
+  window.addEventListener("pointerdown", onProjectMenuPointerDown, {
+    capture: true,
+  });
+  window.addEventListener("focusin", onProjectMenuFocusIn, { capture: true });
+  window.addEventListener("blur", onWindowBlurForProjectMenu);
 }
 
 function unbindProjectMenuDismissListeners(): void {
-  window.removeEventListener('pointerdown', onProjectMenuPointerDown, { capture: true })
-  window.removeEventListener('focusin', onProjectMenuFocusIn, { capture: true })
-  window.removeEventListener('blur', onWindowBlurForProjectMenu)
+  window.removeEventListener("pointerdown", onProjectMenuPointerDown, {
+    capture: true,
+  });
+  window.removeEventListener("focusin", onProjectMenuFocusIn, {
+    capture: true,
+  });
+  window.removeEventListener("blur", onWindowBlurForProjectMenu);
 }
 
-function updateMeasuredProjectHeight(projectName: string, element: HTMLElement): void {
-  const nextHeight = element.getBoundingClientRect().height
-  if (!Number.isFinite(nextHeight) || nextHeight <= 0) return
+function updateMeasuredProjectHeight(
+  projectName: string,
+  element: HTMLElement,
+): void {
+  const nextHeight = element.getBoundingClientRect().height;
+  if (!Number.isFinite(nextHeight) || nextHeight <= 0) return;
 
-  const previousHeight = measuredHeightByProject.value[projectName]
-  if (previousHeight !== undefined && Math.abs(previousHeight - nextHeight) < 0.5) {
-    return
+  const previousHeight = measuredHeightByProject.value[projectName];
+  if (
+    previousHeight !== undefined &&
+    Math.abs(previousHeight - nextHeight) < 0.5
+  ) {
+    return;
   }
 
   measuredHeightByProject.value = {
     ...measuredHeightByProject.value,
     [projectName]: nextHeight,
-  }
+  };
 }
 
-function setProjectGroupRef(projectName: string, element: Element | ComponentPublicInstance | null): void {
-  const previousElement = projectGroupElementByName.get(projectName)
-  if (previousElement && previousElement !== element && projectGroupResizeObserver) {
-    projectGroupResizeObserver.unobserve(previousElement)
+function setProjectGroupRef(
+  projectName: string,
+  element: Element | ComponentPublicInstance | null,
+): void {
+  const previousElement = projectGroupElementByName.get(projectName);
+  if (
+    previousElement &&
+    previousElement !== element &&
+    projectGroupResizeObserver
+  ) {
+    projectGroupResizeObserver.unobserve(previousElement);
   }
 
   const htmlElement =
     element instanceof HTMLElement
       ? element
-      : element && '$el' in element && element.$el instanceof HTMLElement
+      : element && "$el" in element && element.$el instanceof HTMLElement
         ? element.$el
-        : null
+        : null;
 
   if (htmlElement) {
-    projectGroupElementByName.set(projectName, htmlElement)
-    projectNameByElement.set(htmlElement, projectName)
-    updateMeasuredProjectHeight(projectName, htmlElement)
-    projectGroupResizeObserver?.observe(htmlElement)
-    return
+    projectGroupElementByName.set(projectName, htmlElement);
+    projectNameByElement.set(htmlElement, projectName);
+    updateMeasuredProjectHeight(projectName, htmlElement);
+    projectGroupResizeObserver?.observe(htmlElement);
+    return;
   }
 
   if (previousElement) {
-    projectGroupResizeObserver?.unobserve(previousElement)
+    projectGroupResizeObserver?.unobserve(previousElement);
   }
 
-  projectGroupElementByName.delete(projectName)
+  projectGroupElementByName.delete(projectName);
 }
 
-function onProjectHandleMouseDown(event: MouseEvent, projectName: string): void {
-  if (event.button !== 0) return
-  if (isSearchActive.value) return
-  if (pendingProjectDrag.value || activeProjectDrag.value) return
+function onProjectHandleMouseDown(
+  event: MouseEvent,
+  projectName: string,
+): void {
+  if (event.button !== 0) return;
+  if (isSearchActive.value) return;
+  if (pendingProjectDrag.value || activeProjectDrag.value) return;
 
-  const fromIndex = props.groups.findIndex((group) => group.projectName === projectName)
-  const projectGroupElement = projectGroupElementByName.get(projectName)
-  if (fromIndex < 0 || !projectGroupElement) return
+  const fromIndex = props.groups.findIndex(
+    (group) => group.projectName === projectName,
+  );
+  const projectGroupElement = projectGroupElementByName.get(projectName);
+  if (fromIndex < 0 || !projectGroupElement) return;
 
-  const groupRect = projectGroupElement.getBoundingClientRect()
-  const groupGap = isCollapsed(projectName) ? 0 : PROJECT_GROUP_EXPANDED_GAP_PX
+  const groupRect = projectGroupElement.getBoundingClientRect();
+  const groupGap = isCollapsed(projectName) ? 0 : PROJECT_GROUP_EXPANDED_GAP_PX;
   pendingProjectDrag.value = {
     projectName,
     fromIndex,
@@ -2682,102 +3380,106 @@ function onProjectHandleMouseDown(event: MouseEvent, projectName: string): void 
     groupWidth: groupRect.width,
     groupHeight: groupRect.height,
     groupOuterHeight: groupRect.height + groupGap,
-  }
+  };
 
-  event.preventDefault()
-  bindProjectDragListeners()
+  event.preventDefault();
+  bindProjectDragListeners();
 }
 
 function bindProjectDragListeners(): void {
-  window.addEventListener('mousemove', onProjectDragMouseMove)
-  window.addEventListener('mouseup', onProjectDragMouseUp)
-  window.addEventListener('keydown', onProjectDragKeyDown)
+  window.addEventListener("mousemove", onProjectDragMouseMove);
+  window.addEventListener("mouseup", onProjectDragMouseUp);
+  window.addEventListener("keydown", onProjectDragKeyDown);
 }
 
 function unbindProjectDragListeners(): void {
-  window.removeEventListener('mousemove', onProjectDragMouseMove)
-  window.removeEventListener('mouseup', onProjectDragMouseUp)
-  window.removeEventListener('keydown', onProjectDragKeyDown)
+  window.removeEventListener("mousemove", onProjectDragMouseMove);
+  window.removeEventListener("mouseup", onProjectDragMouseUp);
+  window.removeEventListener("keydown", onProjectDragKeyDown);
 }
 
 function onProjectDragMouseMove(event: MouseEvent): void {
   pendingDragPointerSample = {
     clientX: event.clientX,
     clientY: event.clientY,
-  }
-  scheduleProjectDragPointerFrame()
+  };
+  scheduleProjectDragPointerFrame();
 }
 
 function onProjectDragMouseUp(event: MouseEvent): void {
   processProjectDragPointerSample({
     clientX: event.clientX,
     clientY: event.clientY,
-  })
+  });
 
-  const drag = activeProjectDrag.value
+  const drag = activeProjectDrag.value;
   if (drag && projectedDropProjectIndex.value !== null) {
-    const currentProjectIndex = props.groups.findIndex((group) => group.projectName === drag.projectName)
+    const currentProjectIndex = props.groups.findIndex(
+      (group) => group.projectName === drag.projectName,
+    );
     if (currentProjectIndex >= 0) {
-      const toIndex = projectedDropProjectIndex.value
+      const toIndex = projectedDropProjectIndex.value;
       if (toIndex !== currentProjectIndex) {
-        emit('reorder-project', {
+        emit("reorder-project", {
           projectName: drag.projectName,
           toIndex,
-        })
+        });
       }
     }
   }
 
-  resetProjectDragState({ preserveToggleSuppression: Boolean(drag) })
+  resetProjectDragState({ preserveToggleSuppression: Boolean(drag) });
 }
 
 function onProjectDragKeyDown(event: KeyboardEvent): void {
-  if (event.key !== 'Escape') return
-  if (!pendingProjectDrag.value && !activeProjectDrag.value) return
+  if (event.key !== "Escape") return;
+  if (!pendingProjectDrag.value && !activeProjectDrag.value) return;
 
-  event.preventDefault()
-  resetProjectDragState()
+  event.preventDefault();
+  resetProjectDragState();
 }
 
-function resetProjectDragState(options: { preserveToggleSuppression?: boolean } = {}): void {
+function resetProjectDragState(
+  options: { preserveToggleSuppression?: boolean } = {},
+): void {
   if (dragPointerRafId !== null) {
-    window.cancelAnimationFrame(dragPointerRafId)
-    dragPointerRafId = null
+    window.cancelAnimationFrame(dragPointerRafId);
+    dragPointerRafId = null;
   }
-  pendingDragPointerSample = null
-  pendingProjectDrag.value = null
-  activeProjectDrag.value = null
+  pendingDragPointerSample = null;
+  pendingProjectDrag.value = null;
+  activeProjectDrag.value = null;
   if (!options.preserveToggleSuppression) {
-    suppressNextProjectToggleId.value = ''
+    suppressNextProjectToggleId.value = "";
   }
-  unbindProjectDragListeners()
+  unbindProjectDragListeners();
 }
 
 function scheduleProjectDragPointerFrame(): void {
-  if (dragPointerRafId !== null) return
+  if (dragPointerRafId !== null) return;
 
   dragPointerRafId = window.requestAnimationFrame(() => {
-    dragPointerRafId = null
-    if (!pendingDragPointerSample) return
+    dragPointerRafId = null;
+    if (!pendingDragPointerSample) return;
 
-    const sample = pendingDragPointerSample
-    pendingDragPointerSample = null
-    processProjectDragPointerSample(sample)
-  })
+    const sample = pendingDragPointerSample;
+    pendingDragPointerSample = null;
+    processProjectDragPointerSample(sample);
+  });
 }
 
 function processProjectDragPointerSample(sample: DragPointerSample): void {
-  const pending = pendingProjectDrag.value
+  const pending = pendingProjectDrag.value;
   if (!activeProjectDrag.value && pending) {
-    const deltaX = sample.clientX - pending.startClientX
-    const deltaY = sample.clientY - pending.startClientY
-    const distance = Math.hypot(deltaX, deltaY)
+    const deltaX = sample.clientX - pending.startClientX;
+    const deltaY = sample.clientY - pending.startClientY;
+    const distance = Math.hypot(deltaX, deltaY);
     if (distance < DRAG_START_THRESHOLD_PX) {
-      return
+      return;
     }
 
-    closeProjectMenu()
-    suppressNextProjectToggleId.value = pending.projectName
+    closeProjectMenu();
+    suppressNextProjectToggleId.value = pending.projectName;
     activeProjectDrag.value = {
       projectName: pending.projectName,
       fromIndex: pending.fromIndex,
@@ -2788,213 +3490,241 @@ function processProjectDragPointerSample(sample: DragPointerSample): void {
       groupOuterHeight: pending.groupOuterHeight,
       ghostTop: sample.clientY - pending.pointerOffsetY,
       dropTargetIndexFull: null,
-    }
+    };
   }
 
-  if (!activeProjectDrag.value) return
-  updateProjectDropTarget(sample)
+  if (!activeProjectDrag.value) return;
+  updateProjectDropTarget(sample);
 }
 
 function updateProjectDropTarget(sample: DragPointerSample): void {
-  const drag = activeProjectDrag.value
-  if (!drag) return
+  const drag = activeProjectDrag.value;
+  if (!drag) return;
 
-  drag.ghostTop = sample.clientY - drag.pointerOffsetY
+  drag.ghostTop = sample.clientY - drag.pointerOffsetY;
   if (!isPointerInProjectDropZone(sample)) {
-    drag.dropTargetIndexFull = null
-    return
+    drag.dropTargetIndexFull = null;
+    return;
   }
 
-  const cursorY = sample.clientY
-  const groupsContainer = groupsContainerRef.value
+  const cursorY = sample.clientY;
+  const groupsContainer = groupsContainerRef.value;
   if (!groupsContainer) {
-    drag.dropTargetIndexFull = null
-    return
+    drag.dropTargetIndexFull = null;
+    return;
   }
 
-  const containerRect = groupsContainer.getBoundingClientRect()
-  const projectIndexByName = new Map(props.groups.map((group, index) => [group.projectName, index]))
+  const containerRect = groupsContainer.getBoundingClientRect();
+  const projectIndexByName = new Map(
+    props.groups.map((group, index) => [group.projectName, index]),
+  );
   const nonDraggedProjectNames = props.groups
     .map((group) => group.projectName)
-    .filter((projectName) => projectName !== drag.projectName)
+    .filter((projectName) => projectName !== drag.projectName);
 
-  let accumulatedTop = 0
-  let nextDropTarget = props.groups.length
+  let accumulatedTop = 0;
+  let nextDropTarget = props.groups.length;
 
   for (const projectName of nonDraggedProjectNames) {
-    const originalIndex = projectIndexByName.get(projectName)
-    if (originalIndex === undefined) continue
+    const originalIndex = projectIndexByName.get(projectName);
+    if (originalIndex === undefined) continue;
 
-    const groupOuterHeight = getProjectOuterHeight(projectName)
-    const groupMiddleY = containerRect.top + accumulatedTop + groupOuterHeight / 2
+    const groupOuterHeight = getProjectOuterHeight(projectName);
+    const groupMiddleY =
+      containerRect.top + accumulatedTop + groupOuterHeight / 2;
     if (cursorY < groupMiddleY) {
-      nextDropTarget = originalIndex
-      break
+      nextDropTarget = originalIndex;
+      break;
     }
 
-    accumulatedTop += groupOuterHeight
+    accumulatedTop += groupOuterHeight;
   }
 
-  drag.dropTargetIndexFull = nextDropTarget
+  drag.dropTargetIndexFull = nextDropTarget;
 }
 
 function isPointerInProjectDropZone(sample: DragPointerSample): boolean {
-  const groupsContainer = groupsContainerRef.value
-  if (!groupsContainer) return false
+  const groupsContainer = groupsContainerRef.value;
+  if (!groupsContainer) return false;
 
-  const bounds = groupsContainer.getBoundingClientRect()
-  const xInBounds = sample.clientX >= bounds.left && sample.clientX <= bounds.right
-  const yInBounds = sample.clientY >= bounds.top - 32 && sample.clientY <= bounds.bottom + 32
-  return xInBounds && yInBounds
+  const bounds = groupsContainer.getBoundingClientRect();
+  const xInBounds =
+    sample.clientX >= bounds.left && sample.clientX <= bounds.right;
+  const yInBounds =
+    sample.clientY >= bounds.top - 32 && sample.clientY <= bounds.bottom + 32;
+  return xInBounds && yInBounds;
 }
 
 function isDraggingProject(projectName: string): boolean {
-  return activeProjectDrag.value?.projectName === projectName
+  return activeProjectDrag.value?.projectName === projectName;
 }
 
-function projectGroupStyle(projectName: string): Record<string, string> | undefined {
-  const drag = activeProjectDrag.value
-  const targetTop = layoutTopByProject.value[projectName] ?? 0
+function projectGroupStyle(
+  projectName: string,
+): Record<string, string> | undefined {
+  const drag = activeProjectDrag.value;
+  const targetTop = layoutTopByProject.value[projectName] ?? 0;
   const openThreadMenuProjectName = openThreadMenuId.value
-    ? (threadProjectNameById.value.get(openThreadMenuId.value) ?? '')
-    : ''
+    ? (threadProjectNameById.value.get(openThreadMenuId.value) ?? "")
+    : "";
   const shouldElevateForMenu =
-    openProjectMenuId.value === projectName || openThreadMenuProjectName === projectName
+    openProjectMenuId.value === projectName ||
+    openThreadMenuProjectName === projectName;
 
   if (!drag || drag.projectName !== projectName) {
     return {
-      position: 'absolute',
-      top: '0',
-      left: '0',
-      right: '0',
-      zIndex: shouldElevateForMenu ? '40' : '1',
+      position: "absolute",
+      top: "0",
+      left: "0",
+      right: "0",
+      zIndex: shouldElevateForMenu ? "40" : "1",
       transform: `translate3d(0, ${targetTop}px, 0)`,
-      willChange: 'transform',
-      transition: 'transform 180ms ease',
-    }
+      willChange: "transform",
+      transition: "transform 180ms ease",
+    };
   }
 
   return {
-    position: 'fixed',
-    top: '0',
+    position: "fixed",
+    top: "0",
     left: `${drag.groupLeft}px`,
     width: `${drag.groupWidth}px`,
     height: `${drag.groupHeight}px`,
-    zIndex: '50',
-    pointerEvents: 'none',
+    zIndex: "50",
+    pointerEvents: "none",
     transform: `translate3d(0, ${drag.ghostTop}px, 0)`,
-    willChange: 'transform',
-    transition: 'transform 0ms linear',
-  }
+    willChange: "transform",
+    transition: "transform 0ms linear",
+  };
 }
 
 function projectThreads(group: UiProjectGroup): UiThread[] {
-  return unpinnedThreadsByProjectName.value.get(group.projectName) ?? []
+  return unpinnedThreadsByProjectName.value.get(group.projectName) ?? [];
 }
 
 function visibleThreads(group: UiProjectGroup): UiThread[] {
-  if (isSearchActive.value) return projectThreads(group)
-  if (isCollapsed(group.projectName)) return []
+  if (isSearchActive.value) return projectThreads(group);
+  if (isCollapsed(group.projectName)) return [];
 
-  const rows = projectThreads(group)
-  return isExpanded(group.projectName) ? rows : rows.slice(0, 10)
+  const rows = projectThreads(group);
+  return isExpanded(group.projectName) ? rows : rows.slice(0, 10);
 }
 
 function hasHiddenThreads(group: UiProjectGroup): boolean {
-  if (isSearchActive.value) return false
-  return !isCollapsed(group.projectName) && projectThreads(group).length > 10
+  if (isSearchActive.value) return false;
+  return !isCollapsed(group.projectName) && projectThreads(group).length > 10;
 }
 
 function hasThreads(group: UiProjectGroup): boolean {
-  return projectThreads(group).length > 0
+  return projectThreads(group).length > 0;
 }
 
 function shouldShowThreadIndicator(thread: UiThread): boolean {
-  return Boolean(thread.pendingRequestState) || thread.inProgress || thread.unread
+  return (
+    Boolean(thread.pendingRequestState) || thread.inProgress || thread.unread
+  );
 }
 
 function threadRequestLabel(thread: UiThread): string {
-  return thread.pendingRequestState === 'approval' ? 'Awaiting approval' : 'Awaiting response'
+  return thread.pendingRequestState === "approval"
+    ? "Awaiting approval"
+    : "Awaiting response";
 }
 
-function getThreadState(thread: UiThread): 'awaiting-approval' | 'awaiting-response' | 'working' | 'unread' | 'idle' {
-  if (thread.pendingRequestState === 'approval') return 'awaiting-approval'
-  if (thread.pendingRequestState === 'response') return 'awaiting-response'
-  if (thread.inProgress) return 'working'
-  if (thread.unread) return 'unread'
-  return 'idle'
+function getThreadState(
+  thread: UiThread,
+): "awaiting-approval" | "awaiting-response" | "working" | "unread" | "idle" {
+  if (thread.pendingRequestState === "approval") return "awaiting-approval";
+  if (thread.pendingRequestState === "response") return "awaiting-response";
+  if (thread.inProgress) return "working";
+  if (thread.unread) return "unread";
+  return "idle";
 }
 
 watch(
   () => props.groups.map((group) => group.projectName),
   (projectNames) => {
-    const dragProjectName = activeProjectDrag.value?.projectName ?? pendingProjectDrag.value?.projectName ?? ''
-    if (dragProjectName && !props.groups.some((group) => group.projectName === dragProjectName)) {
-      resetProjectDragState()
+    const dragProjectName =
+      activeProjectDrag.value?.projectName ??
+      pendingProjectDrag.value?.projectName ??
+      "";
+    if (
+      dragProjectName &&
+      !props.groups.some((group) => group.projectName === dragProjectName)
+    ) {
+      resetProjectDragState();
     }
 
-    const projectNameSet = new Set(projectNames)
+    const projectNameSet = new Set(projectNames);
     const nextMeasuredHeights = Object.fromEntries(
-      Object.entries(measuredHeightByProject.value).filter(([projectName]) => projectNameSet.has(projectName)),
-    ) as Record<string, number>
+      Object.entries(measuredHeightByProject.value).filter(([projectName]) =>
+        projectNameSet.has(projectName),
+      ),
+    ) as Record<string, number>;
 
-    if (Object.keys(nextMeasuredHeights).length !== Object.keys(measuredHeightByProject.value).length) {
-      measuredHeightByProject.value = nextMeasuredHeights
+    if (
+      Object.keys(nextMeasuredHeights).length !==
+      Object.keys(measuredHeightByProject.value).length
+    ) {
+      measuredHeightByProject.value = nextMeasuredHeights;
     }
   },
-)
+);
 
 watch(
   () => {
-    const projectName = openProjectMenuId.value
-    return projectName ? props.projectGitRepoByName[projectName] : undefined
+    const projectName = openProjectMenuId.value;
+    return projectName ? props.projectGitRepoByName[projectName] : undefined;
   },
   () => {
-    const projectName = openProjectMenuId.value
-    if (!projectName) return
+    const projectName = openProjectMenuId.value;
+    if (!projectName) return;
     nextTick(() => {
       if (openProjectMenuId.value === projectName) {
-        updateProjectMenuDirection(projectName)
+        updateProjectMenuDirection(projectName);
       }
-    })
+    });
   },
-)
+);
 
 const hasOpenDismissableMenu = computed(
-  () => isOrganizeMenuOpen.value || openProjectMenuId.value !== '' || openThreadMenuId.value !== '',
-)
+  () =>
+    isOrganizeMenuOpen.value ||
+    openProjectMenuId.value !== "" ||
+    openThreadMenuId.value !== "",
+);
 
 watch(hasOpenDismissableMenu, (isOpen) => {
   if (isOpen) {
-    bindProjectMenuDismissListeners()
-    return
+    bindProjectMenuDismissListeners();
+    return;
   }
 
-  unbindProjectMenuDismissListeners()
-})
+  unbindProjectMenuDismissListeners();
+});
 
 watch(openThreadMenuId, (threadId) => {
   if (!threadId) {
-    unbindThreadMenuPositionListeners()
-    return
+    unbindThreadMenuPositionListeners();
+    return;
   }
 
-  bindThreadMenuPositionListeners()
+  bindThreadMenuPositionListeners();
   nextTick(() => {
-    updateOpenThreadMenuPlacement(threadId)
-  })
-})
+    updateOpenThreadMenuPlacement(threadId);
+  });
+});
 
 onBeforeUnmount(() => {
   for (const element of projectGroupElementByName.values()) {
-    projectGroupResizeObserver?.unobserve(element)
+    projectGroupResizeObserver?.unobserve(element);
   }
-  projectGroupElementByName.clear()
-  projectMenuWrapElementByName.clear()
-  unbindThreadMenuPositionListeners()
-  unbindProjectMenuDismissListeners()
-  resetProjectDragState()
-})
+  projectGroupElementByName.clear();
+  projectMenuWrapElementByName.clear();
+  unbindThreadMenuPositionListeners();
+  unbindProjectMenuDismissListeners();
+  resetProjectDragState();
+});
 </script>
 
 <style scoped>
@@ -3044,7 +3774,7 @@ onBeforeUnmount(() => {
   @apply h-5 w-5 rounded text-zinc-500 flex items-center justify-center transition hover:bg-zinc-200 hover:text-zinc-700;
 }
 
-.chats-section-action[aria-pressed='true'] {
+.chats-section-action[aria-pressed="true"] {
   @apply bg-zinc-200 text-zinc-800;
 }
 
@@ -3072,7 +3802,7 @@ onBeforeUnmount(() => {
   @apply w-full rounded-lg px-2 py-1.5 text-sm text-zinc-700 flex items-center justify-between hover:bg-zinc-100;
 }
 
-.organize-menu-item[data-active='true'] {
+.organize-menu-item[data-active="true"] {
   @apply bg-zinc-100 text-zinc-900;
 }
 
@@ -3100,7 +3830,7 @@ onBeforeUnmount(() => {
   @apply m-0 transition-shadow;
 }
 
-.project-group[data-dragging='true'] {
+.project-group[data-dragging="true"] {
   @apply shadow-lg;
 }
 
@@ -3112,7 +3842,7 @@ onBeforeUnmount(() => {
   @apply min-w-0 w-full text-left rounded px-0 py-0 flex items-center gap-1.5 min-h-5 cursor-grab;
 }
 
-.project-main-button[data-dragging-handle='true'] {
+.project-main-button[data-dragging-handle="true"] {
   @apply cursor-grabbing;
 }
 
@@ -3148,7 +3878,7 @@ onBeforeUnmount(() => {
   @apply absolute right-0 top-full mt-1 z-20 min-w-36 rounded-md border border-zinc-200 bg-white p-1 shadow-md flex flex-col gap-0.5;
 }
 
-.project-menu-panel[data-open-direction='up'] {
+.project-menu-panel[data-open-direction="up"] {
   top: auto;
   bottom: calc(100% + 0.25rem);
   margin-top: 0;
@@ -3198,7 +3928,7 @@ onBeforeUnmount(() => {
   @apply m-0;
 }
 
-.thread-row-item[data-menu-open='true'] {
+.thread-row-item[data-menu-open="true"] {
   @apply relative z-40;
 }
 
@@ -3206,7 +3936,7 @@ onBeforeUnmount(() => {
   @apply hover:bg-zinc-200;
 }
 
-.thread-row[data-menu-open='true'] {
+.thread-row[data-menu-open="true"] {
   @apply relative z-30;
 }
 
@@ -3218,7 +3948,7 @@ onBeforeUnmount(() => {
   @apply absolute left-0 top-1/2 -translate-y-1/2 h-4 min-w-4 rounded text-zinc-500 opacity-0 pointer-events-none transition flex items-center justify-center;
 }
 
-.thread-delete-button[data-confirming='true'] {
+.thread-delete-button[data-confirming="true"] {
   @apply z-10 h-5 min-w-16 px-1.5 bg-rose-600 text-white opacity-100 pointer-events-auto shadow-sm;
 }
 
@@ -3250,11 +3980,11 @@ onBeforeUnmount(() => {
   @apply inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[11px] font-medium leading-none;
 }
 
-.thread-row-request-chip[data-state='approval'] {
+.thread-row-request-chip[data-state="approval"] {
   @apply border-emerald-500/20 bg-emerald-500/15 text-emerald-700;
 }
 
-.thread-row-request-chip[data-state='response'] {
+.thread-row-request-chip[data-state="response"] {
   @apply border-sky-200 bg-sky-50 text-sky-700;
 }
 
@@ -3282,7 +4012,7 @@ onBeforeUnmount(() => {
   @apply fixed top-0 right-auto bottom-auto left-0 mt-0 z-50;
 }
 
-.thread-menu-panel:not(.thread-menu-panel-fixed)[data-open-direction='up'] {
+.thread-menu-panel:not(.thread-menu-panel-fixed)[data-open-direction="up"] {
   top: auto;
   bottom: calc(100% + 0.25rem);
   margin-top: 0;
@@ -3336,42 +4066,44 @@ onBeforeUnmount(() => {
   @apply flex opacity-100;
 }
 
-.thread-row[data-active='true'] {
+.thread-row[data-active="true"] {
   @apply bg-zinc-200;
 }
 
 .thread-row:hover .thread-delete-button,
 .thread-row:focus-within .thread-delete-button,
-.thread-delete-button[data-confirming='true'] {
+.thread-delete-button[data-confirming="true"] {
   @apply opacity-100 pointer-events-auto;
 }
 
-.thread-status-indicator[data-state='unread'] {
+.thread-status-indicator[data-state="unread"] {
   width: 6.6667px;
   height: 6.6667px;
   @apply bg-blue-600;
 }
 
-.thread-status-indicator[data-state='working'] {
+.thread-status-indicator[data-state="working"] {
   @apply border-2 border-zinc-500 border-t-transparent bg-transparent animate-spin;
 }
 
-.thread-status-indicator[data-state='awaiting-approval'] {
+.thread-status-indicator[data-state="awaiting-approval"] {
   @apply bg-emerald-500;
 }
 
-.thread-status-indicator[data-state='awaiting-response'] {
+.thread-status-indicator[data-state="awaiting-response"] {
   @apply bg-sky-500;
 }
 
-.thread-row:hover .thread-status-indicator[data-state='unread'],
-.thread-row:hover .thread-status-indicator[data-state='working'],
-.thread-row:hover .thread-status-indicator[data-state='awaiting-approval'],
-.thread-row:hover .thread-status-indicator[data-state='awaiting-response'],
-.thread-row:focus-within .thread-status-indicator[data-state='unread'],
-.thread-row:focus-within .thread-status-indicator[data-state='working'],
-.thread-row:focus-within .thread-status-indicator[data-state='awaiting-approval'],
-.thread-row:focus-within .thread-status-indicator[data-state='awaiting-response'] {
+.thread-row:hover .thread-status-indicator[data-state="unread"],
+.thread-row:hover .thread-status-indicator[data-state="working"],
+.thread-row:hover .thread-status-indicator[data-state="awaiting-approval"],
+.thread-row:hover .thread-status-indicator[data-state="awaiting-response"],
+.thread-row:focus-within .thread-status-indicator[data-state="unread"],
+.thread-row:focus-within .thread-status-indicator[data-state="working"],
+.thread-row:focus-within
+  .thread-status-indicator[data-state="awaiting-approval"],
+.thread-row:focus-within
+  .thread-status-indicator[data-state="awaiting-response"] {
   @apply opacity-0;
 }
 

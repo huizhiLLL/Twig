@@ -46,7 +46,7 @@
     border-radius: 50%;
     top: 6px;
     right: 0;
-    background: #0baf86;
+    background: #5b7a99;
     box-shadow: 0 0 0 2px var(--cp-page);
   }
   .cp-act-drawer.cp-act-attention::after {
@@ -132,10 +132,10 @@
     gap: 4px;
   }
   :root .cp-act[open] {
-    --cp-good: #007e62;
-    --cp-running: #e1f7ef;
-    --cp-wait: #ac5a06;
-    --cp-alert: #fff1dc;
+    --cp-good: #3d8b72;
+    --cp-running: rgba(61, 139, 114, 0.1);
+    --cp-wait: #9c7438;
+    --cp-alert: rgba(176, 125, 59, 0.1);
     position: fixed;
     inset: 0;
     display: flex;
@@ -161,10 +161,10 @@
     overscroll-behavior: none;
   }
   :root.dark .cp-act[open] {
-    --cp-good: #66e4bf;
-    --cp-running: #143c33;
-    --cp-wait: #ffbf6a;
-    --cp-alert: #432f1f;
+    --cp-good: #6fae97;
+    --cp-running: rgba(111, 174, 151, 0.14);
+    --cp-wait: #cfa062;
+    --cp-alert: rgba(207, 160, 98, 0.14);
   }
   .cp-act * {
     box-sizing: border-box;
@@ -288,8 +288,8 @@
     font-variant-numeric: tabular-nums;
   }
   .cp-act button.cp-act-filter[aria-pressed="true"] {
-    color: var(--cp-inverse);
-    background: var(--cp-active);
+    color: var(--ds-accent, #3b4a5a);
+    background: var(--ds-accent-soft, rgba(59, 74, 90, 0.1));
   }
   .cp-act-notice {
     font-size: 13px;

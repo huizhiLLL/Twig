@@ -160,6 +160,8 @@ const zhCN: Record<string, string> = {
   "Computer connection settings": "电脑连接设置",
   Failed: "失败",
   Activity: "活动",
+  Confirm: "确认",
+  "Confirm delete": "确认删除",
   "Send on Enter": "回车发送消息",
   "Allow once": "允许本次",
   "Allow for session": "本次会话允许",

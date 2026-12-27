@@ -18,7 +18,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #07967e;
+    background: #6c7f94;
   }
   @media (prefers-reduced-motion: no-preference) {
     .cp-live-progress::before {
