@@ -3235,3 +3235,23 @@
     animation: cp-cmd-pulse 1.4s ease-in-out infinite !important;
   }
 }
+
+/* Enforce identical vertical rhythm for all project cards in narrow drawer */
+@media (max-width: 767px) {
+  .mobile-drawer .thread-tree-groups {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+  }
+  .mobile-drawer .project-group {
+    position: relative !important;
+    transform: none !important;
+    margin-bottom: 4px !important;
+  }
+  .mobile-drawer .project-group > .thread-list {
+    margin-bottom: 4px !important;
+  }
+  .mobile-drawer .project-group[data-expanded="false"] {
+    margin-bottom: 4px !important;
+  }
+}

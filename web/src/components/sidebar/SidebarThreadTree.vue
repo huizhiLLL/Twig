@@ -2010,7 +2010,23 @@ const layoutTopByProject = computed<Record<string, number>>(() => {
   return topByProject;
 });
 
+const narrowViewportWidth = ref(
+  typeof window !== "undefined" ? window.innerWidth : 1024,
+);
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "resize",
+    () => {
+      narrowViewportWidth.value = window.innerWidth;
+    },
+    { passive: true },
+  );
+}
+
 const groupsContainerStyle = computed<Record<string, string>>(() => {
+  if (narrowViewportWidth.value < 768 && !activeProjectDrag.value) {
+    return { height: "auto" };
+  }
   let totalHeight = 0;
   for (const projectName of layoutProjectOrder.value) {
     totalHeight += getProjectOuterHeight(projectName);
@@ -3595,6 +3611,13 @@ function projectGroupStyle(
     openThreadMenuProjectName === projectName;
 
   if (!drag || drag.projectName !== projectName) {
+    if (narrowViewportWidth.value < 768) {
+      return {
+        position: "relative",
+        marginBottom: "4px",
+        zIndex: shouldElevateForMenu ? "40" : "1",
+      };
+    }
     return {
       position: "absolute",
       top: "0",
