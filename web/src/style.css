@@ -2842,3 +2842,22 @@
     font-size: 11px !important;
   }
 }
+
+.cp-drawer-activity-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: var(--ds-text, #202124) !important;
+}
+.cp-drawer-activity-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.cp-drawer-activity-link:hover {
+  background: var(--ds-surface-hover) !important;
+}

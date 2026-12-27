@@ -60,11 +60,18 @@
             type="button"
             @click="openDrawerActivity"
           >
-            <span
-              class="sidebar-skills-link-icon sidebar-automations-link-icon"
-              aria-hidden="true"
-            >
-              <IconTablerBolt />
+            <span class="cp-drawer-activity-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12h5l3-8 4 16 3-8h5" />
+              </svg>
             </span>
             <span class="sidebar-skills-link-copy">
               <span class="sidebar-skills-link-title">{{ t("Activity") }}</span>
