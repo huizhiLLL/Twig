@@ -358,6 +358,7 @@
                             : 'Message image preview'
                         "
                         loading="lazy"
+                        @error="onMessageImageError($event)"
                       />
                     </button>
                   </li>
@@ -5946,6 +5947,12 @@ function onMarkdownImageError(messageId: string, blockIndex: number): void {
 
 function openImageModal(imageUrl: string): void {
   modalImageUrl.value = imageUrl;
+}
+
+function onMessageImageError(event: Event): void {
+  const img = event.currentTarget as HTMLImageElement | null;
+  const item = img?.closest(".message-image-item");
+  if (item) (item as HTMLElement).style.display = "none";
 }
 
 function closeImageModal(): void {

@@ -1,12 +1,7 @@
 <template>
-  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
     <path
-      fill="none"
-      stroke="currentColor"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      stroke-width="2"
-      d="m6 9l6 6l6-6"
+      d="M11.625 6.3c0.2125-0.2125 0.5375-0.2125 0.75 0 0.2 0.2 0.2 0.5375 0 0.7375l-3.7625 3.7625c-0.3375 0.3375-0.8875 0.3375-1.225 0l-3.7625-3.7625c-0.2-0.2-0.2-0.5375 0-0.7375 0.2125-0.2125 0.5375-0.2125 0.75 0l3.625 3.625 3.625-3.625z"
     />
   </svg>
 </template>

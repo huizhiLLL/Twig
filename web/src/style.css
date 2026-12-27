@@ -4026,6 +4026,25 @@ select {
   margin: 4px 0 8px !important;
 }
 
+/* Precise user bubble hover toolbar placement (right-aligned below bubble) */
+:root .conversation-list .message-body[data-role="user"] {
+  position: relative !important;
+}
+:root .conversation-list .message-body[data-role="user"] > .message-toolbar[data-role="user"],
+:root .conversation-list .message-row[data-role="user"] .message-body > .message-toolbar {
+  position: absolute !important;
+  right: 4px !important;
+  left: auto !important;
+  top: calc(100% + 2px) !important;
+  bottom: auto !important;
+  width: auto !important;
+  min-width: 26px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
 /* Codex native sidebar & drawer: 30px rows, 10px radius, 15px/430 labels, native hover */
 .cp-header-sidebar-toggle {
   display: inline-flex;
@@ -5751,6 +5770,27 @@ select {
 }
 :root .automations-summary span {
   white-space: nowrap !important;
+}
+
+/* Native home/new-thread hero rhythm */
+:root .new-thread-empty {
+  gap: 14px !important;
+}
+:root .new-thread-empty .new-thread-hero {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  color: rgba(13, 13, 13, 0.65) !important;
+  margin-bottom: 0 !important;
+}
+:root .new-thread-empty .new-thread-folder-dropdown .composer-dropdown-trigger {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: rgba(13, 13, 13, 0.55) !important;
+  padding: 4px 8px !important;
+  border-radius: 10px !important;
+}
+:root .new-thread-empty .new-thread-folder-dropdown .composer-dropdown-trigger:hover {
+  background: rgba(13, 13, 13, 0.045) !important;
 }
 :root .jump-to-latest-button {
   border-radius: 9999px !important;
