@@ -33,6 +33,9 @@
       ref="conversationListRef"
       class="conversation-list"
       @scroll="onConversationScroll"
+      @touchstart.passive="onListTouchState(true)"
+      @touchend.passive="onListTouchState(false)"
+      @touchcancel.passive="onListTouchState(false)"
       @click="onCodeBlockToolsClick"
     >
       <li v-if="hasMoreAbove" class="conversation-load-more">
@@ -1345,6 +1348,7 @@
         @click="jumpToLatest"
       >
         <IconTablerArrowUp class="icon-svg jump-to-latest-icon" />
+        <span v-if="hasNewWhileAway" class="cp-new-dot" aria-hidden="true" />
       </button>
     </Transition>
 
@@ -2152,7 +2156,12 @@ const mcpElicitationAnswers = ref<
   Record<string, string | number | boolean | string[]>
 >({});
 const autoFollowOutput = ref(true);
-const BOTTOM_THRESHOLD_PX = 16;
+const hasNewWhileAway = ref(false);
+const userTouchingList = ref(false);
+function onListTouchState(down: boolean): void {
+  userTouchingList.value = down;
+}
+const BOTTOM_THRESHOLD_PX = 72;
 const CODE_LANGUAGE_ALIASES: Record<string, string> = {
   js: "javascript",
   jsx: "jsx",
@@ -5596,7 +5605,7 @@ function enforceBottomState(): void {
 }
 
 function shouldLockToBottom(): boolean {
-  return autoFollowOutput.value;
+  return autoFollowOutput.value && !userTouchingList.value;
 }
 
 function runBottomLockFrame(): void {
@@ -5631,6 +5640,7 @@ function onPendingImageSettled(): void {
 
 function jumpToLatest(): void {
   autoFollowOutput.value = true;
+  hasNewWhileAway.value = false;
   enforceBottomState();
   scheduleBottomLock(4);
 }
@@ -5762,6 +5772,9 @@ watch(
     //   the rendered count stays bounded (handles both growth and shrink/rollback).
     // Scrolled up: only clamp downward so renderWindowStart never exceeds the list length
     //   (prevents visibleMessages from becoming empty after a rollback).
+    if (!autoFollowOutput.value && next.length > 0) {
+      hasNewWhileAway.value = true;
+    }
     if (autoFollowOutput.value) {
       renderWindowStart.value = Math.max(0, next.length - RENDER_WINDOW_SIZE);
     } else {
@@ -5847,7 +5860,9 @@ watch(
 function onConversationScroll(): void {
   const container = conversationListRef.value;
   if (!container || props.isLoading) return;
-  autoFollowOutput.value = isAtBottom(container);
+  const atBottom = isAtBottom(container);
+  autoFollowOutput.value = atBottom;
+  if (atBottom) hasNewWhileAway.value = false;
   if (
     hasMoreAbove.value &&
     !isLoadingMore.value &&

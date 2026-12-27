@@ -186,6 +186,21 @@
                 <span v-if="showChatsFirst">✓</span>
               </button>
               <div class="organize-menu-separator" />
+              <div class="organize-menu-separator" />
+              <button
+                class="organize-menu-item"
+                type="button"
+                @click="setAllProjectsCollapsed(false)"
+              >
+                <span>{{ t("Expand all projects") }}</span>
+              </button>
+              <button
+                class="organize-menu-item"
+                type="button"
+                @click="setAllProjectsCollapsed(true)"
+              >
+                <span>{{ t("Collapse all projects") }}</span>
+              </button>
               <p class="organize-menu-title">{{ t("Sort by") }}</p>
               <button
                 class="organize-menu-item"
@@ -3000,6 +3015,13 @@ function isExpanded(projectName: string): boolean {
 
 function isCollapsed(projectName: string): boolean {
   return collapsedProjects.value[projectName] === true;
+}
+
+function setAllProjectsCollapsed(collapse: boolean): void {
+  isOrganizeMenuOpen.value = false;
+  const next = { ...collapsedProjects.value };
+  for (const group of props.groups) next[group.projectName] = collapse;
+  collapsedProjects.value = next;
 }
 
 function toggleProjectExpansion(projectName: string): void {

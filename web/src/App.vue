@@ -323,6 +323,49 @@
               :aria-label="t('Computer connection settings')"
               >•••</a
             >
+
+            <div
+              v-if="isMobile && isThreadRoute && selectedThreadId"
+              ref="headerMenuRootRef"
+              class="cp-header-menu-wrap"
+            >
+              <button
+                type="button"
+                class="cp-header-more-btn"
+                :aria-expanded="isHeaderMenuOpen"
+                :aria-label="t('Thread actions')"
+                @click.stop="isHeaderMenuOpen = !isHeaderMenuOpen"
+              >
+                ⌄
+              </button>
+              <div
+                v-if="isHeaderMenuOpen"
+                class="cp-header-menu-panel"
+                @click.stop
+              >
+                <button
+                  type="button"
+                  class="cp-header-menu-item"
+                  @click="onHeaderMenuAction('rename')"
+                >
+                  {{ t("Rename thread") }}
+                </button>
+                <button
+                  type="button"
+                  class="cp-header-menu-item"
+                  @click="onHeaderMenuAction('fork')"
+                >
+                  {{ t("Fork thread") }}
+                </button>
+                <button
+                  type="button"
+                  class="cp-header-menu-item cp-danger-text"
+                  @click="onHeaderMenuAction('archive')"
+                >
+                  {{ t("Archive thread") }}
+                </button>
+              </div>
+            </div>
           </template>
         </ContentHeader>
 
@@ -2385,6 +2428,9 @@ onMounted(() => {
     }
   }
   document.addEventListener("pointerdown", onDocumentPointerDown);
+  document.addEventListener("click", closeHeaderMenuOnOutside);
+  window.addEventListener("touchstart", onDrawerTouchStart, { passive: true });
+  window.addEventListener("touchend", onDrawerTouchEnd, { passive: true });
   window.addEventListener("keydown", onWindowKeyDown);
   document.addEventListener("visibilitychange", onDocumentVisibilityChange);
   window.addEventListener("pageshow", onWindowPageShow);
@@ -2418,6 +2464,9 @@ watch(visibleFeedbackErrors, (values, oldValues) => {
 
 onUnmounted(() => {
   document.removeEventListener("pointerdown", onDocumentPointerDown);
+  document.removeEventListener("click", closeHeaderMenuOnOutside);
+  window.removeEventListener("touchstart", onDrawerTouchStart);
+  window.removeEventListener("touchend", onDrawerTouchEnd);
   window.removeEventListener("keydown", onWindowKeyDown);
   document.removeEventListener("visibilitychange", onDocumentVisibilityChange);
   window.removeEventListener("pageshow", onWindowPageShow);
@@ -2726,6 +2775,82 @@ function onSidebarSearchKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     isSidebarSearchVisible.value = false;
     sidebarSearchQuery.value = "";
+  }
+}
+
+const isHeaderMenuOpen = ref(false);
+const headerMenuRootRef = ref<HTMLElement | null>(null);
+
+function closeHeaderMenuOnOutside(event: MouseEvent): void {
+  if (!isHeaderMenuOpen.value) return;
+  const el = headerMenuRootRef.value;
+  if (el && event.target instanceof Node && el.contains(event.target)) return;
+  isHeaderMenuOpen.value = false;
+}
+
+async function onHeaderMenuAction(
+  kind: "rename" | "fork" | "archive",
+): Promise<void> {
+  const threadId = selectedThreadId.value;
+  isHeaderMenuOpen.value = false;
+  if (!threadId) return;
+  if (kind === "rename") {
+    const nextTitle = window.prompt(
+      t("Rename thread"),
+      selectedThread.value?.title || "",
+    );
+    if (nextTitle && nextTitle.trim())
+      await renameThreadById(threadId, nextTitle.trim());
+  } else if (kind === "fork") {
+    await onForkThread(threadId);
+  } else if (kind === "archive") {
+    onArchiveThread(threadId);
+  }
+}
+
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeActive = false;
+function onDrawerTouchStart(event: TouchEvent): void {
+  if (!isMobile.value || event.touches.length !== 1) {
+    swipeActive = false;
+    return;
+  }
+  const touch = event.touches[0];
+  const drawerOpen =
+    !isSidebarCollapsed.value &&
+    Boolean(document.querySelector(".mobile-drawer"));
+  if (!drawerOpen && touch.clientX > 28) {
+    swipeActive = false;
+    return;
+  }
+  const target = event.target instanceof Element ? event.target : null;
+  if (
+    target?.closest(
+      "input, textarea, .message-code-pre, .diff-viewer-lines, .message-table-wrap, .cp-diff-file-strip",
+    )
+  ) {
+    swipeActive = false;
+    return;
+  }
+  swipeStartX = touch.clientX;
+  swipeStartY = touch.clientY;
+  swipeActive = true;
+}
+function onDrawerTouchEnd(event: TouchEvent): void {
+  if (!swipeActive) return;
+  swipeActive = false;
+  const touch = event.changedTouches[0];
+  if (!touch) return;
+  const dx = touch.clientX - swipeStartX;
+  const dy = touch.clientY - swipeStartY;
+  const drawerOpen =
+    !isSidebarCollapsed.value &&
+    Boolean(document.querySelector(".mobile-drawer"));
+  if (!drawerOpen && dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    setSidebarCollapsed(false);
+  } else if (drawerOpen && dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    setSidebarCollapsed(true);
   }
 }
 

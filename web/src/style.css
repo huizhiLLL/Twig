@@ -3018,3 +3018,86 @@
     padding: 8px 10px;
   }
 }
+
+/* Third batch UI polish: header menu, new dot, press feedback */
+.cp-header-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.cp-header-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-text-secondary, #63666b);
+  font-size: 18px;
+  line-height: 1;
+}
+.cp-header-more-btn:active {
+  background: var(--ds-surface-hover);
+}
+.cp-header-menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 400;
+  min-width: 148px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--ds-border, #e6e6e9);
+  background: var(--ds-bg, #fff);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+.cp-header-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-text, #202124);
+  font-size: 14px;
+  text-align: left;
+}
+.cp-header-menu-item:active {
+  background: var(--ds-surface-hover);
+}
+.cp-header-menu-item.cp-danger-text {
+  color: var(--ds-danger, #c0564f);
+}
+.jump-to-latest-button .cp-new-dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b7a99;
+  box-shadow: 0 0 0 2px var(--ds-bg, #fff);
+}
+
+/* Tactile press feedback across interactive controls */
+@media (prefers-reduced-motion: no-preference) {
+  .composer-dropdown-trigger,
+  .cp-wrap,
+  .cp-copy,
+  .cp-act-inline,
+  .thread-composer-attach-item,
+  .new-thread-folder-action {
+    transition:
+      transform 0.12s ease,
+      background-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+  .composer-dropdown-trigger:active,
+  .thread-composer-attach-item:active,
+  .new-thread-folder-action:active {
+    transform: scale(0.97);
+  }
+}
