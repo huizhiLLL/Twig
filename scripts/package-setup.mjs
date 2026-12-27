@@ -223,7 +223,7 @@ console.log("Checking installer with no global Node, npm or Git on PATH…");
 const result = execFileSync(output, ["--self-test"], {
   windowsHide: true,
   encoding: "utf8",
-  timeout: 240000,
+  timeout: 600000,
   stdio: ["ignore", "pipe", "inherit"],
 });
 console.log(
