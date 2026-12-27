@@ -379,21 +379,15 @@
               @keydown.space.prevent="toggleProjectCollapse(group.projectName)"
             >
               <template #left>
-                <span class="project-icon-stack">
-                  <span class="project-icon-folder">
-                    <IconTablerFolder
-                      v-if="isCollapsed(group.projectName)"
-                      class="thread-icon"
-                    />
-                    <IconTablerFolderOpen v-else class="thread-icon" />
-                  </span>
-                  <span class="project-icon-chevron">
-                    <IconTablerChevronRight
-                      v-if="isCollapsed(group.projectName)"
-                      class="thread-icon"
-                    />
-                    <IconTablerChevronDown v-else class="thread-icon" />
-                  </span>
+                <span class="project-icon-stack cp-folder-stack">
+                  <IconTablerFolder
+                    class="thread-icon cp-folder-closed"
+                    :class="{ 'is-faded': !isCollapsed(group.projectName) }"
+                  />
+                  <IconTablerFolderOpen
+                    class="thread-icon cp-folder-open"
+                    :class="{ 'is-shown': !isCollapsed(group.projectName) }"
+                  />
                 </span>
               </template>
               <span
@@ -524,7 +518,10 @@
               </template>
             </SidebarMenuRow>
 
-            <ul v-if="hasThreads(group)" class="thread-list">
+            <ul
+              v-if="!isCollapsed(group.projectName) && hasThreads(group)"
+              class="thread-list"
+            >
               <li
                 v-for="thread in visibleThreads(group)"
                 :key="thread.id"
