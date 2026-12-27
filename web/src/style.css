@@ -2746,14 +2746,12 @@
 /* Dialog shells: consistent radius and clean border */
 :root .new-thread-open-folder,
 :root .new-thread-project-modal,
-:root .project-zip-modal,
 :root .codex-login-modal {
   border-radius: var(--ds-r-3) !important;
   border: 1px solid var(--ds-border) !important;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14) !important;
 }
 :root .new-thread-open-folder-overlay,
-:root .project-zip-modal-backdrop,
 :root .codex-login-modal-backdrop {
   background: rgba(15, 18, 22, 0.32) !important;
   backdrop-filter: blur(2px);
@@ -2770,7 +2768,7 @@
 :root .sidebar-settings-panel {
   border-radius: var(--ds-r-2);
   border: 1px solid var(--ds-border);
-  box-shadow: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 :root .sidebar-settings-row {
   min-height: 44px;

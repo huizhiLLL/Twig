@@ -3,8 +3,8 @@ import { defineComponent, h, type PropType, type VNodeChild } from "vue";
 export type RichInlineSegment =
   | { kind: "text"; value: string }
   | { kind: "bold"; value: string; children?: RichInlineSegment[] }
-  | { kind: "italic"; value: string }
-  | { kind: "strikethrough"; value: string }
+  | { kind: "italic"; value: string; children?: RichInlineSegment[] }
+  | { kind: "strikethrough"; value: string; children?: RichInlineSegment[] }
   | { kind: "code"; value: string }
   | { kind: "url"; value: string; href: string }
   | {
@@ -32,10 +32,22 @@ export function renderRichInlineNodes(
       );
     }
     if (segment.kind === "italic") {
-      return h("em", { class: "message-italic-text" }, segment.value);
+      return h(
+        "em",
+        { class: "message-italic-text" },
+        segment.children
+          ? renderRichInlineNodes(segment.children, browseUrlFor)
+          : segment.value,
+      );
     }
     if (segment.kind === "strikethrough") {
-      return h("s", { class: "message-strikethrough-text" }, segment.value);
+      return h(
+        "s",
+        { class: "message-strikethrough-text" },
+        segment.children
+          ? renderRichInlineNodes(segment.children, browseUrlFor)
+          : segment.value,
+      );
     }
     if (segment.kind === "url") {
       return h(
@@ -51,7 +63,9 @@ export function renderRichInlineNodes(
       );
     }
     if (segment.kind === "file") {
-      const href = browseUrlFor ? browseUrlFor(segment.path) : segment.browseUrl || segment.path;
+      const href = browseUrlFor
+        ? browseUrlFor(segment.path)
+        : segment.browseUrl || segment.path;
       return h(
         "a",
         {
@@ -72,7 +86,10 @@ export default defineComponent({
   name: "InlineSegmentRender",
   props: {
     segments: { type: Array as PropType<RichInlineSegment[]>, required: true },
-    browseUrlFor: { type: Function as PropType<(path: string) => string>, default: undefined },
+    browseUrlFor: {
+      type: Function as PropType<(path: string) => string>,
+      default: undefined,
+    },
   },
   setup(props) {
     return () => renderRichInlineNodes(props.segments, props.browseUrlFor);

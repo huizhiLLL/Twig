@@ -557,12 +557,20 @@
                           <em
                             v-else-if="segment.kind === 'italic'"
                             class="message-italic-text"
-                            >{{ segment.value }}</em
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</em
                           >
                           <s
                             v-else-if="segment.kind === 'strikethrough'"
                             class="message-strikethrough-text"
-                            >{{ segment.value }}</s
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</s
                           >
                           <a
                             v-else-if="segment.kind === 'file'"
@@ -612,12 +620,20 @@
                           <em
                             v-else-if="segment.kind === 'italic'"
                             class="message-italic-text"
-                            >{{ segment.value }}</em
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</em
                           >
                           <s
                             v-else-if="segment.kind === 'strikethrough'"
                             class="message-strikethrough-text"
-                            >{{ segment.value }}</s
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</s
                           >
                           <a
                             v-else-if="segment.kind === 'file'"
@@ -665,12 +681,20 @@
                           <em
                             v-else-if="segment.kind === 'italic'"
                             class="message-italic-text"
-                            >{{ segment.value }}</em
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</em
                           >
                           <s
                             v-else-if="segment.kind === 'strikethrough'"
                             class="message-strikethrough-text"
-                            >{{ segment.value }}</s
+                            ><InlineSegmentRender
+                              v-if="segment.children"
+                              :segments="segment.children"
+                              :browse-url-for="toBrowseUrl"
+                            />{{ segment.children ? "" : segment.value }}</s
                           >
                           <a
                             v-else-if="segment.kind === 'file'"
@@ -744,12 +768,22 @@
                               <em
                                 v-else-if="segment.kind === 'italic'"
                                 class="message-italic-text"
-                                >{{ segment.value }}</em
+                                ><InlineSegmentRender
+                                  v-if="segment.children"
+                                  :segments="segment.children"
+                                  :browse-url-for="toBrowseUrl"
+                                />{{
+                                  segment.children ? "" : segment.value
+                                }}</em
                               >
                               <s
                                 v-else-if="segment.kind === 'strikethrough'"
                                 class="message-strikethrough-text"
-                                >{{ segment.value }}</s
+                                ><InlineSegmentRender
+                                  v-if="segment.children"
+                                  :segments="segment.children"
+                                  :browse-url-for="toBrowseUrl"
+                                />{{ segment.children ? "" : segment.value }}</s
                               >
                               <a
                                 v-else-if="segment.kind === 'file'"
@@ -827,12 +861,24 @@
                                   <em
                                     v-else-if="segment.kind === 'italic'"
                                     class="message-italic-text"
-                                    >{{ segment.value }}</em
+                                    ><InlineSegmentRender
+                                      v-if="segment.children"
+                                      :segments="segment.children"
+                                      :browse-url-for="toBrowseUrl"
+                                    />{{
+                                      segment.children ? "" : segment.value
+                                    }}</em
                                   >
                                   <s
                                     v-else-if="segment.kind === 'strikethrough'"
                                     class="message-strikethrough-text"
-                                    >{{ segment.value }}</s
+                                    ><InlineSegmentRender
+                                      v-if="segment.children"
+                                      :segments="segment.children"
+                                      :browse-url-for="toBrowseUrl"
+                                    />{{
+                                      segment.children ? "" : segment.value
+                                    }}</s
                                   >
                                   <a
                                     v-else-if="segment.kind === 'file'"
@@ -893,12 +939,24 @@
                                   <em
                                     v-else-if="segment.kind === 'italic'"
                                     class="message-italic-text"
-                                    >{{ segment.value }}</em
+                                    ><InlineSegmentRender
+                                      v-if="segment.children"
+                                      :segments="segment.children"
+                                      :browse-url-for="toBrowseUrl"
+                                    />{{
+                                      segment.children ? "" : segment.value
+                                    }}</em
                                   >
                                   <s
                                     v-else-if="segment.kind === 'strikethrough'"
                                     class="message-strikethrough-text"
-                                    >{{ segment.value }}</s
+                                    ><InlineSegmentRender
+                                      v-if="segment.children"
+                                      :segments="segment.children"
+                                      :browse-url-for="toBrowseUrl"
+                                    />{{
+                                      segment.children ? "" : segment.value
+                                    }}</s
                                   >
                                   <a
                                     v-else-if="segment.kind === 'file'"
@@ -1048,7 +1106,8 @@
                     class="turn-error-feedback"
                     :href="feedbackMailto"
                     @click="prepareTurnErrorFeedback($event, message.text)"
-                  >{{ t("Send feedback") }}</a>
+                    >{{ t("Send feedback") }}</a
+                  >
                 </article>
 
                 <section
@@ -1255,7 +1314,9 @@
                     @click="editMessage(message.id)"
                   >
                     <IconTablerFilePencil class="icon-svg message-edit-icon" />
-                    <span class="message-edit-label">{{ t("Edit message") }}</span>
+                    <span class="message-edit-label">{{
+                      t("Edit message")
+                    }}</span>
                   </button>
                   <button
                     v-if="showForkResponseButton(message)"
@@ -1383,18 +1444,24 @@
         type="button"
         class="file-link-context-menu-item"
         @click="openFileLinkContextBrowse"
-      >{{ t("Open link") }}</button>
+      >
+        {{ t("Open link") }}
+      </button>
       <button
         type="button"
         class="file-link-context-menu-item"
         @click="copyFileLinkContextLink"
-      >{{ t("Copy link") }}</button>
+      >
+        {{ t("Copy link") }}
+      </button>
       <button
         v-if="fileLinkContextEditUrl"
         type="button"
         class="file-link-context-menu-item"
         @click="openFileLinkContextEdit"
-      >{{ t("Edit file") }}</button>
+      >
+        {{ t("Edit file") }}
+      </button>
     </div>
 
     <div
@@ -1569,7 +1636,9 @@
                 aria-hidden="true"
               ></div>
               <div class="diff-viewer-mobile-sheet-header">
-                <p class="diff-viewer-sidebar-title">{{ t("Changed files") }}</p>
+                <p class="diff-viewer-sidebar-title">
+                  {{ t("Changed files") }}
+                </p>
                 <p class="diff-viewer-sidebar-count">
                   {{ formatFileChangeCountLabel(diffViewerChanges.length) }}
                 </p>
@@ -2173,8 +2242,8 @@ const CODE_LANGUAGE_ALIASES: Record<string, string> = {
 type InlineSegment =
   | { kind: "text"; value: string }
   | { kind: "bold"; value: string; children?: InlineSegment[] }
-  | { kind: "italic"; value: string }
-  | { kind: "strikethrough"; value: string }
+  | { kind: "italic"; value: string; children?: InlineSegment[] }
+  | { kind: "strikethrough"; value: string; children?: InlineSegment[] }
   | { kind: "code"; value: string }
   | { kind: "url"; value: string; href: string }
   | {
@@ -3544,7 +3613,9 @@ function applyDelimitedMarkersAcrossTextSegments(
     }
   };
   const plainTextOf = (list: InlineSegment[]): string =>
-    list.map((s) => (s.kind === "text" || s.kind === "code" ? s.value : s.value)).join("");
+    list
+      .map((s) => (s.kind === "text" || s.kind === "code" ? s.value : s.value))
+      .join("");
   const closeBuffer = (): void => {
     flushTextBuffer();
     const content = plainTextOf(bufferSegments);
@@ -3553,13 +3624,23 @@ function applyDelimitedMarkersAcrossTextSegments(
       content.length > 0 &&
       (options.isValidContent ? options.isValidContent(content) : true);
     if (valid) {
-      if (options.kind === "bold" && bufferSegments.some((s) => s.kind !== "text")) {
-        output.push({ kind: "bold", value: content, children: [...bufferSegments] });
+      if (
+        options.kind === "bold" &&
+        bufferSegments.some((s) => s.kind !== "text")
+      ) {
+        output.push({
+          kind: "bold",
+          value: content,
+          children: [...bufferSegments],
+        });
       } else {
         output.push({ kind: options.kind, value: content } as InlineSegment);
       }
     } else {
-      output.push({ kind: "text", value: options.marker + content + options.marker });
+      output.push({
+        kind: "text",
+        value: options.marker + content + options.marker,
+      });
     }
     bufferSegments = [];
     isOpen = false;
@@ -3593,7 +3674,10 @@ function applyDelimitedMarkersAcrossTextSegments(
       if (isOpen) closeBuffer();
       else {
         // Do not open if next char is whitespace or immediately closing with only whitespace.
-        if (!remaining.startsWith(options.marker) && (remaining.length === 0 || !/^\s/u.test(remaining[0]))) {
+        if (
+          !remaining.startsWith(options.marker) &&
+          (remaining.length === 0 || !/^\s/u.test(remaining[0]))
+        ) {
           isOpen = true;
         }
       }
@@ -3755,159 +3839,98 @@ function splitTextByFileUrls(
   return segments;
 }
 
-function parseInlineSegmentsUncached(text: string): InlineSegment[] {
-  const hasInlineCodeMarker = text.includes("`");
-  const linkFirstSegments = splitTextByFileUrls(text, {
-    applyMarkdownMarkers: !hasInlineCodeMarker,
-  });
-  if (!hasInlineCodeMarker) return linkFirstSegments;
-  if (
-    !linkFirstSegments.some(
-      (segment) => segment.kind === "text" && segment.value.includes("`"),
-    )
-  ) {
-    return applyInlineMarkdownMarkers(linkFirstSegments);
+function parseInlineSegmentsUncached(
+  text: string,
+  depth = 0,
+  codePool: string[] = [],
+): InlineSegment[] {
+  if (depth > 6 || !text)
+    return text ? expandInlineCodePool(text, codePool) : [];
+  const tokenized = text.replace(
+    /(`+)([^\n]+?)\1/g,
+    (_full, _delim: string, inner: string) => {
+      const idx = codePool.length;
+      codePool.push(inner);
+      return "\uE000" + idx + "\uE001";
+    },
+  );
+
+  const rules: Array<{
+    re: RegExp;
+    kind: "bold" | "italic" | "strikethrough";
+  }> = [
+    { re: /\*\*([\s\S]+?)\*\*/g, kind: "bold" },
+    { re: /__([\s\S]+?)__/g, kind: "bold" },
+    { re: /~~([\s\S]+?)~~/g, kind: "strikethrough" },
+    {
+      re: /(?<![*\w])\*(?![*\s])([\s\S]+?)(?<![\s*])\*(?![*\w])/g,
+      kind: "italic",
+    },
+    { re: /(?<![\w_])_([^_\n]+?)_(?![\w_])/g, kind: "italic" },
+  ];
+  for (const rule of rules) {
+    const parts: Array<{ raw?: string; seg?: InlineSegment }> = [];
+    let last = 0;
+    let m: RegExpExecArray | null;
+    let found = false;
+    rule.re.lastIndex = 0;
+    while ((m = rule.re.exec(tokenized))) {
+      const inner = m[1];
+      if (!inner || !inner.trim() || /^\s/.test(inner) || /\s$/.test(inner))
+        continue;
+      parts.push({ raw: tokenized.slice(last, m.index) });
+      parts.push({
+        seg: {
+          kind: rule.kind,
+          value: inner,
+          children: parseInlineSegmentsUncached(inner, depth + 1, codePool),
+        } as InlineSegment,
+      });
+      last = m.index + m[0].length;
+      found = true;
+    }
+    if (found) {
+      parts.push({ raw: tokenized.slice(last) });
+      const out: InlineSegment[] = [];
+      for (const p of parts) {
+        if (p.seg) out.push(p.seg);
+        else if (p.raw)
+          out.push(...parseInlineSegmentsUncached(p.raw, depth + 1, codePool));
+      }
+      return out;
+    }
   }
 
-  const parseCodeAwareTextSegments = (value: string): InlineSegment[] => {
-    if (!value.includes("`")) return splitPlainTextByLinks(value);
-
-    const segments: InlineSegment[] = [];
-    let cursor = 0;
-    let textStart = 0;
-
-    while (cursor < value.length) {
-      if (value[cursor] !== "`") {
-        cursor += 1;
-        continue;
-      }
-
-      let openLength = 1;
-      while (
-        cursor + openLength < value.length &&
-        value[cursor + openLength] === "`"
-      ) {
-        openLength += 1;
-      }
-      const delimiter = "`".repeat(openLength);
-
-      let searchFrom = cursor + openLength;
-      let closingStart = -1;
-      while (searchFrom < value.length) {
-        const candidate = value.indexOf(delimiter, searchFrom);
-        if (candidate < 0) break;
-
-        const hasBacktickBefore = candidate > 0 && value[candidate - 1] === "`";
-        const hasBacktickAfter =
-          candidate + openLength < value.length &&
-          value[candidate + openLength] === "`";
-        const hasNewLineInside = value
-          .slice(cursor + openLength, candidate)
-          .includes("\n");
-
-        if (!hasBacktickBefore && !hasBacktickAfter && !hasNewLineInside) {
-          closingStart = candidate;
-          break;
-        }
-        searchFrom = candidate + 1;
-      }
-
-      if (closingStart < 0) {
-        cursor += openLength;
-        continue;
-      }
-
-      if (cursor > textStart) {
-        segments.push(...splitPlainTextByLinks(value.slice(textStart, cursor)));
-      }
-
-      const token = value.slice(cursor + openLength, closingStart);
-      if (token.length > 0) {
-        const markdownLink = parseMarkdownLinkToken(token);
-        if (markdownLink) {
-          const localThreadUrl = toLocalThreadUrl(markdownLink.target);
-          if (localThreadUrl) {
-            segments.push({
-              kind: "url",
-              value: markdownLink.label || localThreadUrl,
-              href: localThreadUrl,
-            });
-          } else if (/^https?:\/\//u.test(markdownLink.target)) {
-            segments.push({
-              kind: "url",
-              value: markdownLink.label || markdownLink.target,
-              href: markdownLink.target,
-            });
-          } else {
-            const markdownFileReference = parseFileReference(
-              markdownLink.target,
-            );
-            if (markdownFileReference) {
-              segments.push({
-                kind: "file",
-                value: markdownLink.target,
-                path: markdownFileReference.path,
-                displayPath: markdownLink.label || markdownLink.target,
-                downloadName: getBasename(markdownFileReference.path),
-              });
-            } else {
-              segments.push({ kind: "code", value: token });
-            }
-          }
-        } else {
-          const localThreadUrl = toLocalThreadUrl(token);
-          if (localThreadUrl) {
-            segments.push({
-              kind: "url",
-              value: localThreadUrl,
-              href: localThreadUrl,
-            });
-          } else if (/^https?:\/\/[^\s]+$/u.test(token)) {
-            segments.push({
-              kind: "url",
-              value: token,
-              href: token,
-            });
-          } else {
-            const fileReference = parseFileReference(token);
-            if (fileReference) {
-              const displayPath = fileReference.line
-                ? `${fileReference.path}:${String(fileReference.line)}`
-                : fileReference.path;
-              segments.push({
-                kind: "file",
-                value: token,
-                path: fileReference.path,
-                displayPath,
-                downloadName: getBasename(fileReference.path),
-              });
-            } else {
-              segments.push({ kind: "code", value: token });
-            }
-          }
-        }
-      } else {
-        segments.push({ kind: "text", value: `${delimiter}${delimiter}` });
-      }
-
-      cursor = closingStart + openLength;
-      textStart = cursor;
+  const plain = expandInlineCodePool(tokenized, codePool);
+  const out: InlineSegment[] = [];
+  for (const seg of plain) {
+    if (seg.kind !== "text") {
+      out.push(seg);
+      continue;
     }
-
-    if (textStart < value.length) {
-      segments.push(...splitPlainTextByLinks(value.slice(textStart)));
-    }
-
-    return segments;
-  };
-
-  return linkFirstSegments.flatMap((segment) =>
-    segment.kind === "text"
-      ? parseCodeAwareTextSegments(segment.value)
-      : [segment],
-  );
+    out.push(...splitPlainTextByLinks(seg.value));
+  }
+  return out;
 }
 
+function expandInlineCodePool(
+  rawText: string,
+  pool: string[],
+): InlineSegment[] {
+  const out: InlineSegment[] = [];
+  const re = /\uE000(\d+)\uE001/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(rawText))) {
+    if (m.index > last)
+      out.push({ kind: "text", value: rawText.slice(last, m.index) });
+    out.push({ kind: "code", value: pool[Number(m[1])] ?? "" });
+    last = m.index + m[0].length;
+  }
+  if (last < rawText.length)
+    out.push({ kind: "text", value: rawText.slice(last) });
+  return out;
+}
 function getInlineSegments(text: string): InlineSegment[] {
   const cached = inlineSegmentCache.get(text);
   if (cached) {

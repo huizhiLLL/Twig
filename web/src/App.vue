@@ -61,17 +61,12 @@
             @archive="onArchiveThread"
             @start-new-thread="onStartNewThread"
             @rename-project="onRenameProject"
-            @browse-thread-files="onBrowseThreadFiles"
-            @save-thread-project="onSaveThreadProject"
-            @browse-project-files="onBrowseProjectFiles"
-            @save-project="onSaveProject"
             @request-project-git-status="onRequestProjectGitStatus"
             @create-project-worktree="onCreateProjectWorktree"
             @rename-thread="onRenameThread"
             @fork-thread="onForkThread"
             @remove-project="onRemoveProject"
             @reorder-project="onReorderProject"
-            @copy-thread-chat="onCopyThreadChat"
             @automations-changed="onAutomationsChanged"
             @start-new-chat="onStartProjectlessNewChat"
           />
@@ -161,7 +156,10 @@
                 }}</span>
                 <span class="sidebar-settings-value">{{ chatWidthLabel }}</span>
               </button>
-              <div class="sidebar-settings-rate-limits">
+              <div
+                v-if="accountRateLimitSnapshots.length > 0"
+                class="sidebar-settings-rate-limits"
+              >
                 <RateLimitStatus :snapshots="accountRateLimitSnapshots" />
               </div>
             </div>
@@ -1124,86 +1122,6 @@
     </template>
   </DesktopLayout>
   <div
-    v-if="projectZipExportStatus.phase !== 'idle'"
-    class="project-zip-modal-backdrop"
-    role="presentation"
-  >
-    <div
-      class="project-zip-modal"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('Export Project')"
-      @click.stop
-    >
-      <div class="project-zip-modal-header">
-        <h2 class="project-zip-modal-title">{{ t(t("Export Project")) }}</h2>
-        <button
-          class="project-zip-modal-close"
-          type="button"
-          :aria-label="t('Close')"
-          :disabled="projectZipExportStatus.phase === 'exporting'"
-          @click="onCloseProjectZipExportModal"
-        >
-          ×
-        </button>
-      </div>
-      <p class="project-zip-modal-copy">
-        {{
-          projectZipExportStatus.phase === "exporting"
-            ? t("Preparing project ZIP...")
-            : projectZipExportStatus.fileName
-        }}
-      </p>
-      <div class="project-zip-progress-label" role="status" aria-live="polite">
-        <span>{{
-          projectZipExportStatus.phase === "exporting"
-            ? t("Exporting")
-            : t("Ready")
-        }}</span>
-        <span>{{ projectZipProgressText }}</span>
-      </div>
-      <div class="project-zip-progress-track">
-        <div
-          class="project-zip-progress-fill"
-          :style="{ width: projectZipProgressWidth }"
-        />
-      </div>
-      <p
-        v-if="projectZipExportStatus.error"
-        class="project-zip-modal-error"
-        role="alert"
-      >
-        {{ projectZipExportStatus.error }}
-      </p>
-      <div class="project-zip-modal-actions">
-        <button
-          class="project-zip-modal-cancel"
-          type="button"
-          :disabled="projectZipExportStatus.phase === 'exporting'"
-          @click="onCloseProjectZipExportModal"
-        >
-          {{ t("Close") }}
-        </button>
-        <button
-          class="project-zip-modal-action"
-          type="button"
-          :disabled="!projectZipExportStatus.blob"
-          @click="onDownloadProjectZipExport"
-        >
-          {{ t("Download") }}
-        </button>
-        <button
-          class="project-zip-modal-action project-zip-modal-action-primary"
-          type="button"
-          :disabled="!projectZipExportStatus.blob"
-          @click="onShareProjectZipExport"
-        >
-          {{ t("Share") }}
-        </button>
-      </div>
-    </div>
-  </div>
-  <div
     v-if="isCodexLoginModalOpen"
     class="codex-login-modal-backdrop"
     role="presentation"
@@ -1333,7 +1251,6 @@ import {
   createPermanentWorktree,
   createWorktree,
   createProjectlessThreadDirectory,
-  downloadProjectZip,
   getGitBranchState,
   getGitBranchCommits,
   getGitCommitFiles,
@@ -1812,21 +1729,6 @@ const workspaceRootOptionsState = ref<{
   labels: {},
   projectOrder: [],
 });
-const projectZipExportStatus = ref<{
-  phase: "idle" | "exporting" | "ready";
-  loaded: number;
-  total: number | null;
-  blob: Blob | null;
-  fileName: string;
-  error: string;
-}>({
-  phase: "idle",
-  loaded: 0,
-  total: null,
-  blob: null,
-  fileName: "",
-  error: "",
-});
 const worktreeInitStatus = ref<{
   phase: "idle" | "running" | "error";
   title: string;
@@ -1933,20 +1835,6 @@ const dictationLanguage = ref(loadDictationLanguagePref());
 const dictationLanguageOptions = computed(() =>
   buildDictationLanguageOptions(),
 );
-const projectZipProgressText = computed(() => {
-  const { loaded, total } = projectZipExportStatus.value;
-  const loadedLabel = formatByteCount(loaded);
-  if (total && total > 0) {
-    return `${loadedLabel} / ${formatByteCount(total)}`;
-  }
-  return loaded > 0 ? loadedLabel : t("Preparing...");
-});
-const projectZipProgressWidth = computed(() => {
-  const { loaded, total, phase } = projectZipExportStatus.value;
-  if (phase === "ready") return "100%";
-  if (!total || total <= 0) return loaded > 0 ? "55%" : "20%";
-  return `${Math.min(100, Math.max(5, Math.round((loaded / total) * 100)))}%`;
-});
 const showFirstLaunchPluginsCard = ref(false);
 const freeModeEnabled = ref(false);
 const freeModeLoading = ref(false);
@@ -3085,12 +2973,6 @@ function onAutomationsChanged(): void {
   void automationsPanelRef.value?.loadAutomations();
 }
 
-async function onCopyThreadChat(threadId: string): Promise<void> {
-  if (!threadId) return;
-  if (selectedThreadId.value !== threadId) return;
-  await copySelectedThreadChat();
-}
-
 function shortAccountId(accountId: string): string {
   return accountId.length > 8 ? accountId.slice(-8) : accountId;
 }
@@ -3510,23 +3392,6 @@ function onStartNewThread(projectName: string): void {
   void router.push(appRoute("home"));
 }
 
-function onBrowseThreadFiles(threadId: string): void {
-  let targetCwd = "";
-  for (const group of projectGroups.value) {
-    const thread = group.threads.find((row) => row.id === threadId);
-    if (thread?.cwd?.trim()) {
-      targetCwd = thread.cwd.trim();
-      break;
-    }
-  }
-  if (!targetCwd || typeof window === "undefined") return;
-  window.open(
-    `/codex-local-browse${encodeURI(targetCwd)}`,
-    "_blank",
-    "noopener,noreferrer",
-  );
-}
-
 function getProjectCwd(projectName: string): string {
   const projectGroup = projectGroups.value.find(
     (group) => group.projectName === projectName,
@@ -3562,164 +3427,6 @@ function toWorktreeFolderNameDraft(projectName: string): string {
     .replace(/[\u0000-\u001f]+/gu, "")
     .trim();
   return sanitized || "worktree";
-}
-
-function onBrowseProjectFiles(projectName: string): void {
-  const targetCwd = getProjectCwd(projectName);
-  if (!targetCwd || typeof window === "undefined") return;
-  window.open(
-    `/codex-local-browse${encodeURI(targetCwd)}`,
-    "_blank",
-    "noopener,noreferrer",
-  );
-}
-
-async function onSaveProject(projectName: string): Promise<void> {
-  const targetCwd = getProjectCwd(projectName);
-  await exportProjectZipForCwd(targetCwd);
-}
-
-async function onSaveThreadProject(threadId: string): Promise<void> {
-  const targetCwd = getThreadCwd(threadId);
-  await exportProjectZipForCwd(targetCwd);
-}
-
-function getThreadCwd(threadId: string): string {
-  for (const group of projectGroups.value) {
-    const thread = group.threads.find((row) => row.id === threadId);
-    if (thread?.cwd?.trim()) return thread.cwd.trim();
-  }
-  return "";
-}
-
-function formatByteCount(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let value = bytes;
-  let unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex += 1;
-  }
-  return `${value >= 10 || unitIndex === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unitIndex]}`;
-}
-
-function downloadProjectZipFallback(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-
-async function shareProjectZip(blob: Blob, fileName: string): Promise<void> {
-  const file = new File([blob], fileName, {
-    type: blob.type || "application/zip",
-  });
-  const shareData = {
-    files: [file],
-    title: fileName,
-  };
-  const canShareFiles =
-    typeof navigator !== "undefined" &&
-    typeof navigator.share === "function" &&
-    (typeof navigator.canShare !== "function" || navigator.canShare(shareData));
-  if (!canShareFiles) {
-    throw new Error("File sharing is not supported in this browser.");
-  }
-  await navigator.share(shareData);
-}
-
-function onCloseProjectZipExportModal(): void {
-  if (projectZipExportStatus.value.phase === "exporting") return;
-  projectZipExportStatus.value = {
-    phase: "idle",
-    loaded: 0,
-    total: null,
-    blob: null,
-    fileName: "",
-    error: "",
-  };
-}
-
-function onDownloadProjectZipExport(): void {
-  const { blob, fileName } = projectZipExportStatus.value;
-  if (!blob || !fileName) return;
-  projectZipExportStatus.value = { ...projectZipExportStatus.value, error: "" };
-  downloadProjectZipFallback(blob, fileName);
-}
-
-async function onShareProjectZipExport(): Promise<void> {
-  const { blob, fileName } = projectZipExportStatus.value;
-  if (!blob || !fileName) return;
-  try {
-    projectZipExportStatus.value = {
-      ...projectZipExportStatus.value,
-      error: "",
-    };
-    await shareProjectZip(blob, fileName);
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    const message = error instanceof Error ? error.message : "";
-    const wasBlocked =
-      (error instanceof DOMException && error.name === "NotAllowedError") ||
-      /permission denied|notallowed|not allowed|gesture/iu.test(message);
-    projectZipExportStatus.value = {
-      ...projectZipExportStatus.value,
-      error: wasBlocked
-        ? t("This browser blocked sharing the ZIP. Use Download instead.")
-        : message || t("Failed to share project. Use Download instead."),
-    };
-  }
-}
-
-async function exportProjectZipForCwd(targetCwd: string): Promise<void> {
-  if (!targetCwd || typeof document === "undefined") return;
-  projectZipExportStatus.value = {
-    phase: "exporting",
-    loaded: 0,
-    total: null,
-    blob: null,
-    fileName: "",
-    error: "",
-  };
-  try {
-    const { blob, fileName } = await downloadProjectZip(
-      targetCwd,
-      ({ loaded, total }) => {
-        projectZipExportStatus.value = {
-          ...projectZipExportStatus.value,
-          phase: "exporting",
-          loaded,
-          total,
-        };
-      },
-    );
-    projectZipExportStatus.value = {
-      phase: "ready",
-      loaded: blob.size,
-      total: blob.size,
-      blob,
-      fileName,
-      error: "",
-    };
-  } catch (error) {
-    projectZipExportStatus.value = {
-      phase: "idle",
-      loaded: 0,
-      total: null,
-      blob: null,
-      fileName: "",
-      error: "",
-    };
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    const message =
-      error instanceof Error ? error.message : "Failed to export project.";
-    window.alert(message);
-  }
 }
 
 async function onCreateProjectWorktree(projectName: string): Promise<void> {
@@ -5222,79 +4929,6 @@ function onRollback(payload: { turnId: string }): void {
   void rollbackSelectedThread(payload.turnId);
 }
 
-async function copySelectedThreadChat(): Promise<void> {
-  if (isHomeRoute.value || isSkillsRoute.value || isAutomationsRoute.value)
-    return;
-  if (!selectedThread.value || filteredMessages.value.length === 0) return;
-  const markdown = buildThreadMarkdown();
-  try {
-    await copyTextToClipboard(markdown);
-  } catch {
-    // Clipboard writes can be blocked by browser permissions; keep the menu action best-effort.
-  }
-}
-
-function buildThreadMarkdown(): string {
-  const lines: string[] = [];
-  const threadTitle = selectedThread.value?.title?.trim() || "Untitled thread";
-  lines.push(`# ${escapeMarkdownText(threadTitle)}`);
-  lines.push("");
-  lines.push(`- Exported: ${new Date().toISOString()}`);
-  lines.push(`- Thread ID: ${selectedThread.value?.id ?? ""}`);
-  lines.push("");
-  lines.push("---");
-  lines.push("");
-
-  for (const message of filteredMessages.value) {
-    const roleLabel = message.role ? message.role.toUpperCase() : "MESSAGE";
-    lines.push(`## ${roleLabel}`);
-    lines.push("");
-
-    const normalizedText = message.text.trim();
-    if (normalizedText) {
-      lines.push(normalizedText);
-      lines.push("");
-    }
-
-    if (message.commandExecution) {
-      lines.push("```text");
-      lines.push(`command: ${message.commandExecution.command}`);
-      lines.push(`status: ${message.commandExecution.status}`);
-      if (message.commandExecution.cwd) {
-        lines.push(`cwd: ${message.commandExecution.cwd}`);
-      }
-      if (message.commandExecution.exitCode !== null) {
-        lines.push(`exitCode: ${message.commandExecution.exitCode}`);
-      }
-      lines.push(message.commandExecution.aggregatedOutput || "(no output)");
-      lines.push("```");
-      lines.push("");
-    }
-
-    if (message.fileAttachments && message.fileAttachments.length > 0) {
-      lines.push("Attachments:");
-      for (const attachment of message.fileAttachments) {
-        lines.push(`- ${attachment.path}`);
-      }
-      lines.push("");
-    }
-
-    if (message.images && message.images.length > 0) {
-      lines.push("Images:");
-      for (const imageUrl of message.images) {
-        lines.push(`- ${imageUrl}`);
-      }
-      lines.push("");
-    }
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
-}
-
-function escapeMarkdownText(value: string): string {
-  return value.replace(/([\\`*_{}\[\]()#+\-.!])/g, "\\$1");
-}
-
 function loadBoolPref(key: string, fallback: boolean): boolean {
   if (typeof window === "undefined") return fallback;
   const v = window.localStorage.getItem(key);
@@ -6743,7 +6377,7 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 }
 
 .sidebar-settings-area {
-  @apply shrink-0 bg-slate-100 pt-2 px-2 pb-2 border-t border-zinc-200;
+  @apply relative shrink-0 bg-slate-100 pt-2 px-2 pb-2 border-t border-zinc-200;
 }
 
 .sidebar-settings-button {
@@ -6759,7 +6393,7 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 }
 
 .sidebar-settings-panel {
-  @apply mb-1 max-h-[min(70vh,36rem)] overflow-y-auto rounded-lg border border-zinc-200 bg-white;
+  @apply absolute left-2 right-2 bottom-[calc(100%-6px)] z-30 max-h-[min(70vh,36rem)] overflow-y-auto rounded-lg border border-zinc-200 bg-white shadow-xl;
 }
 
 .sidebar-settings-row {
@@ -7159,97 +6793,6 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 .settings-panel-leave-to {
   opacity: 0;
   transform: translateY(8px);
-}
-
-.project-zip-modal-backdrop {
-  @apply fixed inset-0 z-[100] flex items-center justify-center bg-black/35 px-4;
-}
-
-.project-zip-modal {
-  @apply flex w-full max-w-md flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-2xl;
-}
-
-.project-zip-modal-header {
-  @apply flex items-center justify-between gap-3;
-}
-
-.project-zip-modal-title {
-  @apply text-base font-semibold;
-}
-
-.project-zip-modal-close {
-  @apply inline-flex h-7 w-7 items-center justify-center rounded-full border border-zinc-200 bg-white text-lg leading-none text-zinc-600 transition hover:bg-zinc-50 disabled:cursor-default disabled:opacity-60;
-}
-
-.project-zip-modal-copy {
-  @apply min-h-5 truncate text-sm text-zinc-600;
-}
-
-.project-zip-modal-error {
-  @apply rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900;
-}
-
-.project-zip-progress-label {
-  @apply flex items-center justify-between gap-3 text-sm font-semibold;
-}
-
-.project-zip-progress-label span:last-child {
-  @apply shrink-0 text-xs font-medium text-zinc-500;
-}
-
-.project-zip-progress-track {
-  @apply h-2 overflow-hidden rounded-full bg-zinc-100;
-}
-
-.project-zip-progress-fill {
-  @apply h-full rounded-full bg-emerald-600 transition-all duration-150;
-}
-
-.project-zip-modal-actions {
-  @apply flex items-center justify-end gap-2;
-}
-
-.project-zip-modal-cancel,
-.project-zip-modal-action {
-  @apply rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-default disabled:opacity-60;
-}
-
-.project-zip-modal-action-primary {
-  @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800;
-}
-
-:root.dark .project-zip-modal {
-  @apply border-zinc-700 bg-zinc-900 text-zinc-100;
-}
-
-:root.dark .project-zip-modal-close,
-:root.dark .project-zip-modal-cancel,
-:root.dark .project-zip-modal-action {
-  @apply border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800;
-}
-
-:root.dark .project-zip-modal-copy {
-  @apply text-zinc-400;
-}
-
-:root.dark .project-zip-modal-error {
-  @apply border-amber-900/60 bg-amber-950/40 text-amber-100;
-}
-
-:root.dark .project-zip-modal-action-primary {
-  @apply border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-white;
-}
-
-:root.dark .project-zip-progress-label span:last-child {
-  @apply text-zinc-400;
-}
-
-:root.dark .project-zip-progress-track {
-  @apply bg-zinc-800;
-}
-
-:root.dark .project-zip-progress-fill {
-  @apply bg-emerald-500;
 }
 
 .sidebar-settings-context-row {

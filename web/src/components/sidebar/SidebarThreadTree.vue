@@ -442,33 +442,6 @@
                     >
                       <template v-if="projectMenuMode === 'actions'">
                         <button
-                          class="project-menu-item"
-                          type="button"
-                          @click="onBrowseProjectFiles(group.projectName)"
-                        >
-                          {{ t("Browse files") }}
-                        </button>
-                        <button
-                          class="project-menu-item"
-                          type="button"
-                          @click="onSaveProject(group.projectName)"
-                        >
-                          {{ t("Export Project") }}
-                        </button>
-                        <button
-                          class="project-menu-item"
-                          type="button"
-                          @click="
-                            openProjectAutomationDialog(group.projectName)
-                          "
-                        >
-                          {{
-                            projectHasAutomation(group.projectName)
-                              ? t("Manage automations…")
-                              : t("Add automation…")
-                          }}
-                        </button>
-                        <button
                           v-if="projectGitRepoByName[group.projectName]"
                           class="project-menu-item"
                           type="button"
@@ -835,47 +808,9 @@
         <button
           class="thread-menu-item"
           type="button"
-          @click="openAutomationDialog(openThreadMenuThread.id)"
-        >
-          {{
-            threadHasAutomation(openThreadMenuThread.id)
-              ? t("Manage automations…")
-              : t("Add automation…")
-          }}
-        </button>
-        <button
-          class="thread-menu-item"
-          type="button"
-          @click="onBrowseThreadFiles(openThreadMenuThread.id)"
-        >
-          {{ t("Browse files") }}
-        </button>
-        <button
-          class="thread-menu-item"
-          type="button"
-          @click="onSaveThreadProject(openThreadMenuThread.id)"
-        >
-          {{ t("Export Project") }}
-        </button>
-        <button
-          class="thread-menu-item"
-          type="button"
           @click="onCopyThreadPath(openThreadMenuThread.id)"
         >
           {{ t("Copy path") }}
-        </button>
-        <button
-          class="thread-menu-item"
-          type="button"
-          :disabled="openThreadMenuThread.id !== selectedThreadId"
-          :title="
-            openThreadMenuThread.id === selectedThreadId
-              ? 'Copy chat'
-              : 'Open this chat before copying'
-          "
-          @click="onCopyThreadChat(openThreadMenuThread.id)"
-        >
-          {{ t("Copy chat") }}
         </button>
         <button
           class="thread-menu-item"
@@ -1374,17 +1309,12 @@ const emit = defineEmits<{
   select: [threadId: string];
   archive: [threadId: string];
   "start-new-thread": [projectName: string];
-  "browse-thread-files": [threadId: string];
-  "save-thread-project": [threadId: string];
-  "browse-project-files": [projectName: string];
-  "save-project": [projectName: string];
   "request-project-git-status": [projectName: string];
   "create-project-worktree": [projectName: string];
   "rename-project": [payload: { projectName: string; displayName: string }];
   "rename-thread": [payload: { threadId: string; title: string }];
   "remove-project": [projectName: string];
   "reorder-project": [payload: { projectName: string; toIndex: number }];
-  "copy-thread-chat": [threadId: string];
   "fork-thread": [threadId: string];
   "start-new-chat": [];
   "automations-changed": [];
@@ -2296,12 +2226,6 @@ function setAutomationScheduleMode(mode: AutomationScheduleMode): void {
   syncAutomationRruleFromScheduleDraft();
 }
 
-function onCopyThreadChat(threadId: string): void {
-  if (threadId !== props.selectedThreadId) return;
-  emit("copy-thread-chat", threadId);
-  closeThreadMenu();
-}
-
 function onForkThread(threadId: string): void {
   emit("fork-thread", threadId);
   closeThreadMenu();
@@ -2313,16 +2237,6 @@ function getNewThreadButtonAriaLabel(projectName: string): string {
 
 function onStartNewThread(projectName: string): void {
   emit("start-new-thread", projectName);
-}
-
-function onBrowseThreadFiles(threadId: string): void {
-  emit("browse-thread-files", threadId);
-  closeThreadMenu();
-}
-
-function onSaveThreadProject(threadId: string): void {
-  emit("save-thread-project", threadId);
-  closeThreadMenu();
 }
 
 async function onCopyThreadPath(threadId: string): Promise<void> {
@@ -2461,53 +2375,6 @@ function deleteThreadById(threadId: string): void {
       threadId,
     );
   }
-}
-
-function openAutomationDialog(threadId: string): void {
-  automationDialogScope.value = "thread";
-  automationDialogThreadId.value = threadId;
-  automationDialogProjectName.value = "";
-  automationTargetPickerVisible.value = false;
-  automationDialogError.value = "";
-  automationDialogNotice.value = "";
-  const existing = automationByThreadId.value[threadId]?.[0];
-  if (existing) {
-    selectAutomationForEditing(existing.id);
-  } else {
-    startNewAutomationDraft();
-  }
-  automationDialogVisible.value = true;
-  closeThreadMenu();
-}
-
-function openProjectAutomationDialog(projectName: string): void {
-  const projectCwd = getProjectAutomationKey(projectName);
-  if (!projectCwd) {
-    automationDialogScope.value = "project";
-    automationDialogThreadId.value = "";
-    automationDialogProjectName.value = "";
-    automationTargetPickerVisible.value = false;
-    automationDialogError.value =
-      "Project automation requires a resolved absolute project path.";
-    automationDialogNotice.value = "";
-    automationDialogVisible.value = true;
-    closeProjectMenu();
-    return;
-  }
-  automationDialogScope.value = "project";
-  automationDialogThreadId.value = "";
-  automationDialogProjectName.value = projectCwd;
-  automationTargetPickerVisible.value = false;
-  automationDialogError.value = "";
-  automationDialogNotice.value = "";
-  const existing = automationByProjectName.value[projectCwd]?.[0];
-  if (existing) {
-    selectAutomationForEditing(existing.id);
-  } else {
-    startNewAutomationDraft();
-  }
-  automationDialogVisible.value = true;
-  closeProjectMenu();
 }
 
 function openAutomationEditorFromPanel(payload: {
@@ -2949,16 +2816,6 @@ function openRenameProjectMenu(group: UiProjectGroup): void {
   nextTick(() => {
     updateProjectMenuDirection(projectName);
   });
-}
-
-function onBrowseProjectFiles(projectName: string): void {
-  emit("browse-project-files", projectName);
-  closeProjectMenu();
-}
-
-function onSaveProject(projectName: string): void {
-  emit("save-project", projectName);
-  closeProjectMenu();
 }
 
 function onCreateProjectWorktree(projectName: string): void {

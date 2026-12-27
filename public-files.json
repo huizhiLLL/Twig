@@ -236,6 +236,7 @@
     "web/src/components/content/ContentHeader.vue",
     "web/src/components/content/DirectoryHub.vue",
     "web/src/components/content/HeaderGitBranchDropdown.vue",
+    "web/src/components/content/InlineSegmentRender.ts",
     "web/src/components/content/PlanProgressPopover.vue",
     "web/src/components/content/QueuedMessages.vue",
     "web/src/components/content/RateLimitStatus.vue",
