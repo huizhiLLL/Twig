@@ -24,6 +24,7 @@ namespace RemoteVibe
         [STAThread]
         public static int Main(string[] args)
         {
+            EnsureDpiAware();
             try
             {
                 var adapter = new Adapter(args);
@@ -73,6 +74,7 @@ namespace RemoteVibe
         string hintOverride;
         const string Waiting = "desktop_normal_exit_required";
         const string Absent = "desktop_not_running";
+        static readonly FontWeight Weight430 = (FontWeight)new FontWeightConverter().ConvertFromString("430");
         static DateTime Now { get { return DateTime.UtcNow; } }
         internal bool Armed { get { return waitUntil > Now; } }
         bool DialogOpen { get { return Element<Grid>("Overlay").Visibility == Visibility.Visible; } }
@@ -85,6 +87,7 @@ namespace RemoteVibe
 
         internal Panel(Func<string, Task<Status>> command, Func<string,object,Action<Progress>,Task<Status>> changeCommand = null)
         {
+            EnsureDpiAware();
             Theme.EnsureApplication();
             run = command;
             change = changeCommand;
@@ -100,7 +103,7 @@ namespace RemoteVibe
             Window.Icon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             Element<Image>("Logo").Source = Window.Icon;
             var area = SystemParameters.WorkArea;
-            double scale = Math.Min(1, Math.Min((area.Width - 24)/820, (area.Height - 32)/506));
+            double scale = Math.Min(1, Math.Min((area.Width - 32)/820, (area.Height - 48)/506));
             Window.Width = 820 * scale;
             Window.Height = 506 * scale;
             Element<Grid>("Bar").MouseLeftButtonDown += delegate
@@ -140,6 +143,22 @@ namespace RemoteVibe
 
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
         static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+        [System.Runtime.InteropServices.DllImport("shcore.dll")]
+        static extern int SetProcessDpiAwareness(int value);
+
+        internal static bool EnsureDpiAware()
+        {
+            try { return SetProcessDpiAwarenessContext(new IntPtr(-4)); } // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+            catch
+            {
+                try { return SetProcessDpiAwareness(2) == 0; }
+                catch { return false; }
+            }
+        }
 
         void ApplyNativeFrame()
         {
@@ -712,7 +731,7 @@ namespace RemoteVibe
             Metric("DesktopState", last.native, "可读取会话", "尚未连接", paused);
             Metric("RelayState", last.relay, "已连通", "未连通", paused);
             Label("PhoneState").Foreground = Theme.Brush(last.phoneCount > 0 ? "TextPrimary" : "TextTertiary");
-            Label("PhoneState").FontWeight = FontWeights.Normal;
+            Label("PhoneState").FontWeight = Weight430;
             Label("PhoneState").Text = last.phoneCount > 0 ? (last.phoneCount + " 台已授权" +
                 (string.IsNullOrWhiteSpace(last.phoneName) ? "" : " · " + last.phoneName)) :
                 (last.running || paused ? "尚未配对" : "待检查");

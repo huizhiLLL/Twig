@@ -4,8 +4,8 @@
  Title="远程vibe" Width="820" Height="506" MinWidth="800" MinHeight="496"
  WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize"
  FontFamily="{DynamicResource UiFont}" FontSize="14" Foreground="{DynamicResource TextPrimary}"
- Background="{DynamicResource WindowBg}" UseLayoutRounding="True"
- SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
+ Background="{DynamicResource WindowBg}" UseLayoutRounding="False"
+ TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"
  Language="zh-CN">
  <WindowChrome.WindowChrome>
   <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
@@ -13,7 +13,7 @@
  <Window.Resources>
   <local:NonEmptyToVisibility x:Key="NonEmptyVis"/>
  </Window.Resources>
- <Border x:Name="WindowFrame" Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" CornerRadius="8">
+ <Border x:Name="WindowFrame" Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
   <Grid x:Name="CanvasRoot" Background="{DynamicResource WindowBg}">
    <Grid>
     <Grid.RowDefinitions>
@@ -32,9 +32,9 @@
         </Border.Clip>
         <Image x:Name="Logo" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
        </Border>
-       <TextBlock FontSize="13.5" FontWeight="Normal" LineHeight="20" Foreground="{DynamicResource TextPrimary}" Text="远程vibe" VerticalAlignment="Center"/>
+       <TextBlock FontSize="13" FontWeight="Normal" LineHeight="20" Foreground="{DynamicResource TextPrimary}" Text="远程vibe" VerticalAlignment="Center"/>
        <Border Width="1" Height="13" Background="{DynamicResource BorderStrong}" Margin="12,0" VerticalAlignment="Center"/>
-       <TextBlock FontSize="13" LineHeight="20" Foreground="{DynamicResource TextTertiary}" Text="Codex 会话连接" VerticalAlignment="Center"/>
+       <TextBlock FontSize="13" FontWeight="400" LineHeight="20" Foreground="{DynamicResource TextTertiary}" Text="Codex 会话连接" VerticalAlignment="Center"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
        <Button x:Name="Devices" Style="{StaticResource Ghost}" Content="我的手机" Margin="0,0,2,0" ToolTip="查看和管理已授权的手机"/>
@@ -75,7 +75,7 @@
      </Grid.RowDefinitions>
 
      <!-- Status overview -->
-     <Border x:Name="Hero" Grid.Row="0" Style="{StaticResource Card}" CornerRadius="16" Padding="22,20">
+     <Border x:Name="Hero" Grid.Row="0" Style="{StaticResource Card}" CornerRadius="12" Padding="22,20">
       <Grid>
        <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
@@ -101,11 +101,11 @@
           <TextBlock x:Name="Computer" FontSize="12" LineHeight="18" Foreground="{DynamicResource TextTertiary}" TextTrimming="CharacterEllipsis"/>
          </StackPanel>
         </StackPanel>
-        <TextBlock x:Name="Headline" Style="{StaticResource PageTitle}" FontSize="22" LineHeight="30" FontWeight="SemiBold" Margin="0,0,0,6" Text="正在获取连接状态"/>
-        <TextBlock x:Name="Subtitle" Style="{StaticResource BodyText}" HorizontalAlignment="Left" TextAlignment="Left" FontSize="13.5" LineHeight="21" MinHeight="21" MaxWidth="480" TextWrapping="Wrap" Text="正在检查本机接入服务。"/>
+        <TextBlock x:Name="Headline" Style="{StaticResource PageTitle}" FontSize="22" LineHeight="30" FontWeight="600" Margin="0,0,0,6" Text="正在获取连接状态"/>
+        <TextBlock x:Name="Subtitle" Style="{StaticResource BodyText}" HorizontalAlignment="Left" TextAlignment="Left" FontSize="13" LineHeight="20" MinHeight="21" MaxWidth="480" TextWrapping="Wrap" Text="正在检查本机接入服务。"/>
        </StackPanel>
        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-          <Button x:Name="Primary" AutomationProperties.Name="{Binding Text, ElementName=PrimaryLabel}" Style="{StaticResource Primary}" IsEnabled="False" MinWidth="120" Height="34" FontSize="13" Padding="16,0">
+          <Button x:Name="Primary" AutomationProperties.Name="{Binding Text, ElementName=PrimaryLabel}" Style="{StaticResource Primary}" IsEnabled="False" MinWidth="120" Height="36" FontSize="14" Padding="16,0">
          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Viewbox x:Name="PowerBox" Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
            <Canvas Width="24" Height="24">
@@ -115,7 +115,7 @@
           <TextBlock x:Name="PrimaryLabel" Text="开启服务" VerticalAlignment="Center"/>
          </StackPanel>
         </Button>
-        <Button x:Name="Secondary" Style="{StaticResource Secondary}" Height="34" MinWidth="120" Margin="0,8,0,0" Content="检查连接"/>
+        <Button x:Name="Secondary" Style="{StaticResource Secondary}" Height="36" MinWidth="120" FontSize="13" Margin="0,8,0,0" Content="检查连接"/>
        </StackPanel>
       </Grid>
      </Border>
@@ -163,7 +163,7 @@
             <Path Data="M4,5 H20 Q22,5 22,7 V16 Q22,18 20,18 H4 Q2,18 2,16 V7 Q2,5 4,5 M8,21 H16 M12,18 V21 M6.5,9.5 L8.5,11.5 L6.5,13.5 M10.5,13.5 H13.5" Stroke="{DynamicResource IconSecondary}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
            </Canvas>
           </Viewbox>
-          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" FontSize="14" Text="Codex 桌面会话" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" Text="Codex 桌面会话" VerticalAlignment="Center"/>
           <Border Grid.Column="2" x:Name="DesktopPill" CornerRadius="12" Background="{DynamicResource SidebarBg}" Padding="8,0" Width="92" Height="24" VerticalAlignment="Center">
            <TextBlock x:Name="DesktopState" Style="{StaticResource StatusPillText}" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextSecondary}" Text="检查中"/>
           </Border>
@@ -180,7 +180,7 @@
             <Path Data="M6.5,18 H5 A4.5,4.5 0 0 1 5,9 A7,7 0 0 1 19,10 A4,4 0 0 1 18.5,18 H17.5 M9,13.5 L12,10.5 L15,13.5 M12,10.5 V20" Stroke="{DynamicResource IconSecondary}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
            </Canvas>
           </Viewbox>
-          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" FontSize="14" Text="外网中继" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" Text="外网中继" VerticalAlignment="Center"/>
           <Border Grid.Column="2" x:Name="RelayPill" CornerRadius="12" Background="{DynamicResource SidebarBg}" Padding="8,0" Width="92" Height="24" VerticalAlignment="Center">
            <TextBlock x:Name="RelayState" Style="{StaticResource StatusPillText}" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource TextSecondary}" Text="检查中"/>
           </Border>
@@ -197,8 +197,8 @@
             <Path Data="M7,2.5 H17 Q19.5,2.5 19.5,5 V19 Q19.5,21.5 17,21.5 H7 Q4.5,21.5 4.5,19 V5 Q4.5,2.5 7,2.5 M10,5.5 H14 M10.8,18.5 H13.2" Stroke="{DynamicResource IconSecondary}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent"/>
            </Canvas>
           </Viewbox>
-          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" FontSize="14" Text="手机授权" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="2" x:Name="PhoneState" Style="{StaticResource LabelText}" FontSize="13" LineHeight="18" Foreground="{DynamicResource TextSecondary}" MaxWidth="210" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="检查中"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource LabelText}" Text="手机授权" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" x:Name="PhoneState" Style="{StaticResource LabelText}" FontSize="13" LineHeight="20" FontWeight="430" Foreground="{DynamicResource TextSecondary}" MaxWidth="210" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="检查中"/>
          </Grid>
        </Grid>
       </Border>
@@ -222,7 +222,7 @@
           </Viewbox>
           <TextBlock FontSize="12" LineHeight="18" Foreground="{DynamicResource TextTertiary}" Text="一次性配对码 · 10 分钟有效" VerticalAlignment="Center"/>
          </StackPanel>
-         <Button x:Name="Pair" AutomationProperties.Name="配对手机" Style="{StaticResource Primary}" Height="34" FontSize="13" IsEnabled="False" Margin="0,0,0,6">
+         <Button x:Name="Pair" AutomationProperties.Name="配对手机" Style="{StaticResource Primary}" Height="36" FontSize="14" IsEnabled="False" Margin="0,0,0,6">
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
            <Viewbox Width="15" Height="15" Margin="0,0,7,0" VerticalAlignment="Center">
             <Canvas Width="24" Height="24">
@@ -232,7 +232,7 @@
            <TextBlock Text="配对手机" VerticalAlignment="Center"/>
           </StackPanel>
          </Button>
-         <Button x:Name="Address" Style="{StaticResource Ghost}" Height="28" FontSize="12.5" HorizontalAlignment="Stretch" Content="查看连接地址" IsEnabled="False"/>
+         <Button x:Name="Address" Style="{StaticResource Ghost}" Height="28" FontSize="12" HorizontalAlignment="Stretch" Content="查看连接地址" IsEnabled="False"/>
         </StackPanel>
        </Grid>
       </Border>
@@ -245,7 +245,7 @@
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" VerticalAlignment="Center">
        <TextBlock x:Name="Time" Style="{StaticResource MetaText}" VerticalAlignment="Center" Margin="16,0,0,0"/>
       </StackPanel>
-      <CheckBox x:Name="AutoStart" Content="登录 Windows 时启动" VerticalAlignment="Center" ToolTip="登录时最小化到托盘。手动暂停的服务会保持暂停。" FontSize="12.5" Margin="0,0,18,0"/>
+      <CheckBox x:Name="AutoStart" Content="登录 Windows 时启动" VerticalAlignment="Center" ToolTip="登录时最小化到托盘。手动暂停的服务会保持暂停。" FontSize="12" Margin="0,0,18,0"/>
       <TextBlock x:Name="Hint" Style="{StaticResource MetaText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="关闭窗口后，应用会留在系统托盘。"/>
      </DockPanel>
     </Border>
@@ -265,7 +265,7 @@
         <ColumnDefinition Width="*"/>
         <ColumnDefinition Width="Auto"/>
        </Grid.ColumnDefinitions>
-       <TextBlock x:Name="DialogTitle" Style="{StaticResource PageTitle}" FontSize="18" LineHeight="26" FontWeight="Medium" VerticalAlignment="Center" Text="标题" Margin="0,0,16,0"/>
+       <TextBlock x:Name="DialogTitle" Style="{StaticResource PageTitle}" FontSize="16" LineHeight="24" FontWeight="600" VerticalAlignment="Center" Text="标题" Margin="0,0,16,0"/>
        <Button x:Name="CloseDialog" Grid.Column="1" AutomationProperties.Name="关闭对话框" Style="{StaticResource WindowButton}" ToolTip="关闭" VerticalAlignment="Center" Width="30" Height="30">
         <Viewbox Width="14" Height="14">
          <Canvas Width="24" Height="24">
@@ -276,20 +276,20 @@
       </Grid>
       <ScrollViewer x:Name="DialogScroll" Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
        <StackPanel Margin="0,0,0,18">
-        <TextBlock x:Name="Explanation" Style="{StaticResource BodyText}" FontSize="13" LineHeight="20" Margin="26,8,26,0" TextWrapping="Wrap"/>
+        <TextBlock x:Name="Explanation" Style="{StaticResource BodyText}" FontSize="14" LineHeight="22" Margin="26,8,26,0" TextWrapping="Wrap"/>
 
         <!-- Connection settings -->
         <StackPanel x:Name="SettingsBox" Visibility="Collapsed" Margin="26,12,26,0">
         <Border Background="{DynamicResource SegmentedTrack}" CornerRadius="10" Padding="3" HorizontalAlignment="Left">
          <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="Cloud" Style="{StaticResource SegmentedItem}" FontSize="12.5" MinWidth="196" GroupName="Provider" IsChecked="True" Content="Cloudflare · 无需自备域名"/>
-          <RadioButton x:Name="Custom" Style="{StaticResource SegmentedItem}" FontSize="12.5" MinWidth="152" GroupName="Provider" Content="已有 HTTPS 中继"/>
+          <RadioButton x:Name="Cloud" Style="{StaticResource SegmentedItem}" FontSize="12" MinWidth="196" GroupName="Provider" IsChecked="True" Content="Cloudflare · 无需自备域名"/>
+          <RadioButton x:Name="Custom" Style="{StaticResource SegmentedItem}" FontSize="12" MinWidth="152" GroupName="Provider" Content="已有 HTTPS 中继"/>
          </StackPanel>
         </Border>
 
         <StackPanel x:Name="CloudBox" Margin="0,12,0,0">
          <TextBlock Style="{StaticResource LabelText}" FontSize="13" Text="Cloudflare 授权与部署账号" Margin="0,0,0,8"/>
-         <TextBlock x:Name="CloudHint" TextWrapping="Wrap" Style="{StaticResource Hint}" LineHeight="19" FontSize="12.5"/>
+         <TextBlock x:Name="CloudHint" TextWrapping="Wrap" Style="{StaticResource Hint}" LineHeight="19" FontSize="12"/>
          <Grid Margin="0,10,0,0">
           <Grid.ColumnDefinitions>
            <ColumnDefinition Width="Auto"/>
@@ -330,8 +330,8 @@
          <ListBox.ItemTemplate>
           <DataTemplate>
            <StackPanel Margin="0,1">
-            <TextBlock FontSize="13.5" LineHeight="20" Text="{Binding name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimary}"/>
-            <TextBlock FontSize="12" LineHeight="18" Margin="0,2,0,0" Text="{Binding Meta}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextTertiary}"/>
+            <TextBlock FontSize="14" LineHeight="20" FontWeight="430" Text="{Binding name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimary}"/>
+            <TextBlock FontSize="12" LineHeight="18" FontWeight="400" Margin="0,2,0,0" Text="{Binding Meta}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextTertiary}"/>
            </StackPanel>
           </DataTemplate>
          </ListBox.ItemTemplate>
@@ -339,7 +339,7 @@
          <Border x:Name="EmptyPhones" Background="{DynamicResource InsetBg}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="10" Padding="20,28" Visibility="Collapsed">
           <StackPanel HorizontalAlignment="Center">
            <TextBlock Text="还没有已授权的手机" FontSize="14" LineHeight="20" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
-           <TextBlock Text="在主界面点击「配对手机」即可添加第一台设备。" FontSize="12.5" LineHeight="18" Margin="0,6,0,0" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Center"/>
+           <TextBlock Text="在主界面点击「配对手机」即可添加第一台设备。" FontSize="12" LineHeight="18" Margin="0,6,0,0" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Center"/>
           </StackPanel>
          </Border>
          <DockPanel Margin="0,16,0,0" LastChildFill="False">
@@ -354,11 +354,11 @@
          <ColumnDefinition Width="22"/>
          <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <Border x:Name="QRFrame" CornerRadius="14" Background="#FFFFFF" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" Width="204" Height="204" Padding="11">
+        <Border x:Name="QRFrame" CornerRadius="12" Background="#FFFFFF" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" Width="204" Height="204" Padding="11">
          <Grid>
           <TextBlock x:Name="QRPlaceholder" Text="正在生成二维码…" FontSize="12" Foreground="#8F8F8F" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
           <Image x:Name="QR" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="Uniform"/>
-          <Border x:Name="QRExpired" Background="#FFFFFF" CornerRadius="13" Visibility="Collapsed">
+          <Border x:Name="QRExpired" Background="#FFFFFF" CornerRadius="11" Visibility="Collapsed">
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="配对码已失效" FontSize="14" FontWeight="SemiBold" Foreground="#1A1C1F" HorizontalAlignment="Center"/>
             <TextBlock Text="点击右侧「生成新码」" FontSize="12" Margin="0,6,0,0" Foreground="#5D5D5D" HorizontalAlignment="Center"/>
@@ -382,12 +382,12 @@
         <Border x:Name="AddressBox" Background="{DynamicResource InsetBg}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="26,14,26,0" Visibility="Collapsed">
         <DockPanel LastChildFill="True">
          <Button x:Name="CopyAddress" Style="{StaticResource Secondary}" DockPanel.Dock="Right" Content="复制地址" Height="30" Padding="10,0" Margin="12,0,0,0"/>
-         <TextBlock x:Name="Endpoint" Style="{StaticResource LabelText}" FontSize="12.5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+         <TextBlock x:Name="Endpoint" Style="{StaticResource LabelText}" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
         </DockPanel>
         </Border>
 
         <Border x:Name="NoteBox" Background="{DynamicResource SidebarBg}" CornerRadius="8" Padding="12,6" Margin="26,12,26,0" Visibility="{Binding Text, ElementName=DialogNote, Converter={StaticResource NonEmptyVis}}">
-         <TextBlock x:Name="DialogNote" TextWrapping="Wrap" Style="{StaticResource Hint}" FontSize="12.5" LineHeight="19" Foreground="{DynamicResource TextSecondary}"/>
+         <TextBlock x:Name="DialogNote" TextWrapping="Wrap" Style="{StaticResource Hint}" FontSize="12" LineHeight="19" Foreground="{DynamicResource TextSecondary}"/>
         </Border>
        </StackPanel>
       </ScrollViewer>

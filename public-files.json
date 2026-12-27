@@ -310,6 +310,7 @@
     "windows/Brand.cs",
     "windows/Main.xaml",
     "windows/Panel.cs",
+    "windows/Panel.manifest",
     "windows/PanelTheme.xaml",
     "windows/Settings.cs",
     "windows/Setup.cs",

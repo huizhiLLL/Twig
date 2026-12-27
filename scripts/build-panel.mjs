@@ -53,6 +53,7 @@ compile(
   "/target:winexe",
   "/platform:x64",
   "/win32icon:build/Vibe.ico",
+  "/win32manifest:windows/Panel.manifest",
   "/resource:windows/Main.xaml,Main.xaml",
   "/resource:windows/PanelTheme.xaml,PanelTheme.xaml",
   "/resource:build/Vibe.ico,Vibe.ico",

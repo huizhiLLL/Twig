@@ -78,6 +78,10 @@ class PanelTests
     static void Test()
     {
         Theme.PersistPreference = false;
+        var exeBytes = File.ReadAllBytes("build/RemoteVibe.exe");
+        // Confirm DPI manifest is embedded (check raw bytes for PerMonitorV2 ASCII/UTF-16).
+        string asText = System.Text.Encoding.ASCII.GetString(exeBytes);
+        Assert(asText.Contains("PerMonitorV2") || System.Text.Encoding.Unicode.GetString(exeBytes).Contains("PerMonitorV2"), "panel exe embeds PerMonitorV2 DPI manifest");
         string unused = Path.Combine(Path.GetTempPath(), "临时 panel " + Guid.NewGuid().ToString("N"));
         var adapter = new Adapter(new[] { "--state", unused });
         var missing = adapter.Run("doctor").GetAwaiter().GetResult();
@@ -95,6 +99,17 @@ class PanelTests
             return Task.FromResult(synthetic);
         }))
         {
+            Assert(System.Windows.Media.TextOptions.GetTextRenderingMode(panel.Window) == TextRenderingMode.Grayscale &&
+                System.Windows.Media.TextOptions.GetTextFormattingMode(panel.Window) == TextFormattingMode.Ideal,
+                "window uses grayscale antialiasing and ideal text metrics");
+            Assert(System.Windows.Media.TextOptions.GetTextRenderingMode(panel.Element<TextBlock>("PairHint")) == TextRenderingMode.Grayscale &&
+                System.Windows.Media.TextOptions.GetTextRenderingMode(panel.Element<Button>("Pair")) == TextRenderingMode.Grayscale,
+                "labels and buttons inherit grayscale antialiasing");
+            Assert(System.Windows.Media.TextOptions.GetTextHintingMode(panel.Element<TextBlock>("Headline")) != TextHintingMode.Fixed,
+                "headline does not lock glyph pixels to grid (hinting auto)");
+            Assert(panel.Element<TextBlock>("Headline").FontFamily.Source.Contains("Noto Sans SC") &&
+                panel.Element<TextBlock>("Headline").FontFamily.Source.Contains("Segoe UI"),
+                "font stack uses Segoe UI for latin and Noto Sans SC to avoid YaHei embedded bitmap strikes");
             response = State("service_not_running",false,"unknown","unknown");
             panel.Execute("doctor").GetAwaiter().GetResult();
             Assert(Text("PrimaryLabel") == "开启服务" && !panel.Element<Button>("Pair").IsEnabled, "stopped");
@@ -234,6 +249,7 @@ class PanelTests
             Click("ThemeToggle");
             Assert(!Theme.IsDark, "light theme toggled back from toolbar button");
         }
+
         Console.WriteLine("Panel: {0} checks passed.", passed);
     }
 }
