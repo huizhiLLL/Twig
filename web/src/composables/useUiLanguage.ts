@@ -240,7 +240,7 @@ const zhCN: Record<string, string> = {
   "Edit name": "编辑名称",
   Remove: "移除",
   "Project name": "项目名称",
-  "No threads": "没有线程",
+  "No threads": "暂无会话",
   "Thread title": "线程标题",
   "Make it short and recognizable.": "尽量简短且易识别。",
   "Add title...": "输入标题...",
