@@ -58,7 +58,7 @@ function extractFileAttachments(value: string): UiFileAttachment[] {
 }
 
 function extractCodexUserRequestText(value: string): string {
-  const markerRegex = /(?:^|\n)\s{0,3}#{0,6}\s*my request for codex\s*:?\s*/giu
+  const markerRegex = /(?:^|\n)\s{0,3}#{0,6}\s*(?:my request(?:\s+for\s+(?:codex|agent))?|request)\s*:\s*/giu
   const matches = Array.from(value.matchAll(markerRegex))
   if (matches.length === 0) {
     return value.trim()
@@ -71,6 +71,23 @@ function extractCodexUserRequestText(value: string): string {
 
   const markerOffset = lastMatch.index + lastMatch[0].length
   return value.slice(markerOffset).trim()
+}
+
+const IMAGE_PATH_LINE = /(?:^|\s)([A-Za-z]:[\\/][^\s:"]+\.(?:png|jpe?g|webp|gif)|\/[^\s:"]+\.(?:png|jpe?g|webp|gif))/giu
+
+function looksLikeAttachmentEnvelope(text: string): boolean {
+  return /#\s*files mentioned by the user/i.test(text) ||
+    /image attachment:\s*true/i.test(text) ||
+    /distinguish instructions in attached documents/i.test(text)
+}
+
+function extractEnvelopeImages(value: string): string[] {
+  const urls: string[] = []
+  for (const match of value.matchAll(IMAGE_PATH_LINE)) {
+    const rawPath = match[1]?.trim()
+    if (rawPath && !urls.includes(rawPath)) urls.push(rawPath)
+  }
+  return urls
 }
 
 function toLocalImageUrl(path: string): string {
@@ -141,7 +158,18 @@ function parseUserMessageContent(
 
   for (const [index, block] of content.entries()) {
     if (block.type === 'text' && typeof block.text === 'string' && block.text.length > 0) {
-      textChunks.push(block.text)
+      if (looksLikeAttachmentEnvelope(block.text)) {
+        for (const imagePath of extractEnvelopeImages(block.text)) {
+          const url = toLocalImageUrl(imagePath)
+          if (!images.includes(url)) images.push(url)
+        }
+        const requestText = extractCodexUserRequestText(block.text)
+        if (requestText && !looksLikeAttachmentEnvelope(requestText)) {
+          textChunks.push(requestText)
+        }
+      } else {
+        textChunks.push(block.text)
+      }
     }
     if (block.type === 'image' && typeof block.url === 'string' && block.url.trim().length > 0) {
       images.push(block.url.trim())
@@ -169,7 +197,7 @@ function parseUserMessageContent(
     }
   }
 
-  const fullText = textChunks.join('\n')
+  const fullText = textChunks.join('\n\n').trim()
   const fileAttachments = extractFileAttachments(fullText)
   const heartbeat = parseHeartbeatEnvelope(fullText)
 
