@@ -3484,3 +3484,45 @@
 .cp-header-dots-btn:active {
   background: var(--ds-surface-hover, rgba(0, 0, 0, 0.05));
 }
+
+/* Drawer top bar: close control on top-right, clean top spacing */
+.cp-drawer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 4px 12px 4px 16px;
+  border-bottom: 1px solid var(--ds-border, #e6e6e9);
+  flex: none;
+  background: var(--ds-bg, #fff);
+}
+.cp-drawer-topbar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-text-secondary, #63666b);
+}
+.cp-drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ds-text, #202124);
+}
+.cp-drawer-close-btn:active {
+  background: var(--ds-surface-hover, rgba(0, 0, 0, 0.06));
+}
+@media (max-width: 767px) {
+  .mobile-drawer
+    .sidebar-thread-controls-host
+    .sidebar-thread-controls
+    > button:first-child {
+    display: none !important;
+  }
+  .mobile-drawer .sidebar-thread-controls-host {
+    padding: 4px 8px;
+  }
+}

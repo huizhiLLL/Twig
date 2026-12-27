@@ -5,6 +5,17 @@
   >
     <template #sidebar>
       <section class="sidebar-root">
+        <div v-if="isMobile && !isSidebarCollapsed" class="cp-drawer-topbar">
+          <span class="cp-drawer-topbar-title">{{ t("会话与项目") }}</span>
+          <button
+            type="button"
+            class="cp-drawer-close-btn"
+            aria-label="关闭侧边栏"
+            @click="setSidebarCollapsed(true)"
+          >
+            <IconTablerX class="icon-svg" />
+          </button>
+        </div>
         <div
           ref="sidebarScrollableRef"
           class="sidebar-scrollable"
@@ -53,30 +64,6 @@
               <IconTablerX class="sidebar-search-clear-icon" />
             </button>
           </div>
-
-          <button
-            v-if="!isSidebarCollapsed && isMobile"
-            class="sidebar-skills-link cp-drawer-activity-link"
-            type="button"
-            @click="openDrawerActivity"
-          >
-            <span class="cp-drawer-activity-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M2 12h5l3-8 4 16 3-8h5" />
-              </svg>
-            </span>
-            <span class="sidebar-skills-link-copy">
-              <span class="sidebar-skills-link-title">{{ t("Activity") }}</span>
-            </span>
-          </button>
 
           <SidebarThreadTree
             ref="sidebarThreadTreeRef"
@@ -2625,6 +2612,10 @@ onMounted(() => {
         return true;
       }
       return false;
+    };
+  (window as unknown as Record<string, unknown>).__cpOpenConnectionSheet =
+    () => {
+      openConnectionSheet();
     };
   document.addEventListener("pointerdown", onDocumentPointerDown);
   document.addEventListener("click", closeHeaderMenuOnOutside);

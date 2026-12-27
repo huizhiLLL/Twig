@@ -745,62 +745,7 @@ public class MainActivity extends Activity {
   private void showWeb(String gateway) {
     mode = "web";
     layout();
-    LinearLayout bar = new LinearLayout(this);
-    bar.setGravity(Gravity.CENTER_VERTICAL);
-    bar.setPadding(dp(15), 0, dp(7), 0);
-    TextView title = new TextView(this);
-    title.setText(saved.getString("name", t("我的电脑", "My PC")));
-    title.setTextSize(13);
-    title.setTextColor(dark ? 0xffc7ccce : 0xff60666b);
-    title.setSingleLine(true);
-    title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-    bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView menu = new TextView(this);
-    menu.setText("•••");
-    menu.setTextColor(foreground);
-    menu.setLetterSpacing(.12f);
-    menu.setTextSize(15);
-    menu.setGravity(Gravity.CENTER);
-    menu.setContentDescription(t("电脑连接设置", "Connection settings"));
-    menu.setOnClickListener(
-        v -> {
-          if (connecting || web == null) return;
-          long generation = connectionGeneration;
-          new AlertDialog.Builder(this)
-              .setTitle(title.getText())
-              .setItems(
-                  new String[] {
-                    t("全部图片", "All images"),
-                    t("重新连接", "Reconnect"),
-                    t("查看连接入口", "Show gateway"),
-                    t("清除图片缓存", "Clear image cache"),
-                    t("解除手机绑定", "Unpair phone")
-                  },
-                  (dialog, item) -> {
-                    if (!current(generation) || web == null || connecting) return;
-                    if (item == 0)
-                      web.evaluateJavascript(
-                          WebCommands.pictures(JSONObject.quote(gateway)),
-                          opened -> {
-                            if (current(generation) && !"true".equals(opened))
-                              toast(t("请先打开一条会话", "Open a conversation first"));
-                          });
-                    else if (item == 1) renewSilently(true);
-                    else if (item == 2)
-                      new AlertDialog.Builder(this)
-                          .setTitle(title.getText())
-                          .setMessage(gateway)
-                          .setPositiveButton(t("完成", "Done"), null)
-                          .show();
-                    else if (item == 3) confirmClearImages();
-                    else confirmUnpair();
-                  })
-              .setNegativeButton(t("取消", "Cancel"), null)
-              .show();
-        });
-    bar.addView(menu, new LinearLayout.LayoutParams(dp(48), dp(40)));
-    title.setOnClickListener(v -> menu.performClick());
-    root.addView(bar);
+
     ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
     root.addView(progress, new LinearLayout.LayoutParams(-1, dp(2)));
     web = new WebView(this);
@@ -856,7 +801,8 @@ public class MainActivity extends Activity {
             String value = request.getUrl().toString();
             if ("phone-ui://connection".equals(value)) {
               if (request.isForMainFrame() && request.hasGesture() && sameOrigin(view.getUrl()))
-                menu.performClick();
+                web.evaluateJavascript(
+                    "window.__cpOpenConnectionSheet&&window.__cpOpenConnectionSheet()", null);
               return true;
             }
             if (value.startsWith("phone-ui://reconnect") || value.startsWith("phone-ui://clear-cache")
@@ -905,12 +851,9 @@ public class MainActivity extends Activity {
               }
               view.evaluateJavascript(
                   installScript,
-                  merged -> {
-                    if (currentView(view) && page == pageGeneration && sameOrigin(view.getUrl()))
-                      bar.setVisibility("true".equals(merged) ? View.GONE : View.VISIBLE);
-                  });
+                  merged -> { });
             } catch (java.io.IOException | IllegalStateException unavailable) {
-              bar.setVisibility(View.VISIBLE);
+              
               toast(
                   t("手机界面资源加载失败，请重新打开应用。", "Mobile UI resources could not load. Reopen the app."));
             }
