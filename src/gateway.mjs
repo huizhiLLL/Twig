@@ -1,7 +1,12 @@
 import http from "node:http";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, createWriteStream } from "node:fs";
+import { mkdir, rm, open } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, extname } from "node:path";
 import { homedir } from "node:os";
+import { randomUUID } from "node:crypto";
+import { pipeline } from "node:stream/promises";
+import { Transform } from "node:stream";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { handoffPage } from "./pairing.mjs";
 import { equal } from "./auth.mjs";
@@ -35,7 +40,116 @@ const allowedAPI = new Set([
   "project-automations",
   "prompts",
   "provider-models",
+  "upload-file",
 ]);
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const UPLOAD_IMAGE_EXT = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".heic",
+  ".heif",
+]);
+const uploadRoot = () => join(tmpdir(), "codex-web-uploads");
+
+function sniffImageHeader(buf, ext) {
+  if (ext === ".png")
+    return buf.length >= 8 && buf.toString("hex", 0, 8) === "89504e470d0a1a0a";
+  if (ext === ".jpg" || ext === ".jpeg")
+    return (
+      buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
+    );
+  if (ext === ".gif")
+    return buf.length >= 6 && /^GIF8[79]a/.test(buf.toString("latin1", 0, 6));
+  if (ext === ".webp")
+    return (
+      buf.length >= 12 &&
+      buf.toString("latin1", 0, 4) === "RIFF" &&
+      buf.toString("latin1", 8, 12) === "WEBP"
+    );
+  return true; // heic/heif pass extension + downstream validation
+}
+
+// Bounded single-file multipart upload into a fresh temp directory. Only a
+// local absolute path is returned; bytes never traverse the native WebSocket.
+export async function receiveUpload(req, { root = uploadRoot() } = {}) {
+  const declared = Number(req.headers["content-length"] || 0);
+  if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES + 65536)
+    throw Object.assign(Error("upload_too_large"), { status: 413 });
+  const contentType = req.headers["content-type"] || "";
+  const boundaryMatch = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType);
+  if (!boundaryMatch || !/^multipart\/form-data/i.test(contentType))
+    throw Object.assign(Error("multipart_required"), { status: 415 });
+  const boundary = (boundaryMatch[1] || boundaryMatch[2]).trim();
+  if (!boundary || boundary.length > 200)
+    throw Object.assign(Error("invalid_boundary"), { status: 400 });
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > MAX_UPLOAD_BYTES)
+      throw Object.assign(Error("upload_too_large"), { status: 413 });
+    chunks.push(chunk);
+  }
+  const body = Buffer.concat(chunks);
+  const boundaryBuf = Buffer.from(`--${boundary}`);
+  const headerSep = Buffer.from("\r\n\r\n");
+  let searchStart = 0,
+    parts = [];
+  while (searchStart < body.length) {
+    const idx = body.indexOf(boundaryBuf, searchStart);
+    if (idx < 0) break;
+    if (searchStart > 0) parts.push(body.subarray(searchStart, idx));
+    searchStart = idx + boundaryBuf.length;
+    if (body[searchStart] === 0x0d && body[searchStart + 1] === 0x0a)
+      searchStart += 2;
+  }
+  let fileName = null,
+    fileData = null;
+  for (const part of parts) {
+    const headerEnd = part.indexOf(headerSep);
+    if (headerEnd < 0) continue;
+    const headers = part.subarray(0, headerEnd).toString("utf8");
+    const fnMatch = /filename="([^"]*)"/i.exec(headers);
+    if (!fnMatch) continue;
+    fileName = (fnMatch[1].split(/[\\/]/).pop() || "image.png").replace(
+      /[\x00-\x1f"]/g,
+      "_",
+    );
+    let end = part.length;
+    if (end >= 2 && part[end - 2] === 0x0d && part[end - 1] === 0x0a) end -= 2;
+    fileData = part.subarray(headerEnd + 4, end);
+    break;
+  }
+  if (!fileName || !fileData?.length)
+    throw Object.assign(Error("empty_upload"), { status: 400 });
+  let ext = extname(fileName).toLowerCase();
+  if (!UPLOAD_IMAGE_EXT.has(ext)) {
+    if (sniffImageHeader(fileData, ".png")) ext = ".png";
+    else if (sniffImageHeader(fileData, ".jpg")) ext = ".jpg";
+    else if (sniffImageHeader(fileData, ".webp")) ext = ".webp";
+    else if (sniffImageHeader(fileData, ".gif")) ext = ".gif";
+    else throw Object.assign(Error("unsupported_image"), { status: 415 });
+    fileName = fileName + ext;
+  }
+  if (!sniffImageHeader(fileData, ext))
+    throw Object.assign(Error("unsupported_image"), { status: 415 });
+  const destDir = join(root, "f-" + randomUUID().slice(0, 12));
+  await mkdir(destDir, { recursive: true, mode: 0o700 });
+  const destPath = join(destDir, fileName);
+  const handle = await open(destPath, "wx", 0o600);
+  try {
+    await handle.writeFile(fileData);
+  } catch (error) {
+    await rm(destDir, { recursive: true, force: true }).catch(() => {});
+    throw error;
+  } finally {
+    await handle.close();
+  }
+  return { path: destPath };
+}
 function parseTomlString(raw) {
   const match = /"((?:\\.|[^"\\])*)"/.exec(raw || "");
   return match ? match[1].replaceAll('\\"', '"').replaceAll("\\\\", "\\") : "";
@@ -547,6 +661,15 @@ export function createGateway({
             proxy: config.proxy || "",
           }),
         );
+      }
+      if (path === "/codex-api/upload-file" && req.method === "POST") {
+        try {
+          return json(res, 200, await receiveUpload(req));
+        } catch (e) {
+          return json(res, e.status || 400, {
+            error: e.message || "upload_failed",
+          });
+        }
       }
       if (path.startsWith("/codex-api/") && !allowedAPI.has(path.slice(11)))
         return json(res, 403, {
