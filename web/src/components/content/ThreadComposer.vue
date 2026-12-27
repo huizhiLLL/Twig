@@ -238,20 +238,18 @@
             aria-hidden="true"
           >
             <svg viewBox="0 0 40 40" class="cp-context-ring-svg">
-              <circle cx="20" cy="20" r="17.5" class="cp-context-ring-track" />
+              <circle cx="20" cy="20" r="13" class="cp-context-ring-track" />
               <circle
                 cx="20"
                 cy="20"
-                r="17.5"
+                r="13"
                 class="cp-context-ring-bar"
                 :class="{
                   'is-high': contextUsageUsedPercent >= 75,
                   'is-critical': contextUsageUsedPercent >= 90,
                 }"
-                :stroke-dasharray="109.96"
-                :stroke-dashoffset="
-                  109.96 * (1 - contextUsageUsedPercent / 100)
-                "
+                :stroke-dasharray="81.68"
+                :stroke-dashoffset="81.68 * (1 - contextUsageUsedPercent / 100)"
                 transform="rotate(-90 20 20)"
               />
             </svg>

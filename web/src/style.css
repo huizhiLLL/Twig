@@ -3270,14 +3270,14 @@
   z-index: 2;
 }
 .cp-context-ring-svg {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   display: block;
 }
 .cp-context-ring-track {
   fill: none;
   stroke: var(--ds-border, #e6e6e9);
-  stroke-width: 2.5;
+  stroke-width: 2.4;
 }
 :root.dark .cp-context-ring-track {
   stroke: #35363a;
@@ -3285,7 +3285,7 @@
 .cp-context-ring-bar {
   fill: none;
   stroke: #202124;
-  stroke-width: 2.5;
+  stroke-width: 2.4;
   stroke-linecap: round;
   transition:
     stroke-dashoffset 0.45s cubic-bezier(0.2, 0, 0, 1),

@@ -2053,13 +2053,13 @@ function formatRelative(timestamp: number): string {
   if (Number.isNaN(timestamp)) return "n/a";
 
   const diffMs = Math.abs(Date.now() - timestamp);
-  if (diffMs < 60000) return "刚刚";
+  if (diffMs < 60000) return "now";
   const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 60) return `${minutes}分钟前`;
+  if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}小时前`;
+  if (hours < 24) return `${hours}h`;
   const days = Math.floor(hours / 24);
-  return `${days}天前`;
+  return `${days}d`;
 }
 
 function formatRelativeThread(thread: UiThread): string {
