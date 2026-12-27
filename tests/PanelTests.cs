@@ -39,6 +39,12 @@ class PanelTests
         Assert(button.IsEnabled, "enabled " + name);
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
+    static Pairing FixturePair()
+    {
+        var p = new JavaScriptSerializer().Deserialize<Pairing>(File.ReadAllText("build/fixture.json"));
+        p.expiresAt = DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeMilliseconds();
+        return p;
+    }
     static string Text(string name) { return panel.Element<TextBlock>(name).Text; }
     static void Assert(bool condition, string reason)
     {
@@ -47,11 +53,12 @@ class PanelTests
     }
     static void Capture(string name)
     {
-        var view = panel.Element<Grid>("CanvasRoot");
-        view.Measure(new Size(852,606));
-        view.Arrange(new Rect(0,0,852,606));
+        var view = (System.Windows.FrameworkElement)panel.Element<Grid>("Overlay").Parent;
+        double w = panel.Window.Width, h = panel.Window.Height;
+        view.Measure(new Size(w,h));
+        view.Arrange(new Rect(0,0,w,h));
         view.UpdateLayout();
-        var bitmap = new RenderTargetBitmap(852,606,96,96,PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap((int)w,(int)h,96,96,PixelFormats.Pbgra32);
         bitmap.Render(view);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(bitmap));
@@ -70,6 +77,7 @@ class PanelTests
     }
     static void Test()
     {
+        Theme.PersistPreference = false;
         string unused = Path.Combine(Path.GetTempPath(), "临时 panel " + Guid.NewGuid().ToString("N"));
         var adapter = new Adapter(new[] { "--state", unused });
         var missing = adapter.Run("doctor").GetAwaiter().GetResult();
@@ -90,6 +98,7 @@ class PanelTests
             response = State("service_not_running",false,"unknown","unknown");
             panel.Execute("doctor").GetAwaiter().GetResult();
             Assert(Text("PrimaryLabel") == "开启服务" && !panel.Element<Button>("Pair").IsEnabled, "stopped");
+            Assert(System.Windows.Automation.AutomationProperties.GetName(panel.Element<Button>("Primary")) == "开启服务", "primary button accessible name");
             Capture("paused");
             response = State("desktop_normal_exit_required",true,"down","ready");
             Click("Primary");
@@ -132,6 +141,22 @@ class PanelTests
             panel.Execute("status").GetAwaiter().GetResult();
             Assert(Text("DialogTitle").Contains("新授权") && Text("Digits") == "" && panel.Element<Image>("QR").Source == null, "pair consumed");
             Click("CloseDialog");
+            response = State("ready", true, "ready", "ready");
+            response.phoneCount = 1;
+            panel.Execute("doctor").GetAwaiter().GetResult();
+            response.pairing = FixturePair();
+            panel.Execute("pair").GetAwaiter().GetResult();
+            var pairField = typeof(Panel).GetField("pairing", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var livePair = (Pairing)pairField.GetValue(panel);
+            livePair.expiresAt = DateTimeOffset.UtcNow.AddSeconds(-1).ToUnixTimeMilliseconds();
+            typeof(Panel).GetMethod("Countdown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(panel, null);
+            Assert(Text("Digits") == "--------" && panel.Element<FrameworkElement>("QRExpired").Visibility == Visibility.Visible && !panel.Element<Button>("CopyLink").IsEnabled, "expired pairing hides QR and disables link copy");
+            Capture("expired");
+            response.pairing = FixturePair();
+            Click("RefreshQR");
+            Assert(Text("Digits") == "0123 4567" && panel.Element<FrameworkElement>("QRExpired").Visibility != Visibility.Visible, "regenerated pairing restores QR");
+            Click("CloseDialog");
+            response.phoneCount = 1;
             Click("Primary");
             Click("Cancel");
             Assert(!calls.Contains("stop"), "cancel stop");
@@ -160,6 +185,7 @@ class PanelTests
             Click("SaveSetup");
             Assert(panel.Element<ComboBox>("Account").SelectedIndex==0,"single account preselected");
             Capture("cloud");
+            panel.Window.UpdateLayout();
             panel.Element<RadioButton>("Custom").IsChecked=true;
             Assert(panel.Element<StackPanel>("CustomBox").Visibility==Visibility.Visible,"provided endpoint form");
             Capture("custom");
@@ -172,9 +198,41 @@ class PanelTests
             Capture("devices");
             Click("Revoke");
             Assert(!calls.Contains("revoke"),"revocation requires confirmation");
+            Capture("revoke-confirm");
             Click("Revoke");
             Assert(calls[calls.Count-1]=="revoke"&&panel.Element<ListBox>("PhoneList").Items.Count==0,"revocation updates the list");
             Click("CloseDialog");
+
+            // Dark theme pass: status, pairing, settings, stop confirmation.
+            response = State("ready", true, "ready", "ready");
+            response.phones = new [] { new Entry { name = "Pixel 9 Pro", id = "phone-abcdef", createdAt = 1730000000000 } };
+            panel.Apply(response, "doctor");
+            Click("ThemeToggle");
+            Assert(Theme.IsDark, "dark theme toggled from toolbar button");
+            Capture("dark-ready");
+            Click("Primary");
+            Capture("dark-confirm-stop");
+            Assert(panel.Element<Border>("ConfirmFooter").Visibility == Visibility.Visible && Equals(panel.Element<Button>("Confirm").Content, "暂停服务"), "stop confirmation dialog");
+            Click("Cancel");
+            response = State("ready", true, "ready", "ready");
+            response.pairing = FixturePair();
+            Click("Pair");
+            Capture("dark-pair");
+            Click("CloseDialog");
+            response.code = "service_not_running";
+            response.running = false;
+            response.canStop = false;
+            response.native = "unknown";
+            response.relay = "unknown";
+            panel.Apply(response, "status");
+            Click("Settings");
+            Capture("dark-settings");
+            Click("CloseDialog");
+            panel.Element<CheckBox>("AutoStart").IsChecked = true;
+            Capture("autostart-on");
+            panel.Element<CheckBox>("AutoStart").IsChecked = false;
+            Click("ThemeToggle");
+            Assert(!Theme.IsDark, "light theme toggled back from toolbar button");
         }
         Console.WriteLine("Panel: {0} checks passed.", passed);
     }

@@ -54,12 +54,14 @@ compile(
   "/platform:x64",
   "/win32icon:build/Vibe.ico",
   "/resource:windows/Main.xaml,Main.xaml",
+  "/resource:windows/PanelTheme.xaml,PanelTheme.xaml",
   "/resource:build/Vibe.ico,Vibe.ico",
   "/out:build/RemoteVibe.exe",
   "build/Version.cs",
   "windows/Adapter.cs",
   "windows/Panel.cs",
   "windows/Settings.cs",
+  "windows/Theme.cs",
 );
 if (process.argv.includes("--test")) {
   const qr = (await import("qrcode-generator")).default(0, "M");

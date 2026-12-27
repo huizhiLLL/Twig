@@ -22,6 +22,14 @@ namespace RemoteVibe
         public string id { get; set; }
         public string name { get; set; }
         public long createdAt { get; set; }
+        public string Meta {
+            get {
+                if (createdAt <= 0 || createdAt > 253402300799999L) return "";
+                string stamp = DateTimeOffset.FromUnixTimeMilliseconds(createdAt).LocalDateTime.ToString("yyyy-MM-dd HH:mm");
+                string shortId = string.IsNullOrEmpty(id) ? "" : " · 编号 " + id.Substring(0, Math.Min(6, id.Length));
+                return "授权于 " + stamp + shortId;
+            }
+        }
         public override string ToString() {
             if (createdAt <= 0 || createdAt > 253402300799999L) return name;
             return name + "   ·   " + DateTimeOffset.FromUnixTimeMilliseconds(createdAt).LocalDateTime.ToString("yyyy-MM-dd HH:mm") +

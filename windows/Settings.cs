@@ -25,7 +25,7 @@ namespace RemoteVibe
             Click("SaveSetup", SaveSetup);
             Click("CloudLoginPage", () => {
                 try { Process.Start(new ProcessStartInfo("https://dash.cloudflare.com/oauth2/device/verify") { UseShellExecute=true }); }
-                catch { Label("DialogNote").Text += "  请打开 dash.cloudflare.com/oauth2/device/verify"; }
+                catch { Note(Label("DialogNote").Text + " 请打开 dash.cloudflare.com/oauth2/device/verify", false); }
             });
             Element<RadioButton>("Cloud").Checked += delegate { UpdateSetup(true); };
             Element<RadioButton>("Custom").Checked += delegate { UpdateSetup(true); };
@@ -54,10 +54,11 @@ namespace RemoteVibe
             Label("CloudHint").Text=Reuse && Accounts.SelectedItem==null ?
                 "已部署到 " +last.endpoint+"。直接保存会沿用此入口。重新授权可再次发布。" :
                 "通过浏览器授权 Wrangler，选择账号后再创建 Worker 和 KV 存储。使用免费额度，无需购买域名。";
-            if (hint && cloud) Label("DialogNote").Text="代理只对远程vibe 生效，留空使用默认网络。";
+            if (hint && cloud) Label("DialogNote").Text=last.provider=="provided" ? "" : "通过浏览器完成授权后，选中账号点击「发布并启动」即可。";
             if (hint && !cloud) Label("DialogNote").Text=last.gatewayPort>0 ?
                 "请将 HTTPS 和 WebSocket 转发至本机 127.0.0.1 端口 "+last.gatewayPort+"。":
                 "启动后重新打开「连接设置」查看本机转发端口，需同时转发 HTTPS 与 WebSocket。";
+            Label("DialogNote").Foreground=Theme.Brush("TextSecondary");
             bool needLogin=cloud&&!Reuse&&Accounts.Items.Count==0;
             Button("Authorize").Content=needLogin ? "读取已授权账号" : "重新授权";
             Button("SaveSetup").Content=cloud ? Accounts.Items.Count>0 ? "发布并启动" : Reuse ? "保存并启动" : "授权 Cloudflare" : "保存并启动";
@@ -72,7 +73,8 @@ namespace RemoteVibe
             changing=busy=true;
             SetButtons();
             UpdateSetup();
-            Label(DialogOpen ? "DialogNote" : "Hint").Text=message;
+            if(DialogOpen) { Label("DialogNote").Text=message; Label("DialogNote").Foreground=Theme.Brush("TextSecondary"); }
+            else SetHint(message);
             Visible("SetupProgress",true);
             Visible("CloudLoginPage",false);
             Button("CloseDialog").IsEnabled=Button("Revoke").IsEnabled=false;
@@ -89,12 +91,14 @@ namespace RemoteVibe
                         case "deploy": note="正在发布中继服务…"; break;
                         case "register": note="正在配置电脑与中继的连接…"; break;
                     }
-                    if(note!=null) Label("DialogNote").Text=note;
+                    if(note!=null) { Label("DialogNote").Text=note; Label("DialogNote").Foreground=Theme.Brush("TextSecondary"); }
                 })));
-                Label(DialogOpen ? "DialogNote" : "Hint").Text=result.message;
+                if(DialogOpen) { Label("DialogNote").Text=result.message; Label("DialogNote").Foreground=Theme.Brush(result.ok?"SuccessText":"DangerText"); }
+                else SetHint(result.message);
                 return result.ok ? result : null;
             } catch {
-                Label(DialogOpen ? "DialogNote" : "Hint").Text="操作未完成。请检查网络和本机文件后重试。";
+                if(DialogOpen) Note("操作未完成。请检查网络和本机文件后重试。", false);
+                else SetHint("操作未完成。请检查网络和本机文件后重试。");
                 return null;
             } finally {
                 changing=busy=false;
@@ -114,13 +118,14 @@ namespace RemoteVibe
             Accounts.SelectedIndex=Accounts.Items.Count==1 ? 0 : -1;
             UpdateSetup();
             Label("DialogNote").Text="请核对账号，点击「发布并启动」后会在该账号下配置中继。";
+            Label("DialogNote").Foreground=Theme.Brush("TextSecondary");
         }
 
         async void SaveSetup() {
             var account=Accounts.SelectedItem as Entry;
             if(CloudChosen && account==null && !Reuse) {
                 if(Accounts.Items.Count==0) LoadAccounts(true);
-                else Label("DialogNote").Text="请先选择发布账号。";
+                else { Label("DialogNote").Text="请先选择发布账号。"; Label("DialogNote").Foreground=Theme.Brush("WarningText"); }
                 return;
             }
             var result=await Change("configure", new {
@@ -146,9 +151,17 @@ namespace RemoteVibe
             Visible("DeviceBox",true);
             var list=Element<ListBox>("PhoneList");
             list.ItemsSource=last.phones;
-            if(list.Items.Count>0) list.SelectedIndex=0;
-            else Label("Explanation").Text="还没有已授权的手机。在主界面点击「配对手机」即可添加。";
+            bool hasPhones=list.Items.Count>0;
+            Visible("PhoneList", hasPhones);
+            Visible("EmptyPhones", !hasPhones);
+            if(hasPhones) {
+                list.SelectedIndex=0;
+            } else {
+                Label("Explanation").Visibility=Visibility.Collapsed;
+                Label("DialogNote").Text="授权记录保存在本机。更换或解绑手机后，再次连接需要重新扫码。";
+            }
             Button("Revoke").IsEnabled=last.running&&list.Items.Count>0;
+            Button("Revoke").Style=(Style)Window.FindResource("Danger");
             Button("Revoke").Content="解除所选授权";
             Button("Revoke").Tag=null;
             list.SelectionChanged -= ResetRevoke;
@@ -158,6 +171,7 @@ namespace RemoteVibe
         void ResetRevoke(object sender, SelectionChangedEventArgs e) {
             Button("Revoke").Tag=null;
             Button("Revoke").Content="解除所选授权";
+            Button("Revoke").Style=(Style)Window.FindResource("Danger");
         }
 
         async void Revoke(){
@@ -166,6 +180,7 @@ namespace RemoteVibe
             if(!object.ReferenceEquals(phone,Button("Revoke").Tag)){
                 Button("Revoke").Tag=phone;
                 Button("Revoke").Content="再次点击，确认解除";
+                Button("Revoke").Style=(Style)Window.FindResource("DangerSolidBtn");
                 return;
             }
             Element<ListBox>("PhoneList").IsEnabled=false;
@@ -174,7 +189,7 @@ namespace RemoteVibe
             if(result==null) return;
             Apply(result,"revoke");
             Devices();
-            Label("DialogNote").Text="已解除 "+phone.name+" 的授权。";
+            Note("已解除 "+phone.name+" 的授权。", true);
         }
     }
 }

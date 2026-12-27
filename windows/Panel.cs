@@ -57,7 +57,6 @@ namespace RemoteVibe
         readonly Func<string, Task<Status>> run;
         readonly DispatcherTimer timer = new DispatcherTimer();
         readonly Drawing.Icon icon;
-        readonly Brush success = Paint("#008373"), muted = Paint("#637691"), attention = Paint("#B76310");
         Forms.NotifyIcon tray;
         Forms.ToolStripMenuItem toggle;
         Drawing.Icon marked;
@@ -71,6 +70,7 @@ namespace RemoteVibe
         string pairAddress;
         string currentBusyAction;
         bool pendingPair;
+        string hintOverride;
         const string Waiting = "desktop_normal_exit_required";
         const string Absent = "desktop_not_running";
         static DateTime Now { get { return DateTime.UtcNow; } }
@@ -80,26 +80,33 @@ namespace RemoteVibe
         internal T Element<T>(string name) where T : FrameworkElement { return (T)Window.FindName(name); }
         TextBlock Label(string name) { return Element<TextBlock>(name); }
         Button Button(string name) { return Element<Button>(name); }
-        static Brush Paint(string color) { return (Brush)new BrushConverter().ConvertFromString(color); }
         void Visible(string name, bool yes) { Element<FrameworkElement>(name).Visibility = yes ? Visibility.Visible : Visibility.Collapsed; }
         void Click(string name, Action action) { Button(name).Click += delegate { action(); }; }
 
         internal Panel(Func<string, Task<Status>> command, Func<string,object,Action<Progress>,Task<Status>> changeCommand = null)
         {
+            Theme.EnsureApplication();
             run = command;
             change = changeCommand;
-            var assembly = typeof(Panel).Assembly;
+            Theme.ApplySaved();
+            var assembly = typeof(Theme).Assembly;
             using (var stream = assembly.GetManifestResourceStream("Main.xaml"))
+            {
+                stream.Position = 0;
                 Window = (Window)XamlReader.Load(stream);
+            }
             using (var stream = assembly.GetManifestResourceStream("Vibe.ico"))
                 icon = new Drawing.Icon(stream, 48, 48);
             Window.Icon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             Element<Image>("Logo").Source = Window.Icon;
             var area = SystemParameters.WorkArea;
-            double scale = Math.Min(1, Math.Min((area.Width - 12)/852, (area.Height - 12)/606));
-            Window.Width = 852 * scale;
-            Window.Height = 606 * scale;
-            Element<Grid>("Bar").MouseLeftButtonDown += delegate { Window.DragMove(); };
+            double scale = Math.Min(1, Math.Min((area.Width - 24)/820, (area.Height - 32)/506));
+            Window.Width = 820 * scale;
+            Window.Height = 506 * scale;
+            Element<Grid>("Bar").MouseLeftButtonDown += delegate
+            {
+                if (Window.WindowState == WindowState.Normal) Window.DragMove();
+            };
             Window.Closing += (sender, e) => { if (!exiting) { e.Cancel = true; Hide(); } };
             Window.PreviewKeyDown += (sender, e) => {
                 if (e.Key == System.Windows.Input.Key.Escape && DialogOpen) { CloseDialog(); e.Handled = true; }
@@ -107,6 +114,9 @@ namespace RemoteVibe
             Click("Minimize", () => Window.WindowState = WindowState.Minimized);
             Click("Hide", Hide);
             Click("Help", Help);
+            Click("ThemeToggle", () => { Theme.Toggle(); UpdateThemeVisuals(); });
+            UpdateThemeVisuals();
+            SystemEvents_UserPreferenceChanged();
             WireSettings();
             Click("Primary", () => ActionFor(primary));
             Click("Secondary", () => ActionFor(secondary));
@@ -128,9 +138,65 @@ namespace RemoteVibe
             timer.Tick += delegate { Tick(); };
         }
 
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        void ApplyNativeFrame()
+        {
+            var handle = new System.Windows.Interop.WindowInteropHelper(Window).Handle;
+            if (handle == IntPtr.Zero) return;
+            int corner = 2; // DWMWCP_ROUND
+            var h = new IntPtr(corner);
+            DwmSetWindowAttribute(handle, 33, ref h, sizeof(int));
+            int dark = Theme.IsDark ? 1 : 0;
+            IntPtr darkPtr = new IntPtr(dark);
+            DwmSetWindowAttribute(handle, 20, ref darkPtr, sizeof(int));
+            SendMessage(handle, 0x007F /* WM_NCUAHDRAWFRAME */, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref IntPtr attrValue, int attrSize);
+
+        void SystemEvents_UserPreferenceChanged()
+        {
+            Window.SourceInitialized += delegate
+            {
+                ApplyNativeFrame();
+                var source = System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(Window).Handle);
+                if (source != null) source.AddHook(WndProc);
+            };
+        }
+
+        IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == 0x001A) // WM_SETTINGCHANGE
+            {
+                Theme.RefreshSystem();
+                UpdateThemeVisuals();
+            }
+            return IntPtr.Zero;
+        }
+
+        void UpdateThemeVisuals()
+        {
+            Icons.Set(Element<System.Windows.Shapes.Path>("ThemeIcon"), Theme.IsDark ? Icons.Sun : Icons.Moon);
+            Element<System.Windows.Shapes.Path>("ThemeIcon").Stroke = Theme.Brush("IconSecondary");
+            Element<Button>("ThemeToggle").ToolTip = Theme.IsDark ? "切换到浅色主题" : "切换到深色主题";
+            ApplyNativeFrame();
+            if (tray != null && tray.ContextMenuStrip != null) StyleTrayMenu(tray.ContextMenuStrip);
+            if (last != null) Render();
+        }
+
+        void SetHint(string text)
+        {
+            hintOverride = text ?? "";
+            Label("Hint").Text = hintOverride;
+        }
+
         void Start(bool login)
         {
             var menu = new Forms.ContextMenuStrip();
+            StyleTrayMenu(menu);
             menu.Items.Add("打开远程vibe", null, delegate { Show(); });
             menu.Items.Add("检查连接", null, delegate { Show(); Request("doctor"); });
             toggle = new Forms.ToolStripMenuItem("开启服务") { Enabled = false };
@@ -138,6 +204,7 @@ namespace RemoteVibe
             menu.Items.Add(toggle);
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("退出面板（服务保持原状）", null, delegate { exiting = true; Window.Close(); });
+            StyleTrayMenu(menu);
             tray = new Forms.NotifyIcon { Icon = icon, Text = "远程vibe · 检查中", ContextMenuStrip = menu, Visible = true };
             tray.MouseClick += (sender, e) => { if (e.Button == Forms.MouseButtons.Left) Show(); };
             Window.ContentRendered += delegate {
@@ -148,12 +215,71 @@ namespace RemoteVibe
             };
         }
 
+        void StyleTrayMenu(Forms.ContextMenuStrip menu)
+        {
+            menu.Font = new Drawing.Font("Microsoft YaHei UI", 9F, Drawing.FontStyle.Regular);
+            menu.BackColor = Theme.IsDark ? Drawing.Color.FromArgb(34, 34, 34) : Drawing.Color.White;
+            menu.ForeColor = Theme.IsDark ? Drawing.Color.FromArgb(223, 223, 223) : Drawing.Color.FromArgb(26, 28, 31);
+            menu.ShowImageMargin = false;
+            menu.Padding = new Forms.Padding(4);
+            menu.Renderer = new TrayRenderer(Theme.IsDark);
+        }
+
+        sealed class TrayRenderer : Forms.ToolStripProfessionalRenderer
+        {
+            readonly bool dark;
+            public TrayRenderer(bool isDark) : base(new TrayColors(isDark)) { dark = isDark; }
+            protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
+            {
+                var rect = new Drawing.Rectangle(0, 0, e.Item.Width - 1, e.Item.Height);
+                Drawing.Color bg = dark ? Drawing.Color.FromArgb(34, 34, 34) : Drawing.Color.White;
+                if (e.Item.Selected || e.Item.Pressed)
+                    bg = dark ? Drawing.Color.FromArgb(56, 56, 56) : Drawing.Color.FromArgb(238, 238, 238);
+                using (var brush = new Drawing.SolidBrush(bg))
+                using (var path = Rounded(rect, 6))
+                    e.Graphics.FillPath(brush, path);
+            }
+            static Drawing.Drawing2D.GraphicsPath Rounded(Drawing.Rectangle r, int radius)
+            {
+                var p = new Drawing.Drawing2D.GraphicsPath();
+                int d = radius * 2;
+                p.AddArc(r.X, r.Y, d, d, 180, 90);
+                p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+                p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+                p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+                p.CloseFigure();
+                return p;
+            }
+            protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
+            {
+                e.TextColor = !e.Item.Enabled
+                    ? (dark ? Drawing.Color.FromArgb(115, 115, 115) : Drawing.Color.FromArgb(165, 165, 165))
+                    : (dark ? Drawing.Color.FromArgb(223, 223, 223) : Drawing.Color.FromArgb(26, 28, 31));
+                base.OnRenderItemText(e);
+            }
+            protected override void OnRenderSeparator(Forms.ToolStripSeparatorRenderEventArgs e)
+            {
+                using (var pen = new Drawing.Pen(dark ? Drawing.Color.FromArgb(64, 64, 64) : Drawing.Color.FromArgb(226, 226, 226)))
+                    e.Graphics.DrawLine(pen, 8, 4, e.Item.Width - 8, 4);
+            }
+            sealed class TrayColors : Forms.ProfessionalColorTable
+            {
+                readonly bool d;
+                public TrayColors(bool dark) { d = dark; }
+                public override Drawing.Color ToolStripDropDownBackground { get { return d ? Drawing.Color.FromArgb(34, 34, 34) : Drawing.Color.White; } }
+                public override Drawing.Color ImageMarginGradientBegin { get { return ToolStripDropDownBackground; } }
+                public override Drawing.Color ImageMarginGradientMiddle { get { return ToolStripDropDownBackground; } }
+                public override Drawing.Color ImageMarginGradientEnd { get { return ToolStripDropDownBackground; } }
+            }
+        }
+
         void Show()
         {
             if (exiting) return;
             Window.Show();
             Window.WindowState = WindowState.Normal;
             Window.Activate();
+            ApplyNativeFrame();
             next = Now;
         }
 
@@ -170,16 +296,22 @@ namespace RemoteVibe
 
         void TrayState(string text, bool ready, bool warn)
         {
-            if (tray == null || text == trayStatus) return;
-            trayStatus = text;
+            if (tray == null) return;
+            string key = text + (Theme.IsDark ? ":d" : ":l") + (ready ? ":r" : warn ? ":w" : ":p");
+            if (key == trayStatus) return;
+            trayStatus = key;
             tray.Text = "远程vibe · " + text;
             using (var bitmap = new Drawing.Bitmap(32,32))
             using (var graphics = Drawing.Graphics.FromImage(bitmap))
             {
                 graphics.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 graphics.DrawIcon(icon, new Drawing.Rectangle(0,0,30,30));
-                graphics.FillEllipse(Drawing.Brushes.White,16,16,16,16);
-                graphics.FillEllipse(ready ? Drawing.Brushes.MediumSpringGreen : warn ? Drawing.Brushes.Orange : Drawing.Brushes.SlateGray,18,18,12,12);
+                graphics.FillEllipse(Theme.IsDark ? Drawing.Brushes.Black : Drawing.Brushes.White,15,15,17,17);
+                var dotColor = ready
+                    ? (Theme.IsDark ? Drawing.Color.FromArgb(64, 201, 119) : Drawing.Color.FromArgb(0, 162, 64))
+                    : warn ? Drawing.Color.FromArgb(226, 85, 7) : Drawing.Color.FromArgb(143, 143, 143);
+                using (var brush = new Drawing.SolidBrush(dotColor))
+                    graphics.FillEllipse(brush,17,17,13,13);
                 var handle = bitmap.GetHicon();
                 try
                 {
@@ -217,8 +349,10 @@ namespace RemoteVibe
             }
             else if (action == "stop")
             {
-                Dialog("暂停远程服务？", "手机会断开，电脑上的 Codex 和当前会话可以继续使用。重新开启服务时，已授权的手机仍可连接。", "如果只想收起面板，请点击取消，再关闭窗口。");
-                Visible("ConfirmRow", true);
+                Dialog("暂停远程服务？", "手机会断开，电脑上的 Codex 和当前会话可以继续使用。重新开启服务时，已授权的手机仍可连接。", "");
+                Visible("ConfirmFooter", true);
+                Button("Confirm").Style = (Style)Window.FindResource("Primary");
+                Button("Confirm").Content = "暂停服务";
                 Button("Cancel").Focus();
             }
             else if (action == "help") Help();
@@ -228,13 +362,16 @@ namespace RemoteVibe
         void Dialog(string title, string body, string note)
         {
             CloseDialog();
-            foreach (string name in new[] { "Bar", "Hero", "Cards" }) Element<FrameworkElement>(name).IsEnabled = false;
+            foreach (string name in new[] { "Bar", "ContentArea", "FooterBar" }) Element<FrameworkElement>(name).IsEnabled = false;
             Label("DialogTitle").Text = title;
             Label("Explanation").Text = body;
+            Label("Explanation").Visibility = string.IsNullOrWhiteSpace(body) ? Visibility.Collapsed : Visibility.Visible;
             Label("DialogNote").Text = note;
+            Label("DialogNote").Foreground = Theme.Brush("TextSecondary");
             Visible("Overlay", true);
             SetButtons();
-            Button("CloseDialog").Focus();
+            Element<ScrollViewer>("DialogScroll").ScrollToTop();
+            Element<Grid>("Overlay").Focus();
         }
 
         internal void CloseDialog()
@@ -243,9 +380,15 @@ namespace RemoteVibe
             ticket++;
             pairing = null;
             Label("Digits").Text = Label("Endpoint").Text = "";
+            Label("DialogNote").Text = "";
             Element<Image>("QR").Source = null;
-            foreach (string name in new[] { "Overlay", "CodeBox", "AddressBox", "ConfirmRow", "SettingsBox", "DeviceBox" }) Visible(name, false);
-            foreach (string name in new[] { "Bar", "Hero", "Cards" }) Element<FrameworkElement>(name).IsEnabled = true;
+            Label("DialogNote").Foreground = Theme.Brush("TextSecondary");
+            foreach (string name in new[] { "Overlay", "CodeBox", "AddressBox", "ConfirmRow", "ConfirmFooter", "SettingsBox", "DeviceBox" }) Visible(name, false);
+            Visible("ConfirmRow", true);
+            Visible("QRExpired", false);
+            Visible("QRPlaceholder", true);
+            Label("QRPlaceholder").Text = "正在生成二维码…";
+            foreach (string name in new[] { "Bar", "ContentArea", "FooterBar" }) Element<FrameworkElement>(name).IsEnabled = true;
             SetButtons();
         }
 
@@ -257,8 +400,14 @@ namespace RemoteVibe
 
         void Copy(string value, string successText)
         {
-            try { Clipboard.SetText(value); Label("DialogNote").Text = successText; }
-            catch { Label("DialogNote").Text = "剪贴板正被占用，请稍后再试。"; }
+            try { Clipboard.SetText(value); Note(successText, true); }
+            catch { Note("剪贴板正被占用，请稍后再试。", false); }
+        }
+
+        internal void Note(string text, bool ok)
+        {
+            Label("DialogNote").Text = text;
+            Label("DialogNote").Foreground = Theme.Brush(ok ? "SuccessText" : "DangerText");
         }
 
         static BitmapSource QR(string[] rows)
@@ -284,7 +433,10 @@ namespace RemoteVibe
             pairStamp = last.phoneUpdatedAt;
             pairAddress = last.endpoint;
             Element<Image>("QR").Source = QR(data.qr);
+            Visible("QRPlaceholder", false);
+            Visible("QRExpired", false);
             Label("Digits").Text = data.code.Insert(4," ");
+            Label("Digits").Foreground = Theme.Brush("TextPrimary");
             ShowAddress(pairAddress);
             Visible("CodeBox", true);
             Button("CopyLink").IsEnabled = true;
@@ -301,11 +453,21 @@ namespace RemoteVibe
             {
                 pairing = null;
                 Element<Image>("QR").Source = null;
-                Label("Digits").Text = "已过期";
+                Visible("QRExpired", true);
+                Label("Digits").Text = "--------";
+                Label("Digits").Foreground = Theme.Brush("TextTertiary");
                 Label("Countdown").Text = "请生成新码";
+                Label("Countdown").Foreground = Theme.Brush("TextTertiary");
+                Element<System.Windows.Shapes.Ellipse>("CountdownDot").Fill = Theme.Brush("TextTertiary");
                 Button("CopyLink").IsEnabled = false;
+                SetButtons();
             }
-            else Label("Countdown").Text = string.Format("{0:00}:{1:00} 后失效", seconds / 60, seconds % 60);
+            else
+            {
+                Label("Countdown").Text = string.Format("{0:00}:{1:00} 后失效", seconds / 60, seconds % 60);
+                Label("Countdown").Foreground = Theme.Brush(seconds < 60 ? "WarningText" : "SuccessText");
+                Element<System.Windows.Shapes.Ellipse>("CountdownDot").Fill = Theme.Brush(seconds < 60 ? "WarningDot" : "SuccessDot");
+            }
         }
 
         void Tick()
@@ -314,13 +476,13 @@ namespace RemoteVibe
             if (Armed)
             {
                 var time = waitUntil - Now;
-                Label("Hint").Text = string.Format("正在等待正常退出，还剩 {0:00}:{1:00}。可随时取消。", time.Minutes, time.Seconds);
+                SetHint(string.Format("正在等待正常退出，还剩 {0:00}:{1:00}。可随时取消。", time.Minutes, time.Seconds));
             }
             if (waitUntil != DateTime.MinValue && !Armed)
             {
                 waitUntil = DateTime.MinValue;
                 Render();
-                Label("Hint").Text = "本次等待已结束。需要自动重开时，请再次点「等待重开」。";
+                SetHint("本次等待已结束。需要自动重开时，请再次点「等待重开」。");
             }
             if (busy || Now < next) return;
             if (DialogOpen && pairing==null) return;
@@ -351,14 +513,17 @@ namespace RemoteVibe
                 pairing = null;
                 Element<Image>("QR").Source = null;
                 Label("Digits").Text = "";
+                Visible("QRPlaceholder", true);
+                Label("QRPlaceholder").Text = "正在生成…";
                 Label("Countdown").Text = "正在生成…";
+                Visible("QRExpired", false);
                 Button("CopyLink").IsEnabled = false;
             }
             bool poll = action == "status";
             SetButtons();
-            if (!poll) Label("Hint").Text = action == "stop" ? "正在暂停远程服务…" :
+            if (!poll) SetHint(action == "stop" ? "正在暂停远程服务…" :
                 action == "pair" ? "正在生成一次性配对码…" :
-                action == "doctor" ? "正在验证 Codex 会话和外网入口…" : "正在开启服务…";
+                action == "doctor" ? "正在验证 Codex 会话和外网入口…" : "正在开启服务…");
             try
             {
                 var data = await run(action);
@@ -366,7 +531,7 @@ namespace RemoteVibe
                 if (poll && Armed && data.manualResume && data.code == Absent && data.running)
                 {
                     waitUntil = DateTime.MinValue;
-                    Label("Hint").Text = "已退出，正在重新打开 Codex…";
+                    SetHint("已退出，正在重新打开 Codex…");
                     action = "resume";
                     data = await run(action);
                     if (exiting) return;
@@ -459,8 +624,13 @@ namespace RemoteVibe
         void Metric(string id, string value, string yes, string no, bool stopped)
         {
             var block = Label(id);
-            block.Text = stopped ? "已暂停" : value == "ready" ? yes : value == "down" ? no : "待检查";
-            block.Foreground = stopped ? muted : value == "ready" ? success : value == "down" ? attention : muted;
+            string text = stopped ? "已暂停" : value == "ready" ? yes : value == "down" ? no : "待检查";
+            block.Text = text;
+            string fg = stopped ? "TextTertiary" : value == "ready" ? "SuccessText" : value == "down" ? "WarningText" : "TextTertiary";
+            string bg = stopped ? "SidebarBg" : value == "ready" ? "SuccessSoftBg" : value == "down" ? "WarningSoftBg" : "SidebarBg";
+            block.Foreground = Theme.Brush(fg);
+            string pillId = id == "DesktopState" ? "DesktopPill" : "RelayPill";
+            Element<Border>(pillId).Background = Theme.Brush(bg);
         }
 
         bool Paused { get { return last.code == "service_stopped" || last.code == "service_not_running" || last.code == "stopped"; } }
@@ -525,30 +695,50 @@ namespace RemoteVibe
             else if (last.running && last.native == "down") title = "无法读取 Codex 会话";
             else if (last.running && last.relay == "down") title = "外网中继未连通";
 
+            hintOverride = null;
             Label("Computer").Text = string.IsNullOrWhiteSpace(last.deviceName) ? Environment.MachineName : last.deviceName;
             Window.Title = "远程vibe · " + title;
             Label("Badge").Text = badge;
+            Label("Badge").Foreground = Theme.Brush(ready ? "SuccessText" : paused ? "TextTertiary" : starting ? "TextAccent" : "WarningText");
+            Element<Border>("BadgePill").Background = Theme.Brush(ready ? "SuccessSoftBg" : paused ? "SidebarBg" : starting ? "AccentSoftBg" : "WarningSoftBg");
             Label("Headline").Text = title;
             Label("Subtitle").Text = explanation;
             Label("PrimaryLabel").Text = Caption(primary);
+            System.Windows.Automation.AutomationProperties.SetName(Button("Primary"), Caption(primary));
+            System.Windows.Automation.AutomationProperties.SetName(Button("Secondary"), Caption(secondary));
             Button("Secondary").Content = Caption(secondary);
-            Visible("Power", primary == "start" || primary == "stop");
-            Element<System.Windows.Shapes.Ellipse>("Dot").Fill = Paint(ready ? "#64FFD5" : paused ? "#CBD8FF" : "#FFD784");
-            Visible("ConnectedMark", ready);
+            Icons.Set(Element<System.Windows.Shapes.Path>("Power"), PrimaryIcon(primary));
+            Element<System.Windows.Shapes.Ellipse>("Dot").Fill = Theme.Brush(ready ? "SuccessDot" : paused ? "TextTertiary" : "WarningDot");
             Metric("DesktopState", last.native, "可读取会话", "尚未连接", paused);
             Metric("RelayState", last.relay, "已连通", "未连通", paused);
-            Label("PhoneState").Foreground = last.phoneCount > 0 ? success : muted;
+            Label("PhoneState").Foreground = Theme.Brush(last.phoneCount > 0 ? "TextPrimary" : "TextTertiary");
+            Label("PhoneState").FontWeight = FontWeights.Normal;
             Label("PhoneState").Text = last.phoneCount > 0 ? (last.phoneCount + " 台已授权" +
                 (string.IsNullOrWhiteSpace(last.phoneName) ? "" : " · " + last.phoneName)) :
                 (last.running || paused ? "尚未配对" : "待检查");
+            Label("PhoneState").ToolTip = Label("PhoneState").Text;
             Label("PairHint").Text = paused ? "开启服务后，就能为手机生成一次性配对二维码。" :
                 last.phoneCount > 0 ? "已有授权的手机可直接使用。更换手机或安装新版应用时，可以在这里重新配对。" :
                 "首次连接时，在手机上打开远程vibe，扫描这台电脑生成的配对码。";
-            Label("Hint").Text = "关闭窗口后，应用会留在系统托盘。";
+            if (hintOverride != null) Label("Hint").Text = hintOverride;
+            else Label("Hint").Text = "关闭窗口后，应用会留在系统托盘。";
             Label("Time").Text = "更新于 " + DateTime.Now.ToString("HH:mm:ss");
             AutoStart.IsChecked=last.login;
             TrayState(ready ? "服务已开启 · 可以连接" : paused ? badge : title, ready, !paused);
             SetButtons();
+        }
+
+        static string PrimaryIcon(string action)
+        {
+            switch (action)
+            {
+                case "stop": return Icons.Pause;
+                case "cancel": return Icons.Close;
+                case "wait": return Icons.Clock;
+                case "settings": return Icons.Settings;
+                case "help": return Icons.Help;
+                default: return action == "start" ? Icons.Power : Icons.Refresh;
+            }
         }
 
         string Caption(string action)

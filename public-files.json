@@ -310,9 +310,11 @@
     "windows/Brand.cs",
     "windows/Main.xaml",
     "windows/Panel.cs",
+    "windows/PanelTheme.xaml",
     "windows/Settings.cs",
     "windows/Setup.cs",
     "windows/Setup.manifest",
-    "windows/Shortcut.cs"
+    "windows/Shortcut.cs",
+    "windows/Theme.cs"
   ]
 }
