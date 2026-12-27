@@ -3,19 +3,33 @@
     class="conversation-root"
     @contextmenu.capture="onConversationContextMenu"
   >
-    <p v-if="isLoading" class="conversation-loading">Loading messages...</p>
-
-    <p
-      v-else-if="
-        messages.length === 0 && pendingRequests.length === 0 && !liveOverlay
-      "
-      class="conversation-empty"
-    >
-      No messages in this thread yet.
-    </p>
+    <Transition name="cp-state-fade" mode="out-in">
+      <div
+        v-if="!hasLoadedMessages"
+        key="loading"
+        class="cp-conversation-state"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="cp-state-spinner" aria-hidden="true" />
+        <p class="cp-state-text">{{ t("Loading thread") }}</p>
+      </div>
+      <div
+        v-else-if="
+          messages.length === 0 && pendingRequests.length === 0 && !liveOverlay
+        "
+        key="empty"
+        class="cp-conversation-state"
+      >
+        <p class="cp-state-text">{{ t("No messages yet") }}</p>
+      </div>
+    </Transition>
 
     <ul
-      v-else
+      v-if="
+        hasLoadedMessages &&
+        !(messages.length === 0 && pendingRequests.length === 0 && !liveOverlay)
+      "
       ref="conversationListRef"
       class="conversation-list"
       @scroll="onConversationScroll"
@@ -2009,7 +2023,8 @@ const props = defineProps<{
   messages: UiMessage[];
   pendingRequests: UiServerRequest[];
   liveOverlay: UiLiveOverlay | null;
-  isLoading: boolean;
+  isLoading?: boolean;
+  hasLoadedMessages?: boolean;
   activeThreadId: string;
   cwd: string;
   hasMorePersistedAbove?: boolean;
@@ -7047,4 +7062,15 @@ onBeforeUnmount(() => {
     @apply px-2 py-1 text-[11px] leading-5;
   }
 }
+/* Centered loading / empty transition state */ .cp-conversation-state {
+position: absolute; inset: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center; gap: 12px; pointer-events: none;
+z-index: 5; } .cp-state-spinner { width: 26px; height: 26px; border-radius: 50%;
+border: 2.5px solid rgba(127, 127, 127, 0.2); border-top-color: #6366f1;
+animation: cp-spin 0.85s linear infinite; } .cp-state-text { margin: 0;
+font-size: 13px; color: #8a8f99; letter-spacing: 0.01em; }
+.cp-state-fade-enter-active, .cp-state-fade-leave-active { transition: opacity
+0.2s ease; } .cp-state-fade-enter-from, .cp-state-fade-leave-to { opacity: 0; }
+@keyframes cp-spin { to { transform: rotate(360deg); } }
 </style>
+

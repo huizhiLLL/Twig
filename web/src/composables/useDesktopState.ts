@@ -7356,6 +7356,7 @@ export function useDesktopState() {
   }
 
   return {
+    loadedMessagesByThreadId,
     projectGroups,
     projectDisplayNameById,
     selectedThread,

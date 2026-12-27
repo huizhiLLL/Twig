@@ -1486,7 +1486,7 @@
                   <ThreadConversation
                     ref="threadConversationRef"
                     :messages="filteredMessages"
-                    :is-loading="isLoadingMessages"
+                    :has-loaded-messages="isCurrentThreadMessagesLoaded"
                     :active-thread-id="composerThreadContextId"
                     :cwd="composerCwd"
                     :live-overlay="liveOverlay"
@@ -2085,6 +2085,7 @@ const {
   isLoadingThreads,
   isThreadListFullyLoaded,
   isLoadingMessages,
+  loadedMessagesByThreadId,
   isLoadingOlderMessages,
   isSendingMessage,
   isInterruptingTurn,
@@ -2461,6 +2462,13 @@ const pageTitle = computed(() => {
   const threadTitle = selectedThread.value?.title?.trim() ?? "";
   return threadTitle || browserHostName;
 });
+const isCurrentThreadMessagesLoaded = computed(() =>
+  Boolean(
+    selectedThreadId.value &&
+      loadedMessagesByThreadId.value[selectedThreadId.value] === true &&
+      !isLoadingMessages.value,
+  ),
+);
 const filteredMessages = computed(() =>
   messages.value.filter((message) => {
     const type = normalizeMessageType(message.messageType, message.role);
