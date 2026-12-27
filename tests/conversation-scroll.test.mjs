@@ -49,7 +49,11 @@ test("conversation list disables browser native scroll anchoring and avoids scro
     new URL("../web/src/components/content/ThreadConversation.vue", import.meta.url),
     "utf8",
   );
-  assert.match(source, /overflow-anchor:\s*none/);
   assert.doesNotMatch(source, /scrollIntoView\(/);
   assert.doesNotMatch(source, /scheduleBottomLock|bottomLockFrame/);
+  const globalCss = readFileSync(
+    new URL("../web/src/style.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(globalCss, /overflow-anchor:\s*none\s*!important/);
 });

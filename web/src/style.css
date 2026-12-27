@@ -5431,6 +5431,7 @@ select {
   gap: 0 !important;
   row-gap: 0 !important;
   padding: 16px var(--cp-pad, 16px) 24px !important;
+  overflow-anchor: none !important;
 }
 :root .conversation-list .conversation-item {
   padding-top: 16px !important;
