@@ -951,18 +951,60 @@
                               "
                               @click="toggleCodeWrap($event)"
                             >
-                              {{
-                                isCodeBlockWrapped(message.id, blockIndex)
-                                  ? t("Unwrap")
-                                  : t("Wrap")
-                              }}
+                              <svg
+                                viewBox="0 0 24 24"
+                                width="16"
+                                height="16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M4 7h11a4 4 0 0 1 0 8H7" />
+                                <path d="m10 11-4 4 4 4" />
+                              </svg>
                             </button>
                             <button
                               type="button"
                               class="cp-copy"
                               @click="copyCodeBlock($event)"
                             >
-                              {{ t("Copy code") }}
+                              <svg
+                                class="cp-icon-copy"
+                                viewBox="0 0 24 24"
+                                width="16"
+                                height="16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="9"
+                                  y="9"
+                                  width="11"
+                                  height="11"
+                                  rx="2"
+                                />
+                                <path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg
+                              ><svg
+                                class="cp-icon-check"
+                                viewBox="0 0 24 24"
+                                width="16"
+                                height="16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="m5 12 5 5L20 7" />
+                              </svg>
                             </button>
                           </div>
                         </div>
@@ -1261,12 +1303,21 @@
           <div class="message-stack">
             <article class="live-overlay-inline" aria-live="polite">
               <p class="live-overlay-label">{{ localizedLiveActivityLabel }}</p>
-              <div
+              <details
                 v-if="localizedLiveReasoningText"
-                class="live-overlay-reasoning"
-                @click="onCodeBlockToolsClick"
-                v-html="renderMarkdownBlocksAsHtml(localizedLiveReasoningText)"
-              />
+                class="cp-reasoning-details"
+              >
+                <summary class="cp-reasoning-summary">
+                  {{ t("View reasoning") }}
+                </summary>
+                <div
+                  class="live-overlay-reasoning"
+                  @click="onCodeBlockToolsClick"
+                  v-html="
+                    renderMarkdownBlocksAsHtml(localizedLiveReasoningText)
+                  "
+                />
+              </details>
               <div v-if="liveOverlay.errorText" class="live-overlay-error">
                 <span>{{ liveOverlay.errorText }}</span>
                 <a
@@ -1416,14 +1467,6 @@
             </div>
             <div class="diff-viewer-toolbar-actions">
               <button
-                v-if="isMobile"
-                type="button"
-                class="diff-viewer-mobile-files-button"
-                @click="toggleDiffViewerFileList"
-              >
-                {{ formatFileChangeCountLabel(diffViewerChanges.length) }}
-              </button>
-              <button
                 class="image-modal-close diff-viewer-close"
                 type="button"
                 aria-label="Close diff viewer"
@@ -1432,6 +1475,35 @@
                 <IconTablerX class="icon-svg" />
               </button>
             </div>
+          </div>
+
+          <div
+            v-if="isMobile && diffViewerChanges.length > 1"
+            class="cp-diff-file-strip"
+          >
+            <button
+              v-for="change in diffViewerChanges"
+              :key="'strip:' + fileChangeKey(change)"
+              type="button"
+              class="cp-diff-file-chip"
+              :data-active="
+                fileChangeKey(change) === fileChangeKey(activeDiffViewerChange)
+                  ? 'true'
+                  : 'false'
+              "
+              @click="selectDiffViewerChange(change)"
+            >
+              <span class="cp-diff-file-name">{{
+                displayFileChangePath(change.movedToPath || change.path)
+                  .split(/[\\/]/)
+                  .pop()
+              }}</span>
+              <span
+                v-if="formatFileChangeDelta(change)"
+                class="cp-diff-file-delta"
+                >{{ formatFileChangeDelta(change) }}</span
+              >
+            </button>
           </div>
 
           <div
@@ -1900,7 +1972,7 @@ function closeDiffViewer(): void {
 }
 
 function toggleDiffViewerFileList(): void {
-  isDiffViewerFileListOpen.value = !isDiffViewerFileListOpen.value;
+  isDiffViewerFileListOpen.value = false;
 }
 
 function closeDiffViewerFileList(): void {
@@ -4824,7 +4896,7 @@ function renderMessageBlockAsHtml(block: MessageBlock): string {
   }
   if (block.kind === "codeBlock") {
     const language = block.language ? escapeHtml(block.language) : "code";
-    return `<div class="message-code-block"><div class="message-code-header"><div class="message-code-language">${language}</div><div class="cp-code-tools"><button type="button" class="cp-wrap" data-cp-wrap aria-label="${t("Wrap long lines")}" aria-pressed="false">${t("Wrap")}</button><button type="button" class="cp-copy" data-cp-copy>${t("Copy code")}</button></div></div><pre class="message-code-pre"><code class="hljs">${renderCachedHighlightedCodeAsHtml(block.language, block.value)}</code></pre></div>`;
+    return `<div class="message-code-block"><div class="message-code-header"><div class="message-code-language">${language}</div><div class="cp-code-tools"><button type="button" class="cp-wrap" data-cp-wrap aria-label="${t("Wrap long lines")}" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11a4 4 0 0 1 0 8H7"/><path d="m10 11-4 4 4 4"/></svg></button><button type="button" class="cp-copy" data-cp-copy aria-label="${t("Copy code")}"><svg class="cp-icon-copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="cp-icon-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></button></div></div><pre class="message-code-pre"><code class="hljs">${renderCachedHighlightedCodeAsHtml(block.language, block.value)}</code></pre></div>`;
   }
   if (block.kind === "thematicBreak") {
     return '<hr class="message-divider">';
@@ -4880,7 +4952,8 @@ function toggleCodeWrap(event: MouseEvent): void {
   block.classList.toggle("cp-wrapped", wrap);
   block.querySelectorAll<HTMLButtonElement>(".cp-wrap").forEach((el) => {
     el.setAttribute("aria-pressed", String(wrap));
-    el.textContent = wrap ? t("Unwrap") : t("Wrap");
+    if (!el.querySelector("svg"))
+      el.textContent = wrap ? t("Unwrap") : t("Wrap");
   });
   pane.scrollLeft = wrap ? 0 : left;
   if (wrap) block.dataset.cpScrollLeft = String(left);
@@ -4897,10 +4970,11 @@ async function copyCodeBlock(event: MouseEvent): Promise<void> {
   const block = button.closest<HTMLElement>(".message-code-block");
   const code = block?.querySelector("code");
   if (!code) return;
+  let ok = true;
   try {
     await copyTextToClipboard(code.textContent || "");
-    button.textContent = t("Copied");
   } catch {
+    ok = false;
     const range = document.createRange();
     range.selectNodeContents(code);
     const selection = window.getSelection();
@@ -4909,10 +4983,15 @@ async function copyCodeBlock(event: MouseEvent): Promise<void> {
   }
   const existing = copiedCodeTimerIds.get(button);
   if (existing) clearTimeout(existing);
+  if (ok) {
+    button.setAttribute("data-copied", "true");
+    button.setAttribute("aria-label", t("Copied"));
+  }
   copiedCodeTimerIds.set(
     button,
     setTimeout(() => {
-      button.textContent = t("Copy code");
+      button.removeAttribute("data-copied");
+      button.setAttribute("aria-label", t("Copy code"));
       copiedCodeTimerIds.delete(button);
     }, 1800),
   );

@@ -142,6 +142,16 @@ const filteredOptions = computed(() => {
 
 function onToggle(): void {
   if (props.disabled) return;
+  if (!isOpen.value) {
+    const active = document.activeElement as HTMLElement | null;
+    if (
+      active &&
+      (active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.isContentEditable)
+    )
+      active.blur();
+  }
   isOpen.value = !isOpen.value;
 }
 
@@ -156,7 +166,11 @@ function updateMenuPosition(): void {
 
   const rect = root.getBoundingClientRect();
   const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
+  const vv = window.visualViewport;
+  const viewportHeight = vv
+    ? Math.min(vv.height, window.innerHeight)
+    : window.innerHeight;
+  const viewportTop = vv ? vv.offsetTop : 0;
   const viewportPadding = 8;
   const gap = 8;
   const maxMenuWidth = Math.max(0, viewportWidth - viewportPadding * 2);
@@ -183,7 +197,13 @@ function updateMenuPosition(): void {
   ) {
     top = viewportHeight - measuredHeight - viewportPadding;
   }
-  top = Math.max(viewportPadding, top);
+  const visibleBottom = viewportTop + viewportHeight - viewportPadding;
+  if (top + measuredHeight > visibleBottom)
+    top = Math.max(
+      viewportTop + viewportPadding,
+      visibleBottom - measuredHeight,
+    );
+  top = Math.max(viewportTop + viewportPadding, top);
 
   menuWrapStyle.value = {
     position: "fixed",

@@ -161,6 +161,7 @@ const zhCN: Record<string, string> = {
   Failed: "失败",
   Activity: "活动",
   Confirm: "确认",
+  "View reasoning": "查看思考过程",
   "Confirm delete": "确认删除",
   "Send on Enter": "回车发送消息",
   "Allow once": "允许本次",

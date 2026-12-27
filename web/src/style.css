@@ -2861,3 +2861,160 @@
 .cp-drawer-activity-link:hover {
   background: var(--ds-surface-hover) !important;
 }
+
+/* Batch 2 refinements: icon code tools, reasoning fold, diff strip, table scroll */
+:root .message-code-block {
+  position: relative;
+}
+:root .message-code-block .message-code-header {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  min-height: 0;
+  height: auto;
+  background: rgba(43, 47, 53, 0.85) !important;
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+}
+:root .message-code-block .message-code-header .message-code-language {
+  display: none !important;
+}
+:root .message-code-block .message-code-header .cp-code-tools {
+  background: transparent !important;
+  display: flex;
+}
+:root .message-code-block .cp-code-tools button,
+:root .conversation-list .cp-code-tools button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #c5c9d0;
+  border-radius: 6px;
+}
+:root .message-code-block .cp-code-tools button:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+.cp-copy .cp-icon-check {
+  display: none;
+}
+.cp-copy[data-copied="true"] {
+  color: #6fae97 !important;
+}
+.cp-copy[data-copied="true"] .cp-icon-copy {
+  display: none;
+}
+.cp-copy[data-copied="true"] .cp-icon-check {
+  display: inline;
+}
+:root .conversation-list .message-code-block .message-code-pre {
+  margin-top: 0 !important;
+  padding-top: 14px;
+}
+/* If no language label visible, keep small top-right space so code doesn't collide */
+:root .conversation-list .message-code-block .message-code-pre {
+  padding-top: 16px;
+}
+
+/* Reasoning collapsible */
+.cp-reasoning-details {
+  margin: 4px 0 8px;
+}
+.cp-reasoning-summary {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ds-text-muted, #8e9096);
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 0;
+}
+.cp-reasoning-summary::-webkit-details-marker {
+  display: none;
+}
+.cp-reasoning-summary::before {
+  content: "▸";
+  margin-right: 6px;
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+.cp-reasoning-details[open] .cp-reasoning-summary::before {
+  transform: rotate(90deg);
+}
+.cp-reasoning-details .live-overlay-reasoning {
+  max-height: 240px;
+  overflow-y: auto;
+  opacity: 0.85;
+  font-size: 13px;
+}
+
+/* Diff viewer mobile top file strip */
+@media (max-width: 1023px) {
+  .diff-viewer-shell {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+  }
+  .diff-viewer-backdrop {
+    padding: 0 !important;
+  }
+}
+.cp-diff-file-strip {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ds-border, #e6e6e9);
+  background: var(--ds-bg, #fff);
+  scrollbar-width: none;
+}
+.cp-diff-file-strip::-webkit-scrollbar {
+  display: none;
+}
+.cp-diff-file-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: var(--ds-surface, #f5f5f6);
+  color: var(--ds-text-secondary, #63666b);
+  font-size: 12px;
+  max-width: 180px;
+}
+.cp-diff-file-chip[data-active="true"] {
+  background: var(--ds-accent-soft, rgba(59, 74, 90, 0.1));
+  color: var(--ds-accent, #3b4a5a);
+}
+.cp-diff-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-diff-file-delta {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  flex: none;
+}
+
+/* Markdown table mobile affordance */
+@media (max-width: 767px) {
+  .message-table-wrap {
+    border: 1px solid var(--ds-border, #e6e6e9);
+    border-radius: 10px;
+    background: var(--ds-bg, #fff);
+  }
+  :root .conversation-list :is(.message-table-cell, .message-table-head-cell) {
+    min-width: 5em;
+    padding: 8px 10px;
+  }
+}
