@@ -68,7 +68,7 @@
             class="cp-preview-frame"
             :src="previewUrl"
             title="前端预览"
-            sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"
             referrerpolicy="no-referrer"
             loading="eager"
           />

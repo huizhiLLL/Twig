@@ -11,10 +11,10 @@ const appSource = await readFile(
   "utf8",
 );
 
-test("mobile preview overlay uses an isolated credential-free sandbox", () => {
+test("mobile preview overlay uses a dedicated cross-origin sandbox without parent credentials or top navigation", () => {
   assert.match(componentSource, /const previewUrl = "https:\/\/dev\.huizhi\.ink\/"/);
-  assert.match(componentSource, /sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads"/);
-  assert.doesNotMatch(componentSource, /allow-same-origin/);
+  assert.match(componentSource, /sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"/);
+  assert.doesNotMatch(componentSource, /allow-top-navigation|allow-popups-to-escape-sandbox/);
   assert.match(componentSource, /referrerpolicy="no-referrer"/);
   assert.match(componentSource, /aria-label="返回对话"/);
   assert.match(componentSource, /reloadFrame/);
