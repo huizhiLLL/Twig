@@ -14,6 +14,7 @@
 
 ## 文档
 
+- **下载安装**：前往 [GitHub Releases](https://github.com/huizhiLLL/codex-phone/releases) 下载 Windows 安装包（`RemoteVibe-v*-Setup.exe`）和安卓安装包（`codex-phone-v*.apk`），详细使用步骤见 [docs/setup.md](docs/setup.md) 第 0 节
 - 部署与配对指南（面向 Agent）：[docs/setup.md](docs/setup.md)
 - 项目目标与状态：[docs/project.md](docs/project.md)
 - 架构与信任边界：[docs/architecture.md](docs/architecture.md)
