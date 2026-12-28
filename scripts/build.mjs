@@ -148,7 +148,7 @@ await build({
 });
 await cp(join(root, "LICENSE"), join(root, "dist/LICENSE"));
 await cp(
-  join(root, "THIRD_PARTY_NOTICES.md"),
+  join(root, "licenses/THIRD_PARTY_NOTICES.md"),
   join(root, "dist/THIRD_PARTY_NOTICES.md"),
 );
 console.log("Built pinned upstream library, static UI and codex-phone CLI.");

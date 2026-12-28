@@ -89,7 +89,6 @@ for (const name of [
   "windows/Shortcut.cs",
   "scripts/launch.vbs",
   "LICENSE",
-  "THIRD_PARTY_NOTICES.md",
   "package.json",
   "upstream.lock.json",
   "build/RemoteVibe.exe",

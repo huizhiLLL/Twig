@@ -33,3 +33,5 @@
 ## LICENSE
 
 [MIT](LICENSE)
+
+如发现安全漏洞，请优先使用 GitHub 的 **Report a vulnerability** 私密报告功能；请勿在公开 issue 中粘贴有效配对码、令牌、私有日志或漏洞利用细节。
