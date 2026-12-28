@@ -13,6 +13,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { makeServer, pair } from "./bridge.mjs";
 import { requestControl } from "../src/control-auth.mjs";
 import { equal } from "../src/auth.mjs";
+import { importJWK, jwtVerify } from "jose";
 
 const secret = () => randomBytes(32).toString("base64url");
 const scope = "threads.read";
@@ -26,6 +27,7 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
   const resource = new URL("/mcp", issuerUrl);
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
   const logPath = process.env.MCP_ACCESS_LOG;
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -58,6 +60,22 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
   });
   const clients = new Map(Object.entries(saved.clients || {}));
   const cimdCache = new Map();
+  let jwksCache = { keys: null, expires: 0 };
+  const fetchJsonUrl = (url) => new Promise((resolve) => {
+    const proxy = process.env.MCP_HTTPS_PROXY || process.env.HTTPS_PROXY;
+    const r = https.get(url, {
+      timeout: 15000,
+      ...(proxy && { agent: new HttpsProxyAgent(proxy) }),
+      headers: { accept: "application/json", "user-agent": "codex-phone-mcp/0.1" },
+    }, res => {
+      if (res.statusCode !== 200 || res.headers.location) { res.resume(); return resolve(null); }
+      let body = "";
+      res.on("data", c => { body += c; if (body.length > 262144) res.destroy(); });
+      res.on("end", () => { try { resolve(JSON.parse(body)); } catch { resolve(null); } });
+    });
+    r.on("timeout", () => r.destroy());
+    r.on("error", () => resolve(null));
+  });
   const fetchCimd = (id) => new Promise((resolve) => {
     const proxy = process.env.MCP_HTTPS_PROXY || process.env.HTTPS_PROXY;
     const r = https.get(id, {
@@ -99,12 +117,12 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     return persistChain;
   };
 
-  function issue(clientId, scopes = [scope]) {
+  function issue(clientId, scopes = [scope], actualClientId = clientId) {
     const expiresAt = Math.floor(Math.min(validUntil, Date.now() + 3600000) / 1000);
     for (const [key, entry] of accesses) if (entry.expiresAt * 1000 <= Date.now()) accesses.delete(key);
     if (accesses.size >= 64) accesses.delete(accesses.keys().next().value);
     const token = secret();
-    accesses.set(token, { token, clientId, resource, scopes, expiresAt });
+    accesses.set(token, { token, clientId, actualClientId, resource, scopes, expiresAt });
     return {
       token_type: "Bearer", scope: scopes.join(" "), access_token: token,
       refresh_token: currentRefresh, expires_in: expiresAt - Math.floor(Date.now() / 1000),
@@ -153,10 +171,10 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     },
     async authorize(client, params, res) {
       if (params.resource && params.resource.href !== resource.href) throw new InvalidTargetError();
-      const requested = params.scopes || [];
+      const requested = (params.scopes || []).filter(s => s !== "offline_access");
       if (requested.some(s => !supportedScopes.includes(s))) throw new InvalidScopeError("Unsupported scope");
       for (const [id, p] of pending) if (p.expires < Date.now()) pending.delete(id);
-      if (pending.size >= 64 || !currentConsentKey || grantCode) return res.sendStatus(403);
+      if (pending.size >= 64 || !currentConsentKey) return res.sendStatus(403);
       const nonce = secret();
       const scopes = [...new Set([scope, ...requested])];
       pending.set(nonce, {
@@ -178,7 +196,8 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
         <button type="submit" style="font-size:1rem;padding:.6rem 1.2rem;cursor:pointer">授权只读访问</button></form></body>`);
     },
     async challengeForAuthorizationCode(client, code) {
-      if (!grantCode || grantCode.clientId !== client.client_id ||
+      const actualClientId = client.cimdClientId || client.client_id;
+      if (!grantCode || grantCode.clientId !== actualClientId ||
           !equal(grantCode.code, code) || grantCode.expires < Date.now() || usedCodes.has(code))
         throw new InvalidGrantError();
       return grantCode.codeChallenge;
@@ -193,29 +212,76 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
       usedCodes.add(code);
       if (usedCodes.size > 256) usedCodes.delete(usedCodes.values().next().value);
       grantCode = null;
-      activeClientId = client.client_id;
+      activeClientId = client.cimdClientId || client.client_id;
       validUntil = Date.now() + 86400000;
       currentRefresh = secret();
       await persist();
-      return issue(client.client_id, scopes);
+      return issue(client.client_id, scopes, client.cimdClientId || client.client_id);
     },
     async exchangeRefreshToken(client, token, scopes, target) {
-      if (!currentRefresh || !equal(token, currentRefresh) || activeClientId !== client.client_id ||
+      const actualClientId = client.cimdClientId || client.client_id;
+      if (!currentRefresh || !equal(token, currentRefresh) || activeClientId !== actualClientId ||
           validUntil <= Date.now() || (target && target.href !== resource.href) ||
           scopes?.some(s => !supportedScopes.includes(s))) throw new InvalidGrantError();
       currentRefresh = secret();
       await persist();
-      return issue(client.client_id, scopes?.length ? scopes : [scope]);
+      return issue(client.client_id, scopes?.length ? scopes : [scope], actualClientId);
     },
     async verifyAccessToken(token) {
       const found = accesses.get(token);
-      if (!found || found.expiresAt * 1000 <= Date.now() || activeClientId !== found.clientId) {
+      const actualClientId = found ? found.actualClientId : null;
+      if (!found || found.expiresAt * 1000 <= Date.now() || activeClientId !== actualClientId) {
         if (found) accesses.delete(token);
         throw new InvalidTokenError();
       }
       return found;
     },
   };
+  // Verify CIMD private_key_jwt client assertions against OpenAI's official JWKS, then map to internal client id.
+  const assertionClients = new Map();
+  app.post("/token", express.urlencoded({ extended: false, limit: "32kb" }), async (req, res, next) => {
+    try {
+      if (req.body.client_assertion_type === "urn:ietf:params:oauth:client-assertion-type:jwt-bearer" &&
+          typeof req.body.client_assertion === "string" &&
+          typeof req.body.client_id === "string" &&
+          req.body.client_id.startsWith("https://chatgpt.com/oauth/")) {
+        if (jwksCache.expires < Date.now()) {
+          const doc = await fetchJsonUrl("https://chatgpt.com/oauth/jwks.json");
+          if (!Array.isArray(doc?.keys)) throw new Error("JWKS unavailable");
+          const keys = new Map();
+          for (const jwk of doc.keys) {
+            if (jwk.kid) keys.set(jwk.kid, await importJWK(jwk, jwk.alg || "RS256"));
+          }
+          jwksCache = { keys, expires: Date.now() + 3600000 };
+        }
+        const [headerB64] = req.body.client_assertion.split(".");
+        const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8"));
+        const key = jwksCache.keys.get(header.kid);
+        if (!key) throw new Error("Unknown kid");
+        const { payload } = await jwtVerify(req.body.client_assertion, key, {
+          issuer: req.body.client_id, audience: origin, algorithms: ["RS256"],
+        });
+        if (payload.exp * 1000 < Date.now() - 60000 || payload.exp * 1000 > Date.now() + 10 * 60000)
+          throw new Error("Assertion expired");
+        const client = await provider.clientsStore.getClient(req.body.client_id);
+        if (!client) throw new Error("Unknown client");
+        // Map assertion-authenticated client to a stable internal UUID understood by the SDK clientAuth middleware.
+        let mappedId = assertionClients.get(client.client_id);
+        if (!mappedId) {
+          mappedId = randomBytes(16).toString("hex");
+          assertionClients.set(client.client_id, mappedId);
+          clients.set(mappedId, { ...client, client_id: mappedId, cimdClientId: client.client_id, token_endpoint_auth_method: "none" });
+        }
+        req.body.client_id = mappedId;
+        delete req.body.client_assertion;
+        delete req.body.client_assertion_type;
+      }
+    } catch {
+      return res.status(401).json({ error: "invalid_client" });
+    }
+    next();
+  }, express.urlencoded({ extended: false, limit: "32kb" }));
+
   app.get("/consent", (_req, res) => res.status(405).sendStatus(405));
   app.post("/consent", express.urlencoded({ extended: false, limit: "2kb" }), async (req, res) => {
     const p = pending.get(req.body?.nonce);
@@ -227,7 +293,6 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
       return res.sendStatus(403);
     }
     pending.clear();
-    currentConsentKey = null;
     grantCode = { ...p, code: secret(), expires: Date.now() + 90000 };
     const url = new URL(p.redirectUri);
     url.searchParams.set("code", grantCode.code);
@@ -235,11 +300,13 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     res.redirect(303, url.href);
   });
   app.get("/.well-known/oauth-protected-resource", (_req, res) => res.json({ resource: resource.href, authorization_servers: [origin], scopes_supported: supportedScopes }));
-  const oauthMetadata = { ...createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider }), issuer: origin, authorization_response_iss_parameter_supported: false, client_id_metadata_document_supported: true };
+  const oauthMetadata = { ...createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider }), issuer: origin, authorization_response_iss_parameter_supported: false, client_id_metadata_document_supported: true, token_endpoint_auth_methods_supported: ["none", "private_key_jwt"] };
   app.get(["/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration"], (_req, res) => res.json(oauthMetadata));
   app.get(["/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration"], (_req, res) => res.json(oauthMetadata));
   app.get("/.well-known/oauth-authorization-server", (_req, res) => res.json(oauthMetadata));
   app.get("/.well-known/oauth-protected-resource/mcp", (_req, res) => res.json({ resource: resource.href, authorization_servers: [origin], scopes_supported: supportedScopes }));
+  // Keep token_endpoint_auth_methods_supported aligned with supported client types (DCR none + CIMD private_key_jwt).
+  oauthMetadata.token_endpoint_auth_methods_supported = ["none", "private_key_jwt"];
   app.use(mcpAuthRouter({ provider, issuerUrl, resourceServerUrl: resource, scopesSupported: supportedScopes }));
   app.use("/mcp", (req, res, next) => {
     if (req.headers.origin && ![origin, "https://chatgpt.com"].includes(req.headers.origin))
@@ -325,6 +392,8 @@ if (import.meta.main) {
   console.log("ChatGPT MCP URL:", origin + "/mcp", "Local port:", port);
   console.log("One-time consent key is saved at:", consentFile);
 }
+
+
 
 
 
