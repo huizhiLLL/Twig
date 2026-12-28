@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 import { configure } from "./configure.mjs";
 import { saveJSON, readJSON } from "../src/state.mjs";
 import { serve } from "../src/service.mjs";
-import { connectGateway } from "./bridge.mjs";
+import { connectGateway, makeServer } from "./bridge.mjs";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createControl, listen as bind } from "../src/gateway.mjs";
 import { OperationJournal } from "../src/operations.mjs";
 import { createMcpAccess } from "../src/mcp-access.mjs";
@@ -183,6 +185,11 @@ test("private provisioning and gateway service startup expose only project capab
       child.kill();
       await closed;
     }
+    await configure(state, adapter, "D:/demo", true, true);
+    const expanded = await readJSON(join(adapter, "gateway.json"));
+    assert.equal(expanded.allProjects, true);
+    assert.ok(expanded.readKey !== connection.readKey && expanded.writeKey !== connection.writeKey);
+    await assert.rejects(connectGateway(expanded)("list_projects", {}));
   } finally {
     await service.cleanup();
   }
@@ -406,7 +413,7 @@ for (const mode of ["read", "unchecked", "write"])
     );
     const use = async (name, args) => (await call("tools/call", { name, arguments: args })).result;
     const read = async (name, args) => (await use(name, args)).structuredContent;
-    assert.deepEqual(await read("list_projects", {}), { projects: [project] });
+    assert.deepEqual((await read("list_projects", {})).projects, [project]);
     assert.equal((await read("get_system_status", {})).desktop, true);
     assert.deepEqual(
       (await read("list_threads", { project, query: "test" })).threads.map((row) => row.id),
@@ -459,6 +466,135 @@ for (const mode of ["read", "unchecked", "write"])
     assert.equal(refreshed.scope.includes("threads.write"), mode === "write");
     assert.equal((await request("/token", refresh, true)).status, 400);
   });
+
+test(
+  "all desktop projects and separate Chats route create, recover and resume only their own conversations",
+  { skip: process.platform !== "win32" },
+  async (context) => {
+    const directory = await mkdtemp(join(tmpdir(), "mcp-chats-"));
+    context.after(() => rm(directory, { recursive: true, force: true }));
+    const chatBase = join(directory, "Documents", "Codex");
+    const roots = [
+      { path: "D:/demo" },
+      { path: "d:/DEMO/" },
+      { path: "D:/other/demo" },
+      { path: "D:/" },
+      { path: "relative" },
+    ];
+    const threads = new Map();
+    const sent = [];
+    const driver = {
+      epoch: "desktop",
+      async rpc(method, params) {
+        if (method === "project/list")
+          return params.cursor
+            ? { data: [{ name: "Empty", roots: [{ path: "D:/empty" }] }] }
+            : { data: [{ name: "Demo", roots }], nextCursor: "next" };
+        if (method === "thread/start") {
+          const thread = {
+            id: "thread-" + threads.size,
+            cwd: params.cwd,
+            status: "idle",
+            turns: [],
+          };
+          threads.set(thread.id, thread);
+          return { thread };
+        }
+        if (method === "thread/list") return { data: [...threads.values()] };
+        if (method === "thread/read") return { thread: threads.get(params.threadId) };
+        if (method === "codex-web/local/server-requests/pending") return [];
+        if (method === "turn/start") {
+          sent.push(params);
+          const turn = { id: "turn-" + sent.length, status: "completed", items: [] };
+          threads.get(params.threadId).turns.push(turn);
+          return { turn };
+        }
+        throw Error("Unexpected Desktop method");
+      },
+    };
+    const journal = new OperationJournal({ operations: [] });
+    const run = createMcpAccess({ driver, journal, chatBase, allProjects: true });
+    const server = makeServer(run, true, true);
+    const client = new Client({ name: "fixture", version: "1" });
+    const [left, right] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(right), client.connect(left)]);
+    context.after(async () => {
+      await client.close();
+      await server.close();
+    });
+    const call = async (name, args) =>
+      (await client.callTool({ name, arguments: args })).structuredContent;
+    const { entries } = await call("list_projects", {});
+    assert.deepEqual(
+      entries.map((entry) => entry.name),
+      ["Demo", "Demo", "Empty"],
+    );
+    assert.equal(new Set(entries.map((entry) => entry.id)).size, 3);
+    assert.notEqual(entries[0].folder, entries[1].folder);
+    const project = entries[0].id;
+    const requestId = "new-example";
+    const message = "say hello";
+    const first = await call("create_thread", { project, requestId, message });
+    assert.equal(first.turnId, "turn-1");
+    const chat = await call("create_chat", { requestId, message });
+    assert.equal(chat.turnId, "turn-2");
+    assert.equal(sent[0].cwd, "D:\\demo");
+    assert.ok(sent[1].cwd.startsWith(chatBase + "\\"));
+    assert.deepEqual(sent[1].sandboxPolicy.writableRoots, [sent[1].cwd]);
+    assert.deepEqual(
+      (await call("list_chats", {})).threads.map((row) => row.id),
+      [chat.threadId],
+    );
+    assert.deepEqual(
+      (await call("list_threads", { project })).threads.map((row) => row.id),
+      [first.threadId],
+    );
+    assert.equal(
+      (await call("get_operation", { project: "chats", requestId })).turnId,
+      chat.turnId,
+    );
+    assert.equal((await call("get_operation", { project, requestId })).turnId, first.turnId);
+    assert.equal(
+      (
+        await call("send_message", {
+          project: "chats",
+          threadId: chat.threadId,
+          requestId: "continue-1",
+          message,
+        })
+      ).turnId,
+      "turn-3",
+    );
+    assert.equal(sent[2].cwd, sent[1].cwd);
+    await assert.rejects(
+      run("read_thread", { project, threadId: chat.threadId }),
+      /outside_project/,
+    );
+    await assert.rejects(
+      run("read_thread", { project: "chats", threadId: first.threadId }),
+      /outside_project/,
+    );
+    await assert.rejects(run("create_chat", { requestId, message }, true), {
+      code: "operation_already_completed",
+    });
+    await assert.rejects(run("create_chat", { requestId, message }), /read_only/);
+    await assert.rejects(
+      run("create_thread", { project: "D:/external", requestId, message }, true),
+      /outside_project/,
+    );
+    roots.splice(0, 2);
+    await assert.rejects(
+      run("create_thread", { project, requestId: "another-1", message }, true),
+      /outside_project/,
+    );
+    assert.equal(threads.size, 2);
+    const blank = await call("create_chat", { requestId: "empty-chat" });
+    assert.equal(blank.status, "accepted");
+    assert.equal(blank.turnId, undefined);
+    assert.equal(sent.length, 3);
+    assert.equal((await call("list_chats", {})).threads.length, 2);
+  },
+);
 
 
 

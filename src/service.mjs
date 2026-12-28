@@ -307,7 +307,8 @@ export async function serve(config, dir, dependencies = {}) {
       const writeKey = typeof policy.writeKey === "string" && policy.writeKey.length >= 43 &&
         policy.writeKey !== policy.readKey ? policy.writeKey : undefined;
       mcp = { readKey: policy.readKey, writeKey,
-        run: createMcpAccess({ root: policy.root, driver, journal, ready: () => !stopping }) };
+        run: createMcpAccess({ root: policy.root, allProjects: policy.allProjects === true,
+          driver, journal, ready: () => !stopping }) };
     }
     admin = createControl({
       mcp,

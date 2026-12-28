@@ -1,6 +1,13 @@
 # ChatGPT 与本机 Codex 协作
 
-适用于 Windows、Node 24.16+ 和本仓库同版本网关。当前仅授权本检出目录对应的 codex-phone 项目。手机端和桌面端仍负责人工问答和审批。
+适用于 Windows、Node 24.16+ 和本仓库同版本网关。默认仅授权本检出目录对应的 codex-phone 项目。加上 `--all-projects` 可授权 Codex 已登记和以后新增的所有本机项目及独立聊天。手机端和桌面端仍负责人工问答和审批。
+
+## 两种新建入口
+
+- **项目**：先调用 `list_projects`，按名称和文件夹选取返回的项目编号，传给 `create_thread`。每个本机盘符下的项目根目录有独立编号，支持同名和空项目。移除项目后编号失效。
+- **聊天**：调用 `create_chat`，无需项目编号。每条独立聊天在用户 Documents/Codex 下按日期创建专属目录。用 `list_chats` 单独翻页，读写、等待及查询下发结果时指定 `project=chats`。
+- 两种入口都可以带首条消息 `message`。空白会话可能在首次发送后才出现在侧边栏。若返回 `check_first_message`，先使用原请求编号查询下发结果并核对已创建的会话，再决定是否补发。
+- 全项目协作运行 `node mcp/configure.mjs --collaborate --all-projects`，并按下文设置写入开关。单项目和全项目之间切换会重新生成专用签名密钥，需重载网关和 MCP 并重新授权。授权页会显示实际范围。
 
 ## 部署
 

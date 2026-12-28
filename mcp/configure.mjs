@@ -11,7 +11,7 @@ import {
   withFileLock,
 } from "../src/state.mjs";
 
-export async function configure(gatewayDir, adapterDir, root, writable) {
+export async function configure(gatewayDir, adapterDir, root, writable, allProjects = false) {
   if (!gatewayDir || !adapterDir) throw Error("Specify both private directories");
   const state = await assertPrivateStateDirectory(gatewayDir);
   const adapter = await assertPrivateStateDirectory(adapterDir);
@@ -27,11 +27,18 @@ export async function configure(gatewayDir, adapterDir, root, writable) {
     const existing = await readJSON(policyFile, null);
     if (existing && (existing.deviceId !== config.deviceId || existing.root !== root))
       throw Error("Gateway or project changed");
-    const policy = { deviceId: config.deviceId, root, readKey: existing?.readKey || secret() };
-    if (writable) policy.writeKey = existing?.writeKey || secret();
+    const sameScope = !!existing?.allProjects === allProjects;
+    const policy = {
+      deviceId: config.deviceId,
+      root,
+      allProjects,
+      readKey: (sameScope && existing?.readKey) || secret(),
+    };
+    if (writable) policy.writeKey = (sameScope && existing?.writeKey) || secret();
     await saveJSON(policyFile, policy);
     await saveJSON(join(adapter, "gateway.json"), {
       deviceId: policy.deviceId,
+      allProjects,
       port: config.ports.control,
       readKey: policy.readKey,
       writeKey: policy.writeKey,
@@ -49,6 +56,7 @@ if (import.meta.main) {
     process.env.CODEX_PHONE_MCP_STATE,
     root,
     mode === "--collaborate",
+    process.argv.includes("--all-projects"),
   );
   console.log("Configured codex-phone. Reload the gateway to apply policy changes.");
 }

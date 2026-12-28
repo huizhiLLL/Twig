@@ -38,6 +38,7 @@ export function createApp({
   stateFile,
   saved = {},
   allowWrite = false,
+  allProjects = false,
   binding,
 }) {
   if (binding && saved.binding !== binding) saved = {};
@@ -252,7 +253,8 @@ export function createApp({
       res.type("html")
         .send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex Phone MCP</title>
         <body style="font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">
-        <h2>允许 ChatGPT 读取 codex-phone 的会话和执行记录？</h2>
+        <h2>允许 ChatGPT 读取${allProjects ? "所有本机 Codex 项目及无项目聊天" : " codex-phone 项目"}的会话和执行记录？</h2>
+        ${allProjects ? "<p>范围包括今后在 Codex 中添加的本机项目。无项目聊天单独存放。</p>" : ""}
         <p>仅在你本人刚刚发起连接时继续。请输入本机保存的一次性授权密钥（不要填写手机配对码）。</p>
         <form method="post" action="/consent"><input type="hidden" name="nonce" value="${nonce}">
         <p><input type="password" name="key" autocomplete="off" required style="font-size:1rem;padding:.5rem;width:100%;box-sizing:border-box"></p>
@@ -468,7 +470,11 @@ export function createApp({
   );
   app.post("/mcp", express.json({ limit: "64kb" }), async (req, res) => {
     const authorized = await provider.verifyAccessToken(req.auth.token);
-    const server = makeServer(rpc, allowWrite && authorized.scopes.includes(writeScope));
+    const server = makeServer(
+      rpc,
+      allowWrite && authorized.scopes.includes(writeScope),
+      allProjects,
+    );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -507,16 +513,27 @@ if (import.meta.main) {
   const allowWrite = process.env.MCP_ALLOW_WRITE === "1" && !!connection.writeKey;
   if (!allowWrite) delete connection.writeKey;
   const rpc = connectGateway(connection);
-  await rpc("list_projects", {});
+  const allProjects = connection.allProjects === true;
+  const status = await rpc("get_system_status", {});
+  if (status.allProjects !== allProjects) throw Error("Gateway policy mismatch");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid MCP port");
   const binding = createHash("sha256")
-    .update(JSON.stringify([origin, connection.deviceId, connection.readKey]))
+    .update(JSON.stringify([origin, connection.deviceId, connection.readKey, allProjects]))
     .digest("hex");
   const stateFile = join(stateDir, "oauth-state.json");
   const consentFile = join(stateDir, "consent-key.txt");
   const saved = await readJSON(stateFile, {});
   const consentKey = secret();
-  const app = createApp({ origin, stateFile, saved, consentKey, rpc, allowWrite, binding });
+  const app = createApp({
+    origin,
+    stateFile,
+    saved,
+    consentKey,
+    rpc,
+    allowWrite,
+    allProjects,
+    binding,
+  });
   const listener = await new Promise((resolve, reject) => {
     const server = app.listen(port, "127.0.0.1", () => resolve(server)).once("error", reject);
   });
