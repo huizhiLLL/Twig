@@ -221,7 +221,7 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     const p = pending.get(req.body?.nonce);
     if (!p || p.expires <= Date.now()) return res.sendStatus(403);
     const originHeader = req.headers.origin;
-    if ((originHeader && originHeader !== origin) || !currentConsentKey || !equal(String(req.body.key || ""), currentConsentKey)) {
+    if ((originHeader && originHeader !== "null" && originHeader !== origin) || !currentConsentKey || !equal(String(req.body.key || "").trim(), currentConsentKey)) {
       p.failures++;
       if (p.failures >= 5) pending.delete(req.body.nonce);
       return res.sendStatus(403);
