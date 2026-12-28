@@ -754,15 +754,20 @@ export function createGateway({
     },
   };
 }
-export function createControl({ config, upstream, actions }) {
+export function createControl({ config, upstream, actions, mcp }) {
   const virtual = http.createServer();
   upstream.attachWebSocket(virtual);
   const seen = new Map();
   const upgrades = new Set();
   const server = http.createServer(async (req, res) => {
+    const scoped = req.url === "/mcp-read" || req.url === "/mcp-write";
+    const writable = req.url === "/mcp-write";
+    const signingKey = writable ? mcp?.writeKey : mcp?.readKey;
+    if (scoped && (!signingKey || req.method !== "POST")) return json(res, 403, { error: "disabled" });
+    const identity = scoped ? { deviceId: config.deviceId, adminSecret: signingKey } : config;
     const reply = (status, value) => {
       const response = controlResponse(
-        config,
+        identity,
         req.headers["x-codex-control-nonce"],
         status,
         value,
@@ -775,9 +780,13 @@ export function createControl({ config, upstream, actions }) {
       res.end(response.text);
     };
     try {
-      const text = await bodyText(req);
-      if (!verifyControlRequest(config, req, text, seen))
+      const text = await bodyText(req, scoped ? 32768 : undefined);
+      if (!verifyControlRequest(identity, req, text, seen))
         return reply(401, { error: "local_administrator_required" });
+      if (scoped) {
+        const { name, args } = JSON.parse(text);
+        return reply(200, { result: await mcp.run(name, args, writable) });
+      }
       const name = new URL(req.url, "http://localhost").pathname.slice(1);
       if (
         !["status", "doctor", "pair", "phones", "revoke", "stop"].includes(name)
@@ -796,7 +805,7 @@ export function createControl({ config, upstream, actions }) {
         ),
       );
     } catch (e) {
-      if (!res.headersSent) reply(400, { error: e.code || e.message });
+      if (!res.headersSent) reply(400, { error: e.code || (scoped ? "desktop_unavailable" : e.message) });
       else res.destroy();
     }
   });

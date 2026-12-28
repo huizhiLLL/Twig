@@ -142,6 +142,7 @@ export async function requestControl(
     `http://127.0.0.1:${config.ports.control}${path}`,
     {
       method,
+      redirect: "error",
       headers: {
         ...headers,
         ...(body ? { "content-type": "application/json" } : {}),

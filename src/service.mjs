@@ -19,6 +19,7 @@ import { CloudflareRelay, ProvidedRelay } from "./relay.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { requestControl } from "./control-auth.mjs";
 import { OperationJournal } from "./operations.mjs";
+import { createMcpAccess } from "./mcp-access.mjs";
 import { trackActivityTurns } from "./activity-feed.mjs";
 import { respondMethod } from "./inbox.mjs";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -299,7 +300,17 @@ export async function serve(config, dir, dependencies = {}) {
         endpoint: config.relay.endpoint,
       },
     });
+    const policy = await readJSON(join(dir, "mcp-access.json"), null);
+    let mcp;
+    if (policy && typeof policy.readKey === "string" && policy.readKey.length >= 43 &&
+        typeof policy.root === "string" && policy.deviceId === config.deviceId) {
+      const writeKey = typeof policy.writeKey === "string" && policy.writeKey.length >= 43 &&
+        policy.writeKey !== policy.readKey ? policy.writeKey : undefined;
+      mcp = { readKey: policy.readKey, writeKey,
+        run: createMcpAccess({ root: policy.root, driver, journal, ready: () => !stopping }) };
+    }
     admin = createControl({
+      mcp,
       config,
       upstream,
       actions: async (name, body) => {

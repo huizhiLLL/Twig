@@ -79,6 +79,12 @@ The Desktop adapter routes synchronous questions through the native user-input r
 
 同步问题走原生回答接口。支持异步提问的桌面提供未答问题索引，适配器将同一轮的回答合并为一次原生跟进，交由桌面决定如何继续。普通聊天和题卡分开处理。提交结果不明确时，用户需要先核对原会话。
 
+## ChatGPT MCP / 项目协作
+
+独立 MCP 进程通过本机控制端口上的专用签名通道访问桌面。网关从私有 mcp-access.json 载入项目根目录和独立的读写密钥。适配器使用独立目录中的 gateway.json，只读签名无法调用写入、配对或管理操作。默认关闭协作，启用时需网关写密钥、进程开关、OAuth 写权限和用户勾选。当前会话授权绑定到设备、读取密钥和公网来源，协作授权仅保留到进程退出。
+
+网关按项目校验会话并筛选允许返回的内容，写操作通过既有操作日志防重复提交。操作编号跟踪下发状态，原生轮次编号跟踪执行结果。问题和权限审批仍由用户处理。配置与验收见 [MCP 指南](../mcp/README.md)。
+
 ## Migration / 迁移
 
 Source and APK are reusable. Private identity, phone authorizations and cloud resources belong to an installation. On a new PC: install/sign in to official Desktop, move its conversations/projects through an appropriate separate process, deploy codex-phone with a new state directory, configure your own relay, and re-pair the phone. Do not copy another person's state or signer. Keep your release signing key backed up separately if you maintain the APK, because Android updates require the same signer.

@@ -163,7 +163,7 @@ export async function withFileLock(file, action, options = {}) {
       });
   }
 }
-async function protectDirectory(dir) {
+export async function protectDirectory(dir) {
   if (process.platform !== "win32") return fs.chmod(dir, 0o700);
   const sid = execFileSync(
     "powershell.exe",
