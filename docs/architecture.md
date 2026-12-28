@@ -27,9 +27,9 @@ Default `%LOCALAPPDATA%\codex-phone`, overridable with `CODEX_PHONE_STATE`/`--st
 
 默认私有目录包含身份、密钥、手机授权哈希、Wrangler 配置、端口、运行租约与日志，Windows ACL 限制当前用户和 SYSTEM。上游的 CODEX_HOME 指向该安装自己的子目录，不使用官方 Codex 配置。配置原子写入，认证状态串行保存。
 
-Public files are selected by a checked-in manifest. Runtime configs, logs, pairing pages, keys, signed APKs, caches and extracted official JavaScript are not tracked. Release assets are separately inspected. No existing prototype installation is used as a source tree to upload wholesale.
+Git ignores runtime configs, logs, pairing pages, keys, signed APKs, caches and dependencies. Release assets are inspected before publishing, and no existing prototype installation is used as a source tree to upload wholesale.
 
-公开文件由白名单选择。私有配置、日志、配对页、签名密钥、缓存和官方提取代码不跟踪；签名 APK 单独检查后作为 release 附件发布，不把现有安装目录整体上传。
+私有配置、日志、配对页、签名密钥、缓存和依赖目录由 Git 忽略，不进入版本库；签名 APK 单独检查后作为 release 附件发布，不把现有安装目录整体上传。
 
 ## Trust / 信任范围
 

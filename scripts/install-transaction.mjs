@@ -79,42 +79,35 @@ const parseResult = (result) => {
   }
 };
 
+const excludedSourceDirs = new Set([
+  ".git",
+  ".cache",
+  ".wrangler",
+  "artifacts",
+  "build",
+  "client-recovery-artifacts",
+  "dist",
+  "node_modules",
+  "release",
+  "runtime",
+  "state",
+]);
+
 async function prepareSource(sourceRoot, candidateRoot, io) {
-  const manifest = await readJSON(join(sourceRoot, "public-files.json"), null, {
-    fsAPI: io,
-  });
-  if (!Array.isArray(manifest?.files) || !manifest.files.length)
-    throw new PhoneError(
-      "installation_manifest_invalid",
-      "A public-file manifest is required.",
-    );
   await io.mkdir(candidateRoot, { recursive: true, mode: 0o700 });
-  for (const file of manifest.files) {
-    if (
-      typeof file !== "string" ||
-      file.startsWith("/") ||
-      /^[a-z]:/i.test(file) ||
-      file.split(/[\\/]/).includes("..")
-    )
-      throw new PhoneError(
-        "installation_manifest_invalid",
-        "Unsafe source file in public manifest.",
+  await io.cp(sourceRoot, candidateRoot, {
+    recursive: true,
+    filter: (source) => {
+      const rel = source.slice(sourceRoot.length + 1);
+      if (!rel) return true;
+      const parts = rel.split(/[\\/]/);
+      return (
+        !parts.some((part) => excludedSourceDirs.has(part)) &&
+        !parts[0].startsWith(".env") &&
+        !rel.endsWith(".log")
       );
-    const source = resolve(sourceRoot, file),
-      target = resolve(candidateRoot, file);
-    if (
-      !pathIsWithin(source, sourceRoot) ||
-      !pathIsWithin(target, candidateRoot) ||
-      (await io.lstat(source)).isSymbolicLink() ||
-      !(await io.stat(source)).isFile()
-    )
-      throw new PhoneError(
-        "installation_manifest_invalid",
-        "Only regular public source files may be staged.",
-      );
-    await io.mkdir(dirname(target), { recursive: true, mode: 0o700 });
-    await io.copyFile(source, target);
-  }
+    },
+  });
   // Reuse the already downloaded upstream source archive when available; the
   // build's prepare step still verifies its SHA-256 before extraction.
   const cachedSource = join(sourceRoot, ".cache", "source.tar.gz");
@@ -430,7 +423,6 @@ export async function performInstall(options) {
                 ? [["panel", [join(candidateRoot, "scripts/build-panel.mjs")]]]
                 : []),
               ["tests", [npm, "test"]],
-              ["publication-audit", [npm, "run", "audit:publish"]],
             ]) {
           const result = await runner(process.execPath, args, {
             cwd: candidateRoot,

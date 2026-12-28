@@ -1,5 +1,5 @@
 import { readFile, mkdir, cp, writeFile, rm } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join, resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,10 +8,6 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const { version } = JSON.parse(
   await readFile(join(root, "package.json"), "utf8"),
 );
-execFileSync(process.execPath, ["scripts/audit-publish.mjs"], {
-  cwd: root,
-  stdio: "inherit",
-});
 execFileSync(process.execPath, ["scripts/build-panel.mjs"], {
   cwd: root,
   stdio: "inherit",
@@ -26,13 +22,32 @@ if (
   throw Error("UNSAFE_RELEASE_STAGE");
 await rm(stage, { recursive: true, force: true });
 await mkdir(stage, { recursive: true });
-const files = JSON.parse(
-  await readFile(join(root, "public-files.json"), "utf8"),
-).files;
-for (const file of files) {
-  await mkdir(join(stage, file, ".."), { recursive: true });
-  await cp(join(root, file), join(stage, file));
-}
+const excluded = new Set([
+  ".git",
+  ".cache",
+  ".wrangler",
+  "artifacts",
+  "build",
+  "client-recovery-artifacts",
+  "dist",
+  "node_modules",
+  "release",
+  "runtime",
+  "state",
+]);
+await cp(root, stage, {
+  recursive: true,
+  filter: (source) => {
+    const rel = relative(root, source);
+    if (!rel) return true;
+    const parts = rel.split(sep);
+    return (
+      !parts.some((part) => excluded.has(part)) &&
+      !parts[0].startsWith(".env") &&
+      !rel.endsWith(".log")
+    );
+  },
+});
 await cp(join(root, "dist"), join(stage, "dist"), { recursive: true });
 // Ship only the final native panel, never compiler helpers or local previews.
 await mkdir(join(stage, "build"), { recursive: true });
@@ -60,4 +75,4 @@ for (const file of artifacts)
       file,
   );
 await writeFile(join(root, "release/SHA256SUMS"), sums.join("\n") + "\n");
-console.log("Release whitelist archive and SHA256SUMS prepared.");
+console.log("Release source archive and SHA256SUMS prepared.");

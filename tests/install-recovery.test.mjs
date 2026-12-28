@@ -47,9 +47,6 @@ async function fixture(t, { managed = false } = {}) {
   await saveJSON(join(stateDir, "config.json"), config);
   await saveJSON(join(sourceRoot, "package.json"), { name: "codex-phone" });
   await saveJSON(join(sourceRoot, "package-lock.json"), {});
-  await saveJSON(join(sourceRoot, "public-files.json"), {
-    files: ["package.json", "package-lock.json", "public-files.json"],
-  });
   await fs.mkdir(join(sourceRoot, "dist"));
   await fs.writeFile(
     join(sourceRoot, "dist/cli.mjs"),
@@ -189,12 +186,12 @@ test("candidate dependencies/build/tests finish before stopping the old generati
     trace.find((call) => call.command === "ci").args.includes("--include=dev"),
   );
   const stop = trace.findIndex((x) => x.command === "stop");
-  for (const command of ["ci", "build", "test", "audit:publish"])
+  for (const command of ["ci", "build", "test"])
     assert(trace.findIndex((x) => x.command === command) < stop);
   assert(
     trace
       .filter((x) =>
-        ["ci", "build", "test", "audit:publish"].includes(x.command),
+        ["ci", "build", "test"].includes(x.command),
       )
       .every((x) => x.cwd !== f.oldRoot),
   );

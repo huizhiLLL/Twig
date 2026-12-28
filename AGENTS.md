@@ -1,6 +1,11 @@
 # codex-phone agent instructions
 
-This is an unofficial, self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md (Chinese) and docs/agent-setup.md before installation; Chinese setup instructions are in docs/agent-setup.zh-CN.md.
+This is an unofficial fork of `SunS1eep1ng/codex-phone` providing a self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md, `docs/project.md`, `docs/architecture.md` and `docs/setup.md` before installation or setup work.
+
+## Documentation layout
+
+- Keep only four documents under `docs/`: `project.md` (goals/status), `roadmap.md` (plans/decisions), `architecture.md` (architecture constraints), and `setup.md` (Chinese agent-facing deployment guide).
+- Do not add handoff notes, per-version plans, changelogs, compatibility logs, or duplicate troubleshooting guides to `docs/`. Put release, signing, security and maintenance constraints in this file.
 
 ## Installation requests
 
@@ -18,9 +23,27 @@ This is an unofficial, self-hosted Windows/Android companion for **existing nati
 - Default tests use temporary state and mocks. Never point them at an existing deployment, rotate real pairing codes, revoke real phones, or stop real tunnels.
 - Native/phone acceptance is opt-in and its tested versions must be recorded honestly. Source/build checks do not prove a phone installed or connected.
 - Keep upstream provenance and MIT notices. Do not commit official Desktop binaries, extracted app code, runtime data, logs, signed APKs, signing keys, or generated cloud account configuration.
-- Run `npm run build`, `npm test`, `npm run audit:publish` and the relevant Windows/Android checks. Use Conventional Commits, no Co-Authored-By trailer.
-- For maintainer-requested changes to `SunS1eep1ng/codex-phone`, commit and push completed changes after the relevant checks pass. Release publication and live deployment are separate tasks.
+- Run `npm run build`, `npm test` and the relevant Windows/Android checks (`npm run test:panel`, `npm run build:panel`). Do not add file-whitelist manifests or publish-audit gates to normal development. Use Conventional Commits (English summary), no Co-Authored-By trailer.
+- For maintainer-requested changes, commit locally after checks pass. Do not push, publish a release, or deploy live changes unless the user explicitly asks.
 - Preserve the working private deployment when developing or testing another instance. Use a separate state root, process identity and adapter namespace.
+
+## Release and signing constraints
+
+Release publication and live deployment are separate tasks and require explicit user instruction.
+
+1. On a clean Windows checkout run `npm ci`, `npm run build`, `npm run test:panel`, `npm test` and `npm run build:setup`. With Android SDK platform 35 and build-tools 35.0.0 installed, run `npm run build:android` (or `-- --panel-qr` for the JVM QR check). CI only builds unsigned APKs and never holds signing or cloud credentials.
+2. Keep upstream provenance and MIT notices (`THIRD_PARTY_NOTICES.md`, `licenses/`, `web/LICENSE`). Verify pinned hashes in `upstream.lock.json`. Never package private state, tokens, logs, `.env` files, extracted official Desktop code, signing keys or the maintainer's `node_modules`.
+3. Sign APKs locally only with a separate project keystore outside Git and CI (`CODEX_PHONE_SIGNING_DIR`, then `node scripts/sign-apk.mjs`; see `android/README.md`). Keep the same project signer across releases so phones can upgrade in place; never commit keys, password files, signed APKs or locally signed artifacts to Git. The Windows Setup EXE currently has no Authenticode signature; do not claim otherwise.
+4. Only claim tests actually run on that build. Record exact tested Desktop/Android versions and leave physical-phone, mobile-data or live-relay checks explicitly untested unless exercised. Compilation and mock tests do not prove real phone or native compatibility.
+5. Publish GitHub releases as **prerelease** tags `v<VERSION>` matching `package.json`. Attach the signed APK, `RemoteVibe-v<VERSION>-Setup.exe` and `SHA256SUMS` (and the source archive only after inspecting its contents). After uploading, download the assets, verify SHA-256 against local files, run the downloaded Setup `--self-test`, and verify the APK certificate signature.
+6. Get explicit user approval before incurring paid costs, adding new cloud account authorizations, rotating real production credentials, or deleting cloud resources. Never bypass a rejected approval prompt.
+
+## Security and operational constraints
+
+- Public business HTTP/WSS must always require a phone session; reverse-proxy Host rewriting never grants authorization. Control and Agent endpoints use separate secrets on loopback only.
+- Pairing codes are one-use, 10-minute and 20-attempt limited. Revoking a phone must invalidate its credential, sessions and active WebSockets. Never disable TLS verification or weaken these checks to make `doctor` pass.
+- A paired phone can operate the desktop user's files and tools; relays terminate TLS and can inspect traffic (no application-level E2EE). Keep pairing codes, tokens and unsanitized private logs out of issues and chat.
+- `licenses/` is still required by the Android build (`Apache-2.0.txt` is bundled into the APK) and third-party notices; do not delete it.
 
 ## Local deployment upgrades on this machine (会枝本机升级)
 
@@ -32,7 +55,7 @@ Upgrading the maintainer's own running companion on this PC is purely local: **d
   node scripts/manage.mjs --state "$env:LOCALAPPDATA\codex-phone-private" status --json
   node scripts/manage.mjs --state "$env:LOCALAPPDATA\codex-phone-private" doctor --json
   ```
-- Run `npm run build`, `npm test`, `npm run audit:publish` (and `npm run build:panel` when touching the panel) before upgrading. `audit:publish` checks `git ls-files` against `public-files.json`, so stage deleted source files (`git add <deleted paths>`) and keep the manifest in sync before running the audit.
+- Run `npm run build`, `npm test` (and `npm run build:panel` when touching the panel) before upgrading.
 - Commit locally with Conventional Commits (English summary, no `Co-Authored-By` trailer). Do not push unless the user asks.
 - Upgrade in place with the transactional installer (not bare `Install.ps1` without `--state`, which would target the wrong state root):
   ```powershell

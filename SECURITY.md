@@ -1,6 +1,6 @@
 # Security / 安全说明
 
-Only the latest prerelease is maintained initially. The internal Desktop adapter is version-sensitive; see docs/compatibility.md. This project is not affiliated with OpenAI and has not received an independent security audit.
+Only the latest version is maintained. The internal Desktop adapter is version-sensitive; capability failures must be diagnosed rather than patched around. This project is not affiliated with OpenAI and has not received an independent security audit.
 
 Security properties: all public business HTTP/WSS requires a phone session; Host rewriting never bypasses it; local control and Agent endpoints use independent secrets on loopback; pairing is one-use, time/attempt limited; revocation invalidates sessions and closes active WebSockets; no upstream standalone model/CLI fallback is exposed. Never expose the control/CDP ports or put private state/signing keys in Git.
 

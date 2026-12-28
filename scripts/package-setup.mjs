@@ -70,9 +70,6 @@ async function files(base, folder = "", dependencies = false) {
   }
   return list;
 }
-const manifest = JSON.parse(
-  await readFile(join(root, "public-files.json"), "utf8"),
-);
 const scripts = [
   "setup-runtime",
   "install-pointer",
@@ -85,10 +82,8 @@ const scripts = [
   "manage",
 ];
 for (const name of [
-  ...manifest.files.filter(
-    (n) =>
-      (n.startsWith("src/") && n.endsWith(".mjs")) || n.startsWith("licenses/"),
-  ),
+  ...(await files(root, "src")).filter((n) => n.endsWith(".mjs")),
+  ...(await files(root, "licenses")),
   ...scripts.map((s) => "scripts/" + s + ".mjs"),
   "src/renderer-bootstrap.ts",
   "windows/Shortcut.cs",

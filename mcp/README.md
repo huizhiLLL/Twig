@@ -11,7 +11,7 @@
 
 ## 部署
 
-1. 在仓库根目录准备主项目依赖，执行 `npm run build`、`npm test`、`npm ci --prefix mcp --ignore-scripts`、`npm test --prefix mcp` 和 `npm run audit:publish`。先用实际状态目录核对 status 和 doctor。
+1. 在仓库根目录准备主项目依赖，执行 `npm run build`、`npm test`、`npm ci --prefix mcp --ignore-scripts` 和 `npm test --prefix mcp`。先用实际状态目录核对 status 和 doctor。
 2. 在本机设置以下变量。两个私有目录须在仓库外且相互独立。配置程序只用于本人管理的安装。运行后会创建网关策略和适配器连接文件，首次启用或改变权限后需要重新加载网关。使用事务安装器升级时明确传入原来的 --state。若控制端口变化，重新执行配置程序以同步端口。
 
 ```powershell

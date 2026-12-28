@@ -12,6 +12,13 @@
 - 原项目：[SunS1eep1ng/codex-phone](https://github.com/SunS1eep1ng/codex-phone)（作者 SunS1eep1ng）
 - 界面与协议上游：[YusenDu/codex-remote-bridge](https://github.com/YusenDu/codex-remote-bridge)（更早源自 [friuns2/codexui](https://github.com/friuns2/codexui)）
 
+## 文档
+
+- 部署与配对指南（面向 Agent）：[docs/setup.md](docs/setup.md)
+- 项目目标与状态：[docs/project.md](docs/project.md)
+- 架构与信任边界：[docs/architecture.md](docs/architecture.md)
+- 后续计划：[docs/roadmap.md](docs/roadmap.md)
+
 ## 主要改动
 
 - **Windows 面板重构**：按 Codex 设计风格重做托盘管理面板，统一配色、字体抗锯齿与高分屏显示（PerMonitorV2）
