@@ -134,7 +134,7 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
   assert.ok(tools.every(t => t.annotations.readOnlyHint));
   const use = async (name, args) => (await call("tools/call", { name, arguments: args })).result;
   const read = async (name, args) => JSON.parse((await use(name, args)).content[0].text);
-  assert.deepEqual(await read("list_projects", {}), ["demo"]);
+  assert.deepEqual(await read("list_projects", {}), { projects: ["demo"] });
   assert.deepEqual((await read("list_threads", { project: "demo" })).threads.map(t => t.id), ["one"]);
   const result = await read("read_thread", { project: "demo", threadId: "one" });
   assert.deepEqual(result.messages.map(m => m.text), ["hello", "world"]);
@@ -150,5 +150,6 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
   assert.equal((await request("/mcp", {}, false, { authorization: "Bearer invalid" })).status, 401);
   assert.equal((await request("/mcp", { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }, false, { authorization: "Bearer " + tokens.access_token })).status, 200);
 });
+
 
 

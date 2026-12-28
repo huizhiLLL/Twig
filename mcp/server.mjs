@@ -1,6 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { win32, join } from "node:path";
 import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { appendFileSync } from "node:fs";
+import https from "node:https";
+import { HttpsProxyAgent } from "https-proxy-agent";
 import { homedir } from "node:os";
 import express from "express";
 import { mcpAuthRouter, createOAuthMetadata } from "@modelcontextprotocol/sdk/server/auth/router.js";
@@ -18,11 +21,12 @@ const callbackPattern = /^https:\/\/chatgpt\.com\/(connector_platform_oauth_redi
 
 export function createApp({ origin, projects, rpc, consentKey, stateFile, saved = {} }) {
   const issuerUrl = new URL(origin);
-  if (issuerUrl.protocol !== "https:" || issuerUrl.origin !== origin)
+  if (issuerUrl.protocol !== "https:" || issuerUrl.origin !== origin || issuerUrl.pathname !== "/")
     throw Error("Expected HTTPS origin without trailing slash");
   const resource = new URL("/mcp", issuerUrl);
   const app = express();
   app.disable("x-powered-by");
+  const logPath = process.env.MCP_ACCESS_LOG;
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("Referrer-Policy", "no-referrer");
@@ -33,7 +37,42 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     if (req.headers.host !== issuerUrl.host) return res.sendStatus(403);
     next();
   });
+  app.use((req, res, next) => {
+    res.on("finish", () => {
+      if (!logPath || !res.statusCode || res.statusCode >= 500) { /* log all */ }
+      if (logPath) {
+        const line = JSON.stringify({
+          t: new Date().toISOString(), method: req.method, path: req.originalUrl.split("?")[0],
+          status: res.statusCode, ua: String(req.headers["user-agent"] || "").slice(0, 120),
+          origin: req.headers.origin || undefined, cfCountry: req.headers["cf-ipcountry"] || undefined,
+        }) + "\n";
+        try { appendFileSync(logPath, line); } catch {}
+      }
+    });
+    next();
+  });
+  // Normalize accidental double-slash well-known requests (e.g. issuer with trailing slash).
+  app.use((req, _res, next) => {
+    if (req.url.startsWith("//")) req.url = req.url.replace(/^\/+/, "/");
+    next();
+  });
   const clients = new Map(Object.entries(saved.clients || {}));
+  const cimdCache = new Map();
+  const fetchCimd = (id) => new Promise((resolve) => {
+    const proxy = process.env.MCP_HTTPS_PROXY || process.env.HTTPS_PROXY;
+    const r = https.get(id, {
+      timeout: 15000,
+      ...(proxy && { agent: new HttpsProxyAgent(proxy) }),
+      headers: { accept: "application/json", "user-agent": "codex-phone-mcp/0.1" },
+    }, res => {
+      if (res.statusCode !== 200 || res.headers.location) { res.resume(); return resolve(null); }
+      let body = "";
+      res.on("data", c => { body += c; if (body.length > 65536) res.destroy(); });
+      res.on("end", () => { try { resolve(JSON.parse(body)); } catch { resolve(null); } });
+    });
+    r.on("timeout", () => r.destroy());
+    r.on("error", () => resolve(null));
+  });
   const pending = new Map();
   const accesses = new Map();
   const usedCodes = new Set();
@@ -74,7 +113,24 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
 
   const provider = {
     clientsStore: {
-      async getClient(id) { return clients.get(id); },
+      async getClient(id) {
+        if (clients.has(id)) return clients.get(id);
+        if (!/^https:\/\/chatgpt\.com\/oauth\/([a-zA-Z0-9_-]+\/)?client\.json$/.test(id)) return undefined;
+        try {
+          const cached = cimdCache.get(id);
+          const doc = cached && cached.expires > Date.now() ? cached.doc : await fetchCimd(id);
+          if (doc.client_id !== id || !Array.isArray(doc.redirect_uris) || !doc.redirect_uris.length ||
+              doc.redirect_uris.some(u => !callbackPattern.test(u))) return undefined;
+          cimdCache.set(id, { doc, expires: Date.now() + 300000 });
+          const client = {
+            client_id: id, client_name: "ChatGPT", redirect_uris: doc.redirect_uris,
+            token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"],
+            response_types: ["code"], scope,
+          };
+          clients.set(id, client);
+          return client;
+        } catch { return undefined; }
+      },
       async registerClient(client) {
         if (!Array.isArray(client.redirect_uris) || client.redirect_uris.length < 1 ||
           client.redirect_uris.length > 4 || client.redirect_uris.some(u => !callbackPattern.test(u)))
@@ -178,9 +234,12 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     if (p.state) url.searchParams.set("state", p.state);
     res.redirect(303, url.href);
   });
-  app.get("/.well-known/oauth-protected-resource", (_req, res) => res.json({ resource: resource.href, authorization_servers: [issuerUrl.href], scopes_supported: supportedScopes }));
-  const oauthMetadata = createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider });
+  app.get("/.well-known/oauth-protected-resource", (_req, res) => res.json({ resource: resource.href, authorization_servers: [origin], scopes_supported: supportedScopes }));
+  const oauthMetadata = { ...createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider }), issuer: origin, authorization_response_iss_parameter_supported: false, client_id_metadata_document_supported: true };
   app.get(["/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration"], (_req, res) => res.json(oauthMetadata));
+  app.get(["/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration"], (_req, res) => res.json(oauthMetadata));
+  app.get("/.well-known/oauth-authorization-server", (_req, res) => res.json(oauthMetadata));
+  app.get("/.well-known/oauth-protected-resource/mcp", (_req, res) => res.json({ resource: resource.href, authorization_servers: [origin], scopes_supported: supportedScopes }));
   app.use(mcpAuthRouter({ provider, issuerUrl, resourceServerUrl: resource, scopesSupported: supportedScopes }));
   app.use("/mcp", (req, res, next) => {
     if (req.headers.origin && ![origin, "https://chatgpt.com"].includes(req.headers.origin))
@@ -266,6 +325,9 @@ if (import.meta.main) {
   console.log("ChatGPT MCP URL:", origin + "/mcp", "Local port:", port);
   console.log("One-time consent key is saved at:", consentFile);
 }
+
+
+
 
 
 
