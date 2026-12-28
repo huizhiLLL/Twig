@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -139,6 +140,31 @@ namespace RemoteVibe
             public string panel {get;set;}
         }
 
+        static string FindNode()
+        {
+            string local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "runtime", "node.exe");
+            var candidates = new List<string>();
+            foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';')) {
+                string entry = dir.Trim().Trim('"');
+                if (Path.IsPathRooted(entry)) candidates.Add(Path.Combine(entry, "node.exe"));
+            }
+            foreach (string known in new string[] {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"nodejs\node.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\nodejs\node.exe")
+            }) candidates.Add(known);
+            foreach (string exe in candidates) {
+                try {
+                    if (!File.Exists(exe)) continue;
+                    var p = Process.Start(new ProcessStartInfo(exe, "-e \"const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>24||(a===24&&b>=16)?0:1)\"") {
+                        CreateNoWindow = true, UseShellExecute = false
+                    });
+                    p.WaitForExit(5000);
+                    if (p.HasExited && p.ExitCode == 0) return exe;
+                } catch {}
+            }
+            return null;
+        }
+
         static Result Run(string mode,string state)
         {
             string temp = Path.Combine(Path.GetTempPath(),"rv-" + Guid.NewGuid().ToString("N").Substring(0,16));
@@ -154,18 +180,19 @@ namespace RemoteVibe
                         entry.ExtractToFile(target);
                     }
                 }
+                string node = FindNode();
+                if (node == null) throw new InvalidDataException("Node >=24.16.0 not found. Install Node.js LTS from https://nodejs.org first.");
                 var info=new ProcessStartInfo {
-                    FileName=Path.Combine(temp,"runtime","node.exe"),
-                    Arguments="scripts\\setup-runtime.mjs "+mode, WorkingDirectory=temp,
+                    FileName=node,
+                    Arguments="\"" + Path.Combine(temp, "scripts", "setup-runtime.mjs") + "\" " + mode, WorkingDirectory=temp,
                     CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,
                     StandardOutputEncoding=Encoding.UTF8,RedirectStandardError=true
                 };
                 info.EnvironmentVariables.Remove("NODE_OPTIONS");
                 info.EnvironmentVariables.Remove("NODE_PATH");
                 info.EnvironmentVariables.Remove("CODEX_PHONE_INSTALL_TOKEN");
+                info.EnvironmentVariables["CODEX_PHONE_RUNTIME_NODE"]=node;
                 if (mode=="verify") {
-                    string win=Environment.GetFolderPath(Environment.SpecialFolder.System);
-                    info.EnvironmentVariables["PATH"]=win+";"+Path.Combine(win,@"WindowsPowerShell\v1.0");
                     info.EnvironmentVariables.Remove("CODEX_PHONE_STATE");
                 } else info.EnvironmentVariables["CODEX_PHONE_STATE"]=state;
                 using(var child=Process.Start(info)) {

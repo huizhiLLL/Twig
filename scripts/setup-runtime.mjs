@@ -30,12 +30,10 @@ const sourceRoot = resolve(import.meta.dirname, "..");
 async function stage(root) {
   const records = await readJSON(join(sourceRoot, "runtime-files.json"));
   const required = new Set([
-    "runtime/node.exe",
     "dist/cli.mjs",
     "build/RemoteVibe.exe",
     "scripts/panel-adapter.mjs",
     "dist/upstream/dist/index.html",
-    "node_modules/wrangler/bin/wrangler.js",
   ]);
   for (const [name, digest] of Object.entries(records)) {
     const file = resolve(sourceRoot, name),
@@ -56,6 +54,7 @@ async function stage(root) {
       throw Error("PACKAGE_CHECKSUM_MISMATCH");
     required.delete(name);
   }
+  await fs.cp(join(sourceRoot, "package-lock.json"), join(root, "package-lock.json")).catch(() => {});
   if (required.size) throw Error("INCOMPLETE_PACKAGE");
 }
 
@@ -213,7 +212,7 @@ async function verify() {
     await assert.rejects(fs.access(startup));
     await setLoginStartup(first.root, dir, true, {
       programsDir: menu,
-      runtime: join(first.root, "runtime/node.exe"),
+      runtime: process.execPath,
     });
     await fs.access(startup);
     const second = await install(dir, menu);
@@ -260,7 +259,7 @@ async function verify() {
     await assert.rejects(restored.session(olderGrant), {
       code: "wrong_computer",
     });
-    const runtime = join(second.root, "runtime/node.exe");
+    const runtime = process.execPath;
     const link = join(menu, "codex-phone", "远程vibe.lnk").replaceAll(
       "'",
       "''",
@@ -301,10 +300,11 @@ async function verify() {
     );
     assert.equal(state.code, "relay_not_configured");
     assert.equal(state.phoneCount, 1);
-    assert.match(
-      await check(["node_modules/wrangler/bin/wrangler.js", "--version"]),
-      /\d+\.\d+\.\d+/,
-    );
+    await check([
+      "--input-type=module",
+      "-e",
+      "await import('./scripts/wrangler-tool.mjs')",
+    ]);
     await check([
       "--input-type=module",
       "-e",
@@ -316,19 +316,6 @@ async function verify() {
       "await (" + smokeGateway.toString() + ")()",
     ]);
     assert.match(gatewayCheck, /offline_gateway_passed/);
-    const worker = await check([
-      "node_modules/wrangler/bin/wrangler.js",
-      "deploy",
-      "src/worker-template.mjs",
-      "--dry-run",
-      "--compatibility-date",
-      "2026-10-30",
-      "--name",
-      "offline-test",
-      "--outdir",
-      join(base, "dry-run"),
-    ]);
-    assert.match(worker, /dry-run/i);
     const tunnel = await commandRunner(
       join(second.root, "runtime/cloudflared.exe"),
       ["--version"],
@@ -368,7 +355,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (
       process.platform !== "win32" ||
       !["install", "remove", "verify"].includes(mode) ||
-      resolve(process.execPath) !== join(sourceRoot, "runtime", "node.exe")
+      (resolve(process.execPath) !== join(sourceRoot, "runtime", "node.exe") &&
+        resolve(process.execPath) !== resolve(process.env.CODEX_PHONE_RUNTIME_NODE || ""))
     )
       throw new PhoneError("invalid_installer");
     const result =

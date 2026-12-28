@@ -10,16 +10,16 @@
 
 | 平台 | 下载文件 | 作用 |
 | --- | --- | --- |
-| Windows 电脑 | `RemoteVibe-v<版本>-Setup.exe` | 自带 Node.js、cloudflared 和 Wrangler 的 Windows 安装器与托盘面板（当前未做 Authenticode 代码签名，Windows 可能弹出 SmartScreen 提示，核对来源与 SHA-256 后选择“仍要运行”） |
+| Windows 电脑 | `RemoteVibe-v<版本>-Setup.exe` | 精简版 Windows 安装器与托盘面板（内置 `cloudflared` 隧道，**需要电脑已安装 Node.js >= 24.16.0**；未做 Authenticode 代码签名，如出现 SmartScreen 提示，核对来源与 SHA-256 后选择“仍要运行”） |
 | Android 手机 | `codex-phone-v<版本>.apk` | 已签名的安卓客户端（最低 Android 8 / API 26，需现代系统 WebView，无需 Google 服务） |
 | 校验文件 | `SHA256SUMS` | 两个安装包的 SHA-256 校验值 |
 
 安装与使用步骤：
 
 1. **核对完整性（可选但推荐）**：PowerShell 里用 `Get-FileHash <下载的文件> -Algorithm SHA256` 对比 `SHA256SUMS` 中的值。
-2. **安装电脑端**：运行 `RemoteVibe-v<版本>-Setup.exe`，点「安装」。安装器会把程序部署到 `%LOCALAPPDATA%\codex-phone` 的独立版本目录并创建「远程vibe」入口，之后打开「远程vibe」面板。重复运行安装包就是覆盖升级，会保留设备身份和已配对手机。
-3. **安装手机端**：把 APK 传到手机安装。如果手机上装过**上游原版 `SunS1eep1ng/codex-phone`** 的 APK，因为签名证书不同无法覆盖安装，需先卸载旧版再安装本版（会清除手机上的旧配对，之后重新扫码即可）；装过本仓库 Releases 签名的版本可直接覆盖安装。
-4. **配置公网入口**：在面板的「连接设置」里选择 Cloudflare（按提示完成浏览器授权、选择账号并发布）或填入用户自有 HTTPS 入口。配置方法及约束见下文第 3 节。
+2. **安装电脑端**：确认 PowerShell 里执行 `node -v` 显示 `v24.16.0` 或更高版本（没有的话先从 https://nodejs.org 安装 LTS）。运行 `RemoteVibe-v<版本>-Setup.exe`，点「安装」。安装器使用系统 Node.js 把程序部署到 `%LOCALAPPDATA%\codex-phone` 的独立版本目录并创建「远程vibe」入口，之后打开「远程vibe」面板。重复运行安装包就是覆盖升级，会保留设备身份和已配对手机。
+3. **配置公网入口（Cloudflare 首次会自动准备部署工具）**：在面板「连接设置」里选择 Cloudflare（按提示完成浏览器授权、选择账号并发布；首次使用 Cloudflare 功能时，程序会在私有状态目录 `tools/` 下自动下载安装锁定版本的 Wrangler，之后升级和重配都直接复用，无需手动 `npm install`）或填入用户自有 HTTPS 入口。配置方法及约束见下文第 3 节。
+4. **安装手机端**：把 APK 传到手机安装。如果手机上装过**上游原版 `SunS1eep1ng/codex-phone`** 的 APK，因为签名证书不同无法覆盖安装，需先卸载旧版再安装本版（会清除手机上的旧配对，之后重新扫码即可）；装过本仓库 Releases 签名的版本可直接覆盖安装。
 5. **连接桌面与配对手机**：在面板点「重新检查」直到原生会话就绪（若提示 `desktop_normal_exit_required`，请正常退出 Codex Desktop 含右下角托盘后让它自动重开）。然后在面板点「配对手机」生成二维码，用手机 App 扫码并确认地址配对。
 6. **验证**：在手机上给已有的原生会话发一条测试消息并确认电脑端同步显示；用移动数据打开一次确认外网入口正常。之后日常使用直接重开手机 App 即可免密进入。
 

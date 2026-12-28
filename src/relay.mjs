@@ -14,6 +14,7 @@ import {
   PhoneError,
 } from "./state.mjs";
 import { downloadVerified, lock } from "../scripts/prepare-upstream.mjs";
+import { ensureWrangler } from "../scripts/wrangler-tool.mjs";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const exited = (child) => child.exitCode != null || child.signalCode != null;
 async function remoteFetch(url, options = {}, proxy = "") {
@@ -703,7 +704,15 @@ export function runTool(
 export async function deployCloudflare(
   config,
   dir,
-  { account, name, namespace, tool = runTool, env = {}, progress = () => {} },
+  {
+    account,
+    name,
+    namespace,
+    tool = runTool,
+    env = {},
+    proxy = "",
+    progress = () => {},
+  },
 ) {
   if (!/^[a-f0-9]{32}$/.test(account || ""))
     throw new PhoneError(
@@ -732,7 +741,10 @@ export async function deployCloudflare(
   cf.registrationSecret ||= secret();
   if (!/^[a-z0-9-]{3,63}$/.test(cf.name)) throw Error("INVALID_WORKER_NAME");
   const path = join(work, "wrangler.json");
-  const wrangler = join(root, "node_modules/wrangler/wrangler-dist/cli.js");
+  const wrangler =
+    tool === runTool
+      ? await ensureWrangler(dir, { proxy, progress })
+      : join(root, "node_modules/wrangler/wrangler-dist/cli.js");
   const invoke = (cmd, input) =>
     tool(process.execPath, [wrangler, ...cmd, ...args], {
       cwd: work,

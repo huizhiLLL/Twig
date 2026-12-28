@@ -8,6 +8,7 @@ import {
   writeFile,
   copyFile,
   stat,
+  cp,
 } from "node:fs/promises";
 import { join, resolve, dirname, relative, sep, posix } from "node:path";
 import { root, lock, downloadVerified } from "./prepare-upstream.mjs";
@@ -17,79 +18,54 @@ if (process.platform !== "win32" || process.arch !== "x64")
 const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 const run = (command, args, cwd = root) =>
   execFileSync(command, args, { cwd, windowsHide: true, stdio: "inherit" });
-const runtimeZip = "node-v" + lock.node.version + "-win-x64";
-const archive = await downloadVerified(
-  lock.node["windows-x64"],
-  join(root, ".cache", runtimeZip + ".zip"),
-);
 const build = join(root, "build"),
-  payload = join(build, "setup-files"),
-  clean = join(build, "setup-dependencies");
+  payload = join(build, "setup-files");
 const release = join(root, "release"),
   output = join(release, "RemoteVibe-v" + pkg.version + "-Setup.exe");
-for (const dir of [payload, clean]) {
-  if (dirname(dir) !== build) throw Error("UNSAFE_BUILD_PATH");
-  await rm(dir, { recursive: true, force: true });
-  await mkdir(dir, { recursive: true });
-}
+await rm(payload, { recursive: true, force: true });
+await mkdir(payload, { recursive: true });
 await mkdir(release, { recursive: true });
-await mkdir(join(payload, "runtime"));
-run(
-  "tar",
-  [
-    "-xf",
-    archive,
-    "--strip-components",
-    "1",
-    runtimeZip + "/node.exe",
-    runtimeZip + "/LICENSE",
-  ],
-  join(payload, "runtime"),
-);
+
 const copy = async (from, name) => {
   const target = resolve(payload, name);
   if (!target.startsWith(payload + sep)) throw Error("UNSAFE_PACKAGE_PATH");
   await mkdir(dirname(target), { recursive: true });
   await copyFile(from, target);
 };
-async function files(base, folder = "", dependencies = false) {
+async function files(base, folder = "", withDeps = false) {
   const list = [];
-  for (const entry of await readdir(join(base, folder), {
-    withFileTypes: true,
-  })) {
-    if (
-      dependencies &&
-      (entry.name === "node_modules" || entry.name.endsWith(".map"))
-    )
+  for (const entry of await readdir(join(base, folder), { withFileTypes: true })) {
+    if (entry.name.endsWith(".map") || (!withDeps && entry.name === "node_modules"))
       continue;
     const name = posix.join(folder, entry.name);
-    if (entry.isDirectory())
-      list.push(...(await files(base, name, dependencies)));
+    if (entry.isDirectory()) list.push(...(await files(base, name, withDeps)));
     else if (entry.isFile()) list.push(name);
     else throw Error("UNEXPECTED_PACKAGE_LINK: " + name);
   }
   return list;
 }
+
 const scripts = [
-  "setup-runtime",
   "install-pointer",
   "install-transaction",
   "launcher",
   "panel-adapter",
   "prepare-upstream",
+  "setup-runtime",
   "uninstall-cleanup",
   "watch-service",
+  "wrangler-tool",
   "manage",
 ];
 for (const name of [
-  ...(await files(root, "src")).filter((n) => n.endsWith(".mjs")),
+  ...(await files(root, "src")),
   ...(await files(root, "licenses")),
   ...scripts.map((s) => "scripts/" + s + ".mjs"),
-  "src/renderer-bootstrap.ts",
-  "windows/Shortcut.cs",
   "scripts/launch.vbs",
+  "windows/Shortcut.cs",
   "LICENSE",
   "package.json",
+  "package-lock.json",
   "upstream.lock.json",
   "build/RemoteVibe.exe",
   "dist/cli.mjs",
@@ -97,49 +73,35 @@ for (const name of [
   ...(await files(root, "dist/upstream/dist")),
 ])
   await copy(join(root, name), name);
+
 const tunnel = await downloadVerified(
   lock.cloudflared["windows-x64"],
   join(root, ".cache", "cloudflared.exe"),
 );
-await copy(tunnel, "runtime/cloudflared.exe");
+await mkdir(join(payload, "runtime"), { recursive: true });
+await copyFile(tunnel, join(payload, "runtime/cloudflared.exe"));
 
-// Never package the maintainer's working node_modules tree. Use a fresh,
-// lock-verified install without lifecycle scripts, then select the transitive
-// runtime packages for this OS, including Wrangler for the setup assistant.
-for (const name of ["package-lock.json", "package.json"])
-  await copyFile(join(root, name), join(clean, name));
-const npm =
-  process.env.npm_execpath ||
-  join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js");
-run(
-  process.execPath,
-  [
-    npm,
-    "ci",
-    "--include=dev",
-    "--ignore-scripts",
-    "--prefer-offline",
-    "--no-audit",
-    "--no-fund",
-  ],
-  clean,
-);
-const { packages } = JSON.parse(
-  await readFile(join(root, "package-lock.json"), "utf8"),
-);
+const lockData = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
+const packages = lockData.packages;
+const runtimeRoots = [
+  "commander",
+  "express",
+  "https-proxy-agent",
+  "qrcode-generator",
+  "ws",
+];
 const included = new Set();
 async function add(parent, name, optional = false) {
   let prefix = parent;
   for (;;) {
     const key = posix.join(prefix, "node_modules", name);
     if (included.has(key)) return;
-    if (
-      packages[key] &&
-      (await stat(join(clean, key)).catch(() => null))?.isDirectory()
-    ) {
+    if (packages[key] && (await stat(join(root, key)).catch(() => null))?.isDirectory()) {
       included.add(key);
-      for (const file of await files(clean, key, true))
-        await copy(join(clean, file), file);
+      const skip = `${sep}node_modules${sep}`;
+      await cp(join(root, key), join(payload, key), {
+        recursive: true,
+      });
       const {
         dependencies = {},
         optionalDependencies = {},
@@ -165,17 +127,10 @@ async function add(parent, name, optional = false) {
   }
   if (!optional) throw Error("MISSING_DEPENDENCY: " + parent + " → " + name);
 }
-for (const name of [
-  "commander",
-  "express",
-  "https-proxy-agent",
-  "qrcode-generator",
-  "ws",
-  "wrangler",
-])
-  await add("", name);
+for (const name of runtimeRoots) await add("", name);
+
 const inventory = {};
-for (const name of await files(payload)) {
+for (const name of await files(payload, "", true)) {
   if (
     /(?:^|\/)(?:\.env|\.npmrc|\.dev\.vars|\.wrangler|\.git)(?:$|\/)|\.(?:log|p12|jks|pass|apk|pem)$/i.test(
       name,
@@ -186,7 +141,10 @@ for (const name of await files(payload)) {
     .update(await readFile(join(payload, name)))
     .digest("hex");
 }
-await writeFile(join(payload, "runtime-files.json"), JSON.stringify(inventory));
+await writeFile(
+  join(payload, "runtime-files.json"),
+  JSON.stringify(inventory) + "\n",
+);
 const zip = join(build, "setup-payload.zip");
 run("tar", ["-a", "-cf", zip, "-C", payload, "."]);
 const compiler = join(
@@ -213,7 +171,7 @@ run(compiler, [
   "windows\\Setup.cs",
   "build\\Version.cs",
 ]);
-console.log("Checking installer with no global Node, npm or Git on PATH…");
+console.log("Checking installer self-test with system Node…");
 const result = execFileSync(output, ["--self-test"], {
   windowsHide: true,
   encoding: "utf8",

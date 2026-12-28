@@ -10,6 +10,7 @@ import {
 } from "./state.mjs";
 import { requestControl } from "./control-auth.mjs";
 import { freePort } from "./windows.mjs";
+import { ensureWrangler } from "../scripts/wrangler-tool.mjs";
 
 const id = /^[a-f0-9]{32}$/;
 export function proxyOrigin(value) {
@@ -66,10 +67,13 @@ export async function accounts(
   proxy,
   { login = false, progress = () => {}, tool = runTool } = {},
 ) {
+  const cli =
+    tool === runTool
+      ? await ensureWrangler(dir, { proxy, progress })
+      : join(root, "node_modules/wrangler/wrangler-dist/cli.js");
   const env = cloudEnvironment(dir, proxy),
     cwd = join(dir, "cloudflare", "profile");
   await mkdir(cwd, { recursive: true });
-  const cli = join(root, "node_modules/wrangler/wrangler-dist/cli.js");
   if (login) {
     let shown = false;
     try {
@@ -162,6 +166,7 @@ export async function configureRelay(
           await deployCloudflare(config, dir, {
             account: options.account,
             env: cloudEnvironment(dir, proxy),
+            proxy,
             progress,
             tool,
           });
