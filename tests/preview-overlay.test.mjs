@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const componentSource = await readFile(
+  new URL("../web/src/components/content/PreviewOverlay.vue", import.meta.url),
+  "utf8",
+);
+const appSource = await readFile(
+  new URL("../web/src/App.vue", import.meta.url),
+  "utf8",
+);
+
+test("mobile preview overlay uses an isolated credential-free sandbox", () => {
+  assert.match(componentSource, /const previewUrl = "https:\/\/dev\.huizhi\.ink\/"/);
+  assert.match(componentSource, /sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads"/);
+  assert.doesNotMatch(componentSource, /allow-same-origin/);
+  assert.match(componentSource, /referrerpolicy="no-referrer"/);
+  assert.match(componentSource, /aria-label="返回对话"/);
+  assert.match(componentSource, /reloadFrame/);
+  assert.match(componentSource, /copyLink/);
+  assert.match(componentSource, /openExternal/);
+  assert.match(componentSource, /noopener,noreferrer/);
+});
+
+test("preview entry is rendered in the mobile top chrome", () => {
+  assert.match(appSource, /data-cp-preview-trigger/);
+  assert.match(appSource, /class="cp-mobile-floating-btn cp-mobile-floating-preview"/);
+  assert.match(appSource, /v-if="isMobile"[\s\S]*:open="isPreviewOverlayOpen"/);
+});

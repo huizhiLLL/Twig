@@ -465,16 +465,10 @@
                           >
                             {{ segment.displayPath }}
                           </a>
-                          <a
+                          <InlineSegmentRender
                             v-else-if="segment.kind === 'url'"
-                            class="message-file-link"
-                            :href="segment.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            :title="segment.href"
-                          >
-                            {{ segment.value }}
-                          </a>
+                            :segments="[segment]"
+                          />
                           <code v-else class="message-inline-code">{{
                             segment.value
                           }}</code>
@@ -528,16 +522,10 @@
                           >
                             {{ segment.displayPath }}
                           </a>
-                          <a
+                          <InlineSegmentRender
                             v-else-if="segment.kind === 'url'"
-                            class="message-file-link"
-                            :href="segment.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            :title="segment.href"
-                          >
-                            {{ segment.value }}
-                          </a>
+                            :segments="[segment]"
+                          />
                           <code v-else class="message-inline-code">{{
                             segment.value
                           }}</code>
@@ -589,16 +577,10 @@
                           >
                             {{ segment.displayPath }}
                           </a>
-                          <a
+                          <InlineSegmentRender
                             v-else-if="segment.kind === 'url'"
-                            class="message-file-link"
-                            :href="segment.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            :title="segment.href"
-                          >
-                            {{ segment.value }}
-                          </a>
+                            :segments="[segment]"
+                          />
                           <code v-else class="message-inline-code">{{
                             segment.value
                           }}</code>
@@ -678,16 +660,10 @@
                               >
                                 {{ segment.displayPath }}
                               </a>
-                              <a
+                              <InlineSegmentRender
                                 v-else-if="segment.kind === 'url'"
-                                class="message-file-link"
-                                :href="segment.href"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                :title="segment.href"
-                              >
-                                {{ segment.value }}
-                              </a>
+                                :segments="[segment]"
+                              />
                               <code v-else class="message-inline-code">{{
                                 segment.value
                               }}</code>
@@ -773,16 +749,10 @@
                                   >
                                     {{ segment.displayPath }}
                                   </a>
-                                  <a
+                                  <InlineSegmentRender
                                     v-else-if="segment.kind === 'url'"
-                                    class="message-file-link"
-                                    :href="segment.href"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    :title="segment.href"
-                                  >
-                                    {{ segment.value }}
-                                  </a>
+                                    :segments="[segment]"
+                                  />
                                   <code v-else class="message-inline-code">{{
                                     segment.value
                                   }}</code>
@@ -851,16 +821,10 @@
                                   >
                                     {{ segment.displayPath }}
                                   </a>
-                                  <a
+                                  <InlineSegmentRender
                                     v-else-if="segment.kind === 'url'"
-                                    class="message-file-link"
-                                    :href="segment.href"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    :title="segment.href"
-                                  >
-                                    {{ segment.value }}
-                                  </a>
+                                    :segments="[segment]"
+                                  />
                                   <code v-else class="message-inline-code">{{
                                     segment.value
                                   }}</code>
@@ -1728,6 +1692,10 @@ import {
   localizeLiveReasoningText,
 } from "../../utils/liveActivityLocalization";
 import { routeLocalImageUrl } from "../../utils/localImageUrl";
+import {
+  rewriteLocalPreviewTarget,
+  toPreviewUrl,
+} from "../../utils/previewLink";
 import { isPlanMessage, withoutPlanMessages } from "../../utils/planProgress";
 import { useUiLanguage } from "../../composables/useUiLanguage";
 
@@ -2133,7 +2101,7 @@ type InlineSegment =
   | { kind: "italic"; value: string; children?: InlineSegment[] }
   | { kind: "strikethrough"; value: string; children?: InlineSegment[] }
   | { kind: "code"; value: string }
-  | { kind: "url"; value: string; href: string }
+  | { kind: "url"; value: string; href: string; originalHref?: string }
   | {
       kind: "file";
       value: string;
@@ -3557,7 +3525,15 @@ function splitPlainTextByLinks(
         segments.push({ kind: "text", value: trailing });
       }
     } else if (/^https?:\/\//u.test(token)) {
-      segments.push({ kind: "url", value: token, href: token });
+      const preview = rewriteLocalPreviewTarget(token);
+      segments.push({
+        kind: "url",
+        value: token,
+        href: preview.href,
+        ...(preview.originalHref
+          ? { originalHref: preview.originalHref }
+          : {}),
+      });
       if (trailing) {
         segments.push({ kind: "text", value: trailing });
       }
@@ -3810,7 +3786,15 @@ function splitTextByFileUrls(
         href: localThreadUrl,
       });
     } else if (/^https?:\/\//u.test(target)) {
-      segments.push({ kind: "url", value: label || target, href: target });
+      const preview = rewriteLocalPreviewTarget(target);
+      segments.push({
+        kind: "url",
+        value: label || target,
+        href: preview.href,
+        ...(preview.originalHref
+          ? { originalHref: preview.originalHref }
+          : {}),
+      });
     } else {
       const ref = parseFileReference(target);
       if (ref) {
@@ -4876,7 +4860,16 @@ function renderSegmentsListAsHtml(list: InlineSegment[]): string {
         return `<a class="message-file-link" href="${escapeHtml(toBrowseUrl(segment.path))}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(segment.path)}">${escapeHtml(segment.displayPath)}</a>`;
       }
       if (segment.kind === "url") {
-        return `<a class="message-file-link" href="${escapeHtml(segment.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(segment.href)}">${escapeHtml(segment.value)}</a>`;
+        const mappedHref = segment.originalHref
+          ? rewriteLocalPreviewTarget(segment.originalHref).href
+          : rewriteLocalPreviewTarget(segment.href).href;
+        const original =
+          segment.originalHref ||
+          (toPreviewUrl(segment.href) ? segment.href : undefined);
+        const link = `<a class="message-file-link" href="${escapeHtml(mappedHref)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(mappedHref)}">${escapeHtml(segment.value)}</a>`;
+        return original
+          ? `<span class="message-preview-link-group">${link}<button type="button" class="message-preview-copy-original" data-cp-copy-preview-original="${escapeHtml(original)}" title="复制原文: ${escapeHtml(original)}" aria-label="复制原文">复制原文</button></span>`
+          : link;
       }
       return `<code class="message-inline-code">${escapeHtml(segment.value)}</code>`;
     })
@@ -5081,6 +5074,25 @@ async function copyCodeBlock(event: MouseEvent): Promise<void> {
 function onCodeBlockToolsClick(event: MouseEvent): void {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
+  const copyOriginal = target.closest<HTMLElement>(
+    "[data-cp-copy-preview-original]",
+  );
+  if (copyOriginal) {
+    event.preventDefault();
+    event.stopPropagation();
+    const original = copyOriginal.getAttribute("data-cp-copy-preview-original");
+    if (original) {
+      void copyTextToClipboard(original)
+        .then(() => {
+          copyOriginal.textContent = "已复制";
+          setTimeout(() => {
+            copyOriginal.textContent = "复制原文";
+          }, 1500);
+        })
+        .catch(() => {});
+    }
+    return;
+  }
   if (target.closest("[data-cp-wrap]")) {
     event.stopPropagation();
     toggleCodeWrap(event);
@@ -7347,6 +7359,26 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: #8a8f99;
   letter-spacing: 0.01em;
+}
+.message-preview-link-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.message-preview-copy-original {
+  padding: 0 6px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  font-size: 11px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.message-preview-copy-original:active {
+  opacity: 1;
 }
 .cp-state-fade-enter-active,
 .cp-state-fade-leave-active {

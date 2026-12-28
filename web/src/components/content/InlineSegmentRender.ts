@@ -1,4 +1,5 @@
 import { defineComponent, h, type PropType, type VNodeChild } from "vue";
+import { toPreviewUrl } from "../../utils/previewLink";
 
 export type RichInlineSegment =
   | { kind: "text"; value: string }
@@ -6,7 +7,7 @@ export type RichInlineSegment =
   | { kind: "italic"; value: string; children?: RichInlineSegment[] }
   | { kind: "strikethrough"; value: string; children?: RichInlineSegment[] }
   | { kind: "code"; value: string }
-  | { kind: "url"; value: string; href: string }
+  | { kind: "url"; value: string; href: string; originalHref?: string }
   | {
       kind: "file";
       value: string;
@@ -50,17 +51,26 @@ export function renderRichInlineNodes(
       );
     }
     if (segment.kind === "url") {
-      return h(
-        "a",
-        {
-          class: "message-file-link",
-          href: segment.href,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          title: segment.href,
-        },
-        segment.value,
-      );
+      const previewHref = toPreviewUrl(segment.href) || segment.href;
+      const original = segment.originalHref || (toPreviewUrl(segment.href) ? segment.href : undefined);
+      return h("span", { class: "message-preview-link-group" }, [
+        h("a", { class: "message-file-link", href: previewHref, target: "_blank", rel: "noopener noreferrer", title: previewHref }, segment.value),
+        ...(original
+          ? [
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "message-preview-copy-original",
+                  "data-cp-copy-preview-original": original,
+                  title: `复制原文: ${original}`,
+                  "aria-label": `复制原文 ${original}`,
+                },
+                "复制原文",
+              ),
+            ]
+          : []),
+      ]);
     }
     if (segment.kind === "file") {
       const href = browseUrlFor
