@@ -114,7 +114,14 @@ test("mock phone pairing → OAuth PKCE → stateless MCP → scoped desktop RPC
   const consent = key => request("/consent", { nonce, key }, true, { origin });
   assert.equal((await consent("wrong")).status, 403);
   assert.equal((await request("/consent", { nonce, key: "test-consent" }, true, { origin: "https://evil.example" })).status, 403);
-  const redirect = new URL((await consent("test-consent")).headers.location);
+  const completion = await consent("test-consent");
+  assert.equal(completion.status, 200);
+  assert.equal(completion.headers["referrer-policy"], "no-referrer");
+  assert.equal(completion.headers["cache-control"], "no-store");
+  const link = /<a href="([^"]+)"/.exec(completion.body)[1];
+  assert.ok(completion.body.includes(`http-equiv="refresh" content="0;url=${link}"`));
+  const redirect = new URL(link.replaceAll("&amp;", "&"));
+  assert.equal(redirect.origin + redirect.pathname, redirect_uri);
   assert.equal(redirect.searchParams.get("state"), "abc");
   assert.equal((await consent("test-consent")).status, 403);
   const grant = { client_id, redirect_uri, code_verifier, resource,

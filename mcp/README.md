@@ -26,7 +26,7 @@ npm start
 - ChatGPT 网页端：设置 → 应用（Apps）→ 高级设置 → 打开「开发者模式」→ 添加自定义 MCP 服务器。
 - 服务器 URL 填 `https://mcp.<你的域名>/mcp`，身份验证选 OAuth，使用动态客户端注册（DCR），不填静态客户端密钥（公共客户端，`token_endpoint_auth_method: none`）。
 - 支持 `https://chatgpt.com/connector_platform_oauth_redirect` 与 `https://chatgpt.com/connector/oauth/<id>` 两种回调地址，支持 `S256` PKCE 与 `openid profile email offline_access threads.read` scope。
-- 在你本人刚刚发起连接、浏览器跳转到授权页后，从本机文件 `%LOCALAPPDATA%\codex-phone-mcp\consent-key.txt` 复制一次性密钥输入表单（不要在聊天或公开日志里发送该密钥）。授权密钥在签发授权码前可多次使用（连续输错 5 次或 5 分钟过期失效）；一旦签发授权码即失效。若中途放弃授权，重启 MCP 进程会生成新密钥（已注册的 OAuth 客户端不受影响），用新密钥重新授权即可。
+- 从 ChatGPT 发起连接后，在授权页输入本机 `%LOCALAPPDATA%\codex-phone-mcp\consent-key.txt` 中的密钥。每张表单有效 5 分钟，输错 5 次失效。提交通过后页面自动返回 ChatGPT，若停留在确认页，请在 90 秒内点「返回 ChatGPT」。中断时可从 ChatGPT 重新发起。换取令牌成功后密钥失效，重启 MCP 会生成新密钥。请勿分享密钥或回调链接。
 - OAuth 客户端注册、当前生效的客户端、刷新令牌与 24 小时授权期限保存在私有 `oauth-state.json` 中（权限 0600），正常重启进程不会丢失；访问令牌保留在内存中（最长 1 小时），服务重启或旧访问令牌自然过期后，ChatGPT 会用刷新令牌自动换取新令牌。
 - 撤销设备后网关读取立即失败；同时建议在 ChatGPT 里删除该自定义服务器连接。本机面板或 `phones revoke` 只会撤销对应 MCP 设备，不影响你的手机。
 

@@ -31,7 +31,7 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
   const logPath = process.env.MCP_ACCESS_LOG;
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
-    res.set("Referrer-Policy", "no-referrer");
+    res.set("Referrer-Policy", req.path === "/authorize" ? "strict-origin" : "no-referrer");
     const isFormPage = req.path === "/consent" || (req.path === "/authorize" && req.method === "GET");
     res.set("Content-Security-Policy", isFormPage
       ? "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
@@ -41,7 +41,6 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
   });
   app.use((req, res, next) => {
     res.on("finish", () => {
-      if (!logPath || !res.statusCode || res.statusCode >= 500) { /* log all */ }
       if (logPath) {
         const line = JSON.stringify({
           t: new Date().toISOString(), method: req.method, path: req.originalUrl.split("?")[0],
@@ -212,6 +211,7 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
       usedCodes.add(code);
       if (usedCodes.size > 256) usedCodes.delete(usedCodes.values().next().value);
       grantCode = null;
+      currentConsentKey = null;
       activeClientId = client.cimdClientId || client.client_id;
       validUntil = Date.now() + 86400000;
       currentRefresh = secret();
@@ -297,7 +297,14 @@ export function createApp({ origin, projects, rpc, consentKey, stateFile, saved 
     const url = new URL(p.redirectUri);
     url.searchParams.set("code", grantCode.code);
     if (p.state) url.searchParams.set("state", p.state);
-    res.redirect(303, url.href);
+    const callback = url.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+    res.type("html").send(`<!doctype html><html lang="zh-CN"><head>
+      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta http-equiv="refresh" content="0;url=${callback}">
+      <title>返回 ChatGPT</title></head><body>
+      <p>密钥已验证，正在返回 ChatGPT 完成连接。</p>
+      <p>如果页面停在这里，请在 90 秒内点击 <a href="${callback}" rel="noreferrer">返回 ChatGPT</a>。</p>
+      </body></html>`);
   });
   app.get("/.well-known/oauth-protected-resource", (_req, res) => res.json({ resource: resource.href, authorization_servers: [origin], scopes_supported: supportedScopes }));
   const oauthMetadata = { ...createOAuthMetadata({ issuerUrl, baseUrl: issuerUrl, scopesSupported: supportedScopes, provider }), issuer: origin, authorization_response_iss_parameter_supported: false, client_id_metadata_document_supported: true, token_endpoint_auth_methods_supported: ["none", "private_key_jwt"] };
