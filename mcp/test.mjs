@@ -264,7 +264,7 @@ for (const mode of ["read", "unchecked", "write"])
     const app = createApp({
       origin,
       rpc,
-      allowWrite: true,
+      allowWrite: mode !== "read",
       consentKey: "test-consent",
       binding: "new-project",
       saved: {
@@ -345,11 +345,12 @@ for (const mode of ["read", "unchecked", "write"])
       state: "abc",
       code_challenge_method: "S256",
       response_type: "code",
-      scope: mode === "read" ? "threads.read" : "threads.read threads.write",
+      scope: mode === "write" ? "threads.read threads.write" : "threads.read",
     };
     const login = await request("/authorize?" + new URLSearchParams(q));
     assert.ok(login.headers["content-security-policy"].includes("form-action 'self'"));
     const nonce = /name="nonce" value="([^"]+)"/.exec(login.body)?.[1];
+    assert.equal(login.body.includes('name="collaborate"'), mode !== "read");
     assert.ok(nonce, login.body);
     const consent = (key) =>
       request("/consent", { nonce, key, collaborate: mode === "write" ? "yes" : "no" }, true, {
@@ -596,6 +597,7 @@ test(
     assert.equal((await call("list_chats", {})).threads.length, 2);
   },
 );
+
 
 
 

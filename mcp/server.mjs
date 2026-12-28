@@ -247,8 +247,8 @@ export function createApp({
         expires: Date.now() + 300000,
         failures: 0,
       });
-      const choice = scopes.includes(writeScope)
-        ? '<p><label><input type="checkbox" name="collaborate" value="yes">允许协作：新建会话、发送任务和中断指定任务。Codex 可执行命令并修改项目文件。</label></p>'
+      const choice = allowWrite
+        ? '<p><label><input type="checkbox" name="collaborate" value="yes" checked>允许协作：新建会话、发送任务和中断指定任务。Codex 可执行命令并修改项目文件。</label></p>'
         : "";
       res.type("html")
         .send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex Phone MCP</title>
@@ -398,6 +398,7 @@ export function createApp({
       return res.sendStatus(403);
     }
     if (req.body.collaborate !== "yes") p.scopes = p.scopes.filter((value) => value !== writeScope);
+    else if (allowWrite && !p.scopes.includes(writeScope)) p.scopes.push(writeScope);
     pending.clear();
     grantCode = { ...p, code: secret(), expires: Date.now() + 90000 };
     const url = new URL(p.redirectUri);
