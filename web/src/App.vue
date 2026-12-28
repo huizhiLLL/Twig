@@ -383,7 +383,27 @@
               <circle cx="19" cy="12" r="1.75" />
             </svg>
           </button>
+          <button
+            type="button"
+            class="cp-mobile-floating-btn cp-mobile-floating-preview"
+            aria-label="打开前端预览"
+            title="预览 dev.huizhi.ink"
+            data-cp-preview-trigger
+            @click="isPreviewOverlayOpen = true"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8" />
+              <path d="M3 9h18" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="6.5" cy="6.5" r="0.8" fill="currentColor" />
+            </svg>
+          </button>
         </template>
+
+        <PreviewOverlay
+          v-if="isMobile"
+          :open="isPreviewOverlayOpen"
+          @close="isPreviewOverlayOpen = false"
+        />
 
         <Teleport to="body">
           <Transition name="cp-sheet">
@@ -1320,6 +1340,7 @@ import {
 import DesktopLayout from "./components/layout/DesktopLayout.vue";
 import SidebarThreadTree from "./components/sidebar/SidebarThreadTree.vue";
 import ContentHeader from "./components/content/ContentHeader.vue";
+import PreviewOverlay from "./components/content/PreviewOverlay.vue";
 import ThreadComposer from "./components/content/ThreadComposer.vue";
 import PlanProgressPopover from "./components/content/PlanProgressPopover.vue";
 import ThreadPendingRequestPanel from "./components/content/ThreadPendingRequestPanel.vue";
@@ -1432,6 +1453,7 @@ fetch("/phone-api/info", { credentials: "same-origin" })
   })
   .catch(() => {});
 const isConnectionSheetOpen = ref(false);
+const isPreviewOverlayOpen = ref(false);
 const sheetConfirmKind = ref<"" | "clear" | "unpair" | "rename">("");
 const sheetRenameValue = ref("");
 const sheetCopied = ref(false);

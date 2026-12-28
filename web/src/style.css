@@ -5614,6 +5614,13 @@ select {
   .cp-mobile-floating-right {
     right: 16px;
   }
+  .cp-mobile-floating-preview {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .cp-mobile-floating-preview:active {
+    transform: translateX(-50%) scale(0.95);
+  }
   :root.dark .cp-mobile-floating-btn {
     background: rgba(32, 33, 36, 0.84);
     border-color: rgba(255, 255, 255, 0.08);

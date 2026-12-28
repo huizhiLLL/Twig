@@ -245,6 +245,7 @@
     "web/src/components/content/ModelEffortPicker.vue",
     "web/src/components/content/InlineSegmentRender.ts",
     "web/src/components/content/PlanProgressPopover.vue",
+    "web/src/components/content/PreviewOverlay.vue",
     "web/src/components/content/QueuedMessages.vue",
     "web/src/components/content/RateLimitStatus.vue",
     "web/src/components/content/ReviewPane.vue",
