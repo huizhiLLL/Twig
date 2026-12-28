@@ -78,21 +78,23 @@ async function desktopRoots(driver) {
   return roots;
 }
 
-async function createChatDirectory(base, requestId) {
+function chatDirectory(base, requestId) {
   const now = new Date();
   const date = [
     now.getFullYear(),
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
-  const folder = join(base, date);
-  for (const directory of [base, folder]) {
+  return join(base, date, "chat-" + digest(requestId));
+}
+
+async function ensureChatDirectory(base, cwd) {
+  const folder = win32.dirname(cwd);
+  for (const directory of [base, folder, cwd]) {
     await mkdir(directory, { recursive: true });
     const info = await lstat(directory);
     if (!info.isDirectory() || info.isSymbolicLink()) fail("invalid_chat_directory");
   }
-  const cwd = join(folder, "chat-" + digest(requestId));
-  await mkdir(cwd);
   return cwd;
 }
 const summary = (thread) => ({
@@ -343,11 +345,9 @@ function scopedAccess({
       let method, params, createdCwd;
       if (creating) {
         method = "thread/start";
-        params = {
-          cwd: chat ? "chats" : root,
-          approvalPolicy: "on-request",
-          sandbox: "workspace-write",
-        };
+        createdCwd = chat ? chatDirectory(root, prefix + requestId) : root;
+        if (chat) await ensureChatDirectory(root, createdCwd);
+        params = { cwd: createdCwd };
       } else {
         const thread =
           name === "interrupt_turn" ? await read(threadId) : await dispatchTarget(threadId);
@@ -369,24 +369,7 @@ function scopedAccess({
           const cwd = chat ? localPath(thread.cwd) : root;
           if (chat && pathKey(await realpath(cwd)) !== pathKey(cwd)) fail("invalid_chat_directory");
           method = "turn/start";
-          params = {
-            threadId,
-            cwd,
-            input: [{ type: "text", text: message }],
-            approvalPolicy: "on-request",
-            sandboxPolicy: {
-              type: "workspaceWrite",
-              writableRoots: [cwd],
-              networkAccess: false,
-              readOnlyAccess: {
-                type: "restricted",
-                includePlatformDefaults: true,
-                readableRoots: [cwd],
-              },
-              excludeTmpdirEnvVar: true,
-              excludeSlashTmp: true,
-            },
-          };
+          params = { threadId, input: [{ type: "text", text: message }] };
         }
       }
       const result = await journal.run(
@@ -396,16 +379,17 @@ function scopedAccess({
           if (!ready() || driver.epoch !== epoch) fail("request_stale");
           await checkRoot();
           if (creating && chat) {
-            const cwd = await createChatDirectory(root, prefix + requestId);
-            if (!isChat(cwd) || pathKey(await realpath(cwd)) !== pathKey(cwd))
+            if (!isChat(createdCwd) || pathKey(await realpath(createdCwd)) !== pathKey(createdCwd))
               fail("invalid_chat_directory");
-            createdCwd = cwd;
-            return driver.rpc(method, { ...params, cwd }, { expectedEpoch: epoch });
+            return driver.rpc(method, params, { expectedEpoch: epoch });
           }
           if (!creating) {
             const latest =
               name === "interrupt_turn" ? await read(threadId) : await dispatchTarget(threadId);
-            if (name === "send_message" && pathKey(latest.cwd) !== pathKey(params.cwd))
+            if (
+              name === "send_message" &&
+              pathKey(latest.cwd) !== pathKey(chat ? localPath(latest.cwd) : root)
+            )
               fail("outside_project");
             const current = latest.turns?.at(-1);
             if (

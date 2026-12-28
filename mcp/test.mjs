@@ -459,7 +459,8 @@ for (const mode of ["read", "unchecked", "write"])
       assert.ok((await use("send_message", submit)).isError);
       const starts = calls.filter((call) => call.method === "turn/start");
       assert.equal(starts.length, 1);
-      assert.equal(starts[0].params.sandboxPolicy.networkAccess, false);
+      assert.equal(starts[0].params.input[0].text, "test");
+      assert.equal(starts[0].params.cwd, undefined);
     }
     const refreshed = (await request("/token", refresh, true)).json();
     assert.ok(refreshed.access_token);
@@ -538,9 +539,9 @@ test(
     assert.equal(first.turnId, "turn-1");
     const chat = await call("create_chat", { requestId, message });
     assert.equal(chat.turnId, "turn-2");
-    assert.equal(sent[0].cwd, "D:\\demo");
-    assert.ok(sent[1].cwd.startsWith(chatBase + "\\"));
-    assert.deepEqual(sent[1].sandboxPolicy.writableRoots, [sent[1].cwd]);
+    assert.equal(threads.get(first.threadId).cwd, "D:\\demo");
+    assert.ok(threads.get(chat.threadId).cwd.startsWith(chatBase + "\\"));
+    assert.equal(sent[1].input[0].text, message);
     assert.deepEqual(
       (await call("list_chats", {})).threads.map((row) => row.id),
       [chat.threadId],
@@ -565,7 +566,7 @@ test(
       ).turnId,
       "turn-3",
     );
-    assert.equal(sent[2].cwd, sent[1].cwd);
+    assert.equal(sent[2].input[0].text, message);
     await assert.rejects(
       run("read_thread", { project, threadId: chat.threadId }),
       /outside_project/,
