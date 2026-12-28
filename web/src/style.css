@@ -5476,6 +5476,24 @@ select {
 
 
 /* Mobile floating chrome: no top bar, no bottom dock plate, frosted top fade */
+.message-preview-link-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.message-preview-copy-original {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 5px;
+  background: rgba(127, 127, 127, 0.06);
+  color: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  vertical-align: baseline;
+  cursor: pointer;
+}
 @media (max-width: 767px) {
   :root .content-root {
     position: relative;

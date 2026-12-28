@@ -1705,6 +1705,7 @@ import IconTablerCopy from "../icons/IconTablerCopy.vue";
 import IconTablerFilePencil from "../icons/IconTablerFilePencil.vue";
 import IconTablerGitFork from "../icons/IconTablerGitFork.vue";
 import IconTablerX from "../icons/IconTablerX.vue";
+import InlineSegmentRender from "./InlineSegmentRender";
 
 const { t, uiLanguage } = useUiLanguage();
 
@@ -7359,26 +7360,6 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: #8a8f99;
   letter-spacing: 0.01em;
-}
-.message-preview-link-group {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 6px;
-}
-.message-preview-copy-original {
-  padding: 0 6px;
-  border: 1px solid rgba(127, 127, 127, 0.28);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  opacity: 0.72;
-  font-size: 11px;
-  line-height: 1.6;
-  cursor: pointer;
-}
-.message-preview-copy-original:active {
-  opacity: 1;
 }
 .cp-state-fade-enter-active,
 .cp-state-fade-leave-active {

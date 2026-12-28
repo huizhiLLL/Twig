@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
   z-index: 2000;
   display: flex;
   flex-direction: column;
-  background: var(--ds-bg-primary, #ffffff);
+  background: var(--ds-bg, #ffffff);
   color: var(--ds-text-primary, #111827);
 }
 
@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
   padding-left: max(10px, env(safe-area-inset-left, 0px));
   padding-right: max(10px, env(safe-area-inset-right, 0px));
   border-bottom: 1px solid rgba(13, 13, 13, 0.08);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--ds-bg, #ffffff);
 }
 
 .cp-preview-title {
