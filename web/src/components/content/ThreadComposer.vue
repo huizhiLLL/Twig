@@ -21,23 +21,64 @@
           v-for="image in selectedImages"
           :key="image.id"
           class="thread-composer-attachment"
+          :class="{
+            'thread-composer-attachment--uploading':
+              image.status === 'uploading',
+            'thread-composer-attachment--error': image.status === 'error',
+          }"
         >
           <img
+            v-if="image.previewUrl"
             class="thread-composer-attachment-image"
-            :src="image.url"
+            :class="{
+              'thread-composer-attachment-image--pending':
+                image.status !== 'ready',
+            }"
+            :src="image.previewUrl"
             :alt="image.name || 'Selected image'"
           />
+          <div
+            v-if="image.status === 'uploading'"
+            class="thread-composer-attachment-status"
+          >
+            <span
+              class="thread-composer-attachment-spinner"
+              aria-hidden="true"
+            />
+            <span>{{ t("Uploading...") }}</span>
+          </div>
+          <button
+            v-else-if="image.status === 'error'"
+            type="button"
+            class="thread-composer-attachment-status thread-composer-attachment-status--error"
+            :title="t('Image upload failed. Tap to retry.')"
+            :aria-label="`${t('Retry')} ${image.name || t('image')}`"
+            :disabled="isInteractionDisabled"
+            @click="retryImage(image.id)"
+          >
+            {{ t("Retry") }}
+          </button>
           <button
             class="thread-composer-attachment-remove"
             type="button"
             :aria-label="`Remove ${image.name || 'image'}`"
-            :disabled="isInteractionDisabled"
             @click="removeImage(image.id)"
           >
             x
           </button>
         </div>
       </div>
+
+      <p
+        v-if="imageAttachmentFeedbackText"
+        class="thread-composer-attachment-feedback"
+        :class="{
+          'thread-composer-attachment-feedback--error': failedImageCount > 0,
+        }"
+        role="status"
+      >
+        {{ imageAttachmentFeedbackText }}
+      </p>
 
       <div
         v-if="standaloneFileAttachments.length > 0"
@@ -421,6 +462,7 @@ import {
   uploadFile,
   type ComposerFileSuggestion,
 } from "../../api/codexGateway";
+import { useComposerImageAttachments } from "../../composables/useComposerImageAttachments";
 import IconTablerArrowUp from "../icons/IconTablerArrowUp.vue";
 import IconTablerClipboardList from "../icons/IconTablerClipboardList.vue";
 import IconTablerFile from "../icons/IconTablerFile.vue";
@@ -488,12 +530,6 @@ const emit = defineEmits<{
 }>();
 const { t } = useUiLanguage();
 
-type SelectedImage = {
-  id: string;
-  name: string;
-  url: string;
-};
-
 type AttachmentBatchStats = {
   total: number;
   succeeded: number;
@@ -504,7 +540,20 @@ const CONTEXT_WINDOW_BASELINE_TOKENS = 12000;
 const PASTED_TEXT_FILE_THRESHOLD = 2000;
 
 const draft = ref("");
-const selectedImages = ref<SelectedImage[]>([]);
+const {
+  images: selectedImages,
+  hasUnreadyImages,
+  uploadingImageCount,
+  failedImageCount,
+  readyImageUrls,
+  addFiles: addImageAttachments,
+  retry: retryImageAttachment,
+  remove: removeImageAttachment,
+  replaceFromUrls: replaceImageAttachmentsFromUrls,
+  clear: clearImageAttachments,
+} = useComposerImageAttachments({
+  upload: uploadFile,
+});
 const fileAttachments = ref<FileAttachment[]>([]);
 
 const dictationFeedback = ref("");
@@ -568,6 +617,8 @@ let fileMentionDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 let isHoldPressActive = false;
 let dragDepth = 0;
 let attachmentSessionToken = 0;
+const isAttachmentSessionActive = (token: number) =>
+  token === attachmentSessionToken;
 const isAndroid =
   typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
 const DRAFT_STORAGE_PREFIX = "codex-web-local.thread-draft.v1.";
@@ -588,7 +639,7 @@ const canSubmit = computed(() => {
   if (props.isUpdatingSpeedMode) return false;
   if (!props.activeThreadId) return false;
   if (isPlanModeWaitingForModel.value) return false;
-  if (pendingAttachmentCount.value > 0) return false;
+  if (pendingAttachmentCount.value > 0 || hasUnreadyImages.value) return false;
   return (
     draft.value.trim().length > 0 ||
     selectedImages.value.length > 0 ||
@@ -652,6 +703,25 @@ const attachmentFeedbackText = computed(() => {
   return pendingAttachmentCount.value === 1
     ? t("Attaching file...")
     : `${t("Attaching")} ${pendingAttachmentCount.value} ${t("files...")}`;
+});
+const imageAttachmentFeedbackText = computed(() => {
+  if (failedImageCount.value > 0) {
+    return t(
+      "{count} image(s) failed to upload. Tap Retry on the image or remove it.",
+      {
+        count: failedImageCount.value,
+      },
+    );
+  }
+  if (uploadingImageCount.value > 0) {
+    return t(
+      "Uploading {count} image(s)... Send will be available when ready.",
+      {
+        count: uploadingImageCount.value,
+      },
+    );
+  }
+  return "";
 });
 const dictationDurationLabel = computed(() => {
   const totalSeconds = Math.max(
@@ -992,10 +1062,16 @@ function buildContextUsageView(usage: UiThreadTokenUsage | null): {
 
 function onSubmit(mode: "steer" | "queue" = "steer"): void {
   const text = draft.value.trim();
-  if (!canSubmit.value) return;
+  if (
+    !canSubmit.value ||
+    hasUnreadyImages.value ||
+    selectedImages.value.some((image) => image.status !== "ready" || !image.url)
+  ) {
+    return;
+  }
   emit("submit", {
     text,
-    imageUrls: selectedImages.value.map((image) => image.url),
+    imageUrls: readyImageUrls.value,
     fileAttachments: [...fileAttachments.value],
     mode,
   });
@@ -1013,12 +1089,9 @@ function onSubmit(mode: "steer" | "queue" = "steer"): void {
 
 function replaceDraftState(payload: ComposerDraftPayload): void {
   draftGeneration.value += 1;
+  attachmentSessionToken += 1;
   draft.value = payload.text;
-  selectedImages.value = payload.imageUrls.map((url, index) => ({
-    id: `queued-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`,
-    name: `Image ${index + 1}`,
-    url,
-  }));
+  replaceImageAttachmentsFromUrls(payload.imageUrls);
   fileAttachments.value = payload.fileAttachments.map((attachment) => ({
     ...attachment,
   }));
@@ -1027,15 +1100,10 @@ function replaceDraftState(payload: ComposerDraftPayload): void {
   pendingAttachmentCount.value = 0;
   isAttachMenuOpen.value = false;
   closeFileMention();
-  attachmentSessionToken += 1;
 }
 
 function clearDraftState(): void {
-  replaceDraftState({
-    text: "",
-    imageUrls: [],
-    fileAttachments: [],
-  });
+  replaceDraftState({ text: "", imageUrls: [], fileAttachments: [] });
   isComposerExpanded.value = false;
 }
 
@@ -1120,7 +1188,7 @@ function clearPersistedDraftForThread(threadId: string): void {
 function getCurrentDraftPayload(): ComposerDraftPayload {
   return {
     text: draft.value,
-    imageUrls: selectedImages.value.map((image) => image.url),
+    imageUrls: readyImageUrls.value,
     fileAttachments: fileAttachments.value.map((attachment) => ({
       ...attachment,
     })),
@@ -1225,9 +1293,12 @@ function triggerFilePicker(): void {
 }
 
 function removeImage(id: string): void {
-  selectedImages.value = selectedImages.value.filter(
-    (image) => image.id !== id,
-  );
+  removeImageAttachment(id);
+}
+
+function retryImage(id: string): void {
+  const sessionToken = attachmentSessionToken;
+  retryImageAttachment(id, () => isAttachmentSessionActive(sessionToken));
 }
 
 function removeFileAttachment(fsPath: string): void {
@@ -1269,11 +1340,6 @@ function beginAttachmentWork(sessionToken: number): boolean {
   return true;
 }
 
-function finishAttachmentWork(sessionToken: number): void {
-  if (sessionToken !== attachmentSessionToken) return;
-  pendingAttachmentCount.value = Math.max(0, pendingAttachmentCount.value - 1);
-}
-
 function beginAttachmentBatch(total: number): void {
   if (total <= 0) return;
   const current = attachmentBatchStats.value;
@@ -1296,10 +1362,6 @@ function recordAttachmentBatchResult(result: "success" | "failure"): void {
     succeeded: current.succeeded + (result === "success" ? 1 : 0),
     failed: current.failed + (result === "failure" ? 1 : 0),
   };
-}
-
-function createAttachmentId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function createPastedImageName(file: File): string {
@@ -1339,37 +1401,6 @@ function ensureFileName(file: File): File {
   });
 }
 
-async function attachImageFile(
-  file: File,
-  sessionToken: number,
-): Promise<void> {
-  if (!beginAttachmentWork(sessionToken)) return;
-  try {
-    const normalizedFile = ensureFileName(file);
-    const serverPath = await uploadFile(normalizedFile);
-    if (sessionToken !== attachmentSessionToken) return;
-    if (!serverPath) {
-      recordAttachmentBatchResult("failure");
-      return;
-    }
-    selectedImages.value = [
-      ...selectedImages.value,
-      {
-        id: createAttachmentId(),
-        name: normalizedFile.name,
-        url: `/codex-local-image?path=${encodeURIComponent(serverPath)}`,
-      },
-    ];
-    recordAttachmentBatchResult("success");
-  } catch {
-    if (sessionToken === attachmentSessionToken) {
-      recordAttachmentBatchResult("failure");
-    }
-  } finally {
-    finishAttachmentWork(sessionToken);
-  }
-}
-
 async function attachUploadedFile(
   file: File,
   sessionToken: number,
@@ -1389,8 +1420,13 @@ async function attachUploadedFile(
       recordAttachmentBatchResult("failure");
     }
   } finally {
-    finishAttachmentWork(sessionToken);
+    finishNonImageAttachmentWork(sessionToken);
   }
+}
+
+function finishNonImageAttachmentWork(sessionToken: number): void {
+  if (sessionToken !== attachmentSessionToken) return;
+  pendingAttachmentCount.value = Math.max(0, pendingAttachmentCount.value - 1);
 }
 
 function attachIncomingFiles(
@@ -1398,16 +1434,21 @@ function attachIncomingFiles(
 ): void {
   const normalizedFiles = normalizeSelectedFiles(files);
   if (normalizedFiles.length === 0) return;
-  beginAttachmentBatch(normalizedFiles.length);
   isAttachMenuOpen.value = false;
   closeFileMention();
   const sessionToken = attachmentSessionToken;
-  for (const file of normalizedFiles) {
-    if (isImageFile(file)) {
-      void attachImageFile(file, sessionToken);
-    } else {
+  const imageFiles = normalizedFiles.filter(isImageFile).map(ensureFileName);
+  const nonImageFiles = normalizedFiles.filter((file) => !isImageFile(file));
+  if (nonImageFiles.length > 0) {
+    beginAttachmentBatch(nonImageFiles.length);
+    for (const file of nonImageFiles) {
       void attachUploadedFile(file, sessionToken);
     }
+  }
+  if (imageFiles.length > 0) {
+    addImageAttachments(imageFiles, () =>
+      isAttachmentSessionActive(sessionToken),
+    );
   }
 }
 
@@ -1746,6 +1787,8 @@ defineExpose<ThreadComposerExposed>({
 });
 
 onBeforeUnmount(() => {
+  attachmentSessionToken += 1;
+  clearImageAttachments();
   document.removeEventListener("click", onDocumentClick);
   window.removeEventListener("drop", onWindowDragCleanup);
   window.removeEventListener("dragend", onWindowDragCleanup);
@@ -1843,8 +1886,36 @@ watch(inProgressMode, (nextMode) => {
   @apply h-full w-full object-cover;
 }
 
+.thread-composer-attachment-image--pending {
+  @apply opacity-60;
+}
+
+.thread-composer-attachment--error {
+  @apply border-red-400 bg-red-50;
+}
+
+.thread-composer-attachment-status {
+  @apply absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-black/45 px-1 text-center text-[10px] font-medium leading-tight text-white;
+}
+
+.thread-composer-attachment-status--error {
+  @apply cursor-pointer border-0 bg-red-600/85 text-[10px] underline-offset-2 hover:underline;
+}
+
+.thread-composer-attachment-spinner {
+  @apply h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white;
+}
+
 .thread-composer-attachment-remove {
-  @apply absolute right-0.5 top-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border-0 bg-black/70 text-xs leading-none text-white;
+  @apply absolute right-0.5 top-0.5 z-10 inline-flex h-4 w-4 items-center justify-center rounded-full border-0 bg-black/70 text-xs leading-none text-white;
+}
+
+.thread-composer-attachment-feedback {
+  @apply mx-3 mt-2 text-[11px] leading-4 text-zinc-500;
+}
+
+.thread-composer-attachment-feedback--error {
+  @apply text-red-600;
 }
 
 .thread-composer-file-chips {
