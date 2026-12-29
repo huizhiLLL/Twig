@@ -25,7 +25,7 @@ node mcp/configure.mjs --read-only
 4. 执行 `npm start --prefix mcp`。默认监听 IPv4 回环地址的 8789 端口，可通过 MCP_PORT 修改。若访问 ChatGPT 官方客户端文档需要代理，可设置进程级 MCP_HTTPS_PROXY。将独立 HTTPS 主机的全部路径指向该回环端口，保留 Host 和 Authorization，禁用缓存。仅公开 MCP 入口。
 5. 在 ChatGPT 插件页添加或刷新服务器，地址为 `https://mcp.example.org/mcp`，选择 OAuth，支持 ChatGPT 客户端元数据文档及动态注册。只读使用 threads.read，协作还需请求 threads.write。在本人发起的授权页核对项目，勾选协作后输入私有目录 consent-key.txt 的内容。若未跳转，请在 90 秒内点「返回 ChatGPT」。每张表单有效 5 分钟，输错 5 次失效。请勿分享密钥或回调链接。
 
-旧版手机配对和未绑定的 OAuth 授权需要重新授权。确认新版可用后在面板撤销旧 MCP 设备。新进程使用独立签名通道。访问令牌最长 1 小时，授权最长 24 小时，刷新令牌轮换。重启后协作权限需重新确认。停止时退出 MCP 进程，在 ChatGPT 删除连接。撤回网关写权限时执行 --read-only 并重新加载网关。
+旧版手机配对和未绑定的 OAuth 授权需要重新授权。确认新版可用后在面板撤销旧 MCP 设备。新进程使用独立签名通道。访问令牌最长 1 小时，授权本身不设到期时间，刷新令牌轮换。MCP 进程重启后内存中的访问令牌清空，协作写权限需重新授权确认；单独重启 MCP 后可重新点连接恢复。停止时退出 MCP 进程，在 ChatGPT 删除连接。撤回网关写权限时执行 --read-only 并重新加载网关。
 
 ## 工具与验收
 

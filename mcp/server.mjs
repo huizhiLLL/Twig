@@ -135,7 +135,6 @@ export function createApp({
   const accesses = new Map();
   const usedCodes = new Set();
   let activeClientId = saved.activeClientId || null;
-  let validUntil = saved.validUntil || 0;
   let currentRefresh = saved.refreshToken || null;
   let canWrite = false;
   let currentConsentKey = consentKey || null;
@@ -148,7 +147,6 @@ export function createApp({
       binding,
       clients: Object.fromEntries(clients),
       activeClientId,
-      validUntil,
       refreshToken: currentRefresh,
     };
     const operation = persistChain.then(() => saveJSON(stateFile, snapshot));
@@ -157,7 +155,7 @@ export function createApp({
   };
 
   function issue(clientId, scopes = [scope], actualClientId = clientId) {
-    const expiresAt = Math.floor(Math.min(validUntil, Date.now() + 3600000) / 1000);
+    const expiresAt = Math.floor((Date.now() + 3600000) / 1000);
     for (const [key, entry] of accesses)
       if (entry.expiresAt * 1000 <= Date.now()) accesses.delete(key);
     if (accesses.size >= 64) accesses.delete(accesses.keys().next().value);
@@ -291,7 +289,6 @@ export function createApp({
       accesses.clear();
       canWrite = scopes.includes(writeScope);
       activeClientId = client.client_id;
-      validUntil = Date.now() + 86400000;
       currentRefresh = secret();
       await persist();
       return issue(client.client_id, scopes, client.client_id);
@@ -302,7 +299,6 @@ export function createApp({
         !currentRefresh ||
         !equal(token, currentRefresh) ||
         activeClientId !== actualClientId ||
-        validUntil <= Date.now() ||
         (target && target.href !== resource.href) ||
         scopes?.some(
           (value) => !supportedScopes.includes(value) || (value === writeScope && !canWrite),
