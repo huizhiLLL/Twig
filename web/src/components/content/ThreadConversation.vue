@@ -80,14 +80,6 @@
                 :aria-expanded="expandedCommandGroups.has(message.id)"
                 @click="toggleCommandGroup(message.id)"
               >
-                <span
-                  class="cmd-chevron"
-                  aria-hidden="true"
-                  :class="{
-                    'cmd-chevron-open': expandedCommandGroups.has(message.id),
-                  }"
-                  >▶</span
-                >
                 <span class="cmd-label">{{ commandGroupLabel(commands) }}</span>
               </button>
               <template
@@ -216,12 +208,6 @@
                           :key="`file-change:${message.id}:${change.path}:${change.movedToPath || ''}`"
                           class="file-change-item"
                         >
-                          <span
-                            class="file-change-badge"
-                            :data-operation="fileChangeOperationTone(change)"
-                          >
-                            {{ fileChangeOperationLabel(change) }}
-                          </span>
                           <button
                             type="button"
                             class="file-change-path-button"
@@ -239,9 +225,6 @@
                           >
                             <span class="file-change-name">{{
                               fileChangeName(change)
-                            }}</span>
-                            <span class="file-change-directory">{{
-                              fileChangeDirectory(change)
                             }}</span>
                           </button>
                           <span
@@ -1032,12 +1015,6 @@
                           :key="`file-change:inline:${message.id}:${change.path}:${change.movedToPath || ''}`"
                           class="file-change-item"
                         >
-                          <span
-                            class="file-change-badge"
-                            :data-operation="fileChangeOperationTone(change)"
-                          >
-                            {{ fileChangeOperationLabel(change) }}
-                          </span>
                           <button
                             type="button"
                             class="file-change-path-button"
@@ -1055,9 +1032,6 @@
                           >
                             <span class="file-change-name">{{
                               fileChangeName(change)
-                            }}</span>
-                            <span class="file-change-directory">{{
-                              fileChangeDirectory(change)
                             }}</span>
                           </button>
                           <span
@@ -3181,15 +3155,6 @@ function fileChangeName(change: UiFileChange): string {
       .split("/")
       .at(-1) || change.path
   );
-}
-
-function fileChangeDirectory(change: UiFileChange): string {
-  const path = normalizePathSeparators(
-    displayFileChangePath(change.movedToPath || change.path),
-  );
-  const directory = path.slice(0, path.lastIndexOf("/") + 1);
-  if (!change.movedToPath) return directory;
-  return displayFileChangePath(change.path) + " → " + (directory || "./");
 }
 
 function displayFileChangePath(pathValue: string): string {
@@ -7071,7 +7036,7 @@ onBeforeUnmount(() => {
 
 .file-change-item {
   @apply grid min-w-0 items-center gap-2 py-2;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   border-top: 1px solid var(--ds-border);
 }
 
@@ -7102,11 +7067,6 @@ onBeforeUnmount(() => {
 .file-change-name {
   @apply block truncate text-[13px] font-medium leading-5;
   color: var(--ds-text);
-}
-
-.file-change-directory {
-  @apply block truncate text-[11px] leading-4;
-  color: var(--ds-text-muted);
 }
 
 .file-change-path-button:hover .file-change-name {
