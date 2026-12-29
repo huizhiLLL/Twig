@@ -1,15 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { EventEmitter, once } from "node:events";
 import WebSocket from "ws";
 import { PhoneAuth } from "../src/auth.mjs";
 import { createGateway, createControl, listen } from "../src/gateway.mjs";
 import { LocalAgent } from "../src/agent.mjs";
+import { isProjectlessChatPath } from "../web/src/pathUtils.ts";
 test("pinned upstream UI → authenticated gateway → Agent v1 → native mock, including large response, approvals and reconnect", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "codex-phone-test-"));
+  const homeKey = process.platform === "win32" ? "USERPROFILE" : "HOME";
+  const originalHome = process.env[homeKey];
+  t.after(() => {
+    if (originalHome === undefined) delete process.env[homeKey];
+    else process.env[homeKey] = originalHome;
+  });
+  process.env[homeKey] = dir;
+  assert.equal(homedir(), dir);
   process.env.CODEX_HOME = dir;
   process.env.CODEXUI_DESKTOP_DRIVER = "agent";
   process.env.CODEXUI_AGENT_PAIRING_TOKEN = "isolated-agent-secret";
@@ -87,13 +96,16 @@ test("pinned upstream UI → authenticated gateway → Agent v1 → native mock,
   const ui = await fetch(base + "/", { headers });
   assert.equal(ui.status, 200);
   assert.match(await ui.text(), /<html/);
-  async function rpc(method) {
+  async function rpc(
+    method,
+    params = { threadId: "same-native-id", includeTurns: true },
+  ) {
     const r = await fetch(base + "/codex-api/rpc", {
       method: "POST",
       headers,
       body: JSON.stringify({
         method,
-        params: { threadId: "same-native-id", includeTurns: true },
+        params,
       }),
     });
     const body = await r.json();
@@ -103,6 +115,52 @@ test("pinned upstream UI → authenticated gateway → Agent v1 → native mock,
   // Wait for the real upstream hello acknowledgement, not just its HTTP server.
   await new Promise((r) => setTimeout(r, 100));
   assert.equal((await rpc("thread/list")).data[0].id, "same-native-id");
+  await t.test(
+    "a paired phone can start a chat without a project and send its first message",
+    async () => {
+      const endpoint = base + "/codex-api/projectless-thread-cwd";
+      const request = {
+        method: "POST",
+        body: JSON.stringify({ prompt: "你好" }),
+      };
+      assert.equal((await fetch(endpoint, request)).status, 401);
+      const response = await fetch(endpoint, { ...request, headers });
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.workspaceRoot, join(dir, "Documents", "Codex"));
+      assert.ok(isProjectlessChatPath(data.cwd));
+      const calls = [];
+      const originalRpc = driver.rpc;
+      driver.rpc = async (method, params) => {
+        calls.push({ method, params });
+        if (method === "thread/start")
+          return { thread: { id: "new-chat", cwd: params.cwd, turns: [] } };
+        if (method === "turn/start")
+          return {
+            turn: { id: "first-turn", status: "inProgress", items: [] },
+          };
+        return originalRpc(method, params);
+      };
+      try {
+        const { thread } = await rpc("thread/start", { cwd: data.cwd });
+        const input = [{ type: "text", text: "你好" }];
+        const { turn } = await rpc("turn/start", {
+          threadId: thread.id,
+          input,
+        });
+        assert.equal(turn.id, "first-turn");
+        assert.equal(
+          calls.find((call) => call.method === "thread/start").params.cwd,
+          data.cwd,
+        );
+        const sent = calls.find((call) => call.method === "turn/start").params;
+        assert.equal(sent.threadId, "new-chat");
+        assert.deepEqual(sent.input, input);
+      } finally {
+        driver.rpc = originalRpc;
+      }
+    },
+  );
   assert.equal(
     (await rpc("thread/read")).thread.turns[0].items[0].text.length,
     2 * 1024 * 1024,

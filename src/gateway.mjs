@@ -30,6 +30,7 @@ const allowedAPI = new Set([
   "thread-file-change-fallback",
   "workspace-roots-state",
   "home-directory",
+  "projectless-thread-cwd",
   "project-root-suggestion",
   "worktree/branches",
   "git/branches",

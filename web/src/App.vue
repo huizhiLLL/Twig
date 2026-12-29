@@ -603,7 +603,7 @@
                   :placeholder="t('Choose folder')"
                   :enable-search="true"
                   :search-placeholder="t('Quick search project')"
-                  :disabled="false"
+                  :disabled="isStartingChat"
                   @update:model-value="onSelectNewThreadFolder"
                 />
                 <div class="new-thread-folder-actions">
@@ -1062,6 +1062,13 @@
 
               <div ref="homeComposerAreaRef" class="composer-with-queue">
                 <div
+                  v-if="chatStartError"
+                  class="composer-runtime-error"
+                  role="alert"
+                >
+                  {{ chatStartError }}
+                </div>
+                <div
                   v-if="codexCliMissingError"
                   class="composer-runtime-error"
                   role="alert"
@@ -1085,6 +1092,7 @@
                 />
                 <ThreadComposer
                   ref="homeThreadComposerRef"
+                  :disabled="isStartingChat"
                   :active-thread-id="composerThreadContextId"
                   :cwd="composerCwd"
                   :collaboration-modes="availableCollaborationModes"
@@ -1848,6 +1856,8 @@ const isRouteSyncInProgress = ref(false);
 let hasPendingRouteSync = false;
 const hasInitialized = ref(false);
 const newThreadCwd = ref("");
+const isStartingChat = ref(false);
+const chatStartError = ref("");
 const newThreadRuntime = ref<"local" | "worktree">("local");
 const gitRepoStatusByCwd = ref<Record<string, boolean>>({});
 const gitRepoStatusRequestByCwd = new Map<string, Promise<boolean>>();
@@ -5621,6 +5631,7 @@ watch(
 watch(
   () => newThreadCwd.value,
   () => {
+    chatStartError.value = "";
     worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   },
 );
@@ -5680,6 +5691,7 @@ watch(
 
 watch(currentAppRouteView, (view) => {
   if (view !== "home") {
+    chatStartError.value = "";
     worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   }
   if (view !== "thread") {
@@ -5768,6 +5780,11 @@ async function submitFirstMessageForNewThread(
   imageUrls: string[] = [],
   fileAttachments: Array<{ label: string; path: string; fsPath: string }> = [],
 ): Promise<void> {
+  if (isStartingChat.value) return;
+  const composer = homeThreadComposerRef.value;
+  isStartingChat.value = true;
+  chatStartError.value = "";
+  let threadId = "";
   try {
     worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
     let targetCwd = newThreadCwd.value;
@@ -5798,9 +5815,8 @@ async function submitFirstMessageForNewThread(
     } else if (!targetCwd.trim()) {
       const directory = await createProjectlessThreadDirectory(text);
       targetCwd = directory.cwd;
-      newThreadCwd.value = directory.cwd;
     }
-    const threadId = await sendMessageToNewThread(
+    threadId = await sendMessageToNewThread(
       text,
       targetCwd,
       imageUrls,
@@ -5810,7 +5826,19 @@ async function submitFirstMessageForNewThread(
     await router.replace(appRoute("thread", { threadId }));
     scheduleMobileConversationJumpToLatest();
   } catch {
-    // Error is already reflected in state.
+    if (threadId && isHomeRoute.value) {
+      chatStartError.value = t("Chat created. Open it from the sidebar.");
+    }
+  } finally {
+    isStartingChat.value = false;
+    if (!threadId && composer && composer === homeThreadComposerRef.value) {
+      if (worktreeInitStatus.value.phase !== "error") {
+        chatStartError.value = t("Could not start the chat. Please try again.");
+      }
+      if (!composer.hasUnsavedDraft()) {
+        composer.hydrateDraft({ text, imageUrls, fileAttachments });
+      }
+    }
   }
 }
 

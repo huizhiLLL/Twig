@@ -327,6 +327,8 @@ const zhCN: Record<string, string> = {
   "Allow for session": "本次会话允许",
   "Decline with a note...": "拒绝并说明原因…",
   "Start a new thread": "开始新会话",
+  "Could not start the chat. Please try again.": "新建聊天失败，请重试。",
+  "Chat created. Open it from the sidebar.": "聊天已创建，请从侧栏打开。",
   "Loading thread": "正在加载会话…",
   "No messages yet": "暂无消息",
   "Close image preview": "关闭图片预览",
