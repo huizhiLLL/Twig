@@ -33,9 +33,12 @@
             :class="{
               'thread-composer-attachment-image--pending':
                 image.status !== 'ready',
+              'thread-composer-attachment-image--broken':
+                image.thumbnailFailed,
             }"
             :src="image.previewUrl"
             :alt="image.name || 'Selected image'"
+            @error="image.thumbnailFailed = true"
           />
           <div
             v-if="image.status === 'uploading'"
@@ -1320,7 +1323,7 @@ function addFileAttachment(filePath: string, customLabel?: string): void {
 
 function isImageFile(file: File): boolean {
   if (file.type.startsWith("image/")) return true;
-  return /\.(png|jpe?g|gif|webp)$/i.test(file.name);
+  return /\.(png|jpe?g|gif|webp|bmp|heic|heif|avif)$/i.test(file.name);
 }
 
 function normalizeSelectedFiles(
@@ -1431,14 +1434,16 @@ function finishNonImageAttachmentWork(sessionToken: number): void {
 
 function attachIncomingFiles(
   files: FileList | File[] | null | undefined,
+  forceImages = false,
 ): void {
   const normalizedFiles = normalizeSelectedFiles(files);
   if (normalizedFiles.length === 0) return;
   isAttachMenuOpen.value = false;
   closeFileMention();
   const sessionToken = attachmentSessionToken;
-  const imageFiles = normalizedFiles.filter(isImageFile).map(ensureFileName);
-  const nonImageFiles = normalizedFiles.filter((file) => !isImageFile(file));
+  const isImage = (file: File) => forceImages || isImageFile(file);
+  const imageFiles = normalizedFiles.filter(isImage).map(ensureFileName);
+  const nonImageFiles = normalizedFiles.filter((file) => !isImage(file));
   if (nonImageFiles.length > 0) {
     beginAttachmentBatch(nonImageFiles.length);
     for (const file of nonImageFiles) {
@@ -1468,7 +1473,7 @@ function clearInputValue(inputRefEl: HTMLInputElement | null): void {
 
 function onPhotoLibraryChange(event: Event): void {
   const input = event.target as HTMLInputElement | null;
-  attachIncomingFiles(input?.files ?? null);
+  attachIncomingFiles(input?.files ?? null, true);
   clearInputValue(input);
   isAttachMenuOpen.value = false;
 }
@@ -1888,6 +1893,10 @@ watch(inProgressMode, (nextMode) => {
 
 .thread-composer-attachment-image--pending {
   @apply opacity-60;
+}
+
+.thread-composer-attachment-image--broken {
+  @apply opacity-0;
 }
 
 .thread-composer-attachment--error {

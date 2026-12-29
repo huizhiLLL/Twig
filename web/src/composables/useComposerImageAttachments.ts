@@ -6,6 +6,7 @@ export type ComposerImageAttachment = {
   url: string;
   previewUrl: string;
   status: "uploading" | "ready" | "error";
+  thumbnailFailed?: boolean;
   file?: File;
 };
 
