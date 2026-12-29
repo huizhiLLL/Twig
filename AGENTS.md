@@ -48,6 +48,8 @@ Release publication and live deployment are separate tasks and require explicit 
 
 ## Local deployment upgrades on this machine (会枝本机升级)
 
+会枝已明确授权本机自动升级。每次完成影响本机运行的项目改动后，按下方流程通过检查、本地提交、原位升级并验证，除非本次另有要求。授权仅限本机私有实例，推送、发布和远程部署仍需单独明确授权。
+
 Upgrading the maintainer's own running companion on this PC is purely local: **do not invoke the `infra-ops` skill** and do not touch remote VPS/Cloudflare configuration. The public endpoint `https://codex.huizhi.ink` already forwards (`provider: "provided"`) to the local gateway.
 
 - The live private state directory is `%LOCALAPPDATA%\codex-phone-private` (not the default `%LOCALAPPDATA%\codex-phone`). Omitting `--state` makes `status`/`doctor` falsely report `service_not_running` while the real service is running.

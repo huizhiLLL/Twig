@@ -3740,20 +3740,6 @@ select {
 :root .conversation-list .message-body[data-role="user"] {
   position: relative !important;
 }
-:root .conversation-list .message-body[data-role="user"] > .message-toolbar[data-role="user"],
-:root .conversation-list .message-row[data-role="user"] .message-body > .message-toolbar {
-  position: absolute !important;
-  right: 4px !important;
-  left: auto !important;
-  top: calc(100% + 2px) !important;
-  bottom: auto !important;
-  width: auto !important;
-  min-width: 26px !important;
-  height: 24px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-}
 
 /* Codex native sidebar & drawer: 30px rows, 10px radius, 15px/430 labels, native hover */
 .cp-header-sidebar-toggle {
@@ -5423,6 +5409,11 @@ select {
 }
 :root .conversation-list .message-body[data-role="assistant"] {
   padding-bottom: 0 !important;
+}
+:root .conversation-list .message-body[data-role="user"] > .message-toolbar {
+  align-self: flex-end;
+  height: 26px !important;
+  margin: 6px 4px 0 0 !important;
 }
 :root .conversation-list .message-toolbar[data-role="assistant"] {
   height: 26px !important;
