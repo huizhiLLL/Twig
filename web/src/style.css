@@ -777,16 +777,8 @@
   @apply text-zinc-200;
 }
 
-:root.dark .file-change-path-button {
-  @apply text-sky-300 hover:text-sky-200;
-}
-
 :root.dark .file-change-summary-status {
   @apply text-zinc-400;
-}
-
-:root.dark .file-change-list {
-  @apply border-zinc-700 bg-zinc-900/70;
 }
 
 :root.dark .file-change-item {
@@ -807,18 +799,6 @@
 
 :root.dark .file-change-badge[data-operation="move"] {
   @apply bg-amber-950/70 text-amber-300;
-}
-
-:root.dark .file-change-arrow {
-  @apply text-zinc-500;
-}
-
-:root.dark .file-change-delta {
-  @apply bg-zinc-800 text-zinc-300;
-}
-
-:root.dark .file-change-action-button {
-  @apply border-zinc-700 bg-zinc-800 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-700 hover:text-zinc-50;
 }
 
 :root.dark .file-change-action-error {

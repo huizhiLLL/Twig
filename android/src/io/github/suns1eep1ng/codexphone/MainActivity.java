@@ -933,16 +933,19 @@ public class MainActivity extends Activity {
             }
             if (imagesOnly) {
               try {
-                Intent pick = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                Intent pick = new Intent(Build.VERSION.SDK_INT >= 33
+                    ? MediaStore.ACTION_PICK_IMAGES : Intent.ACTION_PICK);
                 pick.setType("image/*");
-                pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                if (Build.VERSION.SDK_INT >= 33)
+                  pick.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+                else pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 startActivityForResult(pick, IMAGE_REQUEST);
                 return true;
               } catch (Exception ignored) {
               }
             }
             try {
-              startActivityForResult(params.createIntent(), FILE_REQUEST);
+              startActivityForResult(params.createIntent(), imagesOnly ? IMAGE_REQUEST : FILE_REQUEST);
             } catch (Exception e) {
               fileChooser = null;
               return false;
@@ -1068,19 +1071,26 @@ public class MainActivity extends Activity {
       fileChooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
       fileChooser = null;
     } else if (request == IMAGE_REQUEST && fileChooser != null) {
-      if (result == RESULT_OK && data != null && (data.getClipData() != null || data.getData() != null)) {
-        if (data.getClipData() != null) {
-          ClipData clip = data.getClipData();
-          Uri[] uris = new Uri[clip.getItemCount()];
-          for (int i = 0; i < uris.length; i++) uris[i] = clip.getItemAt(i).getUri();
-          fileChooser.onReceiveValue(uris);
-        } else {
-          fileChooser.onReceiveValue(new Uri[] {data.getData()});
-        }
-      } else {
-        fileChooser.onReceiveValue(null);
-      }
+      ValueCallback<Uri[]> callback = fileChooser;
       fileChooser = null;
+      java.util.ArrayList<Uri> selected = new java.util.ArrayList<>();
+      if (result == RESULT_OK && data != null) {
+        ClipData clip = data.getClipData();
+        if (clip != null) {
+          for (int index = 0; index < clip.getItemCount(); index++) {
+            Uri uri = clip.getItemAt(index).getUri();
+            if (uri != null) selected.add(uri);
+          }
+        }
+        if (selected.isEmpty() && data.getData() != null) selected.add(data.getData());
+      }
+      WebView target = web;
+      if (target != null && currentView(target) && sameOrigin(target.getUrl())) {
+        int count = selected.isEmpty() && result == RESULT_OK ? -1 : selected.size();
+        target.evaluateJavascript(
+            WebCommands.gallerySelection(JSONObject.quote(saved.getString("gateway", "")), count), null);
+      }
+      callback.onReceiveValue(selected.isEmpty() ? null : selected.toArray(new Uri[0]));
     }
   }
 

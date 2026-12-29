@@ -16,7 +16,10 @@
         'thread-composer-shell--drag-active': isDragActive,
       }"
     >
-      <div v-if="selectedImages.length > 0" class="thread-composer-attachments">
+      <div
+        v-if="selectedImages.length || gallerySlots.length"
+        class="thread-composer-attachments"
+      >
         <div
           v-for="image in selectedImages"
           :key="image.id"
@@ -28,18 +31,17 @@
           }"
         >
           <img
-            v-if="image.previewUrl"
+            v-if="image.previewUrl && !image.thumbnailFailed"
             class="thread-composer-attachment-image"
             :class="{
               'thread-composer-attachment-image--pending':
                 image.status !== 'ready',
-              'thread-composer-attachment-image--broken':
-                image.thumbnailFailed,
             }"
             :src="image.previewUrl"
             :alt="image.name || 'Selected image'"
             @error="image.thumbnailFailed = true"
           />
+          <IconTablerPhoto v-else class="m-auto h-6 w-6 text-zinc-500" />
           <div
             v-if="image.status === 'uploading'"
             class="thread-composer-attachment-status"
@@ -70,7 +72,35 @@
             x
           </button>
         </div>
+        <div
+          v-for="slot in gallerySlots"
+          :key="slot"
+          class="thread-composer-attachment"
+        >
+          <div class="thread-composer-attachment-status" role="status">
+            <span
+              class="thread-composer-attachment-spinner"
+              aria-hidden="true"
+            />
+            <span>{{ t("Reading") }}</span>
+          </div>
+          <button
+            type="button"
+            class="thread-composer-attachment-remove"
+            :aria-label="t('Remove image')"
+            @click="removeGallerySlot(slot)"
+          >
+            ×
+          </button>
+        </div>
       </div>
+      <p
+        v-if="galleryError"
+        class="thread-composer-attachment-feedback thread-composer-attachment-feedback--error"
+        role="alert"
+      >
+        {{ t("Could not read the selection. Please select images again.") }}
+      </p>
 
       <p
         v-if="imageAttachmentFeedbackText"
@@ -250,7 +280,7 @@
                 class="thread-composer-attach-item"
                 type="button"
                 :aria-label="t('图片')"
-                :disabled="isInteractionDisabled"
+                :disabled="isInteractionDisabled || gallerySlots.length > 0"
                 @click="triggerImagePicker"
               >
                 <IconTablerPhoto class="thread-composer-attach-item-icon" />
@@ -419,12 +449,16 @@
     </div>
     <input
       ref="photoLibraryInputRef"
+      :key="galleryGeneration"
+      :data-gallery-pending="gallerySlots.length ? '' : undefined"
       class="thread-composer-hidden-input"
       type="file"
       accept="image/*"
       multiple
       :disabled="isInteractionDisabled"
       @change="onPhotoLibraryChange"
+      @gallery-count="onGalleryCount"
+      @cancel="onGalleryCancel"
     />
     <input
       ref="filePickerInputRef"
@@ -602,6 +636,11 @@ const {
 });
 const attachMenuRootRef = ref<HTMLElement | null>(null);
 const photoLibraryInputRef = ref<HTMLInputElement | null>(null);
+const galleryGeneration = ref(0);
+const gallerySlots = ref<number[]>([]);
+const galleryError = ref(false);
+let galleryCount = 0;
+let galleryTimeout: ReturnType<typeof setTimeout> | undefined;
 const filePickerInputRef = ref<HTMLInputElement | null>(null);
 const inputRef = ref<HTMLTextAreaElement | null>(null);
 const { isMobile } = useMobile();
@@ -642,7 +681,12 @@ const canSubmit = computed(() => {
   if (props.isUpdatingSpeedMode) return false;
   if (!props.activeThreadId) return false;
   if (isPlanModeWaitingForModel.value) return false;
-  if (pendingAttachmentCount.value > 0 || hasUnreadyImages.value) return false;
+  if (
+    gallerySlots.value.length ||
+    pendingAttachmentCount.value > 0 ||
+    hasUnreadyImages.value
+  )
+    return false;
   return (
     draft.value.trim().length > 0 ||
     selectedImages.value.length > 0 ||
@@ -651,6 +695,7 @@ const canSubmit = computed(() => {
 });
 const hasUnsavedDraft = computed(
   () =>
+    gallerySlots.value.length > 0 ||
     draft.value.trim().length > 0 ||
     selectedImages.value.length > 0 ||
     fileAttachments.value.length > 0,
@@ -743,12 +788,7 @@ const placeholderText = computed(() =>
       ? t("Loading models for plan mode...")
       : t("Work with Codex"),
 );
-const hasSubmitContent = computed(
-  () =>
-    draft.value.trim().length > 0 ||
-    selectedImages.value.length > 0 ||
-    fileAttachments.value.length > 0,
-);
+const hasSubmitContent = hasUnsavedDraft;
 const draftLineCount = computed(() => draft.value.split("\n").length);
 const hasExpandedComposerToggle = computed(
   () =>
@@ -1091,6 +1131,8 @@ function onSubmit(mode: "steer" | "queue" = "steer"): void {
 }
 
 function replaceDraftState(payload: ComposerDraftPayload): void {
+  cancelGallery();
+  galleryError.value = false;
   draftGeneration.value += 1;
   attachmentSessionToken += 1;
   draft.value = payload.text;
@@ -1288,7 +1330,50 @@ function toggleAttachMenu(): void {
 }
 
 function triggerImagePicker(): void {
-  photoLibraryInputRef.value?.click();
+  const input = photoLibraryInputRef.value;
+  if (!input || input.disabled || gallerySlots.value.length) return;
+  isAttachMenuOpen.value = false;
+  galleryError.value = false;
+  gallerySlots.value = [0];
+  input.click();
+}
+
+function cancelGallery(): void {
+  if (!gallerySlots.value.length) return;
+  clearTimeout(galleryTimeout);
+  galleryGeneration.value++;
+  galleryCount = 0;
+  gallerySlots.value = [];
+}
+
+function onGalleryCancel(event: Event): void {
+  if (event.target !== photoLibraryInputRef.value) return;
+  if (galleryCount) galleryError.value = true;
+  cancelGallery();
+}
+
+function onGalleryCount(event: Event): void {
+  if (event.target !== photoLibraryInputRef.value || !gallerySlots.value.length)
+    return;
+  const count = (event as CustomEvent<number>).detail;
+  if (!Number.isInteger(count) || count > 10000 || galleryCount) return;
+  if (count <= 0) {
+    galleryError.value = count < 0;
+    cancelGallery();
+    return;
+  }
+  galleryCount = count;
+  gallerySlots.value = Array.from({ length: count }, (_, index) => index);
+  galleryTimeout = setTimeout(() => {
+    galleryError.value = true;
+    cancelGallery();
+  }, 60_000);
+}
+
+function removeGallerySlot(slot: number): void {
+  if (gallerySlots.value.length === 1) cancelGallery();
+  else
+    gallerySlots.value = gallerySlots.value.filter((index) => index !== slot);
 }
 
 function triggerFilePicker(): void {
@@ -1473,9 +1558,24 @@ function clearInputValue(inputRefEl: HTMLInputElement | null): void {
 
 function onPhotoLibraryChange(event: Event): void {
   const input = event.target as HTMLInputElement | null;
-  attachIncomingFiles(input?.files ?? null, true);
+  if (
+    !input ||
+    input !== photoLibraryInputRef.value ||
+    !gallerySlots.value.length
+  )
+    return;
+  const files = Array.from(input.files ?? []);
   clearInputValue(input);
-  isAttachMenuOpen.value = false;
+  if (galleryCount && files.length !== galleryCount) {
+    galleryError.value = true;
+    cancelGallery();
+    return;
+  }
+  const selected = galleryCount
+    ? gallerySlots.value.map((index) => files[index])
+    : files;
+  cancelGallery();
+  attachIncomingFiles(selected, true);
 }
 
 function onFilePickerChange(event: Event): void {
@@ -1792,6 +1892,7 @@ defineExpose<ThreadComposerExposed>({
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(galleryTimeout);
   attachmentSessionToken += 1;
   clearImageAttachments();
   document.removeEventListener("click", onDocumentClick);
@@ -1893,10 +1994,6 @@ watch(inProgressMode, (nextMode) => {
 
 .thread-composer-attachment-image--pending {
   @apply opacity-60;
-}
-
-.thread-composer-attachment-image--broken {
-  @apply opacity-0;
 }
 
 .thread-composer-attachment--error {

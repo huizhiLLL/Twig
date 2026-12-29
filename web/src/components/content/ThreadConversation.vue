@@ -55,12 +55,12 @@
           }}
         </button>
       </li>
-      <template v-for="message in visibleMessages" :key="message.id">
+      <template
+        v-for="{ message, commands } in visibleMessages"
+        :key="message.id"
+      >
         <li
-          v-if="
-            !hiddenFileChangeMessageIds.has(message.id) &&
-            message.messageType !== 'worked'
-          "
+          v-if="!hiddenFileChangeMessageIds.has(message.id)"
           :key="message.id"
           :data-msg-id="message.id"
           class="conversation-item"
@@ -74,53 +74,81 @@
           >
             <div class="message-stack" data-role="system">
               <button
+                v-if="commands.length > 1"
                 type="button"
                 class="cmd-row"
-                :class="[
-                  commandStatusClass(message),
-                  { 'cmd-expanded': isCommandExpanded(message) },
-                ]"
-                :aria-expanded="isCommandExpanded(message)"
-                :title="commandTooltip(message)"
-                @click="toggleCommandExpand(message)"
+                :aria-expanded="expandedCommandGroups.has(message.id)"
+                @click="toggleCommandGroup(message.id)"
               >
-                <span class="cmd-icon-slot" aria-hidden="true">
-                  <svg
-                    class="cmd-terminal-icon"
-                    viewBox="0 0 16 16"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M11 8.975c0.2875 0 0.525 0.2375 0.525 0.525 0 0.2875-0.2375 0.525-0.525 0.525h-2.3375c-0.2875 0-0.525-0.2375-0.525-0.525 0-0.2875 0.2375-0.525 0.525-0.525h2.3375z"
-                    />
-                    <path
-                      d="M4.8 6.125c0.2-0.2 0.5375-0.2 0.7375 0l1.3875 1.3875c0.2625 0.2625 0.2625 0.7125 0 0.975l-1.3875 1.3875c-0.2 0.2-0.5375 0.2-0.7375 0-0.2125-0.2125-0.2125-0.5375 0-0.75l1.125-1.125-1.125-1.125c-0.2125-0.2125-0.2125-0.5375 0-0.75z"
-                    />
-                    <path
-                      d="M11.1125 1.8125c0.375 0 0.625 0 0.8375 0.025 1.1375 0.1875 2.025 1.075 2.2125 2.2125 0.025 0.2125 0.025 0.4625 0.025 0.8375v6.225c0 0.375 0 0.625-0.025 0.8375-0.1875 1.1375-1.075 2.025-2.2125 2.2125-0.2125 0.025-0.4625 0.025-0.8375 0.025h-6.225c-0.375 0-0.625 0-0.8375-0.025-1.1375-0.1875-2.025-1.075-2.2125-2.2125-0.025-0.2125-0.025-0.4625-0.025-0.8375v-6.225c0-0.375 0-0.625 0.025-0.8375 0.1875-1.1375 1.075-2.025 2.2125-2.2125 0.2125-0.025 0.4625-0.025 0.8375-0.025h6.225zM4.8875 2.8625c-0.4125 0-0.5625 0-0.675 0.0125-0.6875 0.1125-1.225 0.65-1.3375 1.3375-0.0125 0.1125-0.0125 0.2625-0.0125 0.675v6.225c0 0.4125 0 0.5625 0.0125 0.675 0.1125 0.6875 0.65 1.225 1.3375 1.3375 0.1125 0.0125 0.2625 0.0125 0.675 0.0125h6.225c0.4125 0 0.5625 0 0.675-0.0125 0.6875-0.1125 1.225-0.65 1.3375-1.3375 0.0125-0.1125 0.0125-0.2625 0.0125-0.675v-6.225c0-0.4125 0-0.5625-0.0125-0.675-0.1125-0.6875-0.65-1.225-1.3375-1.3375-0.0125-0.1125-0.2625-0.0125-0.675-0.0125h-6.225z"
-                    />
-                  </svg>
-                </span>
                 <span
-                  class="cmd-label"
-                  :data-shimmer-text="commandSummaryLabel(message)"
-                  >{{ commandSummaryLabel(message) }}</span
+                  class="cmd-chevron"
+                  aria-hidden="true"
+                  :class="{
+                    'cmd-chevron-open': expandedCommandGroups.has(message.id),
+                  }"
+                  >▶</span
                 >
+                <span class="cmd-label">{{ commandGroupLabel(commands) }}</span>
               </button>
-              <div
-                class="cmd-output-wrap cp-cmd-output-minimal"
-                :class="{ 'cmd-output-visible': isCommandExpanded(message) }"
+              <template
+                v-if="
+                  commands.length === 1 || expandedCommandGroups.has(message.id)
+                "
               >
-                <div class="cmd-output-inner">
-                  <pre
-                    class="cmd-output"
+                <template v-for="command in commands" :key="command.id">
+                  <button
+                    type="button"
+                    class="cmd-row"
+                    :class="[
+                      commandStatusClass(command),
+                      { 'cmd-expanded': isCommandExpanded(command) },
+                    ]"
+                    :aria-expanded="isCommandExpanded(command)"
+                    :title="commandTooltip(command)"
+                    @click="toggleCommandExpand(command)"
+                  >
+                    <span class="cmd-icon-slot" aria-hidden="true">
+                      <svg
+                        class="cmd-terminal-icon"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                      >
+                        <path
+                          d="M11 8.975c0.2875 0 0.525 0.2375 0.525 0.525 0 0.2875-0.2375 0.525-0.525 0.525h-2.3375c-0.2875 0-0.525-0.2375-0.525-0.525 0-0.2875 0.2375-0.525 0.525-0.525h2.3375z"
+                        />
+                        <path
+                          d="M4.8 6.125c0.2-0.2 0.5375-0.2 0.7375 0l1.3875 1.3875c0.2625 0.2625 0.2625 0.7125 0 0.975l-1.3875 1.3875c-0.2 0.2-0.5375 0.2-0.7375 0-0.2125-0.2125-0.2125-0.5375 0-0.75l1.125-1.125-1.125-1.125c-0.2125-0.2125-0.2125-0.5375 0-0.75z"
+                        />
+                        <path
+                          d="M11.1125 1.8125c0.375 0 0.625 0 0.8375 0.025 1.1375 0.1875 2.025 1.075 2.2125 2.2125 0.025 0.2125 0.025 0.4625 0.025 0.8375v6.225c0 0.375 0 0.625-0.025 0.8375-0.1875 1.1375-1.075 2.025-2.2125 2.2125-0.2125 0.025-0.4625 0.025-0.8375 0.025h-6.225c-0.375 0-0.625 0-0.8375-0.025-1.1375-0.1875-2.025-1.075-2.2125-2.2125-0.025-0.2125-0.025-0.4625-0.025-0.8375v-6.225c0-0.375 0-0.625 0.025-0.8375 0.1875-1.1375 1.075-2.025 2.2125-2.2125 0.2125-0.025 0.4625-0.025 0.8375-0.025h6.225zM4.8875 2.8625c-0.4125 0-0.5625 0-0.675 0.0125-0.6875 0.1125-1.225 0.65-1.3375 1.3375-0.0125 0.1125-0.0125 0.2625-0.0125 0.675v6.225c0 0.4125 0 0.5625 0.0125 0.675 0.1125 0.6875 0.65 1.225 1.3375 1.3375 0.1125 0.0125 0.2625 0.0125 0.675 0.0125h6.225c0.4125 0 0.5625 0 0.675-0.0125 0.6875-0.1125 1.225-0.65 1.3375-1.3375 0.0125-0.1125 0.0125-0.2625 0.0125-0.675v-6.225c0-0.4125 0-0.5625-0.0125-0.675-0.1125-0.6875-0.65-1.225-1.3375-1.3375-0.0125-0.1125-0.2625-0.0125-0.675-0.0125h-6.225z"
+                        />
+                      </svg>
+                    </span>
+                    <span
+                      class="cmd-label"
+                      :data-shimmer-text="commandSummaryLabel(command)"
+                      >{{ commandSummaryLabel(command) }}</span
+                    >
+                  </button>
+                  <div
+                    class="cmd-output-wrap cp-cmd-output-minimal"
                     :class="{
-                      'cmd-output-condensed': isCommandOutputCondensed(message),
+                      'cmd-output-visible': isCommandExpanded(command),
                     }"
-                    v-text="commandOutputText(message)"
-                  ></pre>
-                </div>
-              </div>
+                  >
+                    <div class="cmd-output-inner">
+                      <pre
+                        class="cmd-output"
+                        :class="{
+                          'cmd-output-condensed':
+                            isCommandOutputCondensed(command),
+                        }"
+                        v-text="commandOutputText(command)"
+                      ></pre>
+                    </div>
+                  </div>
+                </template>
+              </template>
             </div>
           </div>
 
@@ -139,6 +167,7 @@
                   <button
                     type="button"
                     class="cmd-row cmd-row-group cmd-compact file-change-summary-row"
+                    :aria-expanded="isFileChangeSummaryExpanded(message)"
                     :class="{
                       'cmd-expanded': isFileChangeSummaryExpanded(message),
                     }"
@@ -196,7 +225,11 @@
                           <button
                             type="button"
                             class="file-change-path-button"
-                            :title="change.path"
+                            :title="
+                              change.movedToPath
+                                ? change.path + ' → ' + change.movedToPath
+                                : change.path
+                            "
                             @click="
                               openDiffViewer(
                                 readStandaloneFileChangeSummary(message),
@@ -204,26 +237,12 @@
                               )
                             "
                           >
-                            {{ displayFileChangePath(change.path) }}
-                          </button>
-                          <span
-                            v-if="change.movedToPath"
-                            class="file-change-arrow"
-                            >→</span
-                          >
-                          <button
-                            v-if="change.movedToPath"
-                            type="button"
-                            class="file-change-path-button"
-                            :title="change.movedToPath"
-                            @click="
-                              openDiffViewer(
-                                readStandaloneFileChangeSummary(message),
-                                change,
-                              )
-                            "
-                          >
-                            {{ displayFileChangePath(change.movedToPath) }}
+                            <span class="file-change-name">{{
+                              fileChangeName(change)
+                            }}</span>
+                            <span class="file-change-directory">{{
+                              fileChangeDirectory(change)
+                            }}</span>
                           </button>
                           <span
                             v-if="
@@ -964,6 +983,7 @@
                   <button
                     type="button"
                     class="cmd-row cmd-row-group cmd-compact file-change-summary-row"
+                    :aria-expanded="isFileChangeSummaryExpanded(message)"
                     :class="{
                       'cmd-expanded': isFileChangeSummaryExpanded(message),
                     }"
@@ -1021,7 +1041,11 @@
                           <button
                             type="button"
                             class="file-change-path-button"
-                            :title="change.path"
+                            :title="
+                              change.movedToPath
+                                ? change.path + ' → ' + change.movedToPath
+                                : change.path
+                            "
                             @click="
                               openDiffViewer(
                                 readAnchoredFileChangeSummary(message),
@@ -1029,26 +1053,12 @@
                               )
                             "
                           >
-                            {{ displayFileChangePath(change.path) }}
-                          </button>
-                          <span
-                            v-if="change.movedToPath"
-                            class="file-change-arrow"
-                            >→</span
-                          >
-                          <button
-                            v-if="change.movedToPath"
-                            type="button"
-                            class="file-change-path-button"
-                            :title="change.movedToPath"
-                            @click="
-                              openDiffViewer(
-                                readAnchoredFileChangeSummary(message),
-                                change,
-                              )
-                            "
-                          >
-                            {{ displayFileChangePath(change.movedToPath) }}
+                            <span class="file-change-name">{{
+                              fileChangeName(change)
+                            }}</span>
+                            <span class="file-change-directory">{{
+                              fileChangeDirectory(change)
+                            }}</span>
                           </button>
                           <span
                             v-if="
@@ -1151,8 +1161,7 @@
                   "
                   class="message-toolbar"
                   :class="{
-                    'cp-toolbar-latest':
-                      isLatestAnchorInGroup(message.id),
+                    'cp-toolbar-latest': isLatestAnchorInGroup(message.id),
                   }"
                   :data-role="message.role"
                 >
@@ -1162,9 +1171,7 @@
                     class="message-copy-button"
                     :data-copied="copiedResponseAnchorId === message.id"
                     :aria-label="
-                      copiedResponseAnchorId === message.id
-                        ? 'Copied'
-                        : 'Copy'
+                      copiedResponseAnchorId === message.id ? 'Copied' : 'Copy'
                     "
                     :title="
                       copiedResponseAnchorId === message.id
@@ -1277,7 +1284,7 @@
                       class="cp-message-actions-item"
                       @click="
                         forkResponse(message.id);
-                        closeMessageActionsMenu()
+                        closeMessageActionsMenu();
                       "
                     >
                       <svg
@@ -1697,6 +1704,11 @@ import {
   toPreviewUrl,
 } from "../../utils/previewLink";
 import { isPlanMessage, withoutPlanMessages } from "../../utils/planProgress";
+import {
+  commandGroupStatus,
+  groupCommands,
+  isCommandMessage,
+} from "../../utils/commandGroups";
 import { useUiLanguage } from "../../composables/useUiLanguage";
 
 import IconTablerArrowBackUp from "../icons/IconTablerArrowBackUp.vue";
@@ -1712,6 +1724,7 @@ const { t, uiLanguage } = useUiLanguage();
 type HighlightJsModule = (typeof import("highlight.js/lib/common"))["default"];
 
 const expandedCommandIds = ref<Set<string>>(new Set());
+const expandedCommandGroups = ref(new Set<string>());
 const expandedFileChangeSummaryIds = ref<Set<string>>(new Set());
 const activeDiffViewerSummary = ref<TurnFileChangeSummary | null>(null);
 const activeDiffViewerChangeKey = ref("");
@@ -1743,10 +1756,22 @@ function prepareTurnErrorFeedback(event: MouseEvent, message: string): void {
   }
 }
 
-function isCommandMessage(message: UiMessage): boolean {
-  return (
-    message.messageType === "commandExecution" && !!message.commandExecution
-  );
+function toggleCommandGroup(id: string): void {
+  const expanded = expandedCommandGroups.value;
+  if (expanded.has(id)) expanded.delete(id);
+  else expanded.add(id);
+}
+
+function commandGroupLabel(commands: UiMessage[]): string {
+  const { running, failed, stopped } = commandGroupStatus(commands);
+  const parts = [
+    t(running ? "Running {count} commands" : "Ran {count} commands", {
+      count: commands.length,
+    }),
+  ];
+  if (failed) parts.push(t("{count} failed", { count: failed }));
+  if (stopped) parts.push(t("{count} stopped", { count: stopped }));
+  return parts.join(" · ");
 }
 
 function isTurnErrorMessage(message: UiMessage): boolean {
@@ -1888,7 +1913,11 @@ function selectDiffViewerChange(change: UiFileChange): void {
 }
 
 function formatCompactDuration(durationMs: number | null | undefined): string {
-  if (typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 0) {
+  if (
+    typeof durationMs !== "number" ||
+    !Number.isFinite(durationMs) ||
+    durationMs < 0
+  ) {
     return "";
   }
   const totalSeconds = Math.max(1, Math.round(durationMs / 1000));
@@ -1901,22 +1930,26 @@ function commandSummaryLabel(message: UiMessage): string {
   const execution = message.commandExecution;
   const status = execution?.status;
   if (status === "inProgress") {
-    return "Running command…";
+    return t("Running command…");
   }
   if (status === "declined") {
-    return "Declined command";
+    return t("Declined command");
   }
   if (status === "interrupted") {
-    return "Command interrupted";
+    return t("Command interrupted");
   }
   const duration = formatCompactDuration(execution?.durationMs);
   const failed =
     status === "failed" ||
     (execution?.exitCode != null && execution.exitCode !== 0);
   if (failed) {
-    return duration ? `Command failed in ${duration}` : "Command failed";
+    return duration
+      ? t("Command failed in {duration}", { duration })
+      : t("Command failed");
   }
-  return duration ? `Ran command in ${duration}` : "Ran command";
+  return duration
+    ? t("Ran command in {duration}", { duration })
+    : t("Ran command");
 }
 
 function commandTooltip(message: UiMessage): string {
@@ -2020,7 +2053,6 @@ function pruneCommandIdSet(
   }
   return next.size === source.size ? source : next;
 }
-
 
 const props = defineProps<{
   messages: UiMessage[];
@@ -2198,8 +2230,11 @@ const LOAD_MORE_SCROLL_THRESHOLD_PX = 200;
 const renderWindowStart = ref(0);
 const isLoadingMore = ref(false);
 
+const conversationRows = computed(() =>
+  groupCommands(withoutPlanMessages(props.messages)),
+);
 const visibleMessages = computed(() =>
-  withoutPlanMessages(props.messages.slice(renderWindowStart.value)),
+  conversationRows.value.slice(renderWindowStart.value),
 );
 const hasMoreAbove = computed(
   () => renderWindowStart.value > 0 || props.hasMorePersistedAbove === true,
@@ -2583,8 +2618,8 @@ const copyableResponseContentByAnchorId = computed<Record<string, string>>(
         message.turnId && message.turnId.trim().length > 0
           ? `turnId:${message.turnId}`
           : typeof message.turnIndex === "number"
-          ? `turn:${message.turnIndex}`
-          : `message:${message.id}`;
+            ? `turn:${message.turnIndex}`
+            : `message:${message.id}`;
       const existing = groupedResponses.get(responseKey);
       if (existing) {
         existing.anchorMessageId = message.id;
@@ -2627,10 +2662,7 @@ const forkableTurnIndexByAnchorId = computed<Record<string, number>>(() => {
   >();
 
   for (const message of props.messages) {
-    if (
-      !isCopyableAssistantMessage(message) ||
-      isTurnStillActive(message)
-    )
+    if (!isCopyableAssistantMessage(message) || isTurnStillActive(message))
       continue;
 
     const responseKey =
@@ -2650,9 +2682,7 @@ const forkableTurnIndexByAnchorId = computed<Record<string, number>>(() => {
     groupedTurns.set(responseKey, {
       anchorMessageId: message.id,
       turnIndex:
-        typeof message.turnIndex === "number"
-          ? message.turnIndex
-          : undefined,
+        typeof message.turnIndex === "number" ? message.turnIndex : undefined,
     });
   }
 
@@ -2934,9 +2964,9 @@ function fileChangeNextAction(
 
 function fileChangeActionLabel(summary: TurnFileChangeSummary | null): string {
   const status = fileChangeActionStatus(summary);
-  if (status === "undoing") return "Undoing";
-  if (status === "redoing") return "Redoing";
-  return fileChangeNextAction(summary) === "redo" ? "Redo" : "Undo";
+  if (status === "undoing") return t("Undoing");
+  if (status === "redoing") return t("Redoing");
+  return fileChangeNextAction(summary) === "redo" ? t("Redo") : t("Undo");
 }
 
 async function runFileChangeAction(
@@ -3082,7 +3112,9 @@ function fileChangeDeltaParts(change: UiFileChange): FileChangeDeltaPart[] {
 }
 
 function formatFileChangeCountLabel(count: number): string {
-  return count === 1 ? "1 file changed" : `${count} files changed`;
+  return count === 1
+    ? t("1 file changed")
+    : t("{count} files changed", { count });
 }
 
 function summarizeFileChangeKinds(
@@ -3141,6 +3173,23 @@ function fileChangeSummaryStatusParts(
     ? "Moved"
     : "";
   return buildFileChangeDeltaParts(totalAdded, totalRemoved, fallbackLabel);
+}
+
+function fileChangeName(change: UiFileChange): string {
+  return (
+    normalizePathSeparators(change.movedToPath || change.path)
+      .split("/")
+      .at(-1) || change.path
+  );
+}
+
+function fileChangeDirectory(change: UiFileChange): string {
+  const path = normalizePathSeparators(
+    displayFileChangePath(change.movedToPath || change.path),
+  );
+  const directory = path.slice(0, path.lastIndexOf("/") + 1);
+  if (!change.movedToPath) return directory;
+  return displayFileChangePath(change.path) + " → " + (directory || "./");
 }
 
 function displayFileChangePath(pathValue: string): string {
@@ -3402,8 +3451,7 @@ const latestAssistantAnchorIds = computed<Set<string>>(() => {
 const userCopyTextByMessageId = computed<Record<string, string>>(() => {
   const map: Record<string, string> = {};
   for (const message of props.messages) {
-    if (message.role !== "user" || message.text.trim().length === 0)
-      continue;
+    if (message.role !== "user" || message.text.trim().length === 0) continue;
     map[message.id] = message.text;
   }
   return map;
@@ -3428,8 +3476,7 @@ function onMessageActionsOutside(event: Event): void {
   if (!openMessageActionsId.value) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (target.closest(".cp-message-actions-menu, .message-more-button"))
-    return;
+  if (target.closest(".cp-message-actions-menu, .message-more-button")) return;
   closeMessageActionsMenu();
 }
 
@@ -3444,7 +3491,9 @@ function toggleMessageActionsMenu(id: string, event: MouseEvent): void {
   }
   const button = event.currentTarget as HTMLElement | null;
   const rect = button?.getBoundingClientRect();
-  const left = rect ? Math.min(Math.max(8, rect.left - 16), window.innerWidth - 192) : 16;
+  const left = rect
+    ? Math.min(Math.max(8, rect.left - 16), window.innerWidth - 192)
+    : 16;
   const top = rect ? rect.bottom + 4 : 16;
   messageActionsMenuStyle.value = {
     left: `${Math.round(left)}px`,
@@ -3531,9 +3580,7 @@ function splitPlainTextByLinks(
         kind: "url",
         value: token,
         href: preview.href,
-        ...(preview.originalHref
-          ? { originalHref: preview.originalHref }
-          : {}),
+        ...(preview.originalHref ? { originalHref: preview.originalHref } : {}),
       });
       if (trailing) {
         segments.push({ kind: "text", value: trailing });
@@ -3792,9 +3839,7 @@ function splitTextByFileUrls(
         kind: "url",
         value: label || target,
         href: preview.href,
-        ...(preview.originalHref
-          ? { originalHref: preview.originalHref }
-          : {}),
+        ...(preview.originalHref ? { originalHref: preview.originalHref } : {}),
       });
     } else {
       const ref = parseFileReference(target);
@@ -5790,8 +5835,7 @@ function observeConversationItems(): void {
   conversationResizeObserver.disconnect();
   conversationResizeObserver.observe(container);
   for (const child of container.children) {
-    if (child instanceof HTMLElement)
-      conversationResizeObserver.observe(child);
+    if (child instanceof HTMLElement) conversationResizeObserver.observe(child);
   }
 }
 
@@ -5942,6 +5986,10 @@ watch(
       expandedCommandIds.value,
       commandIds,
     );
+    expandedCommandGroups.value = pruneCommandIdSet(
+      expandedCommandGroups.value,
+      commandIds,
+    );
     expandedFileChangeSummaryIds.value = pruneCommandIdSet(
       expandedFileChangeSummaryIds.value,
       new Set([
@@ -5959,11 +6007,14 @@ watch(
       hasNewWhileAway.value = true;
     }
     if (autoFollowOutput.value) {
-      renderWindowStart.value = Math.max(0, next.length - RENDER_WINDOW_SIZE);
+      renderWindowStart.value = Math.max(
+        0,
+        conversationRows.value.length - RENDER_WINDOW_SIZE,
+      );
     } else {
       renderWindowStart.value = Math.min(
         renderWindowStart.value,
-        Math.max(0, next.length - 1),
+        Math.max(0, conversationRows.value.length - 1),
       );
     }
 
@@ -5994,7 +6045,7 @@ watch(
     if (loading) return;
     renderWindowStart.value = Math.max(
       0,
-      props.messages.length - RENDER_WINDOW_SIZE,
+      conversationRows.value.length - RENDER_WINDOW_SIZE,
     );
     await scheduleConversationScroll();
   },
@@ -6003,6 +6054,7 @@ watch(
 watch(
   () => props.activeThreadId,
   async () => {
+    expandedCommandGroups.value.clear();
     autoFollowOutput.value = true;
     modalImageUrl.value = "";
     isLoadingMore.value = false;
@@ -6012,7 +6064,7 @@ watch(
     // Apply immediately for cached threads where isLoading never toggles.
     renderWindowStart.value = Math.max(
       0,
-      props.messages.length - RENDER_WINDOW_SIZE,
+      conversationRows.value.length - RENDER_WINDOW_SIZE,
     );
     await scheduleConversationScroll();
   },
@@ -6980,7 +7032,17 @@ onBeforeUnmount(() => {
 }
 
 .file-change-summary-block {
-  @apply mt-3 flex flex-col gap-0;
+  @apply mt-3 flex min-w-0 max-w-full flex-col gap-0;
+}
+
+.file-change-summary-block:has(.cmd-group-visible) {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--ds-border);
+  overflow: hidden;
+}
+
+.file-change-summary-block .cmd-group-wrap {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .file-change-summary-block-inline {
@@ -7000,15 +7062,17 @@ onBeforeUnmount(() => {
 }
 
 .file-change-panel-inner {
-  @apply mb-1 min-h-0 overflow-hidden pl-2;
+  @apply min-h-0 min-w-0 overflow-hidden;
 }
 
 .file-change-list {
-  @apply m-0 flex list-none flex-col gap-0.5 rounded-xl border border-zinc-200 bg-white/80 p-1.5;
+  @apply m-0 list-none px-3 py-0;
 }
 
 .file-change-item {
-  @apply flex flex-wrap items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-zinc-700;
+  @apply grid min-w-0 items-center gap-2 py-2;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border-top: 1px solid var(--ds-border);
 }
 
 .file-change-badge {
@@ -7031,28 +7095,41 @@ onBeforeUnmount(() => {
   @apply bg-amber-50 text-amber-700;
 }
 
-.file-change-path {
-  @apply min-w-0 break-all font-mono text-[13px];
-}
-
 .file-change-path-button {
-  @apply min-w-0 border-0 bg-transparent p-0 text-left font-mono text-[13px] text-[#0969da] hover:text-[#1f6feb] hover:underline underline-offset-2;
+  @apply min-w-0 cursor-pointer border-0 bg-transparent p-0 text-left;
 }
 
-.file-change-arrow {
-  @apply text-zinc-400;
+.file-change-name {
+  @apply block truncate text-[13px] font-medium leading-5;
+  color: var(--ds-text);
+}
+
+.file-change-directory {
+  @apply block truncate text-[11px] leading-4;
+  color: var(--ds-text-muted);
+}
+
+.file-change-path-button:hover .file-change-name {
+  text-decoration: underline;
 }
 
 .file-change-delta {
-  @apply ml-auto inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2 py-1 text-[11px] font-semibold text-zinc-600;
+  @apply inline-flex items-center gap-1.5 text-xs font-medium tabular-nums;
 }
 
 .file-change-actions {
-  @apply mt-2 flex flex-wrap items-center justify-end gap-2;
+  @apply mx-3 flex flex-wrap items-center justify-end gap-2 py-1;
+  border-top: 1px solid var(--ds-border);
 }
 
 .file-change-action-button {
-  @apply inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-8 items-center gap-1 rounded-md border-0 bg-transparent px-1 text-xs font-medium disabled:opacity-60;
+  color: var(--ds-text-muted);
+}
+
+.file-change-action-button:hover {
+  background: var(--ds-surface-hover);
+  color: var(--ds-text);
 }
 
 .file-change-action-icon {

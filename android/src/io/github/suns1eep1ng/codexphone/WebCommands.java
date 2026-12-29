@@ -23,6 +23,12 @@ final class WebCommands {
         + "\n}\nreturn window.codexPhoneMenu?.()===true;})()";
   }
 
+  static String gallerySelection(String gatewayJson, int count) {
+    return "(()=>{" + guard(gatewayJson)
+        + "document.querySelector('input[data-gallery-pending]')?.dispatchEvent("
+        + "new CustomEvent('gallery-count',{detail:" + count + "}));})()";
+  }
+
   static String pictures(String gatewayJson) {
     return "(()=>{" + guard(gatewayJson)
         + "if(typeof window.__cpCloseConnectionSheet==='function'&&window.__cpCloseConnectionSheet())return 'handled';" + "return window.codexPhonePictures?.open?.()===true})()";
