@@ -33,6 +33,30 @@ const requestId = z
   .describe("Unique per operation. Reuse for retries.");
 const thread = { project, threadId: id };
 const task = { ...thread, turnId: id };
+const selection = {
+  model: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe(
+      "Model id from list_models (custom provider ids allowed). Omit to keep the default or thread model.",
+    ),
+  effort: z
+    .string()
+    .min(1)
+    .max(32)
+    .optional()
+    .describe(
+      "Reasoning effort from list_models efforts for the chosen model. Omit to use the model's default effort when model is set.",
+    ),
+  reasoningEffort: z
+    .string()
+    .min(1)
+    .max(32)
+    .optional()
+    .describe("Alias of effort. Pass either effort or reasoningEffort, not conflicting values."),
+};
 const limit = z.number().int().min(1).max(40).optional();
 const history = { before: z.string().max(180).optional(), limit };
 const summary = { id, title: z.string(), updatedAt: z.number().optional(), status: z.string() };
@@ -83,6 +107,12 @@ const safeErrors = new Set([
   "outside_project",
   "projects_unavailable",
   "invalid_chat_directory",
+  "invalid_model",
+  "model_not_found",
+  "invalid_reasoning_effort",
+  "effort_not_supported",
+  "effort_requires_message",
+  "models_unavailable",
 ]);
 
 export function makeServer(run, writable = false, allProjects = false) {
@@ -196,7 +226,7 @@ export function makeServer(run, writable = false, allProjects = false) {
       "create_chat",
       "New standalone chat",
       "Start a standalone conversation in Chats. Include message to begin immediately. May execute commands. Use project=chats for follow-up. If interrupted, check get_operation before retrying.",
-      { requestId, message: message.optional() },
+      { requestId, message: message.optional(), ...selection },
       operation,
     );
   }
@@ -231,7 +261,7 @@ export function makeServer(run, writable = false, allProjects = false) {
   tool(
     "list_models",
     "Available models",
-    "List visible Desktop models and reasoning efforts.",
+    "List visible Desktop and custom-provider models and their supported reasoning efforts. Pass model as id and effort as one of efforts to create_thread, create_chat or send_message.",
     { project },
     {
       models: z.array(z.object({ id: z.string(), name: z.string(), efforts: z.array(z.string()) })),
@@ -272,15 +302,15 @@ export function makeServer(run, writable = false, allProjects = false) {
   tool(
     "create_thread",
     "New project conversation",
-    "Create a project conversation. Include message to start its first task immediately. May execute commands and edit files. For check_first_message inspect get_operation and the created thread before retrying.",
-    { project, requestId, message: message.optional() },
+    "Create a project conversation. Include message to start its first task immediately and optionally set model and effort for that first task. May execute commands and edit files. For check_first_message inspect get_operation and the created thread before retrying.",
+    { project, requestId, message: message.optional(), ...selection },
     operation,
   );
   tool(
     "send_message",
     "Start Codex task",
-    "Send instructions to Codex. May run commands and modify project files. Check task status afterwards.",
-    { ...thread, requestId, message },
+    "Send instructions to Codex, optionally overriding model and reasoning effort (effort) for this turn and subsequent turns of the thread. Omit to keep current behavior. May run commands and modify project files. Check task status afterwards.",
+    { ...thread, requestId, message, ...selection },
     operation,
   );
   tool(

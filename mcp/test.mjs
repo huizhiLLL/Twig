@@ -598,6 +598,318 @@ test(
   },
 );
 
+test("MCP model and effort selection covers first message, standalone chat, follow-up, defaults and errors", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-models-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const chatBase = join(directory, "Documents", "Codex");
+  const catalog = [
+    {
+      id: "gpt-default",
+      model: "gpt-default",
+      displayName: "GPT Default",
+      isDefault: true,
+      supportedReasoningEfforts: [
+        { reasoningEffort: "low" },
+        { reasoningEffort: "medium" },
+        { reasoningEffort: "high" },
+      ],
+      defaultReasoningEffort: "medium",
+    },
+    {
+      id: "custom/vendor-model",
+      model: "custom/vendor-model",
+      displayName: "Vendor Model",
+      supportedReasoningEfforts: [{ reasoningEffort: "high" }, { reasoningEffort: "max" }],
+      defaultReasoningEffort: "high",
+    },
+    {
+      id: "provider-only",
+      model: "provider-only",
+      displayName: "Hidden From Catalog",
+      hidden: true,
+      supportedReasoningEfforts: [],
+    },
+  ];
+  const threads = new Map();
+  const rpcCalls = [];
+  const driver = {
+    epoch: "models-epoch",
+    async rpc(method, params) {
+      rpcCalls.push({ method, params });
+      if (method === "model/list")
+        return params.cursor
+          ? { data: [catalog[2]] }
+          : { data: [catalog[0], catalog[1]], nextCursor: "models-page-2" };
+      if (method === "config/read") return { config: { model: "gpt-default" } };
+      if (method === "project/list")
+        return { data: [{ name: "Demo", roots: [{ path: "D:/demo" }] }] };
+      if (method === "thread/start") {
+        const thread = {
+          id: "thread-" + (threads.size + 1),
+          cwd: params.cwd,
+          model: params.model || "gpt-default",
+          status: "idle",
+          turns: [],
+        };
+        threads.set(thread.id, thread);
+        return { thread, model: thread.model };
+      }
+      if (method === "thread/list") return { data: [...threads.values()] };
+      if (method === "thread/read") {
+        const thread = threads.get(params.threadId);
+        if (!thread) throw Error("no rollout for thread");
+        return { thread };
+      }
+      if (method === "codex-web/local/server-requests/pending") return [];
+      if (method === "turn/start") {
+        const thread = threads.get(params.threadId);
+        thread.model = params.model || thread.model;
+        const turn = {
+          id: "turn-" + (thread.turns.length + 1),
+          status: "completed",
+          items: [],
+        };
+        thread.turns.push(turn);
+        return { turn };
+      }
+      throw Error("unexpected method " + method);
+    },
+  };
+  const run = createMcpAccess({
+    root: "D:/demo",
+    driver,
+    journal: new OperationJournal({ operations: [] }),
+    allProjects: true,
+    chatBase,
+    codexHome: join(directory, "codex-home"),
+  });
+  const server = makeServer(run, true, true);
+  const client = new Client({ name: "models-fixture", version: "1" });
+  const [left, right] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(right), client.connect(left)]);
+  context.after(async () => {
+    await client.close();
+    await server.close();
+  });
+  const ok = async (name, args) => {
+    const response = await client.callTool({ name, arguments: args });
+    assert.notEqual(
+      response.isError,
+      true,
+      name + " should succeed: " + JSON.stringify(response.content),
+    );
+    return response.structuredContent;
+  };
+  const bad = async (name, args, code) => {
+    const response = await client.callTool({ name, arguments: args });
+    assert.equal(response.isError, true, name + " should fail");
+    assert.equal(response.content[0].text, code);
+  };
+  const turnStarts = () => rpcCalls.filter((call) => call.method === "turn/start");
+  const threadStarts = () => rpcCalls.filter((call) => call.method === "thread/start");
 
+  const proj = "project-" + createHash("sha256").update("d:\\demo").digest("hex").slice(0, 20);
+  const listed = await ok("list_models", { project: proj });
+  assert.deepEqual(
+    listed.models.map((entry) => entry.id),
+    ["gpt-default", "custom/vendor-model"],
+  );
+  assert.deepEqual(listed.models[1].efforts, ["high", "max"]);
 
+  await ok("create_thread", {
+    project: proj,
+    requestId: "plain-create",
+    message: "hello",
+  });
+  assert.deepEqual(threadStarts()[0].params, { cwd: "D:\\demo" });
+  assert.deepEqual(Object.keys(turnStarts()[0].params).sort(), ["input", "threadId"]);
 
+  await ok("create_thread", {
+    project: proj,
+    requestId: "custom-first",
+    message: "first task",
+    model: "custom/vendor-model",
+    effort: "max",
+  });
+  assert.equal(threadStarts()[1].params.model, "custom/vendor-model");
+  assert.equal(turnStarts()[1].params.model, "custom/vendor-model");
+  assert.equal(turnStarts()[1].params.effort, "max");
+
+  const chat = await ok("create_chat", {
+    requestId: "chat-effort-only",
+    message: "standalone",
+    effort: "high",
+  });
+  assert.equal(turnStarts()[2].params.effort, "high");
+  assert.equal(turnStarts()[2].params.model, undefined);
+  assert.equal(chat.turnId, "turn-1");
+
+  const blank = await ok("create_thread", {
+    project: proj,
+    requestId: "blank-model",
+    model: "custom/vendor-model",
+  });
+  assert.equal(threadStarts()[3].params.model, "custom/vendor-model");
+  assert.equal(turnStarts().length, 3);
+
+  const continued = await ok("send_message", {
+    project: "chats",
+    threadId: chat.threadId,
+    requestId: "follow-1",
+    message: "next",
+    model: "custom/vendor-model",
+    reasoningEffort: "high",
+  });
+  assert.equal(continued.status, "accepted");
+  assert.deepEqual(turnStarts()[3].params, {
+    threadId: chat.threadId,
+    input: [{ type: "text", text: "next" }],
+    model: "custom/vendor-model",
+    effort: "high",
+  });
+  assert.equal(threadStarts().length, 4);
+  assert.equal(rpcCalls.filter((call) => call.method === "config/batchWrite").length, 0);
+
+  await bad("send_message", {
+    project: "chats",
+    threadId: chat.threadId,
+    requestId: "follow-provider-only",
+    message: "use provider-only id",
+    model: "provider-only",
+  }, "model_not_found");
+  await bad("send_message", {
+    project: "chats",
+    threadId: chat.threadId,
+    requestId: "follow-provider-effort",
+    message: "unknown effort combination",
+    model: "provider-only",
+    effort: "high",
+  }, "model_not_found");
+
+  await ok("send_message", {
+    project: "chats",
+    threadId: chat.threadId,
+    requestId: "follow-default",
+    message: "keep defaults",
+  });
+  assert.equal(turnStarts()[4].params.model, undefined);
+  assert.equal(turnStarts()[4].params.effort, undefined);
+
+  await bad(
+    "create_thread",
+    {
+      project: proj,
+      requestId: "bad-model",
+      message: "hi",
+      model: "missing/model",
+    },
+    "model_not_found",
+  );
+  await bad(
+    "create_chat",
+    {
+      requestId: "bad-effort",
+      message: "hi",
+      model: "custom/vendor-model",
+      effort: "minimal",
+    },
+    "effort_not_supported",
+  );
+  await bad(
+    "send_message",
+    {
+      project: "chats",
+      threadId: chat.threadId,
+      requestId: "bad-alias",
+      message: "hi",
+      effort: "low",
+      reasoningEffort: "high",
+    },
+    "invalid_reasoning_effort",
+  );
+  await bad(
+    "create_thread",
+    {
+      project: proj,
+      requestId: "bad-format",
+      message: "hi",
+      model: "bad model with spaces",
+    },
+    "invalid_model",
+  );
+  await bad(
+    "create_thread",
+    {
+      project: proj,
+      requestId: "effort-no-msg",
+      model: "gpt-default",
+      effort: "high",
+    },
+    "effort_requires_message",
+  );
+  assert.equal(turnStarts().length, 5);
+  assert.equal(threadStarts().length, 4);
+});
+
+test("list_models merges custom provider /models and dispatches provider-only model ids", async (context) => {
+  const providerServer = http.createServer((req, res) => {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ data: [{ id: "vendor/exclusive" }] }));
+  });
+  await new Promise((resolve) => providerServer.listen(0, "127.0.0.1", resolve));
+  context.after(() => providerServer.close());
+
+  const codexHome = await mkdtemp(join(tmpdir(), "mcp-provider-home-"));
+  context.after(() => rm(codexHome, { recursive: true, force: true }));
+  const port = providerServer.address().port;
+  await import("node:fs/promises").then(({ writeFile }) =>
+    writeFile(
+      join(codexHome, "config.toml"),
+      `model_provider = "customp"\nmodel = "vendor/exclusive"\n[model_providers.customp]\nbase_url = "http://127.0.0.1:${port}/v1"\n`,
+    ),
+  );
+
+  const calls = [];
+  const thread = { id: "p1", cwd: "D:/demo", model: "vendor/exclusive", status: "idle", turns: [] };
+  const driver = {
+    epoch: "ep",
+    async rpc(method, params) {
+      calls.push({ method, params });
+      if (method === "model/list")
+        return { data: [{ id: "native-1", model: "native-1", supportedReasoningEfforts: [{ reasoningEffort: "low" }] }] };
+      if (method === "thread/read") return { thread };
+      if (method === "codex-web/local/server-requests/pending") return [];
+      if (method === "turn/start") return { turn: { id: "t1" } };
+      throw Error("unexpected " + method);
+    },
+  };
+  const run = createMcpAccess({
+    root: "D:/demo",
+    driver,
+    journal: new OperationJournal({ operations: [] }),
+    codexHome,
+  });
+  const listed = await run("list_models", { project: project }, false);
+  assert.deepEqual(listed.models.map((m) => m.id), ["native-1", "vendor/exclusive"]);
+  const sent = await run("send_message", {
+    project,
+    threadId: "p1",
+    requestId: "provider-only-send",
+    message: "go",
+    model: "vendor/exclusive",
+  }, true);
+  assert.equal(sent.status, "accepted");
+  const start = calls.find((call) => call.method === "turn/start");
+  assert.equal(start.params.model, "vendor/exclusive");
+  await assert.rejects(
+    run("send_message", {
+      project,
+      threadId: "p1",
+      requestId: "provider-only-effort",
+      message: "go",
+      model: "vendor/exclusive",
+      effort: "high",
+    }, true),
+    (error) => error.code === "model_not_found",
+  );
+});

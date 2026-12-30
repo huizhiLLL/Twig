@@ -4,6 +4,7 @@ import { lstat, mkdir, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { pendingMethod, questionMethod } from "./inbox.mjs";
 import { PhoneError } from "./state.mjs";
+import { listProviderModels } from "./gateway.mjs";
 
 export const writes = new Set(["create_thread", "create_chat", "send_message", "interrupt_turn"]);
 const fail = (code) => {
@@ -33,6 +34,74 @@ const localPath = (value) => {
 };
 const pathKey = (value) => localPath(value).toLowerCase();
 const digest = (value) => createHash("sha256").update(value).digest("hex").slice(0, 20);
+const EFFORT_ID = /^[\w.-]{1,32}$/;
+const MODEL_ID = /^[\w./:-]{1,200}$/;
+
+function selectionParams(args) {
+  const model = args.model;
+  const effort = args.effort ?? args.reasoningEffort;
+  if (
+    args.effort !== undefined &&
+    args.reasoningEffort !== undefined &&
+    args.effort !== args.reasoningEffort
+  )
+    fail("invalid_reasoning_effort");
+  if (model !== undefined && (typeof model !== "string" || !MODEL_ID.test(model)))
+    fail("invalid_model");
+  if (effort !== undefined && (typeof effort !== "string" || !EFFORT_ID.test(effort)))
+    fail("invalid_reasoning_effort");
+  return {
+    model,
+    effort,
+    requested: model !== undefined || effort !== undefined,
+  };
+}
+
+function modelEntries(row) {
+  return [row?.model, row?.id]
+    .filter((value) => typeof value === "string" && value.trim())
+    .map((value) => value.trim());
+}
+
+function modelEfforts(row) {
+  return (Array.isArray(row?.supportedReasoningEfforts) ? row.supportedReasoningEfforts : [])
+    .map((option) => (typeof option?.reasoningEffort === "string" ? option.reasoningEffort : ""))
+    .filter(Boolean);
+}
+
+function publicModel(row, id) {
+  return {
+    id: short(id || row.id || row.model),
+    name: short(row.displayName) || short(id || row.id || row.model),
+    efforts: modelEfforts(row),
+  };
+}
+
+function pickEffort(row, effort) {
+  const efforts = modelEfforts(row);
+  if (!efforts.length) fail("effort_not_supported");
+  if (effort !== undefined && !efforts.includes(effort)) fail("effort_not_supported");
+  return effort;
+}
+
+async function nativeModels(driver) {
+  const rows = [];
+  const seen = new Set();
+  let cursor;
+  do {
+    const page = await driver.rpc("model/list", {
+      limit: 100,
+      ...(cursor ? { cursor } : {}),
+    });
+    if (!Array.isArray(page?.data)) fail("models_unavailable");
+    rows.push(...page.data);
+    cursor = page.nextCursor;
+    if (cursor && (typeof cursor !== "string" || seen.has(cursor))) fail("stale_cursor");
+    if (cursor) seen.add(cursor);
+  } while (cursor && rows.length < 500);
+  return rows;
+}
+
 
 async function desktopRoots(driver) {
   const roots = new Map();
@@ -179,9 +248,73 @@ export function createMcpAccess({
   ready = () => true,
   allProjects = false,
   chatBase = join(homedir(), "Documents", "Codex"),
+  codexHome = process.env.CODEX_PHONE_CODEX_HOME || join(homedir(), ".codex"),
+  proxy = process.env.HTTPS_PROXY || "",
 }) {
   const busy = new Set();
   const emptyThreads = new Map();
+  let providerModelsCache = { at: 0, ids: [] };
+  async function availableModels() {
+    const rows = await nativeModels(driver);
+    const list = rows
+      .filter((row) => !row?.hidden)
+      .map((row) => publicModel(row))
+      .filter((row) => row.id);
+    const known = new Set(list.map((row) => row.id));
+    if (Date.now() - providerModelsCache.at > 60000) {
+      try {
+        const provider = await listProviderModels({
+          codexHome,
+          nativeRPC: (method, params) => driver.rpc(method, params),
+          proxy,
+        });
+        providerModelsCache = {
+          at: Date.now(),
+          ids: Array.isArray(provider?.data) ? provider.data : [],
+        };
+      } catch {
+        providerModelsCache = { at: Date.now(), ids: [] };
+      }
+    }
+    for (const id of providerModelsCache.ids) {
+      if (known.has(id) || list.length >= 100) continue;
+      known.add(id);
+      list.push({ id: short(id), name: short(id), efforts: [] });
+    }
+    return { native: rows, list, providerIds: providerModelsCache.ids };
+  }
+  async function resolveSelection(selection, currentModel) {
+    if (!selection.requested) return null;
+    const { native, providerIds } = await availableModels();
+    let model = selection.model || "";
+    if (!model && selection.effort !== undefined) {
+      model = currentModel || "";
+      if (!model) {
+        const config = await driver.rpc("config/read", {}).catch(() => null);
+        model = typeof config?.config?.model === "string" ? config.config.model : "";
+      }
+      if (!model) {
+        const fallback = native.find((row) => !row?.hidden && row?.isDefault) || native[0];
+        model = fallback ? modelEntries(fallback)[0] || "" : "";
+      }
+    }
+    const target = model
+      ? native.find((row) => !row?.hidden && modelEntries(row).includes(model))
+      : undefined;
+    if (model && !target) {
+      if (!providerIds.includes(model) || selection.effort !== undefined)
+        fail("model_not_found");
+      return { model };
+    }
+    if (selection.effort !== undefined) {
+      if (!target) fail("effort_not_supported");
+      pickEffort(target, selection.effort);
+    }
+    return {
+      ...(selection.model && target ? { model: modelEntries(target)[0] } : {}),
+      ...(selection.effort !== undefined ? { effort: selection.effort } : {}),
+    };
+  }
   const isChat = (cwd) => {
     const base = pathKey(chatBase);
     const path = pathKey(cwd);
@@ -233,6 +366,8 @@ export function createMcpAccess({
       busy,
       emptyThreads,
       checkRoot,
+      resolveSelection,
+      availableModels: async () => (await availableModels()).list,
     })(name, args, writable);
   };
 }
@@ -247,6 +382,8 @@ function scopedAccess({
   busy,
   emptyThreads,
   checkRoot,
+  resolveSelection,
+  availableModels,
 }) {
   if (!/^[a-z]:[\\/].+/i.test(root) || pathKey(root).length <= 2) fail("invalid_project");
   const inside = (thread) =>
@@ -328,9 +465,12 @@ function scopedAccess({
   }
   async function write(name, args) {
     const { threadId, turnId, requestId, message } = args;
+    const selection = selectionParams(args);
     if (typeof requestId !== "string" || !/^[\w-]{8,80}$/.test(requestId))
       fail("invalid_request_id");
     const creating = name === "create_thread" || name === "create_chat";
+    if (creating && message === undefined && selection.effort !== undefined)
+      fail("effort_requires_message");
     if (
       message !== undefined &&
       name !== "interrupt_turn" &&
@@ -341,13 +481,23 @@ function scopedAccess({
     if (busy.has(lock)) fail("operation_still_pending");
     busy.add(lock);
     try {
+      const turnSelection =
+        selection.requested && name !== "interrupt_turn"
+          ? await resolveSelection(
+              selection,
+              creating ? undefined : await dispatchTarget(threadId).then((t) => t.model),
+            )
+          : null;
       const epoch = driver.epoch;
       let method, params, createdCwd;
       if (creating) {
         method = "thread/start";
         createdCwd = chat ? chatDirectory(root, prefix + requestId) : root;
         if (chat) await ensureChatDirectory(root, createdCwd);
-        params = { cwd: createdCwd };
+        params = {
+          cwd: createdCwd,
+          ...(turnSelection?.model ? { model: turnSelection.model } : {}),
+        };
       } else {
         const thread =
           name === "interrupt_turn" ? await read(threadId) : await dispatchTarget(threadId);
@@ -370,6 +520,8 @@ function scopedAccess({
           if (chat && pathKey(await realpath(cwd)) !== pathKey(cwd)) fail("invalid_chat_directory");
           method = "turn/start";
           params = { threadId, input: [{ type: "text", text: message }] };
+          if (turnSelection?.model) params.model = turnSelection.model;
+          if (turnSelection?.effort) params.effort = turnSelection.effort;
         }
       }
       const result = await journal.run(
@@ -420,10 +572,17 @@ function scopedAccess({
               threadId: createdId,
               message,
               requestId: "first-" + digest(requestId),
+              ...(turnSelection?.model ? { model: turnSelection.model } : {}),
+              ...(turnSelection?.effort ? { effort: turnSelection.effort } : {}),
             });
             return { ...first, requestId };
-          } catch {
-            return { requestId, threadId: createdId, status: "check_first_message" };
+          } catch (error) {
+            if (error?.code && !error.outcomeUnknown) throw error;
+            return {
+              requestId,
+              threadId: createdId,
+              status: "check_first_message",
+            };
           }
         }
       }
@@ -458,19 +617,7 @@ function scopedAccess({
     }
     if (name === "list_pending_requests") return { requests: await pending(args.threadId) };
     if (name === "list_models") {
-      const result = await driver.rpc("model/list", {});
-      return {
-        models: result.data
-          .filter((model) => !model.hidden)
-          .slice(0, 100)
-          .map((model) => ({
-            id: short(model.id || model.model),
-            name: short(model.displayName),
-            efforts: (model.supportedReasoningEfforts || []).map((option) =>
-              short(option.reasoningEffort),
-            ),
-          })),
-      };
+      return { models: await availableModels() };
     }
     if (name === "get_operation") {
       const creation = journal.data.operations.find(

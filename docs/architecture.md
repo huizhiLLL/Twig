@@ -89,6 +89,8 @@ The Desktop adapter routes synchronous questions through the native user-input r
 
 网关按项目校验会话并筛选允许返回的内容，写操作通过既有操作日志防重复提交。操作编号跟踪下发状态，原生轮次编号跟踪执行结果。问题和权限审批仍由用户处理。配置与验收见 [MCP 指南](../mcp/README.md)。
 
+模型与思考强度选择仅在 MCP 单次写入请求内解析和下发，不写全局配置。`list_models` 合并桌面 `model/list`（含分页）与自定义供应商模型列表；`thread/start` 接收 `model`，`turn/start` 接收 `model` 与 `effort`。带首条消息的创建会把所选参数透传给首轮 `turn/start`，参数或强度组合不合法时在进入写操作日志前明确报错。
+
 ## Migration / 迁移
 
 Source and APK are reusable. Private identity, phone authorizations and cloud resources belong to an installation. On a new PC: install/sign in to official Desktop, move its conversations/projects through an appropriate separate process, deploy codex-phone with a new state directory, configure your own relay, and re-pair the phone. Do not copy another person's state or signer. Keep your release signing key backed up separately if you maintain the APK, because Android updates require the same signer.
