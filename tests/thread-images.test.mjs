@@ -90,7 +90,7 @@ test("older user uploads stream over 8 MiB with full history, identity and sessi
     },
     nativeRPC: async (method, params) => {
       assert.equal(method, "thread/read");
-      assert.equal(params.codexPhoneFullHistory, true);
+      assert.equal(params.twigFullHistory, true);
       reads++;
       return {
         thread: {

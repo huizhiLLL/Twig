@@ -32,7 +32,9 @@ export async function supervisorStatus(dir) {
     ...value,
     running:
       !!value &&
-      value.application === "codex-phone-supervisor" &&
+      ["codex-phone-supervisor", "twig-supervisor"].includes(
+        value.application,
+      ) &&
       alive(value.pid) &&
       Date.now() - value.updatedAt < 20000,
   };
@@ -41,8 +43,14 @@ export async function stopSupervisor(dir) {
   const p = paths(dir),
     config = await readJSON(join(dir, "config.json"), null);
   if (!config) return;
+  const current = await readJSON(p.lease, null);
+  const application =
+    current?.application === "codex-phone-supervisor" &&
+    current.deviceId === config.deviceId
+      ? "codex-phone-supervisor-stop"
+      : "twig-supervisor-stop";
   await saveJSON(p.stop, {
-    application: "codex-phone-supervisor-stop",
+    application,
     deviceId: config.deviceId,
     requestedAt: Date.now(),
   });
@@ -58,7 +66,7 @@ export async function stopSupervisor(dir) {
 }
 export async function startSupervisor(dir, root) {
   const config = await readJSON(join(dir, "config.json"), null);
-  if (config?.application !== "codex-phone")
+  if (config?.application !== "twig")
     throw new PhoneError("state_ownership_invalid");
   const p = paths(dir);
   await unlink(p.stop).catch((e) => {
@@ -78,7 +86,7 @@ export async function startSupervisor(dir, root) {
       detached: true,
       stdio: ["ignore", output.fd, output.fd],
       windowsHide: true,
-      env: { ...process.env, CODEX_PHONE_STATE: dir },
+      env: { ...process.env, TWIG_STATE: dir },
     },
   );
   child.on("error", () => {});
@@ -107,7 +115,7 @@ export async function supervise({
 }) {
   const p = paths(dir),
     config = await readJSON(join(dir, "config.json"), null);
-  if (config?.application !== "codex-phone")
+  if (config?.application !== "twig")
     throw new PhoneError("state_ownership_invalid");
   await mkdir(dir, { recursive: true });
   let lease;
@@ -140,13 +148,15 @@ export async function supervise({
   const stopped = async () => {
     const value = await readJSON(p.stop, null);
     return (
-      value?.application === "codex-phone-supervisor-stop" &&
+      ["codex-phone-supervisor-stop", "twig-supervisor-stop"].includes(
+        value?.application,
+      ) &&
       value.deviceId === config.deviceId
     );
   };
   const heartbeat = () =>
     saveJSON(p.lease, {
-      application: "codex-phone-supervisor",
+      application: "twig-supervisor",
       deviceId: config.deviceId,
       pid: process.pid,
       token,
@@ -156,7 +166,7 @@ export async function supervise({
   // Keep the exclusive create handle only for initialization; atomic heartbeats replace its pathname.
   await lease.writeFile(
     JSON.stringify({
-      application: "codex-phone-supervisor",
+      application: "twig-supervisor",
       deviceId: config.deviceId,
       pid: process.pid,
       token,
@@ -184,7 +194,7 @@ export async function supervise({
           timeout: 3000,
         });
         healthy =
-          status.service === "codex-phone" &&
+          status.service === "twig" &&
           status.deviceId === config.deviceId;
       } catch {}
       if (healthy) failures = 0;

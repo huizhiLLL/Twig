@@ -337,7 +337,7 @@ test("paginated thread resume and read avoid deprecated full-history hydration",
   const read = await rpc("thread/read", {
     threadId: "p1",
     includeTurns: true,
-    codexPhoneFullHistory: true,
+    twigFullHistory: true,
   });
   assert.equal(read.thread.turns.length, 3);
   assert.equal(calls[0].method, "thread/read");

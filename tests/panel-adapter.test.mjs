@@ -22,12 +22,12 @@ const script = fileURLToPath(
 );
 async function fixture(t) {
   const base = await realpath(
-    await mkdtemp(join(tmpdir(), "codex-phone-panel-")),
+    await mkdtemp(join(tmpdir(), "twig-panel-")),
   );
   t.after(() => rm(base, { recursive: true, force: true }));
   const dir = join(base, "临时 state");
   const config = {
-    application: "codex-phone",
+    application: "twig",
     schema: 1,
     deviceId: "synthetic-pc",
     deviceName: "模拟电脑",
@@ -76,8 +76,8 @@ async function fixture(t) {
         timeout: 12000,
         env: {
           ...process.env,
-          CODEX_PHONE_STATE: dir,
-          CODEX_PHONE_INSTALL_TOKEN: "",
+          TWIG_STATE: dir,
+          TWIG_INSTALL_TOKEN: "",
         },
       },
     );
@@ -304,11 +304,11 @@ test("supervised start and stop use the verified active generation and follow it
     deviceId: f.config.deviceId,
   };
   await saveJSON(join(f.dir, "install", "active.json"), pointer);
-  const marker = join(generation, ".codex-phone-generation.json");
+  const marker = join(generation, ".twig-generation.json");
   await saveJSON(marker, {
     ...pointer,
     ready: true,
-    application: "codex-phone",
+    application: "twig",
   });
   const cli = join(generation, "dist", "cli.mjs");
   await saveJSON(cli, {});
@@ -317,7 +317,7 @@ test("supervised start and stop use the verified active generation and follow it
     `
     import {appendFileSync,readFileSync,writeFileSync} from 'node:fs';
     import {join} from 'node:path';
-    const dir=process.env.CODEX_PHONE_STATE;
+    const dir=process.env.TWIG_STATE;
     const args=process.argv.slice(2);
     appendFileSync(join(dir,"calls"),JSON.stringify(args)+"\\n");
     const file=join(dir,"config.json");
@@ -348,7 +348,7 @@ test("supervised start and stop use the verified active generation and follow it
   await saveJSON(marker, {
     ...pointer,
     ready: false,
-    application: "codex-phone",
+    application: "twig",
   });
   assert.equal((await f.run("start")).code, "installation_invalid");
   assert.equal(await readFile(join(f.dir, "calls"), "utf8"), calls);

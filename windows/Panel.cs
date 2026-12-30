@@ -13,11 +13,11 @@ using System.Windows.Threading;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
-[assembly: AssemblyTitle("远程vibe")]
-[assembly: AssemblyProduct("远程vibe")]
+[assembly: AssemblyTitle("Twig")]
+[assembly: AssemblyProduct("Twig")]
 [assembly: InternalsVisibleTo("PanelTests")]
 
-namespace RemoteVibe
+namespace Twig
 {
     internal sealed partial class Panel : IDisposable
     {
@@ -49,7 +49,7 @@ namespace RemoteVibe
             }
             catch
             {
-                MessageBox.Show("无法打开远程vibe。请检查程序文件和开始菜单快捷方式。", "远程vibe");
+                MessageBox.Show("无法打开 Twig。请检查程序文件和开始菜单快捷方式。", "Twig");
                 return 1;
             }
         }
@@ -98,7 +98,7 @@ namespace RemoteVibe
                 stream.Position = 0;
                 Window = (Window)XamlReader.Load(stream);
             }
-            using (var stream = assembly.GetManifestResourceStream("Vibe.ico"))
+            using (var stream = assembly.GetManifestResourceStream("Twig.ico"))
                 icon = new Drawing.Icon(stream, 48, 48);
             Window.Icon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             Element<Image>("Logo").Source = Window.Icon;
@@ -216,7 +216,7 @@ namespace RemoteVibe
         {
             var menu = new Forms.ContextMenuStrip();
             StyleTrayMenu(menu);
-            menu.Items.Add("打开远程vibe", null, delegate { Show(); });
+            menu.Items.Add("打开 Twig", null, delegate { Show(); });
             menu.Items.Add("检查连接", null, delegate { Show(); Request("doctor"); });
             toggle = new Forms.ToolStripMenuItem("开启服务") { Enabled = false };
             toggle.Click += delegate { Show(); ActionFor(last.canStop ? "stop" : "start"); };
@@ -224,7 +224,7 @@ namespace RemoteVibe
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("退出面板（服务保持原状）", null, delegate { exiting = true; Window.Close(); });
             StyleTrayMenu(menu);
-            tray = new Forms.NotifyIcon { Icon = icon, Text = "远程vibe · 检查中", ContextMenuStrip = menu, Visible = true };
+            tray = new Forms.NotifyIcon { Icon = icon, Text = "Twig · 检查中", ContextMenuStrip = menu, Visible = true };
             tray.MouseClick += (sender, e) => { if (e.Button == Forms.MouseButtons.Left) Show(); };
             Window.ContentRendered += delegate {
                 if (timer.IsEnabled) return;
@@ -308,7 +308,7 @@ namespace RemoteVibe
             Window.Hide();
             if (tray != null && hideTip)
             {
-                tray.ShowBalloonTip(2500, "远程vibe", "面板已收进托盘。需要断开手机访问时，请选择「暂停服务」。", Forms.ToolTipIcon.Info);
+                tray.ShowBalloonTip(2500, "Twig", "面板已收进托盘。需要断开手机访问时，请选择「暂停服务」。", Forms.ToolTipIcon.Info);
                 hideTip = false;
             }
         }
@@ -319,7 +319,7 @@ namespace RemoteVibe
             string key = text + (Theme.IsDark ? ":d" : ":l") + (ready ? ":r" : warn ? ":w" : ":p");
             if (key == trayStatus) return;
             trayStatus = key;
-            tray.Text = "远程vibe · " + text;
+            tray.Text = "Twig · " + text;
             using (var bitmap = new Drawing.Bitmap(32,32))
             using (var graphics = Drawing.Graphics.FromImage(bitmap))
             {
@@ -347,7 +347,7 @@ namespace RemoteVibe
 
         void Help()
         {
-            Dialog("用手机接着做", "1. 开启服务，等到「可以连接了」。如果提示退出 Codex，先保存当前工作，再从托盘正常退出。\n\n2. 打开 Android 端「远程vibe」，点扫码连接，扫描电脑上「配对手机」里的二维码。已授权的手机可直接打开原应用。\n\n3. 在手机里打开原来的 Codex 会话，查看进度、发消息或处理支持的审批。电脑需要保持开机和联网。", "手机浏览器能访问而应用连不上时，请检查 VPN 分流是否包含此应用。关闭窗口会保留托盘图标，暂停服务会断开手机访问。");
+            Dialog("用手机接着做", "1. 开启服务，等到「可以连接了」。如果提示退出 Codex，先保存当前工作，再从托盘正常退出。\n\n2. 打开 Android 端「Twig」，点扫码连接，扫描电脑上「配对手机」里的二维码。已授权的手机可直接打开原应用。\n\n3. 在手机里打开原来的 Codex 会话，查看进度、发消息或处理支持的审批。电脑需要保持开机和联网。", "手机浏览器能访问而应用连不上时，请检查 VPN 分流是否包含此应用。关闭窗口会保留托盘图标，暂停服务会断开手机访问。");
         }
 
         void ActionFor(string action)
@@ -446,7 +446,7 @@ namespace RemoteVibe
 
         void ShowPair(Pairing data)
         {
-            Dialog("配对手机", "打开手机上的「远程vibe」，选择扫码连接。核对电脑地址后，在手机上确认。", "仅供自己的手机使用。生成新码后，旧码立即失效。");
+            Dialog("配对手机", "打开手机上的「Twig」，选择扫码连接。核对电脑地址后，在手机上确认。", "仅供自己的手机使用。生成新码后，旧码立即失效。");
             pairing = data;
             pairCount = last.phoneCount;
             pairStamp = last.phoneUpdatedAt;
@@ -716,7 +716,7 @@ namespace RemoteVibe
 
             hintOverride = null;
             Label("Computer").Text = string.IsNullOrWhiteSpace(last.deviceName) ? Environment.MachineName : last.deviceName;
-            Window.Title = "远程vibe · " + title;
+            Window.Title = "Twig · " + title;
             Label("Badge").Text = badge;
             Label("Badge").Foreground = Theme.Brush(ready ? "SuccessText" : paused ? "TextTertiary" : starting ? "TextAccent" : "WarningText");
             Element<Border>("BadgePill").Background = Theme.Brush(ready ? "SuccessSoftBg" : paused ? "SidebarBg" : starting ? "AccentSoftBg" : "WarningSoftBg");
@@ -738,7 +738,7 @@ namespace RemoteVibe
             Label("PhoneState").ToolTip = Label("PhoneState").Text;
             Label("PairHint").Text = paused ? "开启服务后，就能为手机生成一次性配对二维码。" :
                 last.phoneCount > 0 ? "已有授权的手机可直接使用。更换手机或安装新版应用时，可以在这里重新配对。" :
-                "首次连接时，在手机上打开远程vibe，扫描这台电脑生成的配对码。";
+                "首次连接时，在手机上打开 Twig，扫描这台电脑生成的配对码。";
             if (hintOverride != null) Label("Hint").Text = hintOverride;
             else Label("Hint").Text = "关闭窗口后，应用会留在系统托盘。";
             Label("Time").Text = "更新于 " + DateTime.Now.ToString("HH:mm:ss");

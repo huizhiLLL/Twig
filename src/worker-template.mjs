@@ -73,7 +73,7 @@ export async function handleRequest(request, env, upstreamFetch = fetch) {
   if (url.pathname.startsWith("/_bridge/")) {
     if (url.pathname !== "/_bridge/health")
       return json({ error: "not_found" }, 404);
-    return json({ service: "codex-phone-gateway", deviceId: env.DEVICE_ID });
+    return json({ service: "twig-gateway", deviceId: env.DEVICE_ID });
   }
   const entry = await env.DESKTOP_ENDPOINTS.get(env.DEVICE_ID, {
     type: "json",
@@ -83,7 +83,7 @@ export async function handleRequest(request, env, upstreamFetch = fetch) {
     return json(
       {
         error: "desktop_not_registered",
-        message: "电脑尚未连接，请从电脑开始菜单打开 Codex Phone。",
+        message: "电脑尚未连接，请从电脑开始菜单打开 Twig。",
       },
       503,
     );
@@ -91,9 +91,9 @@ export async function handleRequest(request, env, upstreamFetch = fetch) {
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("authorization");
-  headers.delete("x-codex-phone-internal");
-  headers.delete("x-codex-admin-key");
-  headers.set("x-codex-gateway-device", env.DEVICE_ID);
+  headers.delete("x-twig-internal");
+  headers.delete("x-twig-admin-key");
+  headers.set("x-twig-gateway-device", env.DEVICE_ID);
   let response;
   try {
     response = await upstreamFetch(
@@ -129,7 +129,7 @@ export async function handleRequest(request, env, upstreamFetch = fetch) {
     staticScript &&
     request.method === "GET" &&
     response.status === 200 &&
-    outgoing.get("x-codex-phone-static") === "1" &&
+    outgoing.get("x-twig-static") === "1" &&
     outgoing.get("cache-control") === "public, max-age=31536000, immutable" &&
     !outgoing.has("set-cookie") &&
     !outgoing.has("set-cookie2") &&
@@ -139,7 +139,7 @@ export async function handleRequest(request, env, upstreamFetch = fetch) {
     ).test(outgoing.get("content-type") || "");
   if (!cacheable) {
     outgoing.set("cache-control", "no-store");
-    outgoing.delete("x-codex-phone-static");
+    outgoing.delete("x-twig-static");
   }
   outgoing.set("x-content-type-options", "nosniff");
   const location = outgoing.get("location");

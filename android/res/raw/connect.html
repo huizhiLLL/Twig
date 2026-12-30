@@ -7,29 +7,35 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     />
-    <title>远程vibe</title>
+    <title>Twig</title>
     <style>
       * {
         box-sizing: border-box;
       }
       :root {
-        --bg: #fff;
-        --ink: #162338;
-        --muted: #566780;
-        --line: #d9e2ef;
-        --subtle: #eef4ff;
-        --accent: #2857ed;
-        --err: #a43821;
+        --bg: #ffffff;
+        --ink: #202124;
+        --muted: #63666b;
+        --faint: #8e9096;
+        --line: #e6e6e9;
+        --subtle: #f5f5f6;
+        --accent: #202124;
+        --inverse: #ffffff;
+        --success: #3d8b72;
+        --err: #c0564f;
         color-scheme: light;
       }
       :root.dark {
         --bg: #171819;
-        --ink: #f4f4f5;
-        --muted: #b5b6bb;
-        --line: #383b3f;
-        --subtle: #252729;
-        --accent: #9dbbff;
-        --err: #ffb4a2;
+        --ink: #f1f1f2;
+        --muted: #b2b4b8;
+        --faint: #83858b;
+        --line: #323337;
+        --subtle: #232426;
+        --accent: #f1f1f2;
+        --inverse: #171819;
+        --success: #6fae97;
+        --err: #d9817b;
         color-scheme: dark;
       }
       [hidden],
@@ -42,37 +48,41 @@
         color: var(--ink);
         margin: 0;
         font:
-          16px/1.55 system-ui,
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei UI",
           sans-serif;
         -webkit-text-size-adjust: 100%;
         -webkit-tap-highlight-color: transparent;
       }
       main {
-        min-height: 100vh;
+        min-height: 100dvh;
+        height: 100dvh;
         display: flex;
         flex-direction: column;
         margin: auto;
-        max-width: 490px;
-        padding: 18px clamp(20px, 6vw, 32px) 20px;
+        max-width: 480px;
+        padding: 20px 24px 24px;
       }
       header {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
-        letter-spacing: -0.3px;
-        font-weight: 650;
-        font-size: 19px;
+        letter-spacing: normal;
+        font-weight: 600;
+        font-size: 17px;
       }
       header svg {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
       }
       h1 {
-        font-size: 29px;
-        line-height: 1.23;
-        letter-spacing: -0.75px;
-        margin: 0 0 12px;
-        font-weight: 680;
+        font-size: 26px;
+        line-height: 1.3;
+        letter-spacing: normal;
+        margin: 0 0 10px;
+        font-weight: 600;
       }
       p {
         margin: 0;
@@ -85,7 +95,7 @@
       }
       section {
         margin: auto 0;
-        padding: 30px 0;
+        padding: 48px 0 32px;
       }
       a {
         color: inherit;
@@ -97,18 +107,28 @@
         font-weight: 600;
         min-height: 52px;
         padding: 10px 15px;
-        border-radius: 28px;
+        min-height: 48px;
+        border-radius: 14px;
         text-decoration: none;
         border: 1px solid var(--line);
         text-align: center;
       }
       a:active {
-        opacity: 0.65;
+        background: var(--subtle);
       }
       a.primary {
-        background: #2857ed;
-        color: #fff;
+        background: var(--accent);
+        color: var(--inverse);
         border: none;
+      }
+      a.primary:active {
+        background: var(--accent);
+        opacity: 0.82;
+      }
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
       }
       a.plain {
         border: 0;
@@ -126,7 +146,7 @@
         margin-top: 10px;
       }
       .actions {
-        margin-top: 28px;
+        margin-top: 32px;
       }
       footer {
         font-size: 13px;
@@ -145,7 +165,7 @@
       #scene {
         width: 204px;
         display: block;
-        margin: 0 auto 38px;
+        margin: 0 auto 32px;
       }
       #manual label {
         display: block;
@@ -156,12 +176,14 @@
       input {
         margin-top: 7px;
         width: 100%;
-        border-radius: 16px;
+        border-radius: 12px;
         border: 1px solid var(--line);
         background: var(--bg);
         color: var(--ink);
-        font: 16px/1.5 system-ui;
-        padding: 13px 14px;
+        font: inherit;
+        font-size: 16px;
+        min-height: 48px;
+        padding: 12px 14px;
         outline: none;
       }
       input:focus {
@@ -169,7 +191,7 @@
         box-shadow: 0 0 0 1px var(--accent);
       }
       #code {
-        font: 500 24px/1.2 monospace;
+        font: 500 24px/1.2 ui-monospace, monospace;
         letter-spacing: 0.19em;
         font-variant-numeric: tabular-nums;
       }
@@ -183,12 +205,12 @@
         margin-top: 16px;
         background: var(--subtle);
         padding: 16px;
-        border-radius: 15px;
+        border-radius: 12px;
       }
       #notice {
         font-size: 14px;
         color: var(--err);
-        margin-top: 14px;
+        margin-top: 16px;
         line-height: 1.6;
       }
       #notice:empty {
@@ -197,30 +219,29 @@
       #notice.busy {
         color: var(--muted);
       }
-      #saved {
-        text-align: center;
-      }
       #saved p {
         font-size: 15px;
       }
       #saved h1 {
-        font-size: 24px;
+        font-size: 22px;
         overflow-wrap: anywhere;
+        margin-bottom: 6px;
       }
       #saved #address {
-        font-size: 13px;
-        margin: -4px 0 18px;
+        font-size: 12px;
+        color: var(--faint);
+        margin: 0 0 28px;
         overflow-wrap: anywhere;
       }
       #saved #schedule {
-        color: var(--accent);
+        color: var(--muted);
         font-size: 14px;
         margin-top: 12px;
         font-variant-numeric: tabular-nums;
       }
       #retry .plain {
         margin: 0;
-        color: var(--accent);
+        color: var(--muted);
       }
       #retry .split {
         display: flex;
@@ -235,29 +256,30 @@
       #symbol {
         margin: 0 auto 26px;
         color: var(--accent);
-        width: 66px;
-        height: 66px;
-        border-radius: 22px;
-        background: var(--subtle);
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--accent);
+        color: var(--inverse);
         display: grid;
         place-items: center;
       }
       #symbol svg {
-        width: 34px;
-        height: 34px;
+        width: 56px;
+        height: 56px;
       }
       #dots {
         display: flex;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 6px;
-        margin: 22px 0;
+        margin: 24px 0 0;
       }
       #dots i {
         display: block;
         border-radius: 50%;
         width: 7px;
         height: 7px;
-        background: var(--accent);
+        background: var(--success);
         animation: pulse 1.2s infinite alternate;
       }
       #dots i:nth-child(2) {
@@ -265,6 +287,18 @@
       }
       #dots i:nth-child(3) {
         animation-delay: 0.5s;
+      }
+      #eyebrow {
+        margin-bottom: 8px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+      body.failed #symbol {
+        background: var(--subtle);
+        color: var(--err);
+      }
+      body.failed #detail {
+        color: var(--err);
       }
       @keyframes pulse {
         from {
@@ -280,24 +314,31 @@
         }
       }
       @media (max-height: 670px) {
-        #scene {
-          width: 142px;
-          margin-bottom: 26px;
+        main {
+          height: auto;
         }
         section {
-          padding: 24px 0;
+          padding: 32px 0 24px;
         }
         .actions {
           margin-top: 18px;
         }
       }
       @media (max-height: 480px) {
-        #scene,
         footer {
           display: none;
         }
         section {
           padding: 14px 0;
+        }
+      }
+      @media (max-width: 340px) {
+        main {
+          padding-inline: 20px;
+        }
+        #retry .split {
+          flex-direction: column;
+          gap: 4px;
         }
       }
       body.pending a {
@@ -309,90 +350,26 @@
   <body style="visibility: hidden">
     <main>
       <header>
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <linearGradient id="vibe" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#2857ed" />
-              <stop offset="1" stop-color="#14b8a6" />
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#vibe)" />
-          <path
-            d="M15 20 L26 44 Q28 48 31 44 L44 24"
-            fill="none"
-            stroke="#fff"
-            stroke-width="7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <circle cx="50" cy="14" r="4" fill="#fff" />
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="112" fill="#0d0d0d" />
+          <g transform="translate(76.8 76.8) scale(.7)" fill="#fff">
+            <use href="#openai-mark" />
+          </g>
         </svg>
-        远程vibe
+        Twig
       </header>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <path id="openai-mark" d="M215.923 209.429V177.014C215.923 174.284 216.947 172.236 219.334 170.872L284.506 133.34C293.378 128.223 303.955 125.835 314.872 125.835C355.816 125.835 381.75 157.568 381.75 191.346C381.75 193.733 381.75 196.463 381.407 199.193L313.848 159.613C309.755 157.225 305.658 157.225 301.564 159.613L215.923 209.429ZM368.099 335.675V258.22C368.099 253.442 366.051 250.03 361.958 247.642L276.316 197.827L304.294 181.789C306.682 180.426 308.73 180.426 311.118 181.789L376.289 219.321C395.057 230.241 407.68 253.442 407.68 275.96C407.68 301.891 392.327 325.776 368.099 335.672V335.675ZM195.792 267.434L167.813 251.057C165.425 249.694 164.401 247.646 164.401 244.916V169.851C164.401 133.343 192.38 105.704 230.254 105.704C244.586 105.704 257.891 110.482 269.153 119.012L201.937 157.91C197.843 160.298 195.795 163.71 195.795 168.488V267.437L195.792 267.434ZM256.015 302.236L215.923 279.718V231.95L256.015 209.432L296.104 231.95V279.718L256.015 302.236ZM281.776 405.964C267.444 405.964 254.14 401.186 242.877 392.656L310.094 353.758C314.187 351.37 316.235 347.958 316.235 343.18V244.231L344.557 260.608C346.944 261.971 347.968 264.019 347.968 266.749V341.813C347.968 378.321 319.647 405.961 281.776 405.961V405.964ZM200.909 329.876L135.738 292.344C116.97 281.424 104.347 258.223 104.347 235.705C104.347 209.432 120.042 185.889 144.267 175.993V253.787C144.267 258.566 146.315 261.977 150.409 264.365L235.711 313.838L207.733 329.876C205.345 331.239 203.297 331.239 200.909 329.876ZM197.158 385.833C158.602 385.833 130.281 356.83 130.281 321.004C130.281 318.274 130.623 315.544 130.963 312.814L198.179 351.713C202.273 354.1 206.369 354.1 210.463 351.713L296.104 302.24V334.654C296.104 337.384 295.08 339.432 292.693 340.796L227.521 378.328C218.649 383.445 208.072 385.833 197.155 385.833H197.158ZM281.776 426.434C323.062 426.434 357.522 397.092 365.373 358.194C403.586 348.298 428.153 312.471 428.153 275.963C428.153 252.078 417.918 228.878 399.493 212.159C401.199 204.993 402.223 197.827 402.223 190.664C402.223 141.873 362.643 105.362 316.92 105.362C307.709 105.362 298.838 106.725 289.966 109.797C274.61 94.7839 253.455 85.2305 230.254 85.2305C188.968 85.2305 154.509 114.572 146.658 153.471C108.444 163.367 83.877 199.193 83.877 235.701C83.877 259.587 94.1121 282.787 112.537 299.506C110.831 306.672 109.807 313.838 109.807 321.001C109.807 369.792 149.388 406.303 195.11 406.303C204.321 406.303 213.193 404.94 222.064 401.867C237.417 416.881 258.572 426.434 281.776 426.434Z" />
+        </defs>
+      </svg>
       <section id="pair">
         <div id="intro">
-          <svg
-            id="scene"
-            viewBox="0 0 204 124"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle
-              cx="103"
-              cy="61"
-              r="59"
-              fill="var(--subtle)"
-              stroke="none"
-            />
-            <rect
-              x="7"
-              y="18"
-              width="126"
-              height="81"
-              rx="10"
-              fill="var(--bg)"
-            />
-            <path d="M60 99v11m19-11v11m-34 0h48" />
-            <path
-              d="M22 34h34M22 45h63M22 53h45M22 72h27"
-              stroke="var(--line)"
-              stroke-width="5"
-            />
-            <rect
-              x="146"
-              y="36"
-              width="51"
-              height="83"
-              rx="10"
-              fill="var(--bg)"
-            />
-            <path d="M167 43h9m-9 69h9" />
-            <path d="M92 70h61" stroke="var(--accent)" stroke-dasharray="2 6" />
-            <rect
-              x="96"
-              y="53"
-              width="34"
-              height="34"
-              rx="11"
-              fill="url(#vibe)"
-              stroke="none"
-            />
-            <path d="m105 70 5 5 11-11" stroke="#fff" stroke-width="3" />
-            <path
-              d="M157 61h16m-16 8h26m-26 8h18"
-              stroke="var(--line)"
-              stroke-width="4"
-            />
-          </svg>
           <h1 data-en="Connect to Codex">连接电脑上的 Codex</h1>
           <p
-            data-en="Open 远程vibe on your PC. Choose 配对手机 and scan the code to continue a conversation."
+            data-en="Open Twig on your PC. Choose 配对手机 and scan the code to continue a conversation."
           >
-            在电脑上打开「远程vibe」，点「配对手机」。扫码后，选择已有会话继续工作。
+            在电脑上打开「Twig」，点「配对手机」。扫码后，选择已有会话继续工作。
           </p>
           <p
             class="legacy"
@@ -486,20 +463,16 @@
       </section>
       <section id="saved" hidden>
         <div id="symbol">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          >
-            <rect x="2" y="3" rx="3" width="20" height="14" />
-            <path d="M12 17v4M7 21h10" />
+          <svg viewBox="0 0 512 512" aria-hidden="true">
+            <g transform="translate(76.8 76.8) scale(.7)" fill="currentColor">
+              <use href="#openai-mark" />
+            </g>
           </svg>
         </div>
+        <p id="eyebrow" data-en="Your computer">你的电脑</p>
         <h1 id="name"></h1>
         <p id="address" dir="ltr"></p>
-        <p id="detail" role="status"></p>
+        <p id="detail" role="status" aria-live="polite"></p>
         <p id="schedule" hidden></p>
         <div id="dots"><i></i><i></i><i></i></div>
         <div id="retry" class="actions" hidden>
@@ -592,6 +565,17 @@
       }
       function statusText(text, busy, error) {
         document.body.classList.toggle("pending", busy);
+        document.body.classList.toggle("failed", error);
+        el("symbol").setAttribute(
+          "aria-label",
+          error
+            ? document.documentElement.lang === "zh"
+              ? "连接异常"
+              : "Connection problem"
+            : document.documentElement.lang === "zh"
+              ? "正在连接电脑"
+              : "Connecting to your computer",
+        );
         el("gateway").disabled = el("code").disabled = busy;
         el("notice").classList.toggle("busy", busy || !error);
         el("notice").textContent = el("detail").textContent = text;

@@ -141,23 +141,26 @@ export async function performInstall(options) {
     fsAPI: io,
     checkoutRoots: [sourceRoot],
   });
-  const config =
+  let config =
     options.config ||
     (await (options.initializeState || setupState)(stateDir, {
       fsAPI: io,
       checkoutRoots: [sourceRoot],
     }));
-  if (config.application !== "codex-phone" || config.schema !== 1)
+  if (
+    !["codex-phone", "twig"].includes(config.application) ||
+    config.schema !== 1
+  )
     throw new PhoneError("state_ownership_invalid");
   const paths = installationPaths(stateDir);
   await io.mkdir(paths.directory, { recursive: true, mode: 0o700 });
   const write = (file, value) => saveJSON(file, value, { fsAPI: io });
   const envFor = (transaction) => ({
     ...process.env,
-    CODEX_PHONE_STATE: stateDir,
+    TWIG_STATE: stateDir,
     ...(transaction
-      ? { CODEX_PHONE_INSTALL_TOKEN: transaction.activationToken }
-      : { CODEX_PHONE_INSTALL_TOKEN: "" }),
+      ? { TWIG_INSTALL_TOKEN: transaction.activationToken }
+      : { TWIG_INSTALL_TOKEN: "" }),
   });
   let currentGenerationId = "";
   const invoke = async (
@@ -257,6 +260,23 @@ export async function performInstall(options) {
     }
     // Never launch an old service until the candidate has confirmed shutdown.
     await restorePointer(transaction);
+    if (transaction.previousApplication === "codex-phone") {
+      const restored = { ...config, application: "codex-phone" };
+      await write(join(stateDir, "config.json"), restored);
+      config = restored;
+      if (transaction.previousLegacyMarker)
+        await write(
+          join(transaction.previousRoot, ".codex-phone-generation.json"),
+          transaction.previousLegacyMarker,
+        );
+      await io
+        .unlink(join(transaction.previousRoot, ".twig-generation.json"))
+        .catch((error) => {
+          if (error.code !== "ENOENT") throw error;
+        });
+    }
+    transaction.previousApplication = undefined;
+    transaction.previousLegacyMarker = undefined;
     if (verifiedCandidate && transaction.updatingShortcuts) {
       try {
         await restoreShortcuts(verifiedCandidate, stateDir, {
@@ -329,6 +349,15 @@ export async function performInstall(options) {
         activationToken: "",
       });
       const previousPointer = await readJSON(paths.active, null, { fsAPI: io });
+      const legacyConfig = config.application === "codex-phone";
+      const legacyMarker = join(
+        previousPointer?.root || "",
+        ".codex-phone-generation.json",
+      );
+      const previousLegacyMarker = legacyConfig
+        ? await readJSON(legacyMarker, null, { fsAPI: io })
+        : null;
+      const migratedConfig = { ...config, application: "twig" };
       // A release ZIP ships dist/ but intentionally omits node_modules. On a
       // fresh PC its unpacked bootstrap has never been a running installation.
       const unpackedArchive =
@@ -389,8 +418,8 @@ export async function performInstall(options) {
       const validationState = join(paths.directory, "validation", generationId);
       try {
         await io.mkdir(candidateRoot, { recursive: true, mode: 0o700 });
-        await write(join(candidateRoot, ".codex-phone-generation.json"), {
-          application: "codex-phone",
+        await write(join(candidateRoot, ".twig-generation.json"), {
+          application: "twig",
           schema: 1,
           deviceId: config.deviceId,
           generationId,
@@ -408,8 +437,8 @@ export async function performInstall(options) {
           join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js");
         const prepareEnv = {
           ...process.env,
-          CODEX_PHONE_STATE: validationState,
-          CODEX_PHONE_INSTALL_TOKEN: "",
+          TWIG_STATE: validationState,
+          TWIG_INSTALL_TOKEN: "",
         };
         for (const [stage, args] of options.preparePackage
           ? []
@@ -452,8 +481,8 @@ export async function performInstall(options) {
         await appendLog(transaction, "isolated-setup", smoke);
         if (smoke.code !== 0 || parseResult(smoke)?.ok !== true)
           throw new Error("Candidate isolated setup failed");
-        await write(join(candidateRoot, ".codex-phone-generation.json"), {
-          application: "codex-phone",
+        await write(join(candidateRoot, ".twig-generation.json"), {
+          application: "twig",
           schema: 1,
           deviceId: config.deviceId,
           generationId,
@@ -516,6 +545,20 @@ export async function performInstall(options) {
           await invoke(previousRoot, ["stop", "--json"]);
         transaction.phase = "switching";
         await write(paths.transaction, transaction);
+        if (legacyConfig) {
+          if (previousLegacyMarker)
+            await write(
+              join(previousPointer.root, ".twig-generation.json"),
+              {
+                ...previousLegacyMarker,
+                application: "twig",
+              },
+            );
+          await write(join(stateDir, "config.json"), migratedConfig);
+          config = migratedConfig;
+          transaction.previousApplication = "codex-phone";
+          transaction.previousLegacyMarker = previousLegacyMarker;
+        }
         await write(paths.active, transaction.candidatePointer);
         transaction.phase = "activating";
         await write(paths.transaction, transaction);
@@ -551,7 +594,7 @@ export async function performInstall(options) {
           code: "installation_committed",
           root: candidateRoot,
           ...(windows
-            ? { panel: join(candidateRoot, "build", "RemoteVibe.exe") }
+            ? { panel: join(candidateRoot, "build", "Twig.exe") }
             : {}),
           previous: previousRoot,
           stateDirectory: stateDir,

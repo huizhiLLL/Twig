@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import android.Manifest;
 import android.app.Activity;
@@ -36,9 +36,9 @@ import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import io.github.suns1eep1ng.codexphone.PhoneApi.ApiException;
-import io.github.suns1eep1ng.codexphone.PhoneApi.ApiResult;
-import io.github.suns1eep1ng.codexphone.PhoneApi.SavedConnection;
+import ink.huizhi.twig.PhoneApi.ApiException;
+import ink.huizhi.twig.PhoneApi.ApiResult;
+import ink.huizhi.twig.PhoneApi.SavedConnection;
 import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
               android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
     }
     saved = getSharedPreferences("connection", MODE_PRIVATE);
-    imageDirectory = new File(getNoBackupFilesDir(), "vibe-images-v1");
+    imageDirectory = new File(getNoBackupFilesDir(), "twig-images-v1");
     if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
     dark =
         (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -226,7 +226,7 @@ public class MainActivity extends Activity {
           () -> {
             if (!current(generation) || web != target) return;
             target.evaluateJavascript(
-                "(()=>{const r=globalThis.codexPhoneRecovery;if(r)r."
+                "(()=>{const r=globalThis.twigRecovery;if(r)r."
                     + (resume ? "resume" : "check")
                     + "()})()",
                 null);
@@ -368,7 +368,7 @@ public class MainActivity extends Activity {
         if ("saved".equals(mode) && saved.contains("credential")) {
           String url = saved.getString("gateway", "") + "/phone-api/info";
           ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
-              .setPrimaryClip(ClipData.newPlainText("RemoteVibe", url));
+              .setPrimaryClip(ClipData.newPlainText("Twig", url));
           toast(
               t(
                   "已复制检测地址。可粘贴到浏览器检查网络。",
@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
     if ("bad_cookie".equals(key)) return cookieError();
     if ("invalid_gateway".equals(key))
       return t(
-          "未找到远程vibe 服务，请检查入口地址。", "Could not find the 远程vibe service. Check the gateway address.");
+          "未找到Twig 服务，请检查入口地址。", "Could not find the Twig service. Check the gateway address.");
     if ("phone_not_authorized".equals(key))
       return t("手机授权已失效或已被撤销，请重新配对。", "Phone authorization expired or was revoked. Pair again.");
     if ("invalid_pairing_code".equals(key))
@@ -419,8 +419,8 @@ public class MainActivity extends Activity {
       return t("这个入口连接的电脑与配对信息不一致。", "Computer identity does not match this pairing.");
     if ("pairing_locked".equals(key))
       return t(
-          "错误次数过多。请在电脑的「远程vibe」中点「配对手机」，生成新码。旧版可搜索「Codex 手机配对」。",
-          "Too many attempts. Select 配对手机 in 远程vibe on your PC for a new code. On older PCs, open"
+          "错误次数过多。请在电脑的「Twig」中点「配对手机」，生成新码。旧版可搜索「Codex 手机配对」。",
+          "Too many attempts. Select 配对手机 in Twig on your PC for a new code. On older PCs, open"
               + " Codex 手机配对.");
     if ("desktop_not_ready".equals(key))
       return t(
@@ -428,8 +428,8 @@ public class MainActivity extends Activity {
           "Computer reached. Open Codex Desktop and wait for it to load.");
     if ("desktop_not_registered".equals(key))
       return t(
-          "已连到中继，电脑尚未上线。请在电脑上打开「远程vibe」并启动服务。",
-          "Relay reached. Start 远程vibe on your PC to bring it online.");
+          "已连到中继，电脑尚未上线。请在电脑上打开「Twig」并启动服务。",
+          "Relay reached. Start Twig on your PC to bring it online.");
     if ("gateway_not_configured".equals(key) || "origin_not_allowed".equals(key))
       return t(
           "中继配置未完成。请在电脑端检查连接入口和中继设置。",
@@ -437,8 +437,8 @@ public class MainActivity extends Activity {
     if ("relay_busy".equals(key))
       return t("入口请求过多，请稍后重试。", "The gateway is rate limiting requests. Try again later.");
     return t(
-        "中继暂时连不上电脑。请确认电脑已开机联网，且「远程vibe」服务正在运行。",
-        "The relay could not reach the PC. Check that it is awake, online and running 远程vibe.");
+        "中继暂时连不上电脑。请确认电脑已开机联网，且「Twig」服务正在运行。",
+        "The relay could not reach the PC. Check that it is awake, online and running Twig.");
   }
 
   private boolean offline() {
@@ -475,8 +475,8 @@ public class MainActivity extends Activity {
             "连接超时。请切换网络，或在电脑端检查中继状态。",
             "Connection timed out. Switch networks or check the relay on your PC.");
       return t(
-          "应用无法访问入口。如果浏览器能打开，请把「远程vibe」加入手机 VPN 的代理应用列表，或切换网络。",
-          "App cannot reach the gateway. If it opens in a browser, include 远程vibe in the VPN"
+          "应用无法访问入口。如果浏览器能打开，请把「Twig」加入手机 VPN 的代理应用列表，或切换网络。",
+          "App cannot reach the gateway. If it opens in a browser, include Twig in the VPN"
               + " app list or switch networks.");
     }
     return t(
@@ -673,7 +673,7 @@ public class MainActivity extends Activity {
                   toast(t("已更新授权，正在检查电脑连接…", "Authorization renewed. Checking the PC…"));
                   WebView target = web;
                   target.evaluateJavascript(
-                      "(()=>{if(globalThis.codexPhoneRecovery){codexPhoneRecovery.resume();return"
+                      "(()=>{if(globalThis.twigRecovery){twigRecovery.resume();return"
                           + " true}return false})()",
                       ok -> {
                         if (!current(generation) || target != web || !"false".equals(ok)) return;
@@ -963,7 +963,7 @@ public class MainActivity extends Activity {
     final WebView current = web;
     if (!currentView(current) || session == null) return;
     current.evaluateJavascript(
-        "window.codexPhonePictures?.pause?.()",
+        "window.twigPictures?.pause?.()",
         ignored -> {
           if (images != session || network.isShutdown()) return;
           network.execute(

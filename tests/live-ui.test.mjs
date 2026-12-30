@@ -20,7 +20,7 @@ function page(enabled = true) {
     hash: "#/device/pc/thread/chat",
   };
   const navigator = { onLine: true };
-  window.codexPhoneActivity = {
+  window.twigActivity = {
     route() {
       const [, , device, , thread] = location.hash.split("/");
       return { device, thread };
@@ -28,7 +28,7 @@ function page(enabled = true) {
     t: (zh, en) => en,
     validId: (id) => typeof id === "string" && /^[a-z]+$/.test(id),
   };
-  window.addEventListener("codex-phone-live", (event) =>
+  window.addEventListener("twig-live", (event) =>
     signals.push(event.detail),
   );
   const row = {

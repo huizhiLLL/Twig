@@ -7,7 +7,7 @@ import { EventEmitter } from "node:events";
 import net from "node:net";
 import { serve, control } from "../src/service.mjs";
 test("isolated lifecycle preserves identities, handles foreign saved port and refuses duplicate service", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-service-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-service-"));
   const foreign = net.createServer();
   await new Promise((r) => foreign.listen(0, "127.0.0.1", r));
   const occupied = foreign.address().port;

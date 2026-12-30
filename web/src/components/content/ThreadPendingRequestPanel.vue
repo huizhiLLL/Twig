@@ -1171,8 +1171,8 @@ function onRespondApproval(
           code: -32000,
           message:
             decision === "cancel"
-              ? "Cancelled from CodexUI."
-              : "Declined from CodexUI.",
+              ? "Cancelled from Twig."
+              : "Declined from Twig.",
         },
       });
       return;
@@ -1267,7 +1267,7 @@ function onRespondToolCallFailure(request: UiServerRequest): void {
       contentItems: [
         {
           type: "inputText",
-          text: "Tool call rejected from CodexUI.",
+          text: "Tool call rejected from Twig.",
         },
       ],
     },
@@ -1296,7 +1296,7 @@ function onRejectUnknownRequest(request: UiServerRequest): void {
     id: request.id,
     error: {
       code: -32000,
-      message: "Rejected from CodexUI.",
+      message: "Rejected from Twig.",
     },
   });
 }

@@ -34,7 +34,7 @@
         <nav
           v-if="!isSidebarCollapsed"
           class="cp-drawer-nav"
-          aria-label="Primary navigation"
+          :aria-label="t('Primary navigation')"
         >
           <button
             type="button"
@@ -272,10 +272,7 @@
     <template #content>
       <section
         class="content-root"
-        :class="{
-          'is-virtual-keyboard-open': isTerminalKeyboardLayoutActive,
-          'is-terminal-open': isComposerTerminalOpen,
-        }"
+        :class="{ 'is-virtual-keyboard-open': isVirtualKeyboardOpen }"
         :style="contentStyle"
       >
         <span
@@ -311,50 +308,6 @@
               </svg>
             </button>
           </template>
-          <template #actions>
-            <ComposerDropdown
-              v-if="!isMobile && canShowTerminalToggle"
-              class="content-header-terminal-command"
-              :class="{ 'is-open': isComposerTerminalOpen }"
-              :model-value="terminalHeaderDropdownValue"
-              :options="terminalHeaderDropdownOptions"
-              :placeholder="terminalCommandPlaceholder"
-              :selected-prefix-icon="IconTablerTerminal"
-              :icon-only="true"
-              menu-align="end"
-              :empty-label="t('No commands')"
-              @update:model-value="onSelectHeaderTerminalCommand"
-            />
-            <HeaderGitBranchDropdown
-              v-if="canShowContentHeaderBranchDropdown"
-              class="content-header-branch-dropdown"
-              :current-branch="currentThreadBranch"
-              :head-sha="currentThreadHeadSha"
-              :head-subject="currentThreadHeadSubject"
-              :head-date="currentThreadHeadDate"
-              :detached="isThreadDetachedHead"
-              :dirty="isThreadWorktreeDirty"
-              :worktree-change-summary="threadWorktreeChangeSummary"
-              :branches="threadBranchOptions"
-              :commits-by-branch="threadBranchCommitsByBranch"
-              :commits-loading-for="threadBranchCommitsLoadingFor"
-              :commits-error="threadBranchCommitsError"
-              :commit-files-by-sha="threadCommitFilesBySha"
-              :commit-files-loading-for="threadCommitFilesLoadingFor"
-              :commit-files-error="threadCommitFilesError"
-              :loading="isLoadingThreadBranches"
-              :busy="isSwitchingThreadBranch"
-              :error="threadBranchError"
-              :review-open="isReviewPaneOpen"
-              :show-review="isThreadRoute && selectedThreadId.length > 0"
-              @toggle-review="onToggleContentHeaderReview"
-              @checkout-branch="onCheckoutContentHeaderBranch"
-              @reset-branch-to-commit="onResetContentHeaderBranchToCommit"
-              @load-commits="loadThreadBranchCommits"
-              @load-commit-files="loadThreadCommitFiles"
-              @open-commit-file="onOpenContentHeaderCommitFile"
-            />
-          </template>
         </ContentHeader>
 
         <template v-if="isMobile">
@@ -385,17 +338,16 @@
           </button>
           <button
             type="button"
-            class="cp-mobile-floating-btn cp-mobile-floating-preview"
-            aria-label="打开前端预览"
-            title="预览 dev.huizhi.ink"
-            data-cp-preview-trigger
-            @click="isPreviewOverlayOpen = true"
+            class="cp-mobile-context"
+            :aria-label="mobileContextAriaLabel"
+            :data-state="mobileThreadStatus.kind"
+            @click="openMobileContext"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8" />
-              <path d="M3 9h18" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="6.5" cy="6.5" r="0.8" fill="currentColor" />
-            </svg>
+            <span class="cp-mobile-context-title">{{ contentTitle }}</span>
+            <span class="cp-mobile-context-status">
+              <span class="cp-mobile-status-dot" aria-hidden="true" />
+              {{ mobileThreadStatus.label }}
+            </span>
           </button>
         </template>
 
@@ -468,6 +420,19 @@
                   </div>
 
                   <div class="cp-sheet-group">
+                    <button
+                      type="button"
+                      class="cp-sheet-item cp-sheet-item-with-icon"
+                      data-cp-preview-trigger
+                      @click="openPreviewFromSheet"
+                    >
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M3 9h18" stroke="currentColor" stroke-width="1.6" />
+                        <circle cx="6.5" cy="6.5" r="0.8" fill="currentColor" />
+                      </svg>
+                      <span>前端预览</span>
+                    </button>
                     <button
                       type="button"
                       class="cp-sheet-item"
@@ -1081,15 +1046,6 @@
                     >{{ t("Send feedback") }}</a
                   >
                 </div>
-                <ThreadTerminalPanel
-                  v-if="homeTerminalOpen && composerCwd"
-                  ref="homeTerminalPanelRef"
-                  class="content-thread-terminal-panel"
-                  :thread-id="composerThreadContextId"
-                  :cwd="composerCwd"
-                  @hide="onHideHomeTerminal"
-                  @terminal-focus-change="onTerminalFocusChange"
-                />
                 <ThreadComposer
                   ref="homeThreadComposerRef"
                   :disabled="isStartingChat"
@@ -1126,17 +1082,7 @@
           </template>
           <template v-else>
             <div class="content-grid">
-              <ReviewPane
-                v-if="isReviewPaneOpen && selectedThreadId && composerCwd"
-                :thread-id="selectedThreadId"
-                :cwd="composerCwd"
-                :is-thread-in-progress="isSelectedThreadInProgress"
-                :initial-file-path="reviewInitialFilePath"
-                :commit-sha="reviewInitialCommitSha"
-                @close="isReviewPaneOpen = false"
-              />
-
-              <template v-else>
+              <template>
                 <div class="content-thread">
                   <ThreadConversation
                     ref="threadConversationRef"
@@ -1177,19 +1123,6 @@
                     @steer="steerQueuedMessage"
                     @delete="removeQueuedMessage"
                     @reorder="onReorderQueuedMessage"
-                  />
-                  <ThreadTerminalPanel
-                    v-if="
-                      selectedThreadTerminalOpen &&
-                      selectedThreadId &&
-                      composerCwd
-                    "
-                    ref="threadTerminalPanelRef"
-                    class="content-thread-terminal-panel"
-                    :thread-id="selectedThreadId"
-                    :cwd="composerCwd"
-                    @hide="onHideSelectedThreadTerminal"
-                    @terminal-focus-change="onTerminalFocusChange"
                   />
                   <ThreadPendingRequestPanel
                     v-if="selectedThreadPendingRequest && !hasUnifiedInbox"
@@ -1355,30 +1288,23 @@ import ThreadPendingRequestPanel from "./components/content/ThreadPendingRequest
 import QueuedMessages from "./components/content/QueuedMessages.vue";
 import RateLimitStatus from "./components/content/RateLimitStatus.vue";
 import ComposerDropdown from "./components/content/ComposerDropdown.vue";
-import HeaderGitBranchDropdown from "./components/content/HeaderGitBranchDropdown.vue";
 import ComposerRuntimeDropdown from "./components/content/ComposerRuntimeDropdown.vue";
 import SidebarThreadControls from "./components/sidebar/SidebarThreadControls.vue";
 import IconTablerBolt from "./components/icons/IconTablerBolt.vue";
 import IconTablerSearch from "./components/icons/IconTablerSearch.vue";
 import IconTablerSettings from "./components/icons/IconTablerSettings.vue";
-import IconTablerTerminal from "./components/icons/IconTablerTerminal.vue";
 import IconTablerX from "./components/icons/IconTablerX.vue";
 import { useDesktopState } from "./composables/useDesktopState";
 import { useMobile } from "./composables/useMobile";
 import { useUiLanguage } from "./composables/useUiLanguage";
 import { useFeedbackDiagnostics } from "./composables/useFeedbackDiagnostics";
 import {
-  checkoutGitBranch,
   cloneGithubRepository,
   configureTelegramBot,
   createPermanentWorktree,
   createWorktree,
   createProjectlessThreadDirectory,
-  getGitBranchState,
-  getGitBranchCommits,
-  getGitCommitFiles,
   getGitRepositoryStatus,
-  getReviewSummary,
   getWorktreeBranchOptions,
   getAccounts,
   completeCodexLogin,
@@ -1387,14 +1313,11 @@ import {
   getTelegramConfig,
   getProjectRootSuggestion,
   getTelegramStatus,
-  getThreadTerminalQuickCommands,
-  getThreadTerminalStatus,
   importProjectZip,
   listLocalDirectories,
   openProjectRoot,
   removeAccount,
   refreshAccountsFromAuth,
-  resetGitBranchToCommit,
   startCodexLogin,
   searchThreads,
   switchAccount,
@@ -1414,11 +1337,8 @@ import type {
   ThreadComposerExposed,
 } from "./components/content/ThreadComposer.vue";
 import type {
-  GitCommitFileChange,
-  GitCommitOption,
   LocalDirectoryEntry,
   TelegramStatus,
-  ThreadTerminalQuickCommand,
   WorktreeBranchOption,
 } from "./api/codexGateway";
 import {
@@ -1439,12 +1359,6 @@ import { usePhoneMenuBridge } from "./composables/usePhoneMenuBridge";
 
 const ThreadConversation = defineAsyncComponent(
   () => import("./components/content/ThreadConversation.vue"),
-);
-const ThreadTerminalPanel = defineAsyncComponent(
-  () => import("./components/content/ThreadTerminalPanel.vue"),
-);
-const ReviewPane = defineAsyncComponent(
-  () => import("./components/content/ReviewPane.vue"),
 );
 const AutomationsPanel = defineAsyncComponent(
   () => import("./components/content/AutomationsPanel.vue"),
@@ -1481,6 +1395,10 @@ function closeConnectionSheet(): void {
   isConnectionSheetOpen.value = false;
   sheetConfirmKind.value = "";
 }
+function openPreviewFromSheet(): void {
+  closeConnectionSheet();
+  isPreviewOverlayOpen.value = true;
+}
 function openRenameSheet(): void {
   sheetRenameValue.value = selectedThread.value?.title || "";
   sheetConfirmKind.value = "rename";
@@ -1501,11 +1419,11 @@ async function onSheetThreadAction(kind: "fork" | "archive"): Promise<void> {
 function onOpenAllPictures(): void {
   closeConnectionSheet();
   const w = window as unknown as {
-    codexPhonePictures?: { open?: () => boolean };
+    twigPictures?: { open?: () => boolean };
   };
-  const opened = w.codexPhonePictures?.open?.();
+  const opened = w.twigPictures?.open?.();
   if (opened === false)
-    window.dispatchEvent(new Event("codex-phone-show-toast"));
+    window.dispatchEvent(new Event("twig-show-toast"));
 }
 function onSheetReconnect(): void {
   closeConnectionSheet();
@@ -1529,9 +1447,6 @@ function copyGatewayAddress(): void {
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "codex-web-local.sidebar-collapsed.v1";
 const ACCOUNTS_SECTION_COLLAPSED_STORAGE_KEY =
   "codex-web-local.accounts-section-collapsed.v1";
-const TERMINAL_QUICK_COMMAND_STORAGE_KEY =
-  "codex-web-local.terminal-quick-commands.v1";
-const TOGGLE_TERMINAL_COMMAND_VALUE = "__toggle_terminal__";
 const worktreeName = import.meta.env.VITE_WORKTREE_NAME ?? "unknown";
 const appVersion = import.meta.env.VITE_APP_VERSION ?? "unknown";
 const SETTINGS_HELP = {
@@ -1555,19 +1470,6 @@ const SETTINGS_HELP = {
 } as const;
 
 type ChatWidthMode = "standard" | "wide" | "extra-wide";
-
-type TerminalHeaderQuickCommand = {
-  label: string;
-  value: string;
-  custom?: boolean;
-  usageCount: number;
-  lastUsedAt: number;
-  sourceIndex?: number;
-};
-
-type ThreadTerminalPanelExposed = {
-  runQuickCommand: (command: string, custom?: boolean) => Promise<void>;
-};
 
 type ChatWidthPreset = {
   label: string;
@@ -1701,7 +1603,6 @@ const {
   projectDisplayNameById,
   selectedThread,
   selectedThreadTokenUsage,
-  selectedThreadTerminalOpen,
   selectedThreadServerRequests,
   selectedLiveOverlay,
   codexQuota,
@@ -1731,8 +1632,6 @@ const {
   selectThread,
   ensureThreadMessagesLoaded,
   loadOlderMessages,
-  setThreadTerminalOpen,
-  toggleSelectedThreadTerminal,
   archiveThreadById,
   forkThreadById,
   renameThreadById,
@@ -1837,17 +1736,6 @@ onUnmounted(() => {
   window.removeEventListener("resize", measureComposerArea);
 });
 const threadConversationRef = ref<{ jumpToLatest: () => void } | null>(null);
-const homeTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
-const threadTerminalPanelRef = ref<ThreadTerminalPanelExposed | null>(null);
-const homeTerminalOpen = ref(false);
-const isTerminalInputFocused = ref(false);
-const isTerminalKeyboardFocusFallbackActive = ref(false);
-const isThreadTerminalAvailable = ref(true);
-const terminalProjectQuickCommands = ref<ThreadTerminalQuickCommand[]>([]);
-const terminalStoredQuickCommands = ref<TerminalHeaderQuickCommand[]>(
-  loadTerminalStoredQuickCommands(),
-);
-const terminalHeaderDropdownValue = ref("");
 const editingQueuedMessageState = ref<{
   threadId: string;
   queueIndex: number;
@@ -1892,15 +1780,9 @@ const settingsPanelRef = ref<HTMLElement | null>(null);
 const settingsButtonRef = ref<HTMLElement | null>(null);
 const serverMatchedThreadIds = ref<string[] | null>(null);
 let threadSearchTimer: ReturnType<typeof setTimeout> | null = null;
-let terminalKeyboardFocusFallbackTimer: ReturnType<typeof setTimeout> | null =
-  null;
 let sidebarScrollTop = 0;
 let sidebarScrollRestoreRequestId = 0;
 let isRestoringSidebarScroll = false;
-let threadBranchesRequestId = 0;
-let threadBranchCommitsRequestId = 0;
-let threadCommitFilesRequestId = 0;
-let threadWorktreeSummaryRequestId = 0;
 const defaultNewProjectName = ref("New Project (1)");
 const homeDirectory = ref("");
 const isSettingsOpen = ref(false);
@@ -1908,41 +1790,10 @@ const hasUnifiedInbox =
   typeof document !== "undefined" &&
   Boolean(
     document.querySelector(
-      'meta[name="codex-phone-interactions"][content="1"]',
+      'meta[name="twig-interactions"][content="1"]',
     ),
   );
 const isAccountsSectionCollapsed = ref(loadAccountsSectionCollapsed());
-const isReviewPaneOpen = ref(false);
-const reviewInitialFilePath = ref("");
-const reviewInitialCommitSha = ref("");
-const threadBranchOptions = ref<WorktreeBranchOption[]>([]);
-const currentThreadBranch = ref<string | null>(null);
-const currentThreadHeadSha = ref<string | null>(null);
-const currentThreadHeadSubject = ref<string | null>(null);
-const currentThreadHeadDate = ref<string | null>(null);
-const isThreadDetachedHead = ref(false);
-const isThreadWorktreeDirty = ref(false);
-const threadWorktreeChangeSummary = ref({
-  addedLineCount: 0,
-  removedLineCount: 0,
-});
-const threadBranchError = ref("");
-const threadBranchCommitsByBranch = ref<Record<string, GitCommitOption[]>>({});
-const threadBranchCommitsLoadingFor = ref("");
-const threadBranchCommitsError = ref("");
-const threadCommitFilesBySha = ref<Record<string, GitCommitFileChange[]>>({});
-const threadCommitFilesLoadingFor = ref("");
-const threadCommitFilesError = ref("");
-const isLoadingThreadBranches = ref(false);
-const isSwitchingThreadBranch = ref(false);
-
-function toThreadBranchCommitsKey(
-  branch: string,
-  includeResetHistory: boolean,
-): string {
-  return `${branch}\u0000${includeResetHistory ? "with-reset-history" : "without-reset-history"}`;
-}
-
 const createFolderInputRef = ref<HTMLInputElement | null>(null);
 const accounts = ref<UiAccountEntry[]>([]);
 const isRefreshingAccounts = ref(false);
@@ -2034,8 +1885,6 @@ const existingFolderFilter = ref("");
 const visibleFeedbackErrors = [
   desktopError,
   codexCliMissingError,
-  threadBranchError,
-  threadBranchCommitsError,
   accountActionError,
   providerError,
   telegramConfigError,
@@ -2104,8 +1953,8 @@ const contentTitle = computed(() => {
 });
 const browserHostName =
   typeof window !== "undefined"
-    ? window.location.hostname || window.location.host || "codexui"
-    : "codexui";
+    ? window.location.hostname || window.location.host || "Twig"
+    : "Twig";
 const pageTitle = computed(() => {
   const threadTitle = selectedThread.value?.title?.trim() ?? "";
   return threadTitle || browserHostName;
@@ -2154,36 +2003,65 @@ const composerCwd = computed(() => {
   if (isHomeRoute.value) return newThreadCwd.value.trim();
   return selectedThread.value?.cwd?.trim() ?? "";
 });
-const canShowTerminalToggle = computed(
-  () =>
-    isThreadTerminalAvailable.value &&
-    ((isHomeRoute.value && composerCwd.value.length > 0) ||
-      (isThreadRoute.value && selectedThreadId.value.length > 0)),
-);
-const canShowContentHeaderBranchDropdown = computed(
-  () =>
-    !isMobile.value &&
-    ((isThreadRoute.value && selectedThreadId.value.length > 0) ||
-      (isHomeRoute.value && isNewThreadCwdGitRepo.value)),
-);
-const isComposerTerminalOpen = computed(() =>
-  isHomeRoute.value ? homeTerminalOpen.value : selectedThreadTerminalOpen.value,
-);
 const isVirtualKeyboardOpen = computed(() => {
   if (!isMobile.value) return false;
   if (visualViewportHeight.value <= 0 || layoutViewportHeight.value <= 0)
     return false;
   return layoutViewportHeight.value - visualViewportHeight.value > 120;
 });
-const isTerminalKeyboardLayoutActive = computed(
-  () =>
-    isVirtualKeyboardOpen.value ||
-    (isComposerTerminalOpen.value &&
-      isTerminalKeyboardFocusFallbackActive.value),
-);
 const isSelectedThreadInProgress = computed(
   () => !isHomeRoute.value && selectedThread.value?.inProgress === true,
 );
+const mobileConnectionState = ref<"online" | "offline" | "connecting">(
+  typeof navigator !== "undefined" && navigator.onLine === false
+    ? "offline"
+    : "connecting",
+);
+const mobileThreadStatus = computed(() => {
+  if (isAutomationsRoute.value) {
+    return { kind: "idle", label: t("Automations") };
+  }
+  if (isHomeRoute.value) {
+    return { kind: "idle", label: t("Ready") };
+  }
+  if (mobileConnectionState.value === "offline") {
+    return { kind: "offline", label: t("Offline") };
+  }
+  if (selectedThreadPendingRequest.value) {
+    return { kind: "waiting", label: t("Action needed") };
+  }
+  if (isSelectedThreadInProgress.value) {
+    return { kind: "running", label: t("Running") };
+  }
+  if (mobileConnectionState.value === "connecting") {
+    return { kind: "connecting", label: t("Connecting") };
+  }
+  return { kind: "online", label: t("Connected") };
+});
+const mobileContextAriaLabel = computed(() =>
+  t("Open drawer for {title}, {status}", {
+    title: contentTitle.value,
+    status: mobileThreadStatus.value.label,
+  }),
+);
+function openMobileContext(): void {
+  if (isHomeRoute.value || isAutomationsRoute.value) {
+    setSidebarCollapsed(false);
+    return;
+  }
+  openDrawerActivity();
+}
+function syncMobileConnectionState(): void {
+  if (navigator.onLine === false) {
+    mobileConnectionState.value = "offline";
+    return;
+  }
+  mobileConnectionState.value = document.querySelector(
+    "#twig-recovery-notice",
+  )
+    ? "connecting"
+    : "online";
+}
 const showThreadContextBadge = computed(
   () =>
     !isHomeRoute.value &&
@@ -2512,52 +2390,6 @@ const darkModeMediaQuery =
 const chatWidthLabel = computed(() =>
   t(CHAT_WIDTH_PRESETS[chatWidth.value].label),
 );
-const terminalShortcutLabel = computed(() => {
-  if (
-    typeof navigator !== "undefined" &&
-    /mac|iphone|ipad|ipod/i.test(navigator.platform)
-  ) {
-    return "⌘J";
-  }
-  return "Ctrl+J";
-});
-const terminalCommandPlaceholder = computed(() =>
-  isComposerTerminalOpen.value ? t("Terminal") : t("Open terminal"),
-);
-const terminalHeaderQuickCommands = computed<TerminalHeaderQuickCommand[]>(
-  () => {
-    const storedByValue = new Map(
-      terminalStoredQuickCommands.value.map((command) => [
-        command.value,
-        command,
-      ]),
-    );
-    const combined: TerminalHeaderQuickCommand[] = [
-      ...terminalProjectQuickCommands.value.map((command, index) => ({
-        label: command.label,
-        value: command.value,
-        usageCount: 0,
-        lastUsedAt: 0,
-        ...(storedByValue.get(command.value) ?? {}),
-        custom: false,
-        sourceIndex: index,
-      })),
-    ];
-    return combined.sort(compareTerminalQuickCommands);
-  },
-);
-const terminalHeaderDropdownOptions = computed(() => [
-  {
-    label: isComposerTerminalOpen.value
-      ? t("Hide terminal")
-      : t("Open terminal"),
-    value: TOGGLE_TERMINAL_COMMAND_VALUE,
-  },
-  ...terminalHeaderQuickCommands.value.map((command) => ({
-    label: command.label,
-    value: command.value,
-  })),
-]);
 const contentStyle = computed(() => {
   const preset = CHAT_WIDTH_PRESETS[chatWidth.value];
   const keyboardInset = Math.max(
@@ -2642,8 +2474,13 @@ onMounted(() => {
   void refreshTelegramConfig();
   void refreshTelegramStatus();
   void loadFreeModeStatus();
-  void refreshThreadTerminalStatus();
-  void refreshTerminalQuickCommands();
+  syncMobileConnectionState();
+  window.addEventListener(
+    "twig-connection-change",
+    syncMobileConnectionState,
+  );
+  window.addEventListener("online", syncMobileConnectionState);
+  window.addEventListener("offline", syncMobileConnectionState);
 });
 
 watch(visibleFeedbackErrors, (values, oldValues) => {
@@ -2684,7 +2521,12 @@ onUnmounted(() => {
     clearTimeout(threadSearchTimer);
     threadSearchTimer = null;
   }
-  clearTerminalKeyboardFocusFallbackTimer();
+  window.removeEventListener(
+    "twig-connection-change",
+    syncMobileConnectionState,
+  );
+  window.removeEventListener("online", syncMobileConnectionState);
+  window.removeEventListener("offline", syncMobileConnectionState);
   stopPolling();
 });
 
@@ -2721,11 +2563,6 @@ watch(sidebarSearchQuery, (value) => {
         serverMatchedThreadIds.value = null;
       });
   }, 220);
-});
-
-watch(isVirtualKeyboardOpen, (open) => {
-  if (open) return;
-  isTerminalKeyboardFocusFallbackActive.value = false;
 });
 
 watch(
@@ -3047,16 +2884,16 @@ function onDrawerTouchEnd(): void {
 
 function openDrawerActivity(): void {
   setSidebarCollapsed(true);
-  window.dispatchEvent(new Event("codex-phone-open-activity"));
+  window.dispatchEvent(new Event("twig-open-activity"));
 }
 
 function openDrawerInbox(): void {
   setSidebarCollapsed(true);
   const inbox = (
     window as unknown as {
-      codexPhoneInbox?: { open?: (token?: string, inline?: boolean) => void };
+      twigInbox?: { open?: (token?: string, inline?: boolean) => void };
     }
-  ).codexPhoneInbox;
+  ).twigInbox;
   inbox?.open?.();
 }
 
@@ -3771,275 +3608,11 @@ function onWindowKeyDown(event: KeyboardEvent): void {
     setSidebarCollapsed(!isSidebarCollapsed.value);
     return;
   }
-  if (key === "j" && isThreadRoute.value && selectedThreadId.value) {
-    event.preventDefault();
-    toggleComposerTerminal();
-    return;
-  }
-  if (key === "j" && isHomeRoute.value && composerCwd.value) {
-    event.preventDefault();
-    toggleComposerTerminal();
-  }
-}
-
-function toggleComposerTerminal(): void {
-  if (!isThreadTerminalAvailable.value) return;
-  if (isHomeRoute.value) {
-    if (!composerCwd.value) return;
-    homeTerminalOpen.value = !homeTerminalOpen.value;
-    if (!homeTerminalOpen.value) {
-      resetTerminalKeyboardFocusState();
-    }
-    return;
-  }
-  toggleSelectedThreadTerminal();
-  if (!selectedThreadTerminalOpen.value) {
-    resetTerminalKeyboardFocusState();
-  }
-}
-
-function onSelectHeaderTerminalCommand(command: string): void {
-  terminalHeaderDropdownValue.value = "";
-  if (!command) return;
-  if (command === TOGGLE_TERMINAL_COMMAND_VALUE) {
-    toggleComposerTerminal();
-    return;
-  }
-  void openTerminalAndRunCommand(command);
-}
-
-async function openTerminalAndRunCommand(command: string): Promise<void> {
-  if (!isThreadTerminalAvailable.value || !composerCwd.value) return;
-  if (isHomeRoute.value) {
-    homeTerminalOpen.value = true;
-  } else if (selectedThreadId.value) {
-    setThreadTerminalOpen(selectedThreadId.value, true);
-  } else {
-    return;
-  }
-  const panel = await waitForTerminalPanel();
-  if (!panel) return;
-  try {
-    await panel.runQuickCommand(command);
-    recordHeaderTerminalCommandUse(command);
-  } catch {
-    // ThreadTerminalPanel renders the terminal-specific error in place.
-  }
-}
-
-async function waitForTerminalPanel(): Promise<ThreadTerminalPanelExposed | null> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    await nextTick();
-    const panel = isHomeRoute.value
-      ? homeTerminalPanelRef.value
-      : threadTerminalPanelRef.value;
-    if (panel) return panel;
-    await new Promise((resolve) => window.setTimeout(resolve, 25));
-  }
-  return null;
-}
-
-async function refreshTerminalQuickCommands(): Promise<void> {
-  const cwd = composerCwd.value.trim();
-  if (!cwd) {
-    terminalProjectQuickCommands.value = [];
-    return;
-  }
-  try {
-    terminalProjectQuickCommands.value =
-      await getThreadTerminalQuickCommands(cwd);
-  } catch {
-    terminalProjectQuickCommands.value = [];
-  }
-}
-
-function recordHeaderTerminalCommandUse(command: string): void {
-  const normalized = normalizeTerminalQuickCommandValue(command);
-  if (!normalized) return;
-  const existing = terminalStoredQuickCommands.value.find(
-    (row) => row.value === normalized,
-  );
-  const projectCommandIndex = terminalProjectQuickCommands.value.findIndex(
-    (row) => row.value === normalized,
-  );
-  const projectCommand =
-    projectCommandIndex >= 0
-      ? terminalProjectQuickCommands.value[projectCommandIndex]
-      : null;
-  if (!projectCommand) return;
-  const nextCommand: TerminalHeaderQuickCommand = {
-    label: existing?.label || projectCommand?.label || normalized,
-    value: normalized,
-    custom: false,
-    usageCount: (existing?.usageCount ?? 0) + 1,
-    lastUsedAt: Date.now(),
-    sourceIndex: projectCommandIndex >= 0 ? projectCommandIndex : undefined,
-  };
-  const next = [
-    ...terminalStoredQuickCommands.value.filter(
-      (row) => row.value !== normalized,
-    ),
-    nextCommand,
-  ];
-  terminalStoredQuickCommands.value = next;
-  saveTerminalStoredQuickCommands(next);
-}
-
-function normalizeTerminalQuickCommandValue(value: string): string {
-  return value.trim().replace(/\s+/g, " ");
-}
-
-function compareTerminalQuickCommands(
-  first: TerminalHeaderQuickCommand,
-  second: TerminalHeaderQuickCommand,
-): number {
-  if (second.usageCount !== first.usageCount)
-    return second.usageCount - first.usageCount;
-  if (second.lastUsedAt !== first.lastUsedAt)
-    return second.lastUsedAt - first.lastUsedAt;
-  const firstSource =
-    typeof first.sourceIndex === "number"
-      ? first.sourceIndex
-      : Number.MAX_SAFE_INTEGER;
-  const secondSource =
-    typeof second.sourceIndex === "number"
-      ? second.sourceIndex
-      : Number.MAX_SAFE_INTEGER;
-  return firstSource - secondSource;
-}
-
-function loadTerminalStoredQuickCommands(): TerminalHeaderQuickCommand[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(TERMINAL_QUICK_COMMAND_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    const seen = new Set<string>();
-    const commands: TerminalHeaderQuickCommand[] = [];
-    for (const row of parsed) {
-      const record =
-        row !== null && typeof row === "object" && !Array.isArray(row)
-          ? (row as Record<string, unknown>)
-          : null;
-      const value = normalizeTerminalQuickCommandValue(
-        readTerminalString(record?.value),
-      );
-      if (!value || seen.has(value)) continue;
-      seen.add(value);
-      commands.push({
-        label: readTerminalString(record?.label) || value,
-        value,
-        custom: record?.custom !== false,
-        usageCount: readTerminalPositiveInteger(record?.usageCount),
-        lastUsedAt: readTerminalPositiveInteger(record?.lastUsedAt),
-      });
-    }
-    return commands;
-  } catch {
-    return [];
-  }
-}
-
-function saveTerminalStoredQuickCommands(
-  commands: TerminalHeaderQuickCommand[],
-): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(
-    TERMINAL_QUICK_COMMAND_STORAGE_KEY,
-    JSON.stringify(
-      commands.map((command) => ({
-        label: command.label,
-        value: command.value,
-        custom: command.custom === true,
-        usageCount: command.usageCount,
-        lastUsedAt: command.lastUsedAt,
-      })),
-    ),
-  );
-}
-
-function readTerminalString(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-function readTerminalPositiveInteger(value: unknown): number {
-  if (typeof value === "number" && Number.isFinite(value))
-    return Math.max(0, Math.trunc(value));
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return Math.max(0, Math.trunc(parsed));
-  }
-  return 0;
-}
-
-function onTerminalFocusChange(focused: boolean): void {
-  isTerminalInputFocused.value = focused;
-  if (!focused) {
-    isTerminalKeyboardFocusFallbackActive.value = false;
-    clearTerminalKeyboardFocusFallbackTimer();
-    return;
-  }
-  isTerminalKeyboardFocusFallbackActive.value = true;
-  clearTerminalKeyboardFocusFallbackTimer();
-  terminalKeyboardFocusFallbackTimer = setTimeout(() => {
-    terminalKeyboardFocusFallbackTimer = null;
-    if (!isVirtualKeyboardOpen.value) {
-      isTerminalKeyboardFocusFallbackActive.value = false;
-    }
-  }, 1500);
-}
-
-function onHideHomeTerminal(): void {
-  homeTerminalOpen.value = false;
-  resetTerminalKeyboardFocusState();
-}
-
-function onHideSelectedThreadTerminal(): void {
-  if (selectedThreadId.value) {
-    setThreadTerminalOpen(selectedThreadId.value, false);
-  }
-  resetTerminalKeyboardFocusState();
-}
-
-function resetTerminalKeyboardFocusState(): void {
-  isTerminalInputFocused.value = false;
-  isTerminalKeyboardFocusFallbackActive.value = false;
-  clearTerminalKeyboardFocusFallbackTimer();
-}
-
-function clearTerminalKeyboardFocusFallbackTimer(): void {
-  if (!terminalKeyboardFocusFallbackTimer) return;
-  clearTimeout(terminalKeyboardFocusFallbackTimer);
-  terminalKeyboardFocusFallbackTimer = null;
-}
-
-async function refreshThreadTerminalStatus(): Promise<void> {
-  try {
-    const status = await getThreadTerminalStatus();
-    isThreadTerminalAvailable.value = status.available;
-    if (!status.available) {
-      homeTerminalOpen.value = false;
-      if (selectedThreadId.value) {
-        setThreadTerminalOpen(selectedThreadId.value, false);
-      }
-    }
-  } catch {
-    isThreadTerminalAvailable.value = false;
-    homeTerminalOpen.value = false;
-  }
 }
 
 function onDocumentPointerDown(event: PointerEvent): void {
   const target = event.target;
   if (!(target instanceof Node)) return;
-  if (isTerminalInputFocused.value) {
-    const targetElement =
-      target instanceof Element ? target : target.parentElement;
-    if (!targetElement?.closest(".thread-terminal-panel")) {
-      resetTerminalKeyboardFocusState();
-    }
-  }
   if (!isSettingsOpen.value) return;
   if (settingsPanelRef.value?.contains(target)) return;
   if (settingsButtonRef.value?.contains(target)) return;
@@ -4200,324 +3773,6 @@ function onSelectNewThreadFolder(cwd: string): void {
 
 function onSelectNewWorktreeBranch(branch: string): void {
   newWorktreeBaseBranch.value = branch.trim();
-}
-
-function canLoadBranchStateForCwd(cwd: string): boolean {
-  const currentCwd = composerCwd.value.trim();
-  if (!cwd || currentCwd !== cwd) return false;
-  return (
-    isThreadRoute.value || (isHomeRoute.value && isNewThreadCwdGitRepo.value)
-  );
-}
-
-function resetThreadBranchState(): void {
-  threadBranchesRequestId += 1;
-  threadBranchCommitsRequestId += 1;
-  threadCommitFilesRequestId += 1;
-  threadWorktreeSummaryRequestId += 1;
-  threadBranchOptions.value = [];
-  currentThreadBranch.value = null;
-  currentThreadHeadSha.value = null;
-  currentThreadHeadSubject.value = null;
-  currentThreadHeadDate.value = null;
-  isThreadDetachedHead.value = false;
-  isThreadWorktreeDirty.value = false;
-  threadWorktreeChangeSummary.value = {
-    addedLineCount: 0,
-    removedLineCount: 0,
-  };
-  threadBranchCommitsByBranch.value = {};
-  threadBranchCommitsLoadingFor.value = "";
-  threadBranchCommitsError.value = "";
-  threadCommitFilesBySha.value = {};
-  threadCommitFilesLoadingFor.value = "";
-  threadCommitFilesError.value = "";
-  threadBranchError.value = "";
-  isLoadingThreadBranches.value = false;
-}
-
-function loadThreadWorktreeChangeSummary(cwd: string): void {
-  const targetCwd = cwd.trim();
-  if (!targetCwd) {
-    threadWorktreeChangeSummary.value = {
-      addedLineCount: 0,
-      removedLineCount: 0,
-    };
-    return;
-  }
-  const requestId = ++threadWorktreeSummaryRequestId;
-  void getReviewSummary(targetCwd, "unstaged")
-    .then((summary) => {
-      if (
-        requestId !== threadWorktreeSummaryRequestId ||
-        !canLoadBranchStateForCwd(targetCwd)
-      )
-        return;
-      threadWorktreeChangeSummary.value = {
-        addedLineCount: summary.addedLineCount,
-        removedLineCount: summary.removedLineCount,
-      };
-    })
-    .catch(() => {
-      if (
-        requestId !== threadWorktreeSummaryRequestId ||
-        !canLoadBranchStateForCwd(targetCwd)
-      )
-        return;
-      threadWorktreeChangeSummary.value = {
-        addedLineCount: 0,
-        removedLineCount: 0,
-      };
-    });
-}
-
-async function loadThreadBranches(cwd: string): Promise<void> {
-  const targetCwd = cwd.trim();
-  if (!targetCwd) {
-    resetThreadBranchState();
-    return;
-  }
-  const requestId = ++threadBranchesRequestId;
-  isLoadingThreadBranches.value = true;
-  threadBranchError.value = "";
-  try {
-    const state = await getGitBranchState(targetCwd);
-    if (
-      requestId !== threadBranchesRequestId ||
-      !canLoadBranchStateForCwd(targetCwd)
-    )
-      return;
-    threadBranchOptions.value = state.options;
-    currentThreadBranch.value = state.currentBranch;
-    currentThreadHeadSha.value = state.headSha;
-    currentThreadHeadSubject.value = state.headSubject;
-    currentThreadHeadDate.value = state.headDate;
-    isThreadDetachedHead.value = state.detached;
-    isThreadWorktreeDirty.value = state.dirty;
-    loadThreadWorktreeChangeSummary(targetCwd);
-    const defaultBranchForCommits =
-      state.currentBranch?.trim() || state.options[0]?.value?.trim() || "";
-    if (defaultBranchForCommits)
-      loadThreadBranchCommits({
-        branch: defaultBranchForCommits,
-        includeResetHistory: true,
-      });
-  } catch {
-    if (
-      requestId !== threadBranchesRequestId ||
-      !canLoadBranchStateForCwd(targetCwd)
-    )
-      return;
-    threadBranchOptions.value = [];
-    currentThreadBranch.value = null;
-    currentThreadHeadSha.value = null;
-    currentThreadHeadSubject.value = null;
-    currentThreadHeadDate.value = null;
-    isThreadDetachedHead.value = false;
-    isThreadWorktreeDirty.value = false;
-    threadWorktreeChangeSummary.value = {
-      addedLineCount: 0,
-      removedLineCount: 0,
-    };
-  } finally {
-    if (requestId === threadBranchesRequestId) {
-      isLoadingThreadBranches.value = false;
-    }
-  }
-}
-
-function applyThreadGitState(state: {
-  currentBranch: string | null;
-  headSha: string | null;
-  headSubject: string | null;
-  headDate: string | null;
-  detached: boolean;
-  dirty: boolean;
-}): void {
-  currentThreadBranch.value = state.currentBranch;
-  currentThreadHeadSha.value = state.headSha;
-  currentThreadHeadSubject.value = state.headSubject;
-  currentThreadHeadDate.value = state.headDate;
-  isThreadDetachedHead.value = state.detached;
-  isThreadWorktreeDirty.value = state.dirty;
-  loadThreadWorktreeChangeSummary(composerCwd.value);
-}
-
-function onCheckoutContentHeaderBranch(value: string): void {
-  if (isSwitchingThreadBranch.value) return;
-  const targetBranch = value.trim();
-  if (!targetBranch || targetBranch === (currentThreadBranch.value ?? ""))
-    return;
-  const cwd = composerCwd.value.trim();
-  if (!cwd) return;
-
-  isSwitchingThreadBranch.value = true;
-  threadBranchError.value = "";
-  void checkoutGitBranch(cwd, targetBranch)
-    .then((branch) => {
-      currentThreadBranch.value = branch || targetBranch;
-      currentThreadHeadSha.value = null;
-      currentThreadHeadSubject.value = null;
-      currentThreadHeadDate.value = null;
-      isThreadDetachedHead.value = false;
-      isReviewPaneOpen.value = false;
-      return loadThreadBranches(cwd);
-    })
-    .catch((error: unknown) => {
-      const message =
-        error instanceof Error ? error.message : "Failed to switch branch";
-      void loadThreadBranches(cwd).finally(() => {
-        threadBranchError.value = message;
-      });
-    })
-    .finally(() => {
-      isSwitchingThreadBranch.value = false;
-    });
-}
-
-function onResetContentHeaderBranchToCommit(payload: {
-  branch: string;
-  sha: string;
-}): void {
-  if (isSwitchingThreadBranch.value) return;
-  const targetBranch = payload.branch.trim();
-  const targetSha = payload.sha.trim();
-  const cwd = composerCwd.value.trim();
-  if (!targetBranch || !targetSha || !cwd) return;
-  isSwitchingThreadBranch.value = true;
-  threadBranchError.value = "";
-  void resetGitBranchToCommit(cwd, targetBranch, targetSha)
-    .then((state) => {
-      applyThreadGitState(state);
-      isReviewPaneOpen.value = false;
-      return loadThreadBranches(cwd);
-    })
-    .catch((error: unknown) => {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to reset branch to commit";
-      void loadThreadBranches(cwd).finally(() => {
-        threadBranchError.value = message;
-      });
-    })
-    .finally(() => {
-      isSwitchingThreadBranch.value = false;
-    });
-}
-
-function loadThreadBranchCommits(
-  payload: string | { branch: string; includeResetHistory?: boolean },
-): void {
-  const targetBranch = (
-    typeof payload === "string" ? payload : payload.branch
-  ).trim();
-  const includeResetHistory =
-    typeof payload === "string" ? true : payload.includeResetHistory !== false;
-  const cwd = composerCwd.value.trim();
-  const cacheKey = toThreadBranchCommitsKey(targetBranch, includeResetHistory);
-  if (!targetBranch || !cwd || threadBranchCommitsLoadingFor.value === cacheKey)
-    return;
-  threadBranchCommitsError.value = "";
-  if (threadBranchCommitsByBranch.value[cacheKey]) return;
-  const requestId = ++threadBranchCommitsRequestId;
-  threadBranchCommitsLoadingFor.value = cacheKey;
-  void getGitBranchCommits(cwd, targetBranch, { includeResetHistory })
-    .then((commits) => {
-      if (
-        requestId !== threadBranchCommitsRequestId ||
-        !canLoadBranchStateForCwd(cwd)
-      )
-        return;
-      threadBranchCommitsByBranch.value = {
-        ...threadBranchCommitsByBranch.value,
-        [cacheKey]: commits,
-      };
-    })
-    .catch((error: unknown) => {
-      if (
-        requestId !== threadBranchCommitsRequestId ||
-        !canLoadBranchStateForCwd(cwd)
-      )
-        return;
-      threadBranchCommitsError.value =
-        error instanceof Error
-          ? error.message
-          : "Failed to load branch commits";
-    })
-    .finally(() => {
-      if (
-        requestId === threadBranchCommitsRequestId &&
-        threadBranchCommitsLoadingFor.value === cacheKey
-      ) {
-        threadBranchCommitsLoadingFor.value = "";
-      }
-    });
-}
-
-function loadThreadCommitFiles(sha: string): void {
-  const targetSha = sha.trim();
-  const cwd = composerCwd.value.trim();
-  if (!targetSha || !cwd || threadCommitFilesLoadingFor.value === targetSha)
-    return;
-  threadCommitFilesError.value = "";
-  if (threadCommitFilesBySha.value[targetSha]) return;
-  const requestId = ++threadCommitFilesRequestId;
-  threadCommitFilesLoadingFor.value = targetSha;
-  void getGitCommitFiles(cwd, targetSha)
-    .then((files) => {
-      if (
-        requestId !== threadCommitFilesRequestId ||
-        !canLoadBranchStateForCwd(cwd)
-      )
-        return;
-      threadCommitFilesBySha.value = {
-        ...threadCommitFilesBySha.value,
-        [targetSha]: files,
-      };
-    })
-    .catch((error: unknown) => {
-      if (
-        requestId !== threadCommitFilesRequestId ||
-        !canLoadBranchStateForCwd(cwd)
-      )
-        return;
-      threadCommitFilesError.value =
-        error instanceof Error ? error.message : "Failed to load commit files";
-    })
-    .finally(() => {
-      if (
-        requestId === threadCommitFilesRequestId &&
-        threadCommitFilesLoadingFor.value === targetSha
-      ) {
-        threadCommitFilesLoadingFor.value = "";
-      }
-    });
-}
-
-function onOpenContentHeaderCommitFile(payload: {
-  sha: string;
-  path: string;
-}): void {
-  const targetPath = payload.path.trim();
-  const targetSha = payload.sha.trim();
-  if (!targetPath || !targetSha) return;
-  reviewInitialFilePath.value = targetPath;
-  reviewInitialCommitSha.value = targetSha;
-  isReviewPaneOpen.value = true;
-}
-
-function onToggleContentHeaderReview(): void {
-  reviewInitialFilePath.value = "";
-  reviewInitialCommitSha.value = "";
-  isReviewPaneOpen.value = !isReviewPaneOpen.value;
-}
-
-function clearCommitReviewContext(): void {
-  if (!reviewInitialFilePath.value && !reviewInitialCommitSha.value) return;
-  reviewInitialFilePath.value = "";
-  reviewInitialCommitSha.value = "";
-  isReviewPaneOpen.value = false;
 }
 
 async function onOpenProjectSetupModal(): Promise<void> {
@@ -5556,20 +4811,6 @@ watch(
 );
 
 watch(
-  () => composerCwd.value,
-  () => {
-    void refreshTerminalQuickCommands();
-  },
-);
-
-watch(
-  () => [selectedThreadId.value, composerCwd.value] as const,
-  () => {
-    clearCommitReviewContext();
-  },
-);
-
-watch(
   () => [currentAppRouteView.value, composerCwd.value] as const,
   ([routeView, cwd]) => {
     if (routeView !== "thread") return;
@@ -5694,9 +4935,6 @@ watch(currentAppRouteView, (view) => {
     chatStartError.value = "";
     worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   }
-  if (view !== "thread") {
-    isReviewPaneOpen.value = false;
-  }
 });
 
 watch(
@@ -5704,29 +4942,6 @@ watch(
   () => {
     worktreeInitStatus.value = { phase: "idle", title: "", message: "" };
   },
-);
-
-watch(
-  () =>
-    [
-      currentAppRouteView.value,
-      composerCwd.value,
-      isNewThreadCwdGitRepo.value,
-    ] as const,
-  ([routeView, cwd, isNewThreadGitRepo]) => {
-    const shouldLoadBranches =
-      routeView === "thread" || (routeView === "home" && isNewThreadGitRepo);
-    if (!shouldLoadBranches) {
-      resetThreadBranchState();
-      return;
-    }
-    threadBranchCommitsRequestId += 1;
-    threadBranchCommitsByBranch.value = {};
-    threadBranchCommitsLoadingFor.value = "";
-    threadBranchCommitsError.value = "";
-    void loadThreadBranches(cwd);
-  },
-  { immediate: true },
 );
 
 watch(
@@ -5985,10 +5200,6 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
   padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
 }
 
-.content-root.is-virtual-keyboard-open .content-thread-terminal-panel {
-  min-height: 0;
-}
-
 .content-root.is-virtual-keyboard-open .content-keyboard-spacer {
   display: none;
 }
@@ -6023,77 +5234,6 @@ async function loadWorktreeBranches(sourceCwd: string): Promise<void> {
 
 .visible-error-feedback {
   @apply shrink-0 rounded-full border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-300;
-}
-
-.content-thread-terminal-panel {
-  @apply w-full;
-}
-
-.content-header-terminal-command {
-  @apply max-w-48;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-trigger) {
-  @apply h-8 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-700 outline-none transition hover:bg-zinc-50 focus:border-zinc-300;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-prefix-icon) {
-  @apply h-4 w-4 text-zinc-500;
-}
-
-.content-header-terminal-command.is-open :deep(.composer-dropdown-trigger) {
-  @apply border-zinc-300 bg-zinc-100 text-zinc-950;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-menu-wrap) {
-  left: auto;
-  right: 0;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-menu) {
-  width: min(18rem, calc(100vw - 1rem));
-  min-width: min(14rem, calc(100vw - 1rem));
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-option) {
-  @apply block truncate;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-trigger) {
-  @apply rounded-full border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-700 transition hover:bg-zinc-50;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-prefix-icon),
-.content-header-branch-dropdown :deep(.composer-dropdown-prefix-icon) {
-  @apply h-4 w-4 text-zinc-600;
-}
-
-.content-header-terminal-command :deep(.composer-dropdown-trigger),
-.content-header-branch-dropdown :deep(.composer-dropdown-trigger) {
-  @apply gap-0.5;
-}
-
-.content-header-branch-dropdown :deep(.composer-dropdown-trigger) {
-  @apply rounded-full border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-700 transition hover:bg-zinc-50;
-}
-
-.content-header-branch-dropdown :deep(.composer-dropdown-value) {
-  @apply max-w-40 truncate;
-}
-
-.content-header-branch-dropdown :deep(.composer-dropdown-menu-wrap) {
-  left: auto;
-  right: 0;
-}
-
-.content-header-branch-dropdown.is-review-open
-  :deep(.composer-dropdown-trigger) {
-  @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800;
-}
-
-.content-header-branch-dropdown.is-review-open
-  :deep(.composer-dropdown-chevron) {
-  @apply text-white;
 }
 
 .new-thread-empty {

@@ -21,7 +21,7 @@ const run = (command, args, cwd = root) =>
 const build = join(root, "build"),
   payload = join(build, "setup-files");
 const release = join(root, "release"),
-  output = join(release, "RemoteVibe-v" + pkg.version + "-Setup.exe");
+  output = join(release, "Twig-v" + pkg.version + "-Setup.exe");
 await rm(payload, { recursive: true, force: true });
 await mkdir(payload, { recursive: true });
 await mkdir(release, { recursive: true });
@@ -67,7 +67,7 @@ for (const name of [
   "package.json",
   "package-lock.json",
   "upstream.lock.json",
-  "build/RemoteVibe.exe",
+  "build/Twig.exe",
   "dist/cli.mjs",
   "dist/upstream/dist-cli/server.mjs",
   ...(await files(root, "dist/upstream/dist")),
@@ -164,7 +164,7 @@ run(compiler, [
   "/r:System.Web.Extensions.dll",
   "/r:System.IO.Compression.dll",
   "/r:System.IO.Compression.FileSystem.dll",
-  "/win32icon:build\\Vibe.ico",
+  "/win32icon:assets\\OpenAI.ico",
   "/win32manifest:windows\\Setup.manifest",
   "/resource:build\\setup-payload.zip,payload.zip",
   "/out:" + output,

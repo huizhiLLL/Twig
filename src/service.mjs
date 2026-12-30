@@ -54,12 +54,14 @@ export async function clientAssets(
 export async function serve(config, dir, dependencies = {}) {
   const supervisedStart =
     dependencies.supervisedStart ??
-    process.env.CODEX_PHONE_SUPERVISOR_START === "1";
+    process.env.TWIG_SUPERVISOR_START === "1";
   const checkStartAllowed = async () => {
     if (!supervisedStart) return;
     const marker = await readJSON(join(dir, "supervisor-stop.json"), null);
     if (
-      marker?.application === "codex-phone-supervisor-stop" &&
+      ["codex-phone-supervisor-stop", "twig-supervisor-stop"].includes(
+        marker?.application,
+      ) &&
       marker.deviceId === config.deviceId
     )
       throw new PhoneError(
@@ -384,7 +386,7 @@ export async function serve(config, dir, dependencies = {}) {
         );
       },
       nativeEvents: driver,
-      apkPath: join(root, `release/codex-phone-v${project.version}.apk`),
+      apkPath: join(root, `release/twig-v${project.version}.apk`),
     });
     try {
       config.ports.gateway = await listen(gateway.server, config.ports.gateway);
@@ -490,7 +492,7 @@ export async function serve(config, dir, dependencies = {}) {
     process.once("SIGTERM", onSignal);
     process.once("SIGINT", onSignal);
     console.log(
-      "codex-phone service started; native thread/list must pass doctor before acceptance.",
+      "twig service started; native thread/list must pass doctor before acceptance.",
     );
     return { cleanup, recovery, status };
   } catch (e) {

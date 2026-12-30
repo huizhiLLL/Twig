@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
@@ -83,7 +83,7 @@ public final class PairLinkTest {
     String input = origin + "/pair#01234567.studio-pc";
     verify(input, origin, "studio-pc");
     for (String scheme :
-        new String[] {"codexphone", "codexphone-public", "codexphone-public-dev"}) {
+        new String[] {"twig-public", "twig-public-dev"}) {
       verify(
           scheme
               + "://pair?device=studio-pc&code=01234567&gateway=https%3A%2F%2Fgateway.test%3A8443",
@@ -112,9 +112,9 @@ public final class PairLinkTest {
           "http://host.test/pair#01234567.pc",
           "https://host.test:70000/pair#01234567.pc",
           "https://host.test/pair#01234567.pc/other",
-          "codexphone://pair?device=pc&code=01234567&gateway=http://host.test",
-          "codexphone://pair?device=pc&code=01234567&gateway=https://host.test/path",
-          "codexphone://pair?device=pc&code=01234567&gateway=https://host.test&code=12345678"
+          "twig-public://pair?device=pc&code=01234567&gateway=http://host.test",
+          "twig-public://pair?device=pc&code=01234567&gateway=https://host.test/path",
+          "twig-public://pair?device=pc&code=01234567&gateway=https://host.test&code=12345678"
         }) {
       try {
         PairLink.parse(bad);

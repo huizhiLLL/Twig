@@ -9,22 +9,22 @@ const { version } = JSON.parse(
 );
 const jdk = process.env.JAVA_HOME;
 const tools =
-  process.env.CODEX_PHONE_ANDROID_TOOLS ||
+  process.env.TWIG_ANDROID_TOOLS ||
   join(
     process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || "",
     "build-tools/35.0.0",
   );
-const keyDir = process.env.CODEX_PHONE_SIGNING_DIR;
+const keyDir = process.env.TWIG_SIGNING_DIR;
 if (!jdk || !keyDir)
   throw Error(
-    "Set JAVA_HOME, ANDROID_SDK_ROOT (or CODEX_PHONE_ANDROID_TOOLS), and CODEX_PHONE_SIGNING_DIR outside this repository.",
+    "Set JAVA_HOME, ANDROID_SDK_ROOT (or TWIG_ANDROID_TOOLS), and TWIG_SIGNING_DIR outside this repository.",
   );
 const dir = resolve(keyDir);
 if (dir === root || dir.startsWith(root + "\\") || dir.startsWith(root + "/"))
   throw Error("SIGNING_KEY_MUST_BE_OUTSIDE_REPOSITORY");
 await mkdir(dir, { recursive: true, mode: 0o700 });
-const key = join(dir, "codex-phone-release.p12"),
-  pass = join(dir, "codex-phone-release.pass");
+const key = join(dir, "twig-release.p12"),
+  pass = join(dir, "twig-release.pass");
 const exists = async (p) =>
   access(p).then(
     () => true,
@@ -70,7 +70,7 @@ if (!(await exists(key))) {
     "-storepass:file",
     pass,
     "-alias",
-    "codex-phone",
+    "twig",
     "-keyalg",
     "RSA",
     "-keysize",
@@ -78,12 +78,12 @@ if (!(await exists(key))) {
     "-validity",
     "10000",
     "-dname",
-    "CN=codex-phone, OU=Open Source",
+    "CN=twig, OU=Open Source",
     "-noprompt",
   ]);
 }
 const debug = process.argv.includes("--debug");
-const base = `codex-phone-v${version}${debug ? "-dev" : ""}`;
+const base = `twig-v${version}${debug ? "-dev" : ""}`;
 const input = join(root, "release", base + "-unsigned.apk"),
   output = join(root, "release", base + ".apk");
 run(exe("java"), [
@@ -95,7 +95,7 @@ run(exe("java"), [
   "--ks-pass",
   "file:" + pass,
   "--ks-key-alias",
-  "codex-phone",
+  "twig",
   "--out",
   output,
   input,

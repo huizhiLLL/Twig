@@ -36,13 +36,13 @@ test("registration is authenticated, constrained and forwards cookies/upgrade wi
   result = await handleRequest(
     new Request("https://worker.test/codex-api/rpc", {
       method: "POST",
-      headers: { Cookie: "phone=test", "x-codex-admin-key": "secret" },
+      headers: { Cookie: "phone=test", "x-twig-admin-key": "secret" },
       body: "{}",
     }),
     env,
     async (req) => {
       assert.equal(req.headers.get("cookie"), "phone=test");
-      assert.equal(req.headers.get("x-codex-admin-key"), null);
+      assert.equal(req.headers.get("x-twig-admin-key"), null);
       assert.equal(new URL(req.url).hostname, "test-origin.trycloudflare.com");
       return new Response("Unauthorized", { status: 401 });
     },
@@ -77,7 +77,7 @@ test("Worker never grants cache permissions to API data, HTML, cookies or failur
     [script, 200, { "set-cookie": "fixture" }],
     [script, 200, { "content-type": "text/html" }],
     [script, 200, { "cache-control": "private" }],
-    [script, 200, { "x-codex-phone-static": "0" }],
+    [script, 200, { "x-twig-static": "0" }],
   ]) {
     const res = await handleRequest(
       new Request("https://worker.test" + path),
@@ -88,12 +88,12 @@ test("Worker never grants cache permissions to API data, HTML, cookies or failur
           headers: {
             "cache-control": "public, max-age=31536000, immutable",
             "content-type": "text/javascript",
-            "x-codex-phone-static": "1",
+            "x-twig-static": "1",
             ...extra,
           },
         }),
     );
     assert.equal(res.headers.get("cache-control"), "no-store");
-    assert.equal(res.headers.has("x-codex-phone-static"), false);
+    assert.equal(res.headers.has("x-twig-static"), false);
   }
 });

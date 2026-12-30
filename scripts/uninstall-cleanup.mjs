@@ -35,10 +35,10 @@ export async function prepareUninstallCleanup(
       throw Error("UNSAFE_UNINSTALL_GENERATION");
     const marker = await read(
       io,
-      join(root, ".codex-phone-generation.json"),
+      join(root, ".twig-generation.json"),
     ).catch(() => null);
     if (
-      marker?.application === "codex-phone" &&
+      marker?.application === "twig" &&
       marker.schema === 1 &&
       marker.deviceId === deviceId &&
       marker.generationId === entry.name
@@ -47,7 +47,7 @@ export async function prepareUninstallCleanup(
   }
   const id = randomUUID();
   const job = {
-    application: "codex-phone",
+    application: "twig",
     schema: 1,
     id,
     stateDir: state,
@@ -100,7 +100,7 @@ export async function runUninstallCleanup(job, options = {}) {
       }
     });
   if (
-    job?.application !== "codex-phone" ||
+    job?.application !== "twig" ||
     job.schema !== 1 ||
     !/^[a-f0-9-]{36}$/.test(job.id) ||
     !Array.isArray(job.roots)
@@ -141,9 +141,9 @@ export async function runUninstallCleanup(job, options = {}) {
       (job.bootstrapRoot && within(job.bootstrapRoot, root))
     )
       throw Error("UNSAFE_UNINSTALL_GENERATION");
-    const marker = await read(io, join(root, ".codex-phone-generation.json"));
+    const marker = await read(io, join(root, ".twig-generation.json"));
     if (
-      marker.application !== "codex-phone" ||
+      marker.application !== "twig" ||
       marker.schema !== 1 ||
       marker.deviceId !== job.deviceId ||
       marker.generationId !== item.generationId

@@ -10,7 +10,7 @@ export function createPageIdentity(window, document) {
   // This cookie is only an event-stream correlation label, never authentication.
   // Set it before the upstream UI opens its WebSocket. Each new document gets a new ID.
   // Same-origin tabs share cookies; full multi-tab isolation needs explicit WS page IDs.
-  document.cookie = `codex_phone_page=${pageId}; Path=/; SameSite=Strict${window.location.protocol === "https:" ? "; Secure" : ""}`;
+  document.cookie = `twig_page=${pageId}; Path=/; SameSite=Strict${window.location.protocol === "https:" ? "; Secure" : ""}`;
   return pageId;
 }
 
@@ -257,7 +257,7 @@ export function installBrowserRecovery({
   window ||= globalThis.window;
   document ||= window?.document;
   if (!window || !document) return null;
-  if (window.codexPhoneRecovery) return window.codexPhoneRecovery;
+  if (window.twigRecovery) return window.twigRecovery;
   const pageId = createPageIdentity(window, document);
   const zh = String(window.navigator.language || "")
     .toLowerCase()
@@ -295,16 +295,18 @@ export function installBrowserRecovery({
     if (!notice) {
       banner?.remove();
       banner = null;
+      window.dispatchEvent(new Event("twig-connection-change"));
       return;
     }
     if (!banner) {
       banner = document.createElement("div");
-      banner.id = "codex-phone-recovery-notice";
+      banner.id = "twig-recovery-notice";
       banner.setAttribute("role", "status");
       banner.setAttribute("aria-live", "polite");
       banner.style.cssText =
         "position:fixed;left:12px;right:12px;top:calc(54px + env(safe-area-inset-top));margin:auto;max-width:540px;z-index:2147483647;padding:12px 14px;border-radius:16px;background:#242529;color:#fff;font:14px/1.55 system-ui;box-shadow:0 5px 18px #0003;overflow-wrap:anywhere";
       (document.body || document.documentElement).append(banner);
+      window.dispatchEvent(new Event("twig-connection-change"));
     }
     const count = notice.snapshot?.uncertainOperations?.length || 0;
     const messages = {
@@ -453,7 +455,7 @@ export function installBrowserRecovery({
     fetchSnapshot,
     getThreadId: () => parseThreadId(window.location.hash),
     hasDraft: () =>
-      window.codexPhoneInbox?.hasDraft?.() || hasUnsentDraft(document),
+      window.twigInbox?.hasDraft?.() || hasUnsentDraft(document),
     deferReload: () =>
       document.visibilityState === "hidden" ||
       !!document.querySelector?.(
@@ -485,8 +487,8 @@ export function installBrowserRecovery({
   window.addEventListener("online", online);
   window.addEventListener("pageshow", pageshow);
   window.addEventListener("hashchange", check);
-  window.addEventListener("codex-phone-activity-closed", resume);
-  window.addEventListener("codex-phone-inbox-closed", resume);
+  window.addEventListener("twig-activity-closed", resume);
+  window.addEventListener("twig-inbox-closed", resume);
   document.addEventListener("visibilitychange", visibility);
   timer = window.setInterval(
     () => {
@@ -512,15 +514,15 @@ export function installBrowserRecovery({
       window.removeEventListener("online", online);
       window.removeEventListener("pageshow", pageshow);
       window.removeEventListener("hashchange", check);
-      window.removeEventListener("codex-phone-activity-closed", resume);
-      window.removeEventListener("codex-phone-inbox-closed", resume);
+      window.removeEventListener("twig-activity-closed", resume);
+      window.removeEventListener("twig-inbox-closed", resume);
       document.removeEventListener("visibilitychange", visibility);
       banner?.remove();
       banner = null;
-      if (window.codexPhoneRecovery === api) delete window.codexPhoneRecovery;
+      if (window.twigRecovery === api) delete window.twigRecovery;
     },
   };
-  window.codexPhoneRecovery = api;
+  window.twigRecovery = api;
   check();
   return api;
 }

@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.PlanarYUVLuminanceSource;

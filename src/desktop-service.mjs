@@ -570,7 +570,7 @@ export async function installServiceManager(
         });
     };
     const facade = {
-      __codexPhoneOwned: true,
+      __twigOwned: true,
       get disposed() {
         return disposed;
       },
@@ -665,7 +665,7 @@ export async function installServiceManager(
         globalThis[familyNamespace + "_lifecycle"]?.generation > generation)
     )
       throw Error("Native adapter lifecycle was cancelled");
-    if (old?.__codexPhoneOwned) old.dispose();
+    if (old?.__twigOwned) old.dispose();
     globalThis[managerKey] = facade;
     return { kind: "desktop-service-rpc", hostId: "local" };
   } catch (error) {

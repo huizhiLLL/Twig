@@ -24,11 +24,11 @@ import {
   runUninstallCleanup,
 } from "../scripts/uninstall-cleanup.mjs";
 
-async function fixture(t, { managed = false } = {}) {
+async function fixture(t, { managed = false, legacy = false } = {}) {
   // Hosted Windows can return an 8.3 alias from tmpdir(); use the same
   // physical-path form as the installer when matching mocked CLI calls.
   const tempRoot = await fs.realpath(tmpdir());
-  const base = await fs.mkdtemp(join(tempRoot, "codex-phone-install-"));
+  const base = await fs.mkdtemp(join(tempRoot, "twig-install-"));
   assert(resolve(base).startsWith(resolve(tempRoot)));
   t.after(() => fs.rm(base, { recursive: true, force: true }));
   const sourceRoot = join(base, "source"),
@@ -36,7 +36,7 @@ async function fixture(t, { managed = false } = {}) {
   await fs.mkdir(sourceRoot);
   await fs.mkdir(stateDir);
   const config = {
-    application: "codex-phone",
+    application: legacy ? "codex-phone" : "twig",
     schema: 1,
     deviceId: "install-fixture",
     adminSecret: "synthetic-admin",
@@ -45,7 +45,7 @@ async function fixture(t, { managed = false } = {}) {
     relay: { provider: "provided", endpoint: "" },
   };
   await saveJSON(join(stateDir, "config.json"), config);
-  await saveJSON(join(sourceRoot, "package.json"), { name: "codex-phone" });
+  await saveJSON(join(sourceRoot, "package.json"), { name: "twig" });
   await saveJSON(join(sourceRoot, "package-lock.json"), {});
   await fs.mkdir(join(sourceRoot, "dist"));
   await fs.writeFile(
@@ -59,13 +59,19 @@ async function fixture(t, { managed = false } = {}) {
     oldRoot = join(paths.generations, "previous");
     await fs.mkdir(join(oldRoot, "dist"), { recursive: true });
     await fs.writeFile(join(oldRoot, "dist/cli.mjs"), "// previous generation");
-    await saveJSON(join(oldRoot, ".codex-phone-generation.json"), {
-      application: "codex-phone",
-      schema: 1,
-      deviceId: config.deviceId,
-      generationId: "previous",
-      ready: true,
-    });
+    await saveJSON(
+      join(
+        oldRoot,
+        legacy ? ".codex-phone-generation.json" : ".twig-generation.json",
+      ),
+      {
+        application: legacy ? "codex-phone" : "twig",
+        schema: 1,
+        deviceId: config.deviceId,
+        generationId: "previous",
+        ready: true,
+      },
+    );
     previousPointer = {
       schema: 1,
       deviceId: config.deviceId,
@@ -94,12 +100,12 @@ async function fixture(t, { managed = false } = {}) {
 // Only a DOS header and PE signature. Never execute these fixture bytes.
 async function mockPanel(root, panel) {
   await fs.mkdir(join(root, "build"), { recursive: true });
-  if (panel) return fs.copyFile(panel, join(root, "build/RemoteVibe.exe"));
+  if (panel) return fs.copyFile(panel, join(root, "build/Twig.exe"));
   const bytes = Buffer.alloc(128);
   bytes.write("MZ");
   bytes.writeUInt32LE(64, 60);
   bytes.write("PE", 64);
-  await fs.writeFile(join(root, "build/RemoteVibe.exe"), bytes);
+  await fs.writeFile(join(root, "build/Twig.exe"), bytes);
 }
 function mockRunner(
   f,
@@ -136,7 +142,7 @@ function mockRunner(
     if (command === "setup" && !validation) {
       const selected = await readActiveInstallation(f.stateDir, {
         fallbackRoot: cwd,
-        activationToken: options.env.CODEX_PHONE_INSTALL_TOKEN,
+        activationToken: options.env.TWIG_INSTALL_TOKEN,
       });
       assert.equal(selected.root, cwd);
       const ordinary = readActiveInstallation(f.stateDir, {
@@ -219,6 +225,36 @@ test("preparation failure leaves the old service, pointer and dependencies untou
     "last-known-good",
   );
 });
+test("a pre-rename installation keeps its identity and paired-phone state", async (t) => {
+  const f = await fixture(t, { managed: true, legacy: true });
+  const { runner, trace } = mockRunner(f);
+  const result = await install(f, runner);
+  assert.equal(result.ok, true);
+  assert(trace.some((call) => call.cwd === f.oldRoot && call.command === "stop"));
+  const config = await readJSON(join(f.stateDir, "config.json"));
+  assert.equal(config.application, "twig");
+  assert.equal(config.deviceId, "install-fixture");
+  assert.equal(config.adminSecret, "synthetic-admin");
+  const marker = await readJSON(join(f.oldRoot, ".twig-generation.json"));
+  assert.equal(marker.application, "twig");
+  assert.equal(marker.deviceId, "install-fixture");
+});
+test("a failed pre-rename upgrade restores the previous private state", async (t) => {
+  const f = await fixture(t, { managed: true, legacy: true });
+  const { runner } = mockRunner(f, { failStart: true });
+  await assert.rejects(install(f, runner), {
+    code: "installation_activation_failed",
+  });
+  assert.equal(
+    (await readJSON(join(f.stateDir, "config.json"))).application,
+    "codex-phone",
+  );
+  assert.equal(
+    (await readJSON(join(f.oldRoot, ".codex-phone-generation.json")))
+      .application,
+    "codex-phone",
+  );
+});
 test("failed new service activation restores the exact old pointer and restarts old code", async (t) => {
   const f = await fixture(t, { managed: true });
   const { runner, trace } = mockRunner(f, { failStart: true });
@@ -265,8 +301,8 @@ test("interrupted activation recovers previous code before preparing another upd
   const badRoot = join(f.paths.generations, "interrupted");
   await fs.mkdir(join(badRoot, "dist"), { recursive: true });
   await fs.writeFile(join(badRoot, "dist/cli.mjs"), "// interrupted fixture");
-  await saveJSON(join(badRoot, ".codex-phone-generation.json"), {
-    application: "codex-phone",
+  await saveJSON(join(badRoot, ".twig-generation.json"), {
+    application: "twig",
     schema: 1,
     deviceId: f.config.deviceId,
     generationId: "interrupted",
@@ -399,8 +435,8 @@ test("cleanup refuses changed ownership and does nothing while its parent remain
   });
   assert.equal(waiting.code, "uninstall_parent_still_running");
   await fs.access(f.oldRoot);
-  await saveJSON(join(f.oldRoot, ".codex-phone-generation.json"), {
-    application: "codex-phone",
+  await saveJSON(join(f.oldRoot, ".twig-generation.json"), {
+    application: "twig",
     schema: 1,
     deviceId: "another-installation",
     generationId: "previous",
@@ -448,7 +484,7 @@ test(
     // Windows checks the target executable. Build an actual panel in this
     // isolated fixture if the checkout hasn't been built. Never launch it.
     const project = fileURLToPath(new URL("../", import.meta.url));
-    f.panel = join(project, "build/RemoteVibe.exe");
+    f.panel = join(project, "build/Twig.exe");
     if (!(await panelAvailable(project))) {
       const isolated = join(f.base, "panel-build");
       await fs.mkdir(join(isolated, "scripts"), { recursive: true });
@@ -464,6 +500,9 @@ test(
         fs.cp(join(project, "windows"), join(isolated, "windows"), {
           recursive: true,
         }),
+        fs.cp(join(project, "assets"), join(isolated, "assets"), {
+          recursive: true,
+        }),
       ]);
       const built = await commandRunner(
         process.execPath,
@@ -471,12 +510,12 @@ test(
         { cwd: isolated },
       );
       assert.equal(built.code, 0, built.stderr || built.stdout);
-      f.panel = join(isolated, "build/RemoteVibe.exe");
+      f.panel = join(isolated, "build/Twig.exe");
     }
     // Never enumerate or change the user's Programs directory.
     const programsDir = join(f.base, "临时 'Programs'");
     const options = { programsDir, noShortcuts: false };
-    const folder = join(programsDir, "codex-phone");
+    const folder = join(programsDir, "twig");
     const inspect = async () => {
       const path = "'" + folder.replaceAll("'", "''") + "'";
       return JSON.parse(
@@ -484,7 +523,7 @@ test(
       Add-Type -LiteralPath '${join(project, "windows/Shortcut.cs").replaceAll("'", "''")}'
       $links=@{}
       Get-ChildItem -LiteralPath ${path} -Filter '*.lnk' | ForEach-Object {
-        $link=[RemoteVibe.Shortcut]::new($_.FullName)
+        $link=[Twig.Shortcut]::new($_.FullName)
         $links[$_.BaseName]=@{target=$link.TargetPath;args=$link.Arguments}
       }
       ConvertTo-Json -InputObject $links -Depth 4 -Compress
@@ -502,12 +541,12 @@ test(
     );
     assert(await panelAvailable(first.root));
     const links = await inspect();
-    assert.equal(links["远程vibe"].target, first.panel);
+    assert.equal(links["Twig"].target, first.panel);
     assert.equal(
-      links["远程vibe"].args,
+      links["Twig"].args,
       `--state "${f.stateDir}" --node "${process.execPath}"`,
     );
-    for (const name of ["Codex Phone", "Codex Phone Pair"]) {
+    for (const name of ["Twig Start", "Twig Pair"]) {
       assert.match(links[name].target, /wscript\.exe$/i);
       assert(links[name].args.includes(join(first.root, "scripts/launch.vbs")));
       assert(!links[name].args.includes(f.sourceRoot));
@@ -535,12 +574,34 @@ test(
     );
     assert(commitFailed);
     assert.deepEqual(await inspect(), links);
+    await powershell(`
+      Add-Type -LiteralPath '${join(project, "windows/Shortcut.cs").replaceAll("'", "''")}'
+      $menu=Join-Path '${programsDir.replaceAll("'", "''")}' 'codex-phone'
+      $startup=Join-Path '${programsDir.replaceAll("'", "''")}' 'Startup'
+      [IO.Directory]::CreateDirectory($menu)|Out-Null
+      [IO.Directory]::CreateDirectory($startup)|Out-Null
+      foreach($file in @((Join-Path $menu 'Codex Phone.lnk'),(Join-Path $startup 'RemoteVibe.lnk'))) {
+        $link=[Twig.Shortcut]::new($file)
+        $link.TargetPath='${first.panel.replaceAll("'", "''")}'
+        $link.Arguments='--state "${f.stateDir}"'
+        $link.Description='codex-phone managed companion'
+        $link.Save()
+      }
+    `);
     const final = await install(next, mockRunner(next).runner, {
       ...options,
       generationId: "final",
     });
+    await assert.rejects(
+      fs.access(join(programsDir, "codex-phone", "Codex Phone.lnk")),
+      { code: "ENOENT" },
+    );
+    await assert.rejects(
+      fs.access(join(programsDir, "Startup", "RemoteVibe.lnk")),
+      { code: "ENOENT" },
+    );
     await fs.rename(f.sourceRoot, join(f.base, "moved-checkout"));
-    assert.equal((await inspect())["远程vibe"].target, final.panel);
+    assert.equal((await inspect())["Twig"].target, final.panel);
     const openPanel = { run: async () => JSON.stringify([final.panel]) };
     await assert.rejects(
       assertPanelClosed(f.stateDir, f.config.deviceId, openPanel),

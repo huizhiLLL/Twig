@@ -187,8 +187,8 @@ onBeforeUnmount(() => {
 
 .cp-preview-btn {
   display: inline-flex;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -226,7 +226,10 @@ onBeforeUnmount(() => {
   background: rgba(17, 24, 39, 0.9);
   color: #ffffff;
   font-size: 12px;
-  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: center;
 }
 
 :global(:root.dark) .cp-preview-overlay,
@@ -237,6 +240,11 @@ onBeforeUnmount(() => {
 
 :global(:root.dark) .cp-preview-bar {
   border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.cp-preview-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 .cp-preview-fade-enter-active,

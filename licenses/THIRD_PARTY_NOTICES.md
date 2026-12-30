@@ -38,6 +38,8 @@ SOFTWARE.
 
 ## Other dependencies
 
+The OpenAI application mark is sourced from OpenAI's official authentication favicon. OpenAI and Codex names and marks belong to OpenAI; their use identifies interoperability and does not imply endorsement. Twig is not an official OpenAI product.
+
 - QR Code Generator for JavaScript (`qrcode-generator` 2.0.4) © 2009 Kazuhiko Arase, MIT. The MIT terms reproduced above apply with this copyright notice. Used for offline SVG generation.
 - ZXing Core 3.5.4, The ZXing Authors, [Apache License 2.0](Apache-2.0.txt). The Android build verifies the Maven artifact pinned in `upstream.lock.json` and includes the license in the APK.
 

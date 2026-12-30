@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { supervise } from "../src/supervisor.mjs";
 import { saveJSON } from "../src/state.mjs";
 async function fixture(t) {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-supervisor-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-supervisor-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await saveJSON(join(dir, "config.json"), {
-    application: "codex-phone",
+    application: "twig",
     deviceId: "supervisor-test",
     ports: { control: 0 },
   });
@@ -26,7 +26,7 @@ test("supervisor recovers only its companion after failed probes and removes its
     wait: async () => {},
     probe: async () => {
       if (++probes === 1) throw Error("connection refused");
-      return { service: "codex-phone", deviceId: "supervisor-test" };
+      return { service: "twig", deviceId: "supervisor-test" };
     },
     launch: async (root, state) => {
       assert.equal(root, dir);
@@ -50,7 +50,7 @@ test("stop racing a failed probe prevents a recovery launch", async (t) => {
     wait: async () => {},
     probe: async () => {
       await saveJSON(join(dir, "supervisor-stop.json"), {
-        application: "codex-phone-supervisor-stop",
+        application: "twig-supervisor-stop",
         deviceId: "supervisor-test",
       });
       throw Error("connection refused");

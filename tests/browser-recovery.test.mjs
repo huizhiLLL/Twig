@@ -91,14 +91,14 @@ test("each document gets a non-authentication correlation cookie, Secure only on
   assert.equal(first, "page-1");
   assert.equal(
     document.cookie,
-    "codex_phone_page=page-1; Path=/; SameSite=Strict; Secure",
+    "twig_page=page-1; Path=/; SameSite=Strict; Secure",
   );
   window.location.protocol = "http:";
   const next = createPageIdentity(window, document);
   assert.notEqual(next, first);
   assert.equal(
     document.cookie,
-    "codex_phone_page=page-2; Path=/; SameSite=Strict",
+    "twig_page=page-2; Path=/; SameSite=Strict",
   );
 });
 test("page identification works on WebViews without randomUUID using getRandomValues", () => {

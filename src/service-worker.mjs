@@ -1,10 +1,17 @@
 // Own static cache only. Conversation/authentication HTML and APIs are network-only.
-export const STATIC_CACHE = "codex-phone-static-v2";
-const OWN_PREFIX = "codex-phone-static-";
-const LEGACY_PREFIX = "codexweb-shell-";
+export const STATIC_CACHE = "twig-static-v2";
+const OWN_PREFIX = "twig-static-";
+const LEGACY_PREFIXES = [
+  "codex-phone-static-",
+  "codexweb-shell-",
+  "twig-shell-",
+];
 
 export function isOwnedCache(name) {
-  return name.startsWith(OWN_PREFIX) || name.startsWith(LEGACY_PREFIX);
+  return (
+    name.startsWith(OWN_PREFIX) ||
+    LEGACY_PREFIXES.some((prefix) => name.startsWith(prefix))
+  );
 }
 export function isStaticPath(path) {
   return (
@@ -30,7 +37,7 @@ export function shouldCache(request, response, origin) {
   )
     return false;
   // The gateway explicitly marks only public, secret-free static responses.
-  if (response.headers.get("x-codex-phone-static") !== "1") return false;
+  if (response.headers.get("x-twig-static") !== "1") return false;
   if (response.headers.has("set-cookie") || response.headers.has("set-cookie2"))
     return false;
   if (
@@ -57,7 +64,7 @@ export async function cleanOwnedCaches(caches) {
 }
 export function offlineDocument() {
   return new Response(
-    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex Phone · Connection unavailable</title><p>电脑暂时无法连接。恢复网络后重新打开或刷新。<br>Computer unavailable. Reopen or refresh after the connection recovers.</p>',
+    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twig · Connection unavailable</title><p>电脑暂时无法连接。恢复网络后重新打开或刷新。<br>Computer unavailable. Reopen or refresh after the connection recovers.</p>',
     {
       status: 503,
       headers: {

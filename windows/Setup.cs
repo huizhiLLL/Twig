@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-namespace RemoteVibe
+namespace Twig
 {
     sealed class Setup : Form
     {
@@ -41,9 +41,9 @@ namespace RemoteVibe
 
         Setup()
         {
-            state = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "codex-phone");
+            state = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "twig");
             bool exists = File.Exists(Path.Combine(state, "install", "active.json"));
-            Text = "远程vibe  ·  " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+            Text = "Twig  ·  " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Font = new Font("Microsoft YaHei UI", 10);
             BackColor = Color.White;
@@ -56,11 +56,11 @@ namespace RemoteVibe
             StartPosition = FormStartPosition.CenterScreen;
             headline.SetBounds(30, 29, 430, 44);
             headline.Font = new Font(Font.FontFamily, 17, FontStyle.Bold);
-            headline.Text = exists ? "更新远程vibe" : "把电脑上的 Codex 带到手机";
+            headline.Text = exists ? "更新 Twig" : "把电脑上的 Codex 带到手机";
             note.SetBounds(31, 85, 426, 94);
             note.ForeColor = Color.FromArgb(72, 89, 114);
-            note.Text = exists ? "更新会保留你的连接设置和手机授权。请先从托盘退出远程vibe 面板，Codex 可以继续运行。" :
-                "为当前 Windows 用户安装远程vibe 和运行组件。完成后将打开连接面板，请准备好已经登录的 Codex 桌面应用。";
+            note.Text = exists ? "更新会保留你的连接设置和手机授权。请先从托盘退出 Twig 面板，Codex 可以继续运行。" :
+                "为当前 Windows 用户安装 Twig 和运行组件。完成后将打开连接面板，请准备好已经登录的 Codex 桌面应用。";
             progress.SetBounds(32,180,422,5);
             progress.Visible = false;
             install.SetBounds(295,210,160,42);
@@ -93,7 +93,7 @@ namespace RemoteVibe
             install.Enabled = remove.Enabled = false;
             progress.Style = ProgressBarStyle.Marquee;
             progress.Visible = true;
-            headline.Text = installing ? "正在安装远程vibe" : "正在卸载本机服务";
+            headline.Text = installing ? "正在安装 Twig" : "正在卸载本机服务";
             note.Text = installing ? "正在解包、检查运行组件和开始菜单入口…" : "正在关闭本机接入服务并移除授权…";
             try {
                 var result = await Task.Run(() => Run(mode,state));
@@ -106,11 +106,11 @@ namespace RemoteVibe
                     var expected = Path.GetFullPath(Path.Combine(state,"install","generations")) + "\\";
                     string panel = Path.GetFullPath(result.panel);
                     if (!panel.StartsWith(expected,StringComparison.OrdinalIgnoreCase) ||
-                        !panel.EndsWith(@"\build\RemoteVibe.exe",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+                        !panel.EndsWith(@"\build\Twig.exe",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
                     Process.Start(new ProcessStartInfo(panel, "--state \"" + state + "\"") {
                         WorkingDirectory = Path.GetDirectoryName(panel), UseShellExecute = false
                     });
-                } else MessageBox.Show("已卸载远程vibe。云端资源仍保留在你的账号下。",Text);
+                } else MessageBox.Show("已卸载 Twig。云端资源仍保留在你的账号下。",Text);
                 busy = false;
                 Close();
             } catch (Exception ex) {
@@ -125,11 +125,11 @@ namespace RemoteVibe
         static string Explain(string code)
         {
             switch (code) {
-                case "panel_still_running": return "请右键单击托盘中的远程vibe，选择「退出面板」后重试。";
+                case "panel_still_running": return "请右键单击托盘中的 Twig，选择「退出面板」后重试。";
                 case "installation_previous_unverified": return "无法确认旧服务状态。请在旧版面板暂停服务后重试。";
-                case "installation_cleanup_pending": return "文件仍在使用，请关闭远程vibe 后查看本地卸载记录。";
+                case "installation_cleanup_pending": return "文件仍在使用，请关闭 Twig 后查看本地卸载记录。";
                 case "installation_activation_failed": return "新版启动失败，请先检查旧版服务和开始菜单入口。";
-                default: return "请检查可用磁盘空间或安装日志，日志位于 %LOCALAPPDATA%\\codex-phone\\install\\logs。";
+                default: return "请检查可用磁盘空间或安装日志，日志位于 %LOCALAPPDATA%\\twig\\install\\logs。";
             }
         }
 
@@ -190,11 +190,11 @@ namespace RemoteVibe
                 };
                 info.EnvironmentVariables.Remove("NODE_OPTIONS");
                 info.EnvironmentVariables.Remove("NODE_PATH");
-                info.EnvironmentVariables.Remove("CODEX_PHONE_INSTALL_TOKEN");
-                info.EnvironmentVariables["CODEX_PHONE_RUNTIME_NODE"]=node;
+                info.EnvironmentVariables.Remove("TWIG_INSTALL_TOKEN");
+                info.EnvironmentVariables["TWIG_RUNTIME_NODE"]=node;
                 if (mode=="verify") {
-                    info.EnvironmentVariables.Remove("CODEX_PHONE_STATE");
-                } else info.EnvironmentVariables["CODEX_PHONE_STATE"]=state;
+                    info.EnvironmentVariables.Remove("TWIG_STATE");
+                } else info.EnvironmentVariables["TWIG_STATE"]=state;
                 using(var child=Process.Start(info)) {
                     var stdout=child.StandardOutput.ReadToEndAsync();
                     var stderr=child.StandardError.ReadToEndAsync();

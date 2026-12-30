@@ -282,7 +282,7 @@ test("hello acknowledgement gates connected status and each reconnect/native rea
   open(sockets[0]);
   assert.equal(agent.connected, false);
   assert.equal(sockets[0].frames[0].type, "hello");
-  assert.equal(sockets[0].frames[0].agentVersion, "codex-phone/0.1.1");
+  assert.equal(sockets[0].frames[0].agentVersion, "twig/0.1.1");
   accept(sockets[0]);
   assert.equal(agent.connected, true);
   assert.equal(resync[0].reason, "agent-connected");

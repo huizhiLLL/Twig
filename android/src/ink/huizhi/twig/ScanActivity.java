@@ -1,9 +1,11 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.ImageFormat;
 import android.hardware.Camera;
 import android.os.Bundle;
@@ -14,6 +16,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.os.Build;
+import android.view.WindowInsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,26 +38,60 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
     Configuration settings = getResources().getConfiguration();
     zh = "zh".equals(settings.getLocales().get(0).getLanguage());
     FrameLayout frame = new FrameLayout(this);
-    frame.setBackgroundColor(Color.BLACK);
+    frame.setBackgroundColor(0xff171819);
+    getWindow().setStatusBarColor(0xff171819);
+    getWindow().setNavigationBarColor(0xff171819);
+    getWindow().getDecorView().setSystemUiVisibility(0);
+    frame.setOnApplyWindowInsetsListener(
+        (view, insets) -> {
+          if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets bars =
+                insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsets.CONSUMED;
+          }
+          return insets;
+        });
     preview = new SurfaceView(this);
     frame.addView(preview, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
     preview.getHolder().addCallback(this);
     hint = new TextView(this);
     hint.setText(zh ? "对准电脑上的配对二维码" : "Point at the pairing QR code on your PC");
     hint.setGravity(Gravity.CENTER);
-    hint.setTextSize(17);
-    hint.setTextColor(Color.WHITE);
-    hint.setBackgroundColor(0x99000000);
-    hint.setPadding(24, 140, 24, 60);
-    frame.addView(hint, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+    hint.setTextSize(16);
+    hint.setTextColor(0xffececec);
+    hint.setGravity(Gravity.START);
+    hint.setPadding(dp(24), dp(20), dp(24), dp(20));
+    GradientDrawable heading = new GradientDrawable();
+    heading.setColor(0xf2171819);
+    hint.setBackground(heading);
+    FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+    frame.addView(hint, top);
     Button back = new Button(this);
     back.setText(zh ? "取消扫码" : "Cancel scan");
+    back.setTextSize(15);
+    back.setTextColor(0xffececec);
+    back.setAllCaps(false);
+    back.setMinHeight(dp(48));
+    back.setPadding(dp(24), 0, dp(24), 0);
+    GradientDrawable cancel = new GradientDrawable();
+    cancel.setColor(0xff232426);
+    cancel.setCornerRadius(dp(14));
+    cancel.setStroke(dp(1), 0xff3a3b3f);
+    back.setBackground(cancel);
+    back.setBackgroundTintList(ColorStateList.valueOf(0xff232426));
+    back.setStateListAnimator(null);
     back.setOnClickListener(v -> finish());
     FrameLayout.LayoutParams bottom =
         new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-    bottom.bottomMargin = (int) (64 * getResources().getDisplayMetrics().density);
+    bottom.bottomMargin = dp(24);
     frame.addView(back, bottom);
     setContentView(frame);
+    frame.requestApplyInsets();
+  }
+
+  private int dp(int value) {
+    return Math.round(value * getResources().getDisplayMetrics().density);
   }
 
   @Override

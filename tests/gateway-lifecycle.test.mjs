@@ -157,7 +157,7 @@ test("event-stream disconnections change only the affected document epoch", asyn
   const before = await probe("old-page");
   const newer = await probe("new-page");
   const socket = new WebSocket(base.replace("http", "ws") + "/codex-api/ws", {
-    headers: { cookie: cookie + "; codex_phone_page=old-page" },
+    headers: { cookie: cookie + "; twig_page=old-page" },
   });
   await once(socket, "open");
   socket.terminate();

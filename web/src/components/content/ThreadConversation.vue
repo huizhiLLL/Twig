@@ -50,8 +50,8 @@
         >
           {{
             isLoadingMore || isLoadingPersistedAbove
-              ? "Loading…"
-              : "Load earlier messages"
+              ? t("Loading…")
+              : t("Load earlier messages")
           }}
         </button>
       </li>
@@ -282,15 +282,15 @@
                             fileChangeNextAction(
                               readStandaloneFileChangeSummary(message),
                             ) === 'redo'
-                              ? 'Redo file changes from this turn'
-                              : 'Undo file changes from this turn'
+                              ? t('Redo file changes from this turn')
+                              : t('Undo file changes from this turn')
                           "
                           :aria-label="
                             fileChangeNextAction(
                               readStandaloneFileChangeSummary(message),
                             ) === 'redo'
-                              ? 'Redo file changes from this turn'
-                              : 'Undo file changes from this turn'
+                              ? t('Redo file changes from this turn')
+                              : t('Undo file changes from this turn')
                           "
                           @click="
                             runFileChangeAction(
@@ -360,8 +360,8 @@
                         :src="toRenderableImageUrl(imageUrl)"
                         :alt="
                           message.messageType === 'imageView'
-                            ? 'Generated image'
-                            : 'Message image preview'
+                            ? t('Generated image')
+                            : t('Message image preview')
                         "
                         loading="lazy"
                         @error="onMessageImageError($event)"
@@ -1089,15 +1089,15 @@
                             fileChangeNextAction(
                               readAnchoredFileChangeSummary(message),
                             ) === 'redo'
-                              ? 'Redo file changes from this turn'
-                              : 'Undo file changes from this turn'
+                              ? t('Redo file changes from this turn')
+                              : t('Undo file changes from this turn')
                           "
                           :aria-label="
                             fileChangeNextAction(
                               readAnchoredFileChangeSummary(message),
                             ) === 'redo'
-                              ? 'Redo file changes from this turn'
-                              : 'Undo file changes from this turn'
+                              ? t('Redo file changes from this turn')
+                              : t('Undo file changes from this turn')
                           "
                           @click="
                             runFileChangeAction(
@@ -1378,7 +1378,7 @@
         <button
           class="image-modal-close"
           type="button"
-          aria-label="Close image preview"
+          :aria-label="t('Close image preview')"
           @click="closeImageModal"
         >
           <IconTablerX class="icon-svg" />

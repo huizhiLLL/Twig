@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import android.content.SharedPreferences;
 import android.util.Base64;

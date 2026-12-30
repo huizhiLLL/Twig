@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace RemoteVibe
+namespace Twig
 {
     internal sealed partial class Panel
     {
@@ -37,7 +37,7 @@ namespace RemoteVibe
             if (busy) return;
             Dialog("连接设置", last.running ? "当前服务运行中。修改前请关闭此窗口并点击「暂停服务」，已有手机授权会保留。" :
                 "首次连接先设置外网入口，再开启服务。电脑会检查桌面会话和中继，完成后即可扫码。",
-                last.running ? "更换外网地址后，请在手机上重新扫码。" : "只对远程vibe 生效，留空使用默认网络。");
+                last.running ? "更换外网地址后，请在手机上重新扫码。" : "仅对 Twig 生效，留空使用默认网络。");
             Element<TextBox>("Origin").Text=last.provider=="provided" ? last.endpoint ?? "" : "";
             Element<TextBox>("Proxy").Text=last.proxy ?? "";
             Accounts.ItemsSource=null;

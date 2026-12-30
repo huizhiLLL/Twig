@@ -47,7 +47,7 @@ test("control request signatures bind body and reject replay; wrong response key
   });
   const value = await control(config, "revoke", { phoneId: "synthetic" });
   assert.equal(value.deviceId, config.deviceId);
-  assert.equal(value.service, "codex-phone");
+  assert.equal(value.service, "twig");
   assert.equal(calls, 1);
   const text = JSON.stringify({ phoneId: "one" }),
     headers = controlRequestHeaders(config, "POST", "/revoke", text);

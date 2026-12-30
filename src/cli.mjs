@@ -32,7 +32,7 @@ import {
 import { deployCloudflare, probeRelay } from "./relay.mjs";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const cli = new Command()
-  .name("codex-phone")
+  .name("twig")
   .version(
     (await readJSON(join(root, "package.json"), {})).version || "unknown",
   )
@@ -65,7 +65,7 @@ cli.hook("preAction", async (_program, command) => {
       {
         stdio: "inherit",
         windowsHide: true,
-        env: { ...process.env, CODEX_PHONE_STATE: dir },
+        env: { ...process.env, TWIG_STATE: dir },
       },
     );
     child.once("error", reject);
@@ -116,7 +116,7 @@ async function start() {
     if (e.code && e.code !== "service_not_running") throw e;
   }
   if (
-    process.env.CODEX_PHONE_SUPERVISOR_START === "1" &&
+    process.env.TWIG_SUPERVISOR_START === "1" &&
     (await readJSON(join(dir, "supervisor-stop.json"), null))?.deviceId ===
       config.deviceId
   )
@@ -305,9 +305,8 @@ cli
     const page = join(dir, "pairing.html");
     await writeFile(page, pairingPage(result), { mode: 0o600 });
     if (options.open) openFile(page);
-    // Preserve the custom scheme for existing automation and older APKs.
     const legacy =
-      "codexphone-public://pair?" +
+      "twig-public://pair?" +
       new URLSearchParams({
         gateway: result.endpoint,
         code: result.code,
@@ -428,7 +427,7 @@ try {
         e.next ||
         (typeof e.code === "string" && e.code.startsWith("commander.")
           ? [
-              "Run codex-phone --help to see valid commands and required arguments.",
+              "Run twig --help to see valid commands and required arguments.",
             ]
           : []),
     });

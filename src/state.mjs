@@ -8,10 +8,10 @@ import { execFileSync } from "node:child_process";
 export const secret = () => randomBytes(32).toString("base64url");
 export const stateRoot = () =>
   resolve(
-    process.env.CODEX_PHONE_STATE ||
+    process.env.TWIG_STATE ||
       join(
         process.env.LOCALAPPDATA || join(homedir(), ".local/share"),
-        "codex-phone",
+        "twig",
       ),
   );
 const defaultCheckout = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -202,11 +202,12 @@ export async function setupState(value = stateRoot(), options = {}) {
       let config = await readJSON(file, null, { fsAPI: io });
       if (
         config &&
-        (config.application !== "codex-phone" || config.schema !== 1)
+        (!["codex-phone", "twig"].includes(config.application) ||
+          config.schema !== 1)
       )
         throw new PhoneError(
           "state_ownership_invalid",
-          "This directory does not contain a supported codex-phone state.",
+          "This directory does not contain a supported twig state.",
         );
       // Re-applying NTFS ACLs spawns PowerShell and icacls on every CLI call;
       // only restrict permissions when the state directory is first created.
@@ -214,7 +215,7 @@ export async function setupState(value = stateRoot(), options = {}) {
         await (options.protectDirectory || protectDirectory)(dir);
       if (!config) {
         config = {
-          application: "codex-phone",
+          application: "twig",
           schema: 1,
           deviceId: randomUUID(),
           deviceName: hostname(),

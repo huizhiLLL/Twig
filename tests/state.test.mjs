@@ -12,7 +12,7 @@ import {
 } from "../src/state.mjs";
 
 async function fixture(t) {
-  const base = await fs.mkdtemp(join(tmpdir(), "codex-phone-state-"));
+  const base = await fs.mkdtemp(join(tmpdir(), "twig-state-"));
   assert(resolve(base).startsWith(resolve(tmpdir())));
   t.after(() => fs.rm(base, { recursive: true, force: true }));
   const code = join(base, "code"),

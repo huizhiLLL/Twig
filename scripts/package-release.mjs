@@ -52,18 +52,18 @@ await cp(join(root, "dist"), join(stage, "dist"), { recursive: true });
 // Ship only the final native panel, never compiler helpers or local previews.
 await mkdir(join(stage, "build"), { recursive: true });
 await cp(
-  join(root, "build/RemoteVibe.exe"),
-  join(stage, "build/RemoteVibe.exe"),
+  join(root, "build/Twig.exe"),
+  join(stage, "build/Twig.exe"),
 );
 // The archive includes source and built UI, never node_modules, state or the signing key.
 await mkdir(join(root, "release"), { recursive: true });
-const archive = join(root, `release/codex-phone-v${version}-windows.zip`);
+const archive = join(root, `release/twig-v${version}-windows.zip`);
 execFileSync("tar", ["-a", "-cf", archive, "-C", stage, "."], {
   stdio: "inherit",
 });
 const artifacts = [
-  `codex-phone-v${version}.apk`,
-  `codex-phone-v${version}-windows.zip`,
+  `twig-v${version}.apk`,
+  `twig-v${version}-windows.zip`,
 ];
 const sums = [];
 for (const file of artifacts)

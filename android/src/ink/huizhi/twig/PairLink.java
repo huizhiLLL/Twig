@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import java.net.URI;
 import java.net.URLDecoder;
@@ -53,10 +53,8 @@ final class PairLink {
       if (m.matches())
         return new PairLink("https://" + uri.getRawAuthority(), m.group(2), m.group(1));
     }
-    // The prototype scheme is only parsed in-app, never registered in the manifest.
-    if (!("codexphone-public-dev".equals(uri.getScheme())
-            || "codexphone".equals(uri.getScheme())
-            || "codexphone-public".equals(uri.getScheme()))
+    if (!("twig-public-dev".equals(uri.getScheme())
+            || "twig-public".equals(uri.getScheme()))
         || !"pair".equals(uri.getRawAuthority())
         || !"".equals(uri.getRawPath())
         || uri.getRawFragment() != null

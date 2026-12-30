@@ -18,7 +18,7 @@ export async function configure(gatewayDir, adapterDir, root, writable, allProje
   if (pathIsWithin(state, adapter) || pathIsWithin(adapter, state))
     throw Error("Separate private directories required");
   const config = await readJSON(join(state, "config.json"));
-  if (config?.application !== "codex-phone" || !config.deviceId || !config.ports.control)
+  if (config?.application !== "twig" || !config.deviceId || !config.ports.control)
     throw Error("Check gateway setup");
   await mkdir(adapter, { recursive: true, mode: 0o700 });
   await protectDirectory(adapter);
@@ -52,11 +52,11 @@ if (import.meta.main) {
   if (!["--read-only", "--collaborate"].includes(mode))
     throw Error("Select --read-only or --collaborate");
   await configure(
-    process.env.CODEX_PHONE_STATE,
-    process.env.CODEX_PHONE_MCP_STATE,
+    process.env.TWIG_STATE,
+    process.env.TWIG_MCP_STATE,
     root,
     mode === "--collaborate",
     process.argv.includes("--all-projects"),
   );
-  console.log("Configured codex-phone. Reload the gateway to apply policy changes.");
+  console.log("Configured twig. Reload the gateway to apply policy changes.");
 }

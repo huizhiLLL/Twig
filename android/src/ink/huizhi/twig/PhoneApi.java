@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
@@ -141,7 +141,7 @@ final class PhoneApi {
   private static SecretKey key() throws Exception {
     KeyStore store = KeyStore.getInstance("AndroidKeyStore");
     store.load(null);
-    String alias = "codex-phone-credential";
+    String alias = "twig-credential";
     if (!store.containsAlias(alias)) {
       KeyGenerator generator =
           KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");

@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
-namespace RemoteVibe
+namespace Twig
 {
     internal sealed class Pairing
     {
@@ -108,11 +108,11 @@ namespace RemoteVibe
                     if (File.Exists(path)) { node = path; break; }
                 }
             }
-            string identity = state ?? Environment.GetEnvironmentVariable("CODEX_PHONE_STATE") ?? directory;
+            string identity = state ?? Environment.GetEnvironmentVariable("TWIG_STATE") ?? directory;
             using (var hash = SHA256.Create())
             {
                 var input = Path.GetFullPath(identity).TrimEnd('\\').ToUpperInvariant();
-                EventName = @"Local\RemoteVibe-" + WindowsIdentity.GetCurrent().User.Value + "-" +
+                EventName = @"Local\Twig-" + WindowsIdentity.GetCurrent().User.Value + "-" +
                     BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(input)), 0, 12);
             }
         }

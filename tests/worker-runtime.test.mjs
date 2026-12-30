@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 test("real Workers runtime preserves authenticated WSS upgrades and KV registration", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-worker-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-worker-"));
   let source = await readFile(
     new URL("../src/worker-template.mjs", import.meta.url),
     "utf8",

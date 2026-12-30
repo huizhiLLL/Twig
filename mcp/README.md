@@ -1,6 +1,6 @@
 # ChatGPT 与本机 Codex 协作
 
-适用于 Windows、Node 24.16+ 和本仓库同版本网关。默认仅授权本检出目录对应的 codex-phone 项目。加上 `--all-projects` 可授权 Codex 已登记和以后新增的所有本机项目及独立聊天。手机端和桌面端仍负责人工问答和审批。
+适用于 Windows、Node 24.16+ 和本仓库同版本网关。默认仅授权本检出目录对应的 twig 项目。加上 `--all-projects` 可授权 Codex 已登记和以后新增的所有本机项目及独立聊天。手机端和桌面端仍负责人工问答和审批。
 
 ## 两种新建入口
 
@@ -28,7 +28,7 @@
 
 ```json
 {
-  "project": "codex-phone",
+  "project": "twig",
   "requestId": "task-model-01",
   "message": "先跑一遍测试并汇报结果",
   "model": "workbuddy-ai/kimi-k3.2-flash",
@@ -52,8 +52,8 @@
 2. 在本机设置以下变量。两个私有目录须在仓库外且相互独立。配置程序只用于本人管理的安装。运行后会创建网关策略和适配器连接文件，首次启用或改变权限后需要重新加载网关。使用事务安装器升级时明确传入原来的 --state。若控制端口变化，重新执行配置程序以同步端口。
 
 ```powershell
-$env:CODEX_PHONE_STATE = Join-Path $env:LOCALAPPDATA 'codex-phone-private'
-$env:CODEX_PHONE_MCP_STATE = Join-Path $env:LOCALAPPDATA 'codex-phone-mcp'
+$env:TWIG_STATE = Join-Path $env:LOCALAPPDATA 'twig-private'
+$env:TWIG_MCP_STATE = Join-Path $env:LOCALAPPDATA 'twig-mcp'
 $env:MCP_ORIGIN = 'https://mcp.example.org'
 node mcp/configure.mjs --read-only
 ```

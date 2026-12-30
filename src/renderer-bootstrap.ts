@@ -1,5 +1,5 @@
 // Adapted from codex-remote-bridge v0.1.101, MIT, Pavel Voronin and Igor Levochkin.
-export const CODEX_DESKTOP_ADAPTER_GLOBAL = `__codexPhoneNativeV1_${process.env.CODEX_PHONE_NAMESPACE || process.pid}`;
+export const CODEX_DESKTOP_ADAPTER_GLOBAL = `__twigNativeV1_${process.env.TWIG_NAMESPACE || process.pid}`;
 export const CODEX_DESKTOP_ADAPTER_PROTOCOL = 1;
 
 const NOTIFICATION_METHODS = [
@@ -43,7 +43,7 @@ export function createRendererBootstrapSource(
     const familyKey = lifecycle.familyNamespace + '_lifecycle';
     const releaseManager = (key) => {
       const value = globalThis[key];
-      if (value && value.__codexPhoneOwned && typeof value.dispose === 'function') value.dispose();
+      if (value && value.__twigOwned && typeof value.dispose === 'function') value.dispose();
       delete globalThis[key];
     };
     const previousLifecycle = globalThis[familyKey];
@@ -380,7 +380,7 @@ export function createRendererBootstrapSource(
         let requestParams = params ?? null;
         if ((method === 'thread/resume' || method === 'thread/read') && params && typeof params.threadId === 'string') {
           const wantsTurns = method === 'thread/read' ? params.includeTurns !== false : params.excludeTurns !== true;
-          const { codexPhoneFullHistory, ...rest } = params;
+          const { twigFullHistory, ...rest } = params;
           const resumeRequest = () => manager.sendRequest('thread/resume', { ...rest, excludeTurns: true }, { priority: 'critical' });
           const sendRequest = (includeTurns) => manager.sendRequest(method, {
             ...rest,
@@ -388,16 +388,16 @@ export function createRendererBootstrapSource(
           }, { priority: 'critical' }).then((value) => ({ result: value, thread: value?.thread }));
           if (wantsTurns) {
             const result = await readFullHistoryWithoutDeprecation(method, params, sendRequest, resumeRequest);
-            return params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
+            return params.twigFullHistory ? result : trimThreadResult(method, result);
           }
           requestParams = rest;
           const result = method === 'thread/resume'
             ? await resumeRequest()
             : (await sendRequest(false)).result;
-          return params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
+          return params.twigFullHistory ? result : trimThreadResult(method, result);
         }
         const result = await manager.sendRequest(method, requestParams, { priority: 'critical' });
-        return params && params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
+        return params && params.twigFullHistory ? result : trimThreadResult(method, result);
       },
       dispose() {
         if (disposed) return;
@@ -405,7 +405,7 @@ export function createRendererBootstrapSource(
         for (const dispose of disposers.splice(0)) {
           try { dispose(); } catch {}
         }
-        if (manager.__codexPhoneOwned && typeof manager.dispose === 'function') manager.dispose();
+        if (manager.__twigOwned && typeof manager.dispose === 'function') manager.dispose();
         if (globalThis[globalName] === adapter) delete globalThis[globalName];
       }
     };
@@ -453,7 +453,7 @@ export function createRendererDisposeSource(
     const adapter = globalThis[namespace];
     if (adapter && typeof adapter.dispose === 'function') adapter.dispose();
     const manager = globalThis[namespace + '_manager'];
-    if (manager && manager.__codexPhoneOwned && typeof manager.dispose === 'function') manager.dispose();
+    if (manager && manager.__twigOwned && typeof manager.dispose === 'function') manager.dispose();
     delete globalThis[namespace + '_manager'];
     return true;
   })()`;

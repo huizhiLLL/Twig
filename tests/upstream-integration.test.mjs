@@ -10,7 +10,7 @@ import { createGateway, createControl, listen } from "../src/gateway.mjs";
 import { LocalAgent } from "../src/agent.mjs";
 import { isProjectlessChatPath } from "../web/src/pathUtils.ts";
 test("pinned upstream UI → authenticated gateway → Agent v1 → native mock, including large response, approvals and reconnect", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-test-"));
   const homeKey = process.platform === "win32" ? "USERPROFILE" : "HOME";
   const originalHome = process.env[homeKey];
   t.after(() => {

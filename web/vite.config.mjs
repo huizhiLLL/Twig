@@ -7,9 +7,9 @@ import { readFile } from "node:fs/promises";
 import { createHmac, randomBytes, createHash } from "node:crypto";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)));
-const devGateway = process.env.CODEX_PHONE_DEV_GATEWAY || "";
+const devGateway = process.env.TWIG_DEV_GATEWAY || "";
 const devOrigin =
-  process.env.CODEX_PHONE_DEV_ORIGIN || "https://codex.huizhi.ink";
+  process.env.TWIG_DEV_ORIGIN || "https://codex.huizhi.ink";
 const localAppData = process.env.LOCALAPPDATA || "";
 
 async function mintDevSessionCookie(stateDir, origin, name) {
@@ -27,10 +27,10 @@ async function mintDevSessionCookie(stateDir, origin, name) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-codex-control-protocol": "2",
-      "x-codex-control-time": now,
-      "x-codex-control-nonce": nonce,
-      "x-codex-control-signature": sig,
+      "x-twig-control-protocol": "2",
+      "x-twig-control-time": now,
+      "x-twig-control-nonce": nonce,
+      "x-twig-control-signature": sig,
     },
     body: "{}",
   });
@@ -80,12 +80,12 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     {
-      name: "codex-phone-dev-session",
+      name: "twig-dev-session",
       configureServer(server) {
         server.middlewares.use("/__dev-pair", async (_req, res) => {
           try {
             const stateDir =
-              process.env.CODEX_PHONE_DEV_STATE ||
+              process.env.TWIG_DEV_STATE ||
               join(localAppData, "codex-phone-private");
             const reqUrl = new URL(_req.url || "/", "http://localhost");
             const label = reqUrl.searchParams.get("label") || "Dev Preview";

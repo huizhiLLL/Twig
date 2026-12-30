@@ -34,7 +34,7 @@ test("inbox replays require a fresh user action after uncertainty and stop after
   assert(!JSON.stringify(j.data).includes("secret-draft"));
 });
 test("operation metadata survives restart, never replays unknown writes and contains no prompt", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-operation-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-operation-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const config = { deviceId: "isolated-operations" };
   const j = await OperationJournal.open(config, dir);

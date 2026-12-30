@@ -25,7 +25,7 @@ try {
     const p = spawn(process.execPath, args, {
       stdio: "ignore",
       windowsHide: true,
-      env: { ...process.env, CODEX_PHONE_STATE: dir },
+      env: { ...process.env, TWIG_STATE: dir },
     });
     p.once("error", reject);
     p.once("close", (code) => resolve(code ?? 1));

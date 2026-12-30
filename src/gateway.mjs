@@ -296,7 +296,7 @@ export function createGateway({
     nativeRPC("thread/read", {
       threadId,
       includeTurns: true,
-      codexPhoneFullHistory: true,
+      twigFullHistory: true,
     });
   const images = nativeRPC && createThreadImages(config.deviceId, readThread);
   const pages = nativeRPC && createHistoryPages(readThread, nativeEvents);
@@ -370,7 +370,7 @@ export function createGateway({
               : "text/javascript; charset=utf-8"),
         );
         if (asset.version === url.search) {
-          res.setHeader("X-Codex-Phone-Static", "1");
+          res.setHeader("X-Twig-Static", "1");
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         } else res.setHeader("Cache-Control", "no-cache");
         if (path === "/sw.js") res.setHeader("Service-Worker-Allowed", "/");
@@ -648,7 +648,7 @@ export function createGateway({
       if (path === "/codex-api/provider-models" && req.method === "GET") {
         const codexHome =
           config.codexHome ||
-          process.env.CODEX_PHONE_CODEX_HOME ||
+          process.env.TWIG_CODEX_HOME ||
           join(homedir(), ".codex");
         return json(
           res,
@@ -716,7 +716,7 @@ export function createGateway({
         return live.upgrade(req, socket, head);
       }
       const pageId = validPage(
-        /(?:^|;\s*)codex_phone_page=([^;]+)/.exec(
+        /(?:^|;\s*)twig_page=([^;]+)/.exec(
           req.headers.cookie || "",
         )?.[1],
       );
@@ -769,7 +769,7 @@ export function createControl({ config, upstream, actions, mcp }) {
     const reply = (status, value) => {
       const response = controlResponse(
         identity,
-        req.headers["x-codex-control-nonce"],
+        req.headers["x-twig-control-nonce"],
         status,
         value,
       );

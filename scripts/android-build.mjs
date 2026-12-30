@@ -80,8 +80,8 @@ for (const path of await files(join(root, "android/src"), ".java")) {
   let code = await readFile(path, "utf8");
   if (debug)
     code = code.replaceAll(
-      "io.github.suns1eep1ng.codexphone",
-      "io.github.suns1eep1ng.codexphone.dev",
+      "ink.huizhi.twig",
+      "ink.huizhi.twig.dev",
     );
   const source = join(destination, basename(path));
   await writeFile(source, code);
@@ -94,11 +94,11 @@ let manifest = await readFile(
 if (debug) {
   manifest = manifest
     .replaceAll(
-      "io.github.suns1eep1ng.codexphone",
-      "io.github.suns1eep1ng.codexphone.dev",
+      "ink.huizhi.twig",
+      "ink.huizhi.twig.dev",
     )
-    .replaceAll("codexphone-public", "codexphone-public-dev")
-    .replace('android:label="远程vibe"', 'android:label="远程vibe Dev"');
+    .replaceAll("twig-public", "twig-public-dev")
+    .replace('android:label="Twig"', 'android:label="Twig Dev"');
 }
 await writeFile(join(destination, "AndroidManifest.xml"), manifest);
 const resources = join(destination, "resources.zip"),
@@ -170,7 +170,7 @@ if (!debug) {
   run(java, [
     "-cp",
     classpath,
-    "io.github.suns1eep1ng.codexphone.PairLinkTest",
+    "ink.huizhi.twig.PairLinkTest",
     ...(args.includes("--panel-qr")
       ? [join(root, "build/panel-pair.png"), "panel"]
       : []),
@@ -178,7 +178,7 @@ if (!debug) {
   run(java, [
     "-cp",
     classpath,
-    "io.github.suns1eep1ng.codexphone.ImageStoreTest",
+    "ink.huizhi.twig.ImageStoreTest",
   ]);
 }
 run(java, [
@@ -205,7 +205,7 @@ await mkdir(join(root, "release"), { recursive: true });
 const out = join(
   root,
   "release",
-  `codex-phone-v${version}${debug ? "-dev" : ""}-unsigned.apk`,
+  `twig-v${version}${debug ? "-dev" : ""}-unsigned.apk`,
 );
 run(join(tools, exe("zipalign")), ["-p", "-f", "4", unsigned, out]);
 console.log("Unsigned APK: " + out);

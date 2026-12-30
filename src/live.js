@@ -4,15 +4,15 @@
   const app = document.getElementById("app");
   if (
     !app ||
-    !window.codexPhoneActivity ||
-    window.codexPhoneLive ||
+    !window.twigActivity ||
+    window.twigLive ||
     !document.querySelector(
-      'meta[name="codex-phone-interactions"][content="1"]',
+      'meta[name="twig-interactions"][content="1"]',
     )
   )
     return;
-  window.codexPhoneLive = true;
-  const { route, validId, t } = window.codexPhoneActivity;
+  window.twigLive = true;
+  const { route, validId, t } = window.twigActivity;
   let device = "",
     hash,
     socket,
@@ -20,7 +20,7 @@
     timeout,
     attempts = 0;
   function notify(detail) {
-    window.dispatchEvent(new CustomEvent("codex-phone-live", { detail }));
+    window.dispatchEvent(new CustomEvent("twig-live", { detail }));
   }
   function receive(frame) {
     if (!frame || frame.deviceId !== device) return;

@@ -136,7 +136,7 @@ async function lifecycle(activeRoot, dir, action) {
       windowsHide: true,
       timeout: 40000,
       maxBuffer: 1024 * 1024,
-      env: { ...process.env, CODEX_PHONE_STATE: dir },
+      env: { ...process.env, TWIG_STATE: dir },
     });
     if (JSON.parse(stdout).ok !== true) throw new Error();
   } catch (e) {
@@ -212,7 +212,7 @@ async function panel([action, flag, path, ...extra]) {
   let config = await load();
   if (!config) return report("setup_required");
   if (
-    config.application !== "codex-phone" ||
+    config.application !== "twig" ||
     config.schema !== 1 ||
     typeof config.deviceId !== "string" ||
     !/^[A-Za-z0-9._:-]{1,128}$/.test(config.deviceId) ||

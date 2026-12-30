@@ -21,7 +21,7 @@ try {
       {
         stdio: "inherit",
         windowsHide: true,
-        env: { ...process.env, CODEX_PHONE_STATE: dir },
+        env: { ...process.env, TWIG_STATE: dir },
       },
     );
     p.once("error", reject);

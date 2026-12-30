@@ -1,7 +1,7 @@
 // Injected into the authenticated conversation only. Image bytes are read by
 // WebView through ImageSession. Never put chat data in localStorage or Cache API.
 (() => {
-  if (window.codexPhonePictures) return;
+  if (window.twigPictures) return;
   const t = (cn, en) =>
     (document.documentElement.lang || navigator.language).startsWith("zh")
       ? cn
@@ -107,7 +107,7 @@
     clearTimeout(old.pageRetry);
     old.panel.close();
     old.panel.remove();
-    window.codexPhoneRecovery?.check?.();
+    window.twigRecovery?.check?.();
     return true;
   }
   function back() {
@@ -528,5 +528,5 @@
   };
   document.addEventListener("visibilitychange", resume);
   addEventListener("online", resume);
-  window.codexPhonePictures = { open, back, pause };
+  window.twigPictures = { open, back, pause };
 })();

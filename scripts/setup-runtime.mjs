@@ -31,7 +31,7 @@ async function stage(root) {
   const records = await readJSON(join(sourceRoot, "runtime-files.json"));
   const required = new Set([
     "dist/cli.mjs",
-    "build/RemoteVibe.exe",
+    "build/Twig.exe",
     "scripts/panel-adapter.mjs",
     "dist/upstream/dist/index.html",
   ]);
@@ -106,7 +106,7 @@ async function smokeGateway() {
   const { readJSON } = await import("./src/state.mjs");
   const { serve, control } = await import("./src/service.mjs");
   const { setTimeout: sleep } = await import("node:timers/promises");
-  const dir = process.env.CODEX_PHONE_STATE;
+  const dir = process.env.TWIG_STATE;
   const config = await readJSON(join(dir, "config.json"));
   assert.equal(config.ports.control, 0);
   assert.equal(config.ports.gateway, 0);
@@ -208,7 +208,7 @@ async function verify() {
       code: (await older.pairCode()).code,
     });
     const original = await fs.readFile(join(legacy, "phones.json"));
-    const startup = join(menu, "Startup", "RemoteVibe.lnk");
+    const startup = join(menu, "Startup", "Twig.lnk");
     await assert.rejects(fs.access(startup));
     await setLoginStartup(first.root, dir, true, {
       programsDir: menu,
@@ -235,7 +235,7 @@ async function verify() {
           if (
             args.includes("setup") &&
             args.includes(dir) &&
-            opts.env.CODEX_PHONE_INSTALL_TOKEN
+            opts.env.TWIG_INSTALL_TOKEN
           ) {
             injected = true;
             return Promise.resolve({
@@ -260,7 +260,7 @@ async function verify() {
       code: "wrong_computer",
     });
     const runtime = process.execPath;
-    const link = join(menu, "codex-phone", "远程vibe.lnk").replaceAll(
+    const link = join(menu, "twig", "Twig.lnk").replaceAll(
       "'",
       "''",
     );
@@ -268,9 +268,9 @@ async function verify() {
       await powershell(
         "$ErrorActionPreference='Stop'; Add-Type -LiteralPath '" +
           join(sourceRoot, "windows/Shortcut.cs").replaceAll("'", "''") +
-          "'; $s=[RemoteVibe.Shortcut]::new('" +
+          "'; $s=[Twig.Shortcut]::new('" +
           link +
-          "'); $login=[RemoteVibe.Shortcut]::new('" +
+          "'); $login=[Twig.Shortcut]::new('" +
           startup.replaceAll("'", "''") +
           "'); ConvertTo-Json -Compress @($s.TargetPath,$s.Arguments,$login.TargetPath,$login.Arguments)",
       ),
@@ -284,7 +284,7 @@ async function verify() {
         cwd: second.root,
         env: {
           ...process.env,
-          CODEX_PHONE_STATE: dir,
+          TWIG_STATE: dir,
           WRANGLER_SEND_METRICS: "false",
           WRANGLER_HOME: join(base, "data"),
           XDG_CONFIG_HOME: join(base, "settings"),
@@ -324,7 +324,7 @@ async function verify() {
     assert.equal(tunnel.code, 0);
     await removeShortcuts(second.root, dir, { programsDir: menu, runtime });
     await assert.rejects(fs.access(startup));
-    assert.equal((await fs.readdir(join(menu, "codex-phone"))).length, 0);
+    assert.equal((await fs.readdir(join(menu, "twig"))).length, 0);
     const cleanup = await prepareUninstallCleanup(dir, identity.deviceId, {
       bootstrapRoot: sourceRoot,
     });
@@ -356,7 +356,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.platform !== "win32" ||
       !["install", "remove", "verify"].includes(mode) ||
       (resolve(process.execPath) !== join(sourceRoot, "runtime", "node.exe") &&
-        resolve(process.execPath) !== resolve(process.env.CODEX_PHONE_RUNTIME_NODE || ""))
+        resolve(process.execPath) !== resolve(process.env.TWIG_RUNTIME_NODE || ""))
     )
       throw new PhoneError("invalid_installer");
     const result =

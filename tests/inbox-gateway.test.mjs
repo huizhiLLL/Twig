@@ -50,7 +50,7 @@ async function setup(t) {
     auth.pair({ deviceId: "pc", code: (await auth.pairCode()).code });
   const phone = await pair();
   const headers = ({ token } = phone) => ({
-    cookie: "bridge_phone_session=" + token + "; codex_phone_page=tab",
+    cookie: "bridge_phone_session=" + token + "; twig_page=tab",
     origin: config.relay.endpoint,
   });
   const events = new EventEmitter();

@@ -30,7 +30,7 @@ export async function validateGeneration(stateDir, pointer, options = {}) {
     (await readJSON(join(stateDir, "config.json"), null, { fsAPI: io }));
   if (
     !config ||
-    config.application !== "codex-phone" ||
+    !["codex-phone", "twig"].includes(config.application) ||
     config.schema !== 1 ||
     pointer?.schema !== 1 ||
     typeof pointer.root !== "string" ||
@@ -63,13 +63,18 @@ export async function validateGeneration(stateDir, pointer, options = {}) {
       "installation_pointer_invalid",
       "Active code must belong to this installation's generations directory.",
     );
+  const legacy = config.application === "codex-phone";
+  const application = legacy ? "codex-phone" : "twig";
   const marker = await readJSON(
-    join(root, ".codex-phone-generation.json"),
+    join(
+      root,
+      legacy ? ".codex-phone-generation.json" : ".twig-generation.json",
+    ),
     null,
     { fsAPI: io },
   );
   if (
-    marker?.application !== "codex-phone" ||
+    marker?.application !== application ||
     marker.schema !== 1 ||
     marker.ready !== true ||
     marker.deviceId !== config.deviceId ||
@@ -99,10 +104,10 @@ async function legacyRoot(root, bootstrapRoot, options) {
   const pkg = await readJSON(join(candidate, "package.json"), null, {
     fsAPI: io,
   });
-  if (pkg?.name !== "codex-phone")
+  if (!["codex-phone", "twig"].includes(pkg?.name))
     throw new PhoneError(
       "installation_previous_invalid",
-      "The previous source installation is not codex-phone.",
+      "The previous source installation is not a supported Twig release.",
     );
   await io.access(join(candidate, "dist", "cli.mjs"));
   return candidate;
@@ -116,7 +121,7 @@ export async function readActiveInstallation(stateDir, options = {}) {
   const pointer = await readJSON(paths.active, null, { fsAPI: io });
   const transaction = await readJSON(paths.transaction, null, { fsAPI: io });
   const token =
-    options.activationToken ?? process.env.CODEX_PHONE_INSTALL_TOKEN;
+    options.activationToken ?? process.env.TWIG_INSTALL_TOKEN;
   if (
     transaction?.schema === 1 &&
     transaction.activationToken &&

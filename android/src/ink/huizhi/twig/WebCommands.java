@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 /** WebView commands run only in an authenticated Codex document. No native object is exported. */
 final class WebCommands {
@@ -15,12 +15,12 @@ final class WebCommands {
   static String install(String gatewayJson, String injectJs) {
     return "(()=>{"
         + guard(gatewayJson)
-        + "if(!window.codexPhonePictures || typeof"
-        + " window.codexPhoneActivity?.back!=='function'||"
-        + "(document.querySelector('meta[name=codex-phone-interactions]')&&"
-        + "(!window.codexPhoneInbox||!window.codexPhoneLive))){\n"
+        + "if(!window.twigPictures || typeof"
+        + " window.twigActivity?.back!=='function'||"
+        + "(document.querySelector('meta[name=twig-interactions]')&&"
+        + "(!window.twigInbox||!window.twigLive))){\n"
         + injectJs
-        + "\n}\nreturn window.codexPhoneMenu?.()===true;})()";
+        + "\n}\nreturn window.twigMenu?.()===true;})()";
   }
 
   static String gallerySelection(String gatewayJson, int count) {
@@ -31,16 +31,16 @@ final class WebCommands {
 
   static String pictures(String gatewayJson) {
     return "(()=>{" + guard(gatewayJson)
-        + "if(typeof window.__cpCloseConnectionSheet==='function'&&window.__cpCloseConnectionSheet())return 'handled';" + "return window.codexPhonePictures?.open?.()===true})()";
+        + "if(typeof window.__cpCloseConnectionSheet==='function'&&window.__cpCloseConnectionSheet())return 'handled';" + "return window.twigPictures?.open?.()===true})()";
   }
 
   static String back(String gatewayJson) {
     // Handled first so custom bottom sheets dismiss before page navigation.
     return "(()=>{"
         + guard(gatewayJson)
-        + "if(window.codexPhoneInbox?.back?.()===true)return 'handled';"
-        + "if(window.codexPhonePictures?.back?.()===true)return 'handled';"
-        + "if(window.codexPhoneActivity?.back?.()===true)return 'handled';"
+        + "if(window.twigInbox?.back?.()===true)return 'handled';"
+        + "if(window.twigPictures?.back?.()===true)return 'handled';"
+        + "if(window.twigActivity?.back?.()===true)return 'handled';"
         + "const preview=document.querySelector('.diff-viewer-mobile-sheet-backdrop')"
         + "||document.querySelector('.diff-viewer-close,.image-modal-content .image-modal-close');"
         + "if(preview){preview.click();return 'handled';}"
@@ -48,7 +48,7 @@ final class WebCommands {
         + "if(drawer){drawer.click();return 'handled';}"
         // Vue clears the file picker after creating attachment previews.
         + "const"
-        + " draft=window.codexPhoneInbox?.hasDraft?.()||document.querySelector('.thread-composer-attachment,.thread-composer-file-chip,"
+        + " draft=window.twigInbox?.hasDraft?.()||document.querySelector('.thread-composer-attachment,.thread-composer-file-chip,"
         + ".thread-composer-folder-chip,.thread-composer-skill-chip')"
         + "||Array.from(document.querySelectorAll('textarea')).some(n=>n.value.length)"
         + "||Array.from(document.querySelectorAll('[contenteditable]:not([contenteditable=false])'))"

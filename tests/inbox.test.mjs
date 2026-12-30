@@ -111,7 +111,7 @@ function phone({ legacy = false, muted = false, wide = false } = {}) {
     documentElement: { lang: "en" },
     getElementById: () => ({}),
     querySelector: (selector) =>
-      selector.includes("codex-phone-interactions") ? !legacy : null,
+      selector.includes("twig-interactions") ? !legacy : null,
     querySelectorAll: () => [],
     createElement: (tag) => new Element(tag),
     createElementNS: (_, tag) => new Element(tag),
@@ -166,7 +166,7 @@ function phone({ legacy = false, muted = false, wide = false } = {}) {
     get,
     posts,
     reads,
-    api: window.codexPhoneInbox,
+    api: window.twigInbox,
     async tick(ms = 90) {
       const fn = [...timers].find(([, delay]) => delay === ms)?.[0];
       assert(fn, "no timer at " + ms);
@@ -179,7 +179,7 @@ function phone({ legacy = false, muted = false, wide = false } = {}) {
     },
     live(type, deviceId = "desk") {
       window.dispatchEvent(
-        Object.assign(new Event("codex-phone-live"), {
+        Object.assign(new Event("twig-live"), {
           detail: { type, deviceId },
         }),
       );

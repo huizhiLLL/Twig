@@ -8,7 +8,7 @@ using System.Windows.Shapes;
 using System.Windows.Media.Effects;
 using Microsoft.Win32;
 
-namespace RemoteVibe
+namespace Twig
 {
     internal static class Theme
     {
@@ -245,7 +245,7 @@ namespace RemoteVibe
             if (!PersistPreference) return "system";
             try
             {
-                using (var key = Registry.CurrentUser.OpenSubKey(@"Software\RemoteVibe"))
+                using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Twig"))
                 {
                     string saved = key == null ? null : key.GetValue("Theme") as string;
                     if (saved == "light" || saved == "dark") return saved;
@@ -260,7 +260,7 @@ namespace RemoteVibe
             if (!PersistPreference) return;
             try
             {
-                using (var key = Registry.CurrentUser.CreateSubKey(@"Software\RemoteVibe"))
+                using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Twig"))
                 {
                     if (key != null)
                     {

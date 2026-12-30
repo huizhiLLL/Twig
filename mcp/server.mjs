@@ -103,7 +103,7 @@ export function createApp({
         {
           timeout: 15000,
           ...(proxy && { agent: new HttpsProxyAgent(proxy) }),
-          headers: { accept: "application/json", "user-agent": "codex-phone-mcp/0.1" },
+          headers: { accept: "application/json", "user-agent": "twig-mcp/0.1" },
         },
         (res) => {
           if (res.statusCode !== 200 || res.headers.location) {
@@ -249,9 +249,9 @@ export function createApp({
         ? '<p><label><input type="checkbox" name="collaborate" value="yes" checked>允许协作：新建会话、发送任务和中断指定任务。Codex 可执行命令并修改项目文件。</label></p>'
         : "";
       res.type("html")
-        .send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex Phone MCP</title>
+        .send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twig MCP</title>
         <body style="font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.6">
-        <h2>允许 ChatGPT 读取${allProjects ? "所有本机 Codex 项目及无项目聊天" : " codex-phone 项目"}的会话和执行记录？</h2>
+        <h2>允许 ChatGPT 读取${allProjects ? "所有本机 Codex 项目及无项目聊天" : " twig 项目"}的会话和执行记录？</h2>
         ${allProjects ? "<p>范围包括今后在 Codex 中添加的本机项目。无项目聊天单独存放。</p>" : ""}
         <p>仅在你本人刚刚发起连接时继续。请输入本机保存的一次性授权密钥（不要填写手机配对码）。</p>
         <form method="post" action="/consent"><input type="hidden" name="nonce" value="${nonce}">
@@ -491,13 +491,13 @@ export function createApp({
 }
 
 export function defaultMcpStateDir() {
-  return join(homedir(), "AppData", "Local", "codex-phone-mcp");
+  return join(homedir(), "AppData", "Local", "twig-mcp");
 }
 
 if (import.meta.main) {
   const origin = process.env.MCP_ORIGIN;
   const port = Number(process.env.MCP_PORT || 8789);
-  const stateDir = process.env.CODEX_PHONE_MCP_STATE || defaultMcpStateDir();
+  const stateDir = process.env.TWIG_MCP_STATE || defaultMcpStateDir();
   const connection = await readJSON(join(stateDir, "gateway.json"));
   if (
     !Number.isInteger(connection.port) ||

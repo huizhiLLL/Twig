@@ -104,7 +104,7 @@ function fixture(t, fetchPage) {
       disconnect() {}
     },
   });
-  const api = window.codexPhonePictures;
+  const api = window.twigPictures;
   api.open();
   t.after(() => api.pause());
   const [header, grid] = document.body.children[0].children;

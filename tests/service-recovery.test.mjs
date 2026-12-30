@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
 import { serve, control } from "../src/service.mjs";
 test("a stop marker fences a detached supervised service before it publishes ports", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-start-fence-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-start-fence-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   let desktopCalls = 0,
     disposed = 0;
@@ -24,7 +24,7 @@ test("a stop marker fences a detached supervised service before it publishes por
     writeFileSync(
       join(dir, "supervisor-stop.json"),
       JSON.stringify({
-        application: "codex-phone-supervisor-stop",
+        application: "twig-supervisor-stop",
         deviceId: config.deviceId,
       }),
     );
@@ -50,7 +50,7 @@ test("a stop marker fences a detached supervised service before it publishes por
 });
 
 test("recovery checks the current native epoch, refreshes approvals/history and surfaces unknown writes without replay", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "codex-phone-recovery-"));
+  const dir = await mkdtemp(join(tmpdir(), "twig-recovery-"));
   const config = {
     deviceId: "recovery-test",
     deviceName: "Mock",

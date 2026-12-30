@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const dir = await mkdtemp(join(tmpdir(), "codex-phone-project-roots-test-"));
+const dir = await mkdtemp(join(tmpdir(), "twig-project-roots-test-"));
 const outfile = join(dir, "projectRoots.mjs");
 await build({
   entryPoints: [
@@ -72,7 +72,7 @@ test("parseNativeProjectRoots normalizes roots and skips entries without a folde
 test("native project list adds projects with no threads without hiding existing thread groups", () => {
   const nativeProjects = parseNativeProjectRoots({
     data: [
-      { name: "codex-phone", roots: [{ path: "C:\\dev\\codex-phone" }] },
+      { name: "twig", roots: [{ path: "C:\\dev\\twig" }] },
       { name: "AstrBot", roots: [{ path: "C:\\dev\\AstrBot" }] },
       { name: "Klasma", roots: [{ path: "C:\\dev\\Klasma" }] },
     ],
@@ -85,7 +85,7 @@ test("native project list adds projects with no threads without hiding existing 
   );
   const groups = mergeGroupsWithProjectRoots(
     [
-      { projectName: "codex-phone", threads: [thread("t1", "C:\\dev\\codex-phone")] },
+      { projectName: "twig", threads: [thread("t1", "C:\\dev\\twig")] },
       { projectName: "other-chat", threads: [thread("t2", "C:\\other\\other-chat")] },
       {
         projectName: "isolated",

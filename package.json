@@ -1,12 +1,12 @@
 {
-  "name": "codex-phone",
+  "name": "twig",
   "version": "0.3.1",
-  "description": "Self-hosted Android access to existing native Codex Desktop conversations",
+  "description": "Twig: self-hosted Android access to native Codex Desktop conversations",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "author": "SunS1eep1ng",
-  "repository": "github:SunS1eep1ng/codex-phone",
+  "author": "huizhiLLL",
+  "repository": "github:huizhiLLL/twig",
   "engines": {
     "node": ">=24.16.0"
   },
@@ -36,8 +36,6 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.2",
     "@vitejs/plugin-vue": "5.2.4",
-    "@xterm/addon-fit": "0.11.0",
-    "@xterm/xterm": "6.0.0",
     "esbuild": "0.28.2",
     "miniflare": "5.20261023.3-beta",
     "parse5": "8.0.0",

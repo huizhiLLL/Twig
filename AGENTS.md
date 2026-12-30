@@ -1,6 +1,6 @@
-# codex-phone agent instructions
+# Twig agent instructions
 
-This is an unofficial fork of `SunS1eep1ng/codex-phone` providing a self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md, `docs/project.md`, `docs/architecture.md` and `docs/setup.md` before installation or setup work.
+Twig is an unofficial fork of `SunS1eep1ng/codex-phone` providing a self-hosted Windows/Android companion for **existing native Codex Desktop conversations**. Read README.md, `docs/project.md`, `docs/architecture.md` and `docs/setup.md` before installation or setup work.
 
 ## Documentation layout
 
@@ -33,10 +33,10 @@ Release publication and live deployment are separate tasks and require explicit 
 
 1. On a clean Windows checkout run `npm ci`, `npm run build`, `npm run test:panel`, `npm test` and `npm run build:setup`. With Android SDK platform 35 and build-tools 35.0.0 installed, run `npm run build:android` (or `-- --panel-qr` for the JVM QR check). CI only builds unsigned APKs and never holds signing or cloud credentials.
 2. Keep upstream provenance and MIT notices (`licenses/THIRD_PARTY_NOTICES.md`, `licenses/`, `web/LICENSE`). Verify pinned hashes in `upstream.lock.json`. Never package private state, tokens, logs, `.env` files, extracted official Desktop code, signing keys or the maintainer's `node_modules`.
-3. Sign APKs locally only with a separate project keystore outside Git and CI (`CODEX_PHONE_SIGNING_DIR`, then `node scripts/sign-apk.mjs`; see `android/README.md`). Keep the same project signer across releases so phones can upgrade in place; never commit keys, password files, signed APKs or locally signed artifacts to Git. The Windows Setup EXE currently has no Authenticode signature; do not claim otherwise.
+3. Sign APKs locally only with a separate project keystore outside Git and CI (`TWIG_SIGNING_DIR`, then `node scripts/sign-apk.mjs`; see `android/README.md`). Keep the same project signer across releases so phones can upgrade in place; never commit keys, password files, signed APKs or locally signed artifacts to Git. The Windows Setup EXE currently has no Authenticode signature; do not claim otherwise.
    - The Windows Setup is a lightweight installer that uses the user's system Node.js (`>=24.16.0`) and bundles `cloudflared.exe` plus prebuilt code/runtime dependencies; it does **not** bundle `node.exe` or Wrangler. Wrangler is installed on demand into `<state>/tools` (pinned to `package.json`'s version) the first time a Cloudflare login/deploy feature is used. Keep this layout small when changing packaging.
 4. Only claim tests actually run on that build. Record exact tested Desktop/Android versions and leave physical-phone, mobile-data or live-relay checks explicitly untested unless exercised. Compilation and mock tests do not prove real phone or native compatibility.
-5. Publish GitHub releases as **prerelease** tags `v<VERSION>` matching `package.json`. Attach the signed APK, `RemoteVibe-v<VERSION>-Setup.exe` and `SHA256SUMS` (and the source archive only after inspecting its contents). After uploading, download the assets, verify SHA-256 against local files, run the downloaded Setup `--self-test`, and verify the APK certificate signature.
+5. Publish GitHub releases as **prerelease** tags `v<VERSION>` matching `package.json`. Attach the signed APK, `Twig-v<VERSION>-Setup.exe` and `SHA256SUMS` (and the source archive only after inspecting its contents). After uploading, download the assets, verify SHA-256 against local files, run the downloaded Setup `--self-test`, and verify the APK certificate signature.
 6. Get explicit user approval before incurring paid costs, adding new cloud account authorizations, rotating real production credentials, or deleting cloud resources. Never bypass a rejected approval prompt.
 
 ## Security and operational constraints

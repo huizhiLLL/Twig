@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 /** UI-thread policy. Only session restoration is retried, never pairing or sending a message. */
 final class ConnectionRecovery {

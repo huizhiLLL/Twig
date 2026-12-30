@@ -1,12 +1,12 @@
 {
-  "name": "Codex Web",
-  "short_name": "Codex Web",
-  "description": "A lightweight web interface for Codex that can be installed like an app in Chrome.",
+  "name": "Twig",
+  "short_name": "Twig",
+  "description": "Continue native Codex Desktop conversations from your phone.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#171819",
+  "theme_color": "#171819",
   "icons": [
     {
       "src": "/icons/pwa-192x192.png",

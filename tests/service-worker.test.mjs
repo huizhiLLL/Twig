@@ -23,7 +23,7 @@ const script = (status = 200, extra = {}) =>
     status,
     headers: {
       "content-type": "text/javascript",
-      "x-codex-phone-static": "1",
+      "x-twig-static": "1",
       "cache-control": "public, max-age=60",
       ...extra,
     },
@@ -62,7 +62,7 @@ test("service worker never caches authentication/API responses, errors, cookies 
     script(200, { "set-cookie": "session=synthetic" }),
     script(200, { "cache-control": "no-store" }),
     script(200, { "cache-control": "private" }),
-    script(200, { "x-codex-phone-static": "0" }),
+    script(200, { "x-twig-static": "0" }),
     script(200, { "content-type": "application/json" }),
   ])
     assert.equal(
@@ -110,8 +110,10 @@ test("only known owned cache prefixes are cleaned; unrelated same-origin cache i
   const removed = [];
   const caches = {
     keys: async () => [
-      "codexweb-shell-v2",
-      "codex-phone-static-v0",
+      "codex-phone-static-v2",
+      "codexweb-shell-v1",
+      "twig-shell-v2",
+      "twig-static-v0",
       STATIC_CACHE,
       "unrelated-documents",
       "another-app-cache",
@@ -120,8 +122,10 @@ test("only known owned cache prefixes are cleaned; unrelated same-origin cache i
   };
   await cleanOwnedCaches(caches);
   assert.deepEqual(removed.sort(), [
-    "codex-phone-static-v0",
-    "codexweb-shell-v2",
+    "codex-phone-static-v2",
+    "codexweb-shell-v1",
+    "twig-shell-v2",
+    "twig-static-v0",
   ]);
 });
 test("verified public static scripts can fall back offline, while API traffic never uses a cache", async () => {

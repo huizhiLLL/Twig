@@ -20,8 +20,8 @@ try {
             windowsHide: true,
             env: {
               ...process.env,
-              CODEX_PHONE_STATE: stateDir,
-              CODEX_PHONE_SUPERVISOR_START: "1",
+              TWIG_STATE: stateDir,
+              TWIG_SUPERVISOR_START: "1",
             },
           },
         );

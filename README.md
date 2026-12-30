@@ -1,20 +1,20 @@
-# 远程vibe · codex-phone
+# Twig
 
  **Codex 桌面版原生会话** 在 Android 端远程接管
 
 
 ## 关于与致谢
 
-本仓库是 **[SunS1eep1ng/codex-phone](https://github.com/SunS1eep1ng/codex-phone)** 的二次开发分支（fork），在原版「远程vibe」基础上做了界面重构与细节维护
+Twig 是一个自托管的 Windows / Android 伴侣应用，用于在手机上继续官方 Codex Desktop 的原有会话。它提供统一的跨端界面、会话续接、任务进度、审批与图片管理。本项目基于上游开源成果持续开发。
 
 感谢原作者及上游项目的开源工作：
 
-- 原项目：[SunS1eep1ng/codex-phone](https://github.com/SunS1eep1ng/codex-phone)（作者 SunS1eep1ng）
+- 原始项目：`SunS1eep1ng/codex-phone`（作者 SunS1eep1ng），MIT 许可与来源说明保留在许可文件中
 - 界面与协议上游：[YusenDu/codex-remote-bridge](https://github.com/YusenDu/codex-remote-bridge)（更早源自 [friuns2/codexui](https://github.com/friuns2/codexui)）
 
 ## 文档
 
-- **下载安装**：前往 [GitHub Releases](https://github.com/huizhiLLL/codex-phone/releases) 下载 Windows 安装包（`RemoteVibe-v*-Setup.exe`）和安卓安装包（`codex-phone-v*.apk`），详细使用步骤见 [docs/setup.md](docs/setup.md) 第 0 节
+- **下载安装**：前往 [GitHub Releases](https://github.com/huizhiLLL/twig/releases) 下载 Windows 安装包（`Twig-v*-Setup.exe`）和安卓安装包（`twig-v*.apk`），详细使用步骤见 [docs/setup.md](docs/setup.md) 第 0 节
 - 部署与配对指南（面向 Agent）：[docs/setup.md](docs/setup.md)
 - 项目目标与状态：[docs/project.md](docs/project.md)
 - 架构与信任边界：[docs/architecture.md](docs/architecture.md)

@@ -147,7 +147,7 @@ test("provider-models serves custom provider /models without exposing credential
   await new Promise((r) => modelsServer.listen(0, "127.0.0.1", r));
   t.after(() => modelsServer.close());
   const modelPort = modelsServer.address().port;
-  const codexHome = await mkdtemp(join(tmpdir(), "codex-phone-models-"));
+  const codexHome = await mkdtemp(join(tmpdir(), "twig-models-"));
   t.after(() => rm(codexHome, { recursive: true, force: true }));
   await writeFile(
     join(codexHome, "config.toml"),

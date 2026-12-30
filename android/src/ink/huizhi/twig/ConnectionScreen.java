@@ -1,4 +1,4 @@
-package io.github.suns1eep1ng.codexphone;
+package ink.huizhi.twig;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -58,7 +58,7 @@ final class ConnectionScreen extends WebView {
           }
         });
     loadDataWithBaseURL(
-        "https://codex-phone.invalid/",
+        "https://twig.invalid/",
         read(getResources().openRawResource(R.raw.connect)),
         "text/html",
         "UTF-8",

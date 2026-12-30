@@ -110,10 +110,10 @@ const active = { id: "work", name: "Design", status: "active" };
 const done = { ...active, status: "idle", turnStatus: "completed" };
 test("a healthy live connection uses slow reconciliation and failure resumes fallback checks", async () => {
   const ui = foreground();
-  ui.window.codexPhoneInbox = { activityUpdated() {} };
+  ui.window.twigInbox = { activityUpdated() {} };
   const event = (type) =>
     ui.window.dispatchEvent(
-      Object.assign(new Event("codex-phone-live"), {
+      Object.assign(new Event("twig-live"), {
         detail: { deviceId: "desk", type },
       }),
     );
@@ -219,10 +219,10 @@ test("an old response cannot generate an alert after a device switch", async () 
 
 test("activity responds to live hints once per burst and queues a trailing refresh after an in-flight read", async () => {
   const ui = foreground();
-  ui.window.codexPhoneInbox = { count: () => 0, activityUpdated() {} };
+  ui.window.twigInbox = { count: () => 0, activityUpdated() {} };
   const hint = (deviceId = "desk") =>
     ui.window.dispatchEvent(
-      Object.assign(new Event("codex-phone-live"), {
+      Object.assign(new Event("twig-live"), {
         detail: { deviceId, type: "pending" },
       }),
     );

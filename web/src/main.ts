@@ -6,8 +6,6 @@ import { t } from './composables/useUiLanguage'
 import { installFeedbackDiagnostics } from './composables/useFeedbackDiagnostics'
 import { installPhoneMenuBridge } from './composables/usePhoneMenuBridge'
 
-console.log('Welcome to codexui. github: https://github.com/friuns2/codexUI')
-
 installFeedbackDiagnostics()
 installPhoneMenuBridge()
 

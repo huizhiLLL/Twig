@@ -23,8 +23,9 @@ test("mobile preview overlay uses a dedicated cross-origin sandbox without paren
   assert.match(componentSource, /noopener,noreferrer/);
 });
 
-test("preview entry is rendered in the mobile top chrome", () => {
+test("preview entry stays available in the mobile action sheet", () => {
   assert.match(appSource, /data-cp-preview-trigger/);
-  assert.match(appSource, /class="cp-mobile-floating-btn cp-mobile-floating-preview"/);
+  assert.match(appSource, /openPreviewFromSheet/);
+  assert.doesNotMatch(appSource, /cp-mobile-floating-preview/);
   assert.match(appSource, /v-if="isMobile"[\s\S]*:open="isPreviewOverlayOpen"/);
 });

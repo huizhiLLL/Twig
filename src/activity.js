@@ -1,6 +1,6 @@
 // Android also injects this module into earlier authenticated WebViews.
 (() => {
-  if (window.codexPhoneActivity || !document.getElementById("app")) return;
+  if (window.twigActivity || !document.getElementById("app")) return;
   const narrow = matchMedia("(max-width: 767px)");
   const zh = () =>
     (document.documentElement.lang || navigator.language)
@@ -35,8 +35,8 @@
   const feed = new Map(),
     older = new Map();
   const compact = () =>
-    !!document.querySelector('meta[name="codex-phone-activity"][content="1"]');
-  const preference = "codexPhone.activity.reminders";
+    !!document.querySelector('meta[name="twig-activity"][content="1"]');
+  const preference = "twig.activity.reminders";
   let reminders = true;
   try {
     reminders = localStorage.getItem(preference) !== "off";
@@ -248,7 +248,7 @@
     return all;
   }
   function badge() {
-    const inbox = window.codexPhoneInbox;
+    const inbox = window.twigInbox;
     const count = inbox?.count() || 0;
     if (ui?.inbox) {
       const label = t("待办", "Inbox") + (count ? " " + count : "");
@@ -280,7 +280,7 @@
       document.hidden ||
       navigator.onLine === false ||
       document.querySelector(
-        "dialog[open],#codex-phone-recovery-notice,.mobile-drawer,.diff-viewer-backdrop,.image-modal-backdrop",
+        "dialog[open],#twig-recovery-notice,.mobile-drawer,.diff-viewer-backdrop,.image-modal-backdrop",
       )
     )
       return;
@@ -289,7 +289,7 @@
     const changes = [...projection().values()]
       .filter((row) => {
         // The inbox already surfaces these, including the active conversation.
-        if (window.codexPhoneInbox && group(row) === "waiting") return false;
+        if (window.twigInbox && group(row) === "waiting") return false;
         if (!priority.includes(row.state) || row.id === current.thread)
           return false;
         const last = previous.get(row.id);
@@ -473,7 +473,7 @@
         }
         duration = performance.now() - started;
         updated = Date.now();
-        window.codexPhoneInbox?.activityUpdated();
+        window.twigInbox?.activityUpdated();
         if (!partial) remind(previous, since);
         badge();
       }
@@ -619,7 +619,7 @@
   function item(row, current) {
     const { id, name, state, date, project } = row;
     const b = button("cp-act-row", name + " · " + states[state](), () => {
-      if (group(row) === "waiting" && window.codexPhoneInbox?.openThread(id))
+      if (group(row) === "waiting" && window.twigInbox?.openThread(id))
         return;
       choose(id);
     });
@@ -734,7 +734,7 @@
     panel.remove();
     schedule();
     queueMicrotask(() =>
-      window.dispatchEvent(new Event("codex-phone-activity-closed")),
+      window.dispatchEvent(new Event("twig-activity-closed")),
     );
     return true;
   }
@@ -760,14 +760,14 @@
     const back = button("cp-act-icon", t("返回", "Back"), close, "back");
     top.append(back, el("h2", "", heading));
     const inbox =
-      window.codexPhoneInbox &&
-      button("cp-act-inbox", "", () => window.codexPhoneInbox.open());
+      window.twigInbox &&
+      button("cp-act-inbox", "", () => window.twigInbox.open());
     if (inbox) top.append(inbox);
     if (compact()) {
       const toggle = button("cp-act-icon", "", () => {
         reminders = !reminders;
         badge();
-        window.codexPhoneInbox?.activityUpdated();
+        window.twigInbox?.activityUpdated();
         try {
           localStorage.setItem(preference, reminders ? "on" : "off");
         } catch {
@@ -879,7 +879,7 @@
     syncRoute();
     badge();
   }
-  window.addEventListener("codex-phone-open-activity", show);
+  window.addEventListener("twig-open-activity", show);
   window.addEventListener("hashchange", () => {
     close();
     dismiss();
@@ -917,8 +917,8 @@
     childList: true,
     subtree: true,
   });
-  window.addEventListener("codex-phone-live", ({ detail }) => {
-    if (!window.codexPhoneInbox || !device || detail?.deviceId !== device)
+  window.addEventListener("twig-live", ({ detail }) => {
+    if (!window.twigInbox || !device || detail?.deviceId !== device)
       return;
     if (detail.type === "sync") liveConnected = true;
     if (detail.type === "offline" && liveConnected) {
@@ -928,7 +928,7 @@
     if (["sync", "activity", "pending", "resolved"].includes(detail.type))
       refreshSoon();
   });
-  window.codexPhoneActivity = {
+  window.twigActivity = {
     back: close,
     route,
     choose,

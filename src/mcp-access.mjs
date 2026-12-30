@@ -248,7 +248,7 @@ export function createMcpAccess({
   ready = () => true,
   allProjects = false,
   chatBase = join(homedir(), "Documents", "Codex"),
-  codexHome = process.env.CODEX_PHONE_CODEX_HOME || join(homedir(), ".codex"),
+  codexHome = process.env.TWIG_CODEX_HOME || join(homedir(), ".codex"),
   proxy = process.env.HTTPS_PROXY || "",
 }) {
   const busy = new Set();
@@ -341,8 +341,8 @@ export function createMcpAccess({
         ? await desktopRoots(driver)
         : new Map([
             [
-              "codex-phone",
-              { id: "codex-phone", name: "codex-phone", folder: "codex-phone", root },
+              "twig",
+              { id: "twig", name: "twig", folder: "twig", root },
             ],
           ]);
     if (name === "list_projects")

@@ -135,7 +135,7 @@ export async function probeIdentity(
       !/^[\w.:-]{1,128}$/.test(info.deviceId)
     )
       return failure("invalid_gateway");
-    if (workerOnly && info.service !== "codex-phone-gateway")
+    if (workerOnly && info.service !== "twig-gateway")
       return failure("invalid_gateway");
     if (info.deviceId !== config.deviceId) return failure("wrong_computer");
     return { ok: true, identity: true };
@@ -737,7 +737,7 @@ export async function deployCloudflare(
         : {};
   cf.provider = "cloudflare";
   cf.accountId = account;
-  cf.name = name || cf.name || "codex-phone-" + config.deviceId.slice(0, 8);
+  cf.name = name || cf.name || "twig-" + config.deviceId.slice(0, 8);
   cf.registrationSecret ||= secret();
   if (!/^[a-z0-9-]{3,63}$/.test(cf.name)) throw Error("INVALID_WORKER_NAME");
   const path = join(work, "wrangler.json");

@@ -7,8 +7,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using RemoteVibe;
-using Panel = RemoteVibe.Panel;
+using Twig;
+using Panel = Twig.Panel;
 
 // Load the production XAML and exercise its controls on the STA without a
 // desktop, tray, clipboard, network, installed gateway or real authorization.
@@ -78,7 +78,7 @@ class PanelTests
     static void Test()
     {
         Theme.PersistPreference = false;
-        var exeBytes = File.ReadAllBytes("build/RemoteVibe.exe");
+        var exeBytes = File.ReadAllBytes("build/Twig.exe");
         // Confirm DPI manifest is embedded (check raw bytes for PerMonitorV2 ASCII/UTF-16).
         string asText = System.Text.Encoding.ASCII.GetString(exeBytes);
         Assert(asText.Contains("PerMonitorV2") || System.Text.Encoding.Unicode.GetString(exeBytes).Contains("PerMonitorV2"), "panel exe embeds PerMonitorV2 DPI manifest");

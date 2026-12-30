@@ -66,7 +66,7 @@ const recovery = defaultTreeAdapter.createElement(
 if (head.childNodes.length)
   defaultTreeAdapter.insertBefore(head, recovery, head.childNodes[0]);
 else defaultTreeAdapter.appendChild(head, recovery);
-for (const feature of ["codex-phone-activity", "codex-phone-interactions"])
+for (const feature of ["twig-activity", "twig-interactions"])
   defaultTreeAdapter.appendChild(
     head,
     defaultTreeAdapter.createElement("meta", "http://www.w3.org/1999/xhtml", [
@@ -78,7 +78,7 @@ defaultTreeAdapter.appendChild(
   head,
   defaultTreeAdapter.createElement("link", "http://www.w3.org/1999/xhtml", [
     { name: "rel", value: "stylesheet" },
-    { name: "id", value: "codex-phone-mobile" },
+    { name: "id", value: "twig-mobile" },
     { name: "href", value: "/phone-mobile.css" },
   ]),
 );
@@ -151,4 +151,4 @@ await cp(
   join(root, "licenses/THIRD_PARTY_NOTICES.md"),
   join(root, "dist/THIRD_PARTY_NOTICES.md"),
 );
-console.log("Built pinned upstream library, static UI and codex-phone CLI.");
+console.log("Built pinned upstream library, static UI and twig CLI.");

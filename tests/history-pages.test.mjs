@@ -42,7 +42,7 @@ test("three consecutive pages of 500 turns use one read, head and unknown cursor
     upstream: { attachWebSocket() {} },
     nativeRPC(method, params) {
       assert.equal(method, "thread/read");
-      assert.equal(params.codexPhoneFullHistory, true);
+      assert.equal(params.twigFullHistory, true);
       return history(params.threadId, ++reads, 500);
     },
   });

@@ -1,12 +1,12 @@
 /* One queue for all conversations. Live messages invalidate snapshots only.
  * Never send answers from a timer, a reconnect or the normal chat composer. */
 (() => {
-  const activity = window.codexPhoneActivity;
+  const activity = window.twigActivity;
   if (
     !activity?.route ||
-    window.codexPhoneInbox ||
+    window.twigInbox ||
     !document.querySelector(
-      'meta[name="codex-phone-interactions"][content="1"]',
+      'meta[name="twig-interactions"][content="1"]',
     )
   )
     return;
@@ -451,7 +451,7 @@
     ui.panel.remove();
     ui = current = null;
     queueMicrotask(() =>
-      window.dispatchEvent(new Event("codex-phone-inbox-closed")),
+      window.dispatchEvent(new Event("twig-inbox-closed")),
     );
     return true;
   }
@@ -748,7 +748,7 @@
     synced = connected = false;
     updateControls();
   }
-  window.addEventListener("codex-phone-live", ({ detail }) => {
+  window.addEventListener("twig-live", ({ detail }) => {
     if (device !== route().device) resume();
     if (!device || detail?.deviceId !== device) return;
     if (detail.type === "offline") connected = false;
@@ -774,7 +774,7 @@
   document.addEventListener("visibilitychange", () =>
     document.hidden ? pause() : resume(),
   );
-  window.codexPhoneInbox = {
+  window.twigInbox = {
     open,
     back,
     count: () => items.size,

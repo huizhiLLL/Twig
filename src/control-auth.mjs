@@ -18,10 +18,10 @@ export function controlRequestHeaders(
 ) {
   const timestamp = String(now);
   return {
-    "x-codex-control-protocol": CONTROL_PROTOCOL,
-    "x-codex-control-time": timestamp,
-    "x-codex-control-nonce": nonce,
-    "x-codex-control-signature": mac(
+    "x-twig-control-protocol": CONTROL_PROTOCOL,
+    "x-twig-control-time": timestamp,
+    "x-twig-control-nonce": nonce,
+    "x-twig-control-signature": mac(
       config,
       [
         "request",
@@ -43,10 +43,10 @@ export function verifyControlRequest(
   seen,
   { now = Date.now() } = {},
 ) {
-  const protocol = req.headers["x-codex-control-protocol"],
-    timestamp = req.headers["x-codex-control-time"],
-    nonce = req.headers["x-codex-control-nonce"],
-    signature = req.headers["x-codex-control-signature"];
+  const protocol = req.headers["x-twig-control-protocol"],
+    timestamp = req.headers["x-twig-control-time"],
+    nonce = req.headers["x-twig-control-nonce"],
+    signature = req.headers["x-twig-control-signature"];
   if (
     protocol !== CONTROL_PROTOCOL ||
     !/^\d{10,16}$/.test(timestamp || "") ||
@@ -77,16 +77,16 @@ export function verifyControlRequest(
 export function controlResponse(config, nonce, status, value) {
   const text = JSON.stringify({
     ...value,
-    service: "codex-phone",
+    service: "twig",
     controlProtocol: Number(CONTROL_PROTOCOL),
     deviceId: config.deviceId,
   });
   return {
     text,
     headers: {
-      "x-codex-control-protocol": CONTROL_PROTOCOL,
-      "x-codex-control-device": config.deviceId,
-      "x-codex-control-signature": mac(
+      "x-twig-control-protocol": CONTROL_PROTOCOL,
+      "x-twig-control-device": config.deviceId,
+      "x-twig-control-signature": mac(
         config,
         responseValue(nonce || "", status, text),
       ),
@@ -96,16 +96,16 @@ export function controlResponse(config, nonce, status, value) {
 
 export function verifyControlResponse(config, nonce, status, text, headers) {
   if (
-    headers.get("x-codex-control-protocol") !== CONTROL_PROTOCOL ||
-    headers.get("x-codex-control-device") !== config.deviceId ||
+    headers.get("x-twig-control-protocol") !== CONTROL_PROTOCOL ||
+    headers.get("x-twig-control-device") !== config.deviceId ||
     !equal(
-      headers.get("x-codex-control-signature"),
+      headers.get("x-twig-control-signature"),
       mac(config, responseValue(nonce, status, text)),
     )
   )
     throw new PhoneError(
       "control_identity_mismatch",
-      "The saved port is not an authenticated codex-phone control service.",
+      "The saved port is not an authenticated twig control service.",
       [
         "Inspect the saved port owner; do not send credentials or trust its status.",
       ],
@@ -117,7 +117,7 @@ export function verifyControlResponse(config, nonce, status, text, headers) {
     throw new PhoneError("control_invalid_response");
   }
   if (
-    result.service !== "codex-phone" ||
+    result.service !== "twig" ||
     result.controlProtocol !== Number(CONTROL_PROTOCOL) ||
     result.deviceId !== config.deviceId
   )
@@ -152,8 +152,8 @@ export async function requestControl(
     },
   );
   if (
-    response.headers.get("x-codex-control-protocol") !== CONTROL_PROTOCOL ||
-    response.headers.get("x-codex-control-device") !== config.deviceId
+    response.headers.get("x-twig-control-protocol") !== CONTROL_PROTOCOL ||
+    response.headers.get("x-twig-control-device") !== config.deviceId
   ) {
     await response.body?.cancel();
     throw new PhoneError(
@@ -180,7 +180,7 @@ export async function requestControl(
   }
   return verifyControlResponse(
     config,
-    headers["x-codex-control-nonce"],
+    headers["x-twig-control-nonce"],
     response.status,
     responseText,
     response.headers,

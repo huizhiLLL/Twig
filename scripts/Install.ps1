@@ -5,4 +5,4 @@ $phoneArguments = @((Join-Path $PSScriptRoot 'install.mjs'))
 if ($StateDirectory) { $phoneArguments += @('--state', $StateDirectory) }
 if ($NoShortcuts) { $phoneArguments += '--no-shortcuts' }
 & node @phoneArguments
-if ($LASTEXITCODE -ne 0) { throw ('codex-phone install failed: ' + $LASTEXITCODE) }
+if ($LASTEXITCODE -ne 0) { throw ('twig install failed: ' + $LASTEXITCODE) }

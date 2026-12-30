@@ -6,7 +6,7 @@ using System.Text;
 
 // WScript.Shell.Save uses the system code page on some Windows versions.
 // IShellLinkW and IPersistFile preserve both the path and the shortcut label.
-namespace RemoteVibe
+namespace Twig
 {
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
     internal class ShellLink { }

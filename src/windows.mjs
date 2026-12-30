@@ -182,7 +182,7 @@ export async function ensureDesktop(
   };
 }
 export async function panelAvailable(root) {
-  const file = join(root, "build", "RemoteVibe.exe");
+  const file = join(root, "build", "Twig.exe");
   try {
     if (!(await lstat(file)).isFile()) return false;
     const handle = await open(file, "r");
@@ -216,23 +216,23 @@ async function manageShortcuts(mode, root, dir, options) {
   const entries = login
     ? [
         {
-          name: "RemoteVibe",
+          name: "Twig",
           action: "panel",
-          target: join(root, "build", "RemoteVibe.exe"),
+          target: join(root, "build", "Twig.exe"),
           args: '--login --state "' + dir + '" --node "' + runtime + '"',
         },
       ]
     : [
         ...["start", "pair"].map((action) => ({
-          name: action === "start" ? "Codex Phone" : "Codex Phone Pair",
+          name: action === "start" ? "Twig Start" : "Twig Pair",
           action,
           target: join(process.env.SystemRoot, "System32", "wscript.exe"),
           args: `"${join(root, "scripts", "launch.vbs")}" "${root}" "${dir}" ${action} "${runtime}"`,
         })),
         {
-          name: "远程vibe",
+          name: "Twig",
           action: "panel",
-          target: join(root, "build", "RemoteVibe.exe"),
+          target: join(root, "build", "Twig.exe"),
           args: `--state "${dir}" --node "${runtime}"`,
         },
       ];
@@ -240,11 +240,11 @@ async function manageShortcuts(mode, root, dir, options) {
   await powershell(String.raw`
     $ErrorActionPreference='Stop'
     $mode=${quote(mode)}
-    $folder=${login ? (options.programsDir ? quote(join(options.programsDir, "Startup")) : "([Environment]::GetFolderPath('Startup'))") : "Join-Path " + programs + " 'codex-phone'"}
-    $backup=${quote(join(root, "build", "menu-rollback"))}
+    $folder=${login ? (options.programsDir ? quote(join(options.programsDir, "Startup")) : "([Environment]::GetFolderPath('Startup'))") : "Join-Path " + programs + " 'twig'"}
+    $backup=${quote(join(root, "build", login ? "menu-login-rollback" : "menu-rollback"))}
     $entries=ConvertFrom-Json ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encoded}')))
     $state=[regex]::Escape(${quote(dir)})
-    $description='codex-phone managed companion'
+    $description='twig managed companion'
     Add-Type -LiteralPath ${quote(join(import.meta.dirname, "../windows/Shortcut.cs"))}
     if ($mode -in @('create','activate')) {[IO.Directory]::CreateDirectory($folder)|Out-Null}
     if (!(Test-Path -LiteralPath $folder)) {return}
@@ -260,11 +260,11 @@ async function manageShortcuts(mode, root, dir, options) {
         if ($mode -in @('remove','restore')) {continue}
         throw 'UNSAFE_SHORTCUT_PATH'
       }
-      $link=[RemoteVibe.Shortcut]::new($file)
+      $link=[Twig.Shortcut]::new($file)
       if ($exists) {
         $owned=$link.Description -eq $description
         if ($entry.action -eq 'panel') {
-          $owned=$owned -and [IO.Path]::GetFileName($link.TargetPath) -eq 'RemoteVibe.exe' -and $link.Arguments -match ('^${login ? "--login " : ""}--state "'+$state+'" --node "[^"]+"$')
+          $owned=$owned -and [IO.Path]::GetFileName($link.TargetPath) -eq 'Twig.exe' -and $link.Arguments -match ('^${login ? "--login " : ""}--state "'+$state+'" --node "[^"]+"$')
         } else {
           $owned=$owned -and [IO.Path]::GetFileName($link.TargetPath) -eq 'wscript.exe' -and $link.Arguments -match ('^"[^"]+\\scripts\\launch\.vbs" "[^"]+" "'+$state+'" '+$entry.action+' "[^"]+"$')
         }
@@ -301,6 +301,36 @@ async function manageShortcuts(mode, root, dir, options) {
     }
   `);
 }
+async function removeLegacyShortcuts(dir, options) {
+  if (process.platform !== "win32") return;
+  const programs = options.programsDir
+    ? quote(options.programsDir)
+    : "([Environment]::GetFolderPath('Programs'))";
+  const startup = options.programsDir
+    ? quote(join(options.programsDir, "Startup"))
+    : "([Environment]::GetFolderPath('Startup'))";
+  await powershell(String.raw`
+    $ErrorActionPreference='Stop'
+    $state=[regex]::Escape(${quote(dir)})
+    $folders=@(@{Path=(Join-Path ${programs} 'codex-phone');Names=@('Codex Phone','Codex Phone Pair','远程vibe')},@{Path=${startup};Names=@('RemoteVibe')})
+    Add-Type -LiteralPath ${quote(join(import.meta.dirname, "../windows/Shortcut.cs"))}
+    foreach($folder in $folders) {
+      if (!(Test-Path -LiteralPath $folder.Path)) {continue}
+      if ((Get-Item -LiteralPath $folder.Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {continue}
+      foreach($name in $folder.Names) {
+        $file=Join-Path $folder.Path ($name+'.lnk')
+        if (!(Test-Path -LiteralPath $file)) {continue}
+        if ((Get-Item -LiteralPath $file -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {continue}
+        $link=[Twig.Shortcut]::new($file)
+        if ($link.Description -eq 'codex-phone managed companion' -and $link.Arguments -match ('"'+$state+'"(?:\s|$)'))
+          {Remove-Item -LiteralPath $file}
+      }
+    }
+    $legacy=Join-Path ${programs} 'codex-phone'
+    if ((Test-Path -LiteralPath $legacy) -and (Get-ChildItem -LiteralPath $legacy -Force | Measure-Object).Count -eq 0)
+      {Remove-Item -LiteralPath $legacy}
+  `);
+}
 export async function createShortcuts(root, dir, options = {}) {
   if (process.platform !== "win32") return;
   const active = await readActiveInstallation(dir, {
@@ -330,6 +360,7 @@ export async function createShortcuts(root, dir, options = {}) {
       dir,
       { ...options, loginOnly: true },
     );
+  await removeLegacyShortcuts(dir, options);
 }
 export async function restoreShortcuts(root, dir, options = {}) {
   await manageShortcuts("restore", root, dir, options);
@@ -343,6 +374,7 @@ export async function removeShortcuts(root, dir, options = {}) {
   await manageShortcuts("remove", root, dir, options);
   if ((await readJSON(join(dir, "panel.json"), {})).login)
     await manageShortcuts("remove", root, dir, { ...options, loginOnly: true });
+  await removeLegacyShortcuts(dir, options);
 }
 export async function setLoginStartup(root, dir, login, options = {}) {
   if (process.platform !== "win32" || typeof login !== "boolean")
@@ -359,22 +391,22 @@ export async function setLoginStartup(root, dir, login, options = {}) {
 export async function assertPanelClosed(dir, deviceId, options = {}) {
   if (process.platform !== "win32") return;
   const output = await (options.run || powershell)(
-    "ConvertTo-Json -Compress -InputObject @(Get-Process -Name RemoteVibe -ErrorAction SilentlyContinue | ForEach-Object { if ($_.Path) { $_.Path } })",
+    "ConvertTo-Json -Compress -InputObject @(Get-Process -Name Twig -ErrorAction SilentlyContinue | ForEach-Object { if ($_.Path) { $_.Path } })",
   );
   for (const file of JSON.parse(output)) {
     const id = basename(dirname(dirname(file)));
     const root = join(dir, "install", "generations", id);
     if (
       !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(id) ||
-      pathKey(file) !== pathKey(join(root, "build", "RemoteVibe.exe"))
+      pathKey(file) !== pathKey(join(root, "build", "Twig.exe"))
     )
       continue;
     const marker = await readJSON(
-      join(root, ".codex-phone-generation.json"),
+      join(root, ".twig-generation.json"),
       null,
     );
     if (
-      marker?.application === "codex-phone" &&
+      marker?.application === "twig" &&
       marker.schema === 1 &&
       marker.deviceId === deviceId &&
       marker.generationId === id
@@ -382,7 +414,7 @@ export async function assertPanelClosed(dir, deviceId, options = {}) {
       throw new PhoneError(
         "panel_still_running",
         "请先在托盘选择“退出面板”，然后重新卸载。",
-        ["Exit RemoteVibe from its tray menu and repeat uninstall."],
+        ["Exit Twig from its tray menu and repeat uninstall."],
       );
   }
 }

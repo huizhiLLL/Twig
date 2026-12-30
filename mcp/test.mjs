@@ -96,7 +96,7 @@ async function fixture(context) {
   return { rpc, calls, thread, pending, driver, port };
 }
 
-const project = "codex-phone";
+const project = "twig";
 const target = { project, threadId: "one" };
 const submit = { ...target, message: "test", requestId: "request-123" };
 
@@ -105,7 +105,7 @@ test("private provisioning and gateway service startup expose only project capab
   const state = join(directory, "gateway");
   const adapter = join(directory, "adapter");
   const config = {
-    application: "codex-phone",
+    application: "twig",
     deviceId: "fixture",
     deviceName: "fixture",
     adminSecret: "fixture-admin",
@@ -154,7 +154,7 @@ test("private provisioning and gateway service startup expose only project capab
           ...process.env,
           MCP_ORIGIN: "https://mcp.example.org",
           MCP_PORT: String(port),
-          CODEX_PHONE_MCP_STATE: adapter,
+          TWIG_MCP_STATE: adapter,
           MCP_ALLOW_WRITE: "1",
           MCP_ACCESS_LOG: "",
         },

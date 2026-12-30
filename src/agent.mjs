@@ -317,7 +317,7 @@ export class LocalAgent extends EventEmitter {
           deviceId: this.config.deviceId,
           deviceName: this.config.deviceName,
           agentVersion:
-            "codex-phone/" + (this.config.projectVersion || "development"),
+            "twig/" + (this.config.projectVersion || "development"),
           capabilities: ["rpc", "events", "bridge/status"],
         },
         ws,

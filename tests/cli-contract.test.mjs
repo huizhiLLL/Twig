@@ -11,7 +11,7 @@ import http from "node:http";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 async function fixture(t) {
-  const base = await fs.mkdtemp(join(tmpdir(), "codex-phone-cli-contract-"));
+  const base = await fs.mkdtemp(join(tmpdir(), "twig-cli-contract-"));
   assert(resolve(base).startsWith(resolve(tmpdir())));
   t.after(() => fs.rm(base, { recursive: true, force: true }));
   await fs.mkdir(join(base, "tmp"));
@@ -27,8 +27,8 @@ function run(f, args) {
         windowsHide: true,
         env: {
           ...process.env,
-          CODEX_PHONE_STATE: f.state,
-          CODEX_PHONE_INSTALL_TOKEN: "",
+          TWIG_STATE: f.state,
+          TWIG_INSTALL_TOKEN: "",
           TEMP: join(f.base, "tmp"),
           TMP: join(f.base, "tmp"),
         },
@@ -77,7 +77,7 @@ test("normal help/version retain successful text output without creating state",
   const f = await fixture(t);
   const help = await run(f, ["--help"]);
   assert.equal(help.code, 0);
-  assert.match(help.stdout, /Usage: codex-phone/);
+  assert.match(help.stdout, /Usage: twig/);
   assert(!help.json);
   const version = await run(f, ["--version"]);
   assert.equal(version.code, 0);
@@ -138,12 +138,12 @@ test("an old CLI routes to the verified active generation without starting a rea
   const generation = join(f.state, "install/generations/fixture");
   await fs.mkdir(join(generation, "dist"), { recursive: true });
   await saveJSON(join(f.state, "config.json"), {
-    application: "codex-phone",
+    application: "twig",
     schema: 1,
     deviceId: "cli-fixture",
   });
-  await saveJSON(join(generation, ".codex-phone-generation.json"), {
-    application: "codex-phone",
+  await saveJSON(join(generation, ".twig-generation.json"), {
+    application: "twig",
     schema: 1,
     deviceId: "cli-fixture",
     generationId: "fixture",
@@ -175,7 +175,7 @@ test("unverified outside-code pointers are rejected instead of executed", async 
     `import{writeFileSync}from'node:fs';writeFileSync(${JSON.stringify(executed)},'executed');`,
   );
   await saveJSON(join(f.state, "config.json"), {
-    application: "codex-phone",
+    application: "twig",
     schema: 1,
     deviceId: "cli-fixture",
   });
@@ -199,7 +199,7 @@ test("clean and cached bundled CLI help perform no setup or download side effect
   await fs.mkdir(join(code, "dist"));
   const pkg = await readJSON(join(root, "package.json"));
   await saveJSON(join(code, "package.json"), {
-    name: "codex-phone",
+    name: "twig",
     version: pkg.version,
   });
   await fs.copyFile(
@@ -240,7 +240,7 @@ test("clean and cached bundled CLI help perform no setup or download side effect
           windowsHide: true,
           env: {
             ...process.env,
-            CODEX_PHONE_STATE: f.state,
+            TWIG_STATE: f.state,
             HTTP_PROXY: proxyURL,
             HTTPS_PROXY: proxyURL,
             http_proxy: proxyURL,
@@ -273,7 +273,7 @@ test("clean and cached bundled CLI help perform no setup or download side effect
     });
   const result = await invoke();
   assert.equal(result.exit, 0, result.stderr);
-  assert.match(result.stdout, /Usage: codex-phone/);
+  assert.match(result.stdout, /Usage: twig/);
   assert.equal(proxyRequests, 0);
   await assert.rejects(fs.access(join(code, ".cache")), { code: "ENOENT" });
   await fs.mkdir(join(code, ".cache"));

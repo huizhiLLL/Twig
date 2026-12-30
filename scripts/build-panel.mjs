@@ -33,11 +33,6 @@ await writeFile(
   join(build, "Version.cs"),
   `[assembly:System.Reflection.AssemblyVersion("${version}.0")]\n`,
 );
-compile("/r:System.Drawing.dll", "/out:build/Brand.exe", "windows/Brand.cs");
-execFileSync(join(build, "Brand.exe"), ["build/Vibe.ico"], {
-  cwd: root,
-  windowsHide: true,
-});
 const refs = [
   "/lib:" + join(framework, "WPF"),
   "/r:PresentationFramework.dll",
@@ -52,12 +47,12 @@ compile(
   ...refs,
   "/target:winexe",
   "/platform:x64",
-  "/win32icon:build/Vibe.ico",
+  "/win32icon:assets/OpenAI.ico",
   "/win32manifest:windows/Panel.manifest",
   "/resource:windows/Main.xaml,Main.xaml",
   "/resource:windows/PanelTheme.xaml,PanelTheme.xaml",
-  "/resource:build/Vibe.ico,Vibe.ico",
-  "/out:build/RemoteVibe.exe",
+  "/resource:assets/OpenAI.ico,Twig.ico",
+  "/out:build/Twig.exe",
   "build/Version.cs",
   "windows/Adapter.cs",
   "windows/Panel.cs",
@@ -83,7 +78,7 @@ if (process.argv.includes("--test")) {
   compile(
     ...refs,
     "/platform:x64",
-    "/r:build/RemoteVibe.exe",
+    "/r:build/Twig.exe",
     "/out:build/PanelTests.exe",
     "tests/PanelTests.cs",
   );
@@ -93,4 +88,4 @@ if (process.argv.includes("--test")) {
     stdio: "inherit",
   });
 }
-console.log("Built build/RemoteVibe.exe");
+console.log("Built build/Twig.exe");
