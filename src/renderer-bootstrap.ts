@@ -190,6 +190,49 @@ export function createRendererBootstrapSource(
         thread: { ...thread, turns: turns.slice(start) }
       };
     };
+    const listAllPaginatedTurns = async (threadId) => {
+      const turns = [];
+      const seen = new Set();
+      let cursor = null;
+      do {
+        const page = await manager.sendRequest('thread/turns/list', {
+          threadId, cursor, limit: 100, itemsView: 'full', sortDirection: 'asc'
+        }, { priority: 'critical' });
+        const data = Array.isArray(page?.data) ? page.data : [];
+        for (const turn of data) {
+          if (turn && typeof turn.id === 'string' && !seen.has(turn.id)) {
+            seen.add(turn.id);
+            turns.push(turn);
+          }
+        }
+        const next = page?.nextCursor ?? null;
+        if (!next || next === cursor || data.length === 0) break;
+        cursor = next;
+      } while (true);
+      return turns;
+    };
+    const readFullHistoryWithoutDeprecation = async (method, params, sendRequest, resumeRequest) => {
+      const threadId = params.threadId;
+      if (method === 'thread/read') {
+        const { result, thread } = await sendRequest(false);
+        if (thread && thread.historyMode === 'paginated') {
+          try {
+            const turns = await listAllPaginatedTurns(threadId);
+            return { ...result, thread: { ...thread, turns } };
+          } catch {}
+        }
+        return (await sendRequest(true)).result;
+      }
+      const resumeResponse = await resumeRequest();
+      const resumeThread = resumeResponse?.thread;
+      if (resumeThread && resumeThread.historyMode === 'paginated') {
+        try {
+          const turns = await listAllPaginatedTurns(threadId);
+          return { ...resumeResponse, thread: { ...resumeThread, turns } };
+        } catch {}
+      }
+      return (await sendRequest(true)).result;
+    };
 
     addDisposer(manager.addNotificationCallback(notificationMethods, (event) => {
       if (event && event.method === 'serverRequest/resolved') {
@@ -232,7 +275,7 @@ export function createRendererBootstrapSource(
         // The renderer cache can outlive the local app-server process. Resume
         // unconditionally so turn/start always targets a live Desktop thread.
         try {
-          await manager.sendRequest('thread/resume', { threadId }, { priority: 'critical' });
+          await manager.sendRequest('thread/resume', { threadId, excludeTurns: true }, { priority: 'critical' });
         } catch (error) {
           if (!isMissingRolloutError(error)) throw error;
         }
@@ -335,15 +378,25 @@ export function createRendererBootstrapSource(
           return {};
         }
         let requestParams = params ?? null;
-        if (method === 'thread/read' && params && params.codexPhoneFullHistory) {
+        if ((method === 'thread/resume' || method === 'thread/read') && params && typeof params.threadId === 'string') {
+          const wantsTurns = method === 'thread/read' ? params.includeTurns !== false : params.excludeTurns !== true;
           const { codexPhoneFullHistory, ...rest } = params;
+          const resumeRequest = () => manager.sendRequest('thread/resume', { ...rest, excludeTurns: true }, { priority: 'critical' });
+          const sendRequest = (includeTurns) => manager.sendRequest(method, {
+            ...rest,
+            ...(method === 'thread/read' ? { includeTurns } : { excludeTurns: !includeTurns }),
+          }, { priority: 'critical' }).then((value) => ({ result: value, thread: value?.thread }));
+          if (wantsTurns) {
+            const result = await readFullHistoryWithoutDeprecation(method, params, sendRequest, resumeRequest);
+            return params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
+          }
           requestParams = rest;
+          const result = method === 'thread/resume'
+            ? await resumeRequest()
+            : (await sendRequest(false)).result;
+          return params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
         }
         const result = await manager.sendRequest(method, requestParams, { priority: 'critical' });
-        if (method === 'thread/read' && params && params.includeTurns !== false && result && result.thread && typeof manager.getCompleteConversationTurns === 'function') {
-          const turns = await manager.getCompleteConversationTurns(params.threadId);
-          if (Array.isArray(turns)) result.thread.turns = turns;
-        }
         return params && params.codexPhoneFullHistory ? result : trimThreadResult(method, result);
       },
       dispose() {

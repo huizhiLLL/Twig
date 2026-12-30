@@ -34,7 +34,7 @@ test("native adapter resumes the same thread, reads canonical history and forwar
     sendRequest: async (method, params) => {
       calls.push({ method, params });
       return method === "thread/read"
-        ? { thread: { id: "same", turns: [] } }
+        ? { thread: { id: "same", turns: [{ id: "canonical" }] } }
         : { turn: { id: "native-turn" } };
     },
   };
@@ -53,6 +53,7 @@ test("native adapter resumes the same thread, reads canonical history and forwar
     context,
   );
   assert.equal(calls[0].method, "thread/resume");
+  assert.equal(calls[0].params.excludeTurns, true);
   assert.equal(calls[1].method, "turn/start");
   assert.equal(calls[1].params.threadId, "same");
   const history = await vm.runInContext(
@@ -279,5 +280,106 @@ test("colliding request ids and stale card identities cannot redirect legacy Des
     requests: [question("first", "A"), question("first", "B")],
   });
   assert.equal((await rpc("pending")).length, 0);
+  await vm.runInContext(createRendererDisposeSource(), context);
+});
+
+test("paginated thread resume and read avoid deprecated full-history hydration", async () => {
+  const calls = [];
+  const manager = {
+    getHostId: () => "local",
+    addApprovalRequestListener: () => () => {},
+    addNotificationCallback: () => () => {},
+    addTurnCompletedListener: () => () => {},
+    addStreamRoleStateCallback: () => () => {},
+    sendRequest: async (method, params) => {
+      calls.push({ method, params });
+      if (method === "thread/read") {
+        return {
+          thread: {
+            id: params.threadId,
+            historyMode: params.includeTurns === false ? "paginated" : undefined,
+            turns: params.includeTurns === false ? [] : [{ id: "legacy" }],
+          },
+        };
+      }
+      if (method === "thread/resume") {
+        assert.equal(params.excludeTurns, true);
+        return { thread: { id: params.threadId, historyMode: "paginated", turns: [] } };
+      }
+      if (method === "thread/turns/list") {
+        if (params.cursor === null) {
+          return {
+            data: [{ id: "t2" }, { id: "t1" }].slice().reverse(),
+            nextCursor: "page-2",
+          };
+        }
+        return { data: [{ id: "t0" }], nextCursor: null };
+      }
+      return {};
+    },
+  };
+  const context = vm.createContext({
+    [name + "_manager"]: manager,
+    binding: () => {},
+  });
+  await vm.runInContext(createRendererBootstrapSource("binding"), context);
+  const rpc = (method, params) =>
+    vm.runInContext(
+      createRendererCommandSource("rpc", { method, params }),
+      context,
+    );
+
+  const resumed = await rpc("thread/resume", { threadId: "p1" });
+  assert.equal(resumed.thread.turns.length, 3);
+  assert(calls.every((c) => c.method !== "thread/read" || c.params.includeTurns === false));
+
+  calls.length = 0;
+  const read = await rpc("thread/read", {
+    threadId: "p1",
+    includeTurns: true,
+    codexPhoneFullHistory: true,
+  });
+  assert.equal(read.thread.turns.length, 3);
+  assert.equal(calls[0].method, "thread/read");
+  assert.equal(calls[0].params.includeTurns, false);
+  assert(calls.slice(1).every((c) => c.method === "thread/turns/list"));
+  await vm.runInContext(createRendererDisposeSource(), context);
+});
+
+test("legacy thread read falls back to includeTurns true without paginated turn listing", async () => {
+  const calls = [];
+  const manager = {
+    getHostId: () => "local",
+    addApprovalRequestListener: () => () => {},
+    addNotificationCallback: () => () => {},
+    addTurnCompletedListener: () => () => {},
+    addStreamRoleStateCallback: () => () => {},
+    sendRequest: async (method, params) => {
+      calls.push({ method, params });
+      return {
+        thread: {
+          id: params.threadId,
+          historyMode: "legacy",
+          turns: params.includeTurns === false ? [] : [{ id: "legacy-turn" }],
+        },
+      };
+    },
+  };
+  const context = vm.createContext({
+    [name + "_manager"]: manager,
+    binding: () => {},
+  });
+  await vm.runInContext(createRendererBootstrapSource("binding"), context);
+  const read = await vm.runInContext(
+    createRendererCommandSource("rpc", {
+      method: "thread/read",
+      params: { threadId: "l1", includeTurns: true },
+    }),
+    context,
+  );
+  assert.equal(read.thread.turns[0].id, "legacy-turn");
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].params.includeTurns, false);
+  assert.equal(calls[1].params.includeTurns, true);
   await vm.runInContext(createRendererDisposeSource(), context);
 });
