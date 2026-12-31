@@ -5734,7 +5734,7 @@ export function useDesktopState() {
       RECENT_THREAD_MESSAGE_LOAD_REUSE_MS;
     if (
       turnErrorByThreadId.value[threadId]?.transient &&
-      (options.silent === true || recentLoadFailure)
+      (options.silent === true || (recentLoadFailure && !options.force))
     ) {
       return;
     }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { compileTemplate, parse } from "vue/compiler-sfc";
 import {
   anchoredScrollTop,
   bottomScrollTop,
@@ -74,6 +75,13 @@ test("mobile thread loading and failure stay inside the conversation with an act
   assert.match(conversation, /\.cp-state-retry:active:not\(:disabled\)/);
 
   const app = readFileSync(new URL("../web/src/App.vue", import.meta.url), "utf8");
+  const { code, errors } = compileTemplate({
+    source: parse(app).descriptor.template.content,
+    filename: "App.vue",
+    id: "twig",
+  });
+  assert.deepEqual(errors, []);
+  assert.doesNotMatch(code, /createElement(?:VNode|Block)[(]"template"/);
   assert.match(app, /:load-error="selectedThreadLoadError"/);
   assert.match(app, /@retry="retrySelectedThreadMessages"/);
   assert.match(app, /label: t\("Loading conversation"\)/);

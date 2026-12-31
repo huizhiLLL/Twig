@@ -1082,7 +1082,6 @@
           </template>
           <template v-else>
             <div class="content-grid">
-              <template>
                 <div class="content-thread">
                   <ThreadConversation
                     ref="threadConversationRef"
@@ -1172,7 +1171,6 @@
                     />
                   </template>
                 </div>
-              </template>
             </div>
           </template>
         </section>
@@ -1967,8 +1965,7 @@ const pageTitle = computed(() => {
 const isCurrentThreadMessagesLoaded = computed(() =>
   Boolean(
     selectedThreadId.value &&
-      loadedMessagesByThreadId.value[selectedThreadId.value] === true &&
-      !isLoadingMessages.value,
+      loadedMessagesByThreadId.value[selectedThreadId.value] === true,
   ),
 );
 const selectedThreadLoadError = computed(() => {
@@ -1977,9 +1974,7 @@ const selectedThreadLoadError = computed(() => {
 });
 async function retrySelectedThreadMessages(): Promise<void> {
   if (!selectedThreadId.value || isLoadingMessages.value) return;
-  await loadMessages(selectedThreadId.value).catch(
-    () => {},
-  );
+  await loadMessages(selectedThreadId.value, { force: true }).catch(() => {});
 }
 const filteredMessages = computed(() =>
   messages.value.filter((message) => {
@@ -2039,7 +2034,7 @@ const mobileThreadStatus = computed(() => {
   if (isHomeRoute.value) {
     return { kind: "idle", label: t("Ready") };
   }
-  if (isLoadingMessages.value && !isCurrentThreadMessagesLoaded.value) {
+  if (!isCurrentThreadMessagesLoaded.value && (isLoadingMessages.value || !selectedThreadLoadError.value)) {
     return { kind: "connecting", label: t("Loading conversation") };
   }
   if (selectedThreadLoadError.value && !isCurrentThreadMessagesLoaded.value) {
