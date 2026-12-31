@@ -7331,6 +7331,7 @@ export function useDesktopState() {
     isLoadingThreads,
     isThreadListFullyLoaded,
     isLoadingMessages,
+    turnErrorByThreadId,
     isLoadingOlderMessages,
     isSendingMessage,
     isInterruptingTurn,

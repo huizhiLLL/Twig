@@ -11,8 +11,22 @@
         role="status"
         aria-live="polite"
       >
-        <span class="cp-state-spinner" aria-hidden="true" />
-        <p class="cp-state-text">{{ t("Loading thread") }}</p>
+        <template v-if="loadError && !isLoading">
+          <p class="cp-state-title">{{ t("Unable to load thread") }}</p>
+          <p class="cp-state-error">{{ loadError }}</p>
+          <button
+            type="button"
+            class="cp-state-retry"
+            :disabled="isLoading"
+            @click="emit('retry')"
+          >
+            {{ isLoading ? t("Loading thread") : t("Reload") }}
+          </button>
+        </template>
+        <template v-else>
+          <span class="cp-state-spinner" aria-hidden="true" />
+          <p class="cp-state-text">{{ t("Loading thread") }}</p>
+        </template>
       </div>
       <div
         v-else-if="
@@ -2033,6 +2047,7 @@ const props = defineProps<{
   pendingRequests: UiServerRequest[];
   liveOverlay: UiLiveOverlay | null;
   isLoading?: boolean;
+  loadError?: string;
   hasLoadedMessages?: boolean;
   activeThreadId: string;
   cwd: string;
@@ -2053,6 +2068,7 @@ const emit = defineEmits<{
       error?: { code?: number; message: string };
     },
   ];
+  retry: [];
 }>();
 
 const localizedLiveActivityLabel = computed(() =>
@@ -7374,15 +7390,16 @@ onBeforeUnmount(() => {
 }
 /* Centered loading / empty transition state */
 .cp-conversation-state {
-  position: absolute;
-  inset: 0;
+  flex: 1;
+  min-height: 160px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  pointer-events: none;
   z-index: 5;
+  padding: 96px 28px 180px;
+  text-align: center;
 }
 .cp-state-spinner {
   width: 26px;
@@ -7392,11 +7409,61 @@ onBeforeUnmount(() => {
   border-top-color: #6366f1;
   animation: cp-spin 0.85s linear infinite;
 }
+.cp-state-spinner {
+  border-color: var(--border-secondary, #dedfe3);
+  border-top-color: var(--text-secondary, #63666b);
+}
 .cp-state-text {
   margin: 0;
   font-size: 13px;
   color: #8a8f99;
   letter-spacing: 0.01em;
+}
+.cp-state-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary, #202124);
+}
+.cp-state-error {
+  max-width: 420px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-tertiary, #737780);
+}
+.cp-state-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-secondary, #dedfe3);
+  border-radius: 12px;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #202124);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+.cp-state-retry:active:not(:disabled) {
+  background: var(--bg-secondary, #f0f0f2);
+  transform: scale(0.97);
+}
+.cp-state-retry:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cp-state-retry:focus-visible {
+  outline: 2px solid var(--text-secondary, #63666b);
+  outline-offset: 3px;
 }
 .cp-state-fade-enter-active,
 .cp-state-fade-leave-active {

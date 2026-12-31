@@ -1088,6 +1088,8 @@
                     ref="threadConversationRef"
                     :messages="filteredMessages"
                     :has-loaded-messages="isCurrentThreadMessagesLoaded"
+                    :is-loading="isLoadingMessages"
+                    :load-error="selectedThreadLoadError"
                     :active-thread-id="composerThreadContextId"
                     :cwd="composerCwd"
                     :live-overlay="liveOverlay"
@@ -1096,6 +1098,7 @@
                     :has-more-persisted-above="hasMoreOlderMessages"
                     :is-loading-persisted-above="isLoadingOlderMessages"
                     :load-earlier-messages="loadOlderMessages"
+                    @retry="retrySelectedThreadMessages"
                     @fork-thread="onForkThreadFromMessage"
                     @rollback="onRollback"
                     @edit-user-message="onEditUserMessage"
@@ -1621,6 +1624,7 @@ const {
   isLoadingThreads,
   isThreadListFullyLoaded,
   isLoadingMessages,
+  turnErrorByThreadId,
   loadedMessagesByThreadId,
   isLoadingOlderMessages,
   isSendingMessage,
@@ -1630,6 +1634,7 @@ const {
   error: desktopError,
   refreshAll,
   selectThread,
+  loadMessages,
   ensureThreadMessagesLoaded,
   loadOlderMessages,
   archiveThreadById,
@@ -1966,6 +1971,16 @@ const isCurrentThreadMessagesLoaded = computed(() =>
       !isLoadingMessages.value,
   ),
 );
+const selectedThreadLoadError = computed(() => {
+  const state = turnErrorByThreadId.value[selectedThreadId.value];
+  return state?.transient === true ? state.message : "";
+});
+async function retrySelectedThreadMessages(): Promise<void> {
+  if (!selectedThreadId.value || isLoadingMessages.value) return;
+  await loadMessages(selectedThreadId.value).catch(
+    () => {},
+  );
+}
 const filteredMessages = computed(() =>
   messages.value.filter((message) => {
     const type = normalizeMessageType(message.messageType, message.role);
@@ -2023,6 +2038,12 @@ const mobileThreadStatus = computed(() => {
   }
   if (isHomeRoute.value) {
     return { kind: "idle", label: t("Ready") };
+  }
+  if (isLoadingMessages.value && !isCurrentThreadMessagesLoaded.value) {
+    return { kind: "connecting", label: t("Loading conversation") };
+  }
+  if (selectedThreadLoadError.value && !isCurrentThreadMessagesLoaded.value) {
+    return { kind: "offline", label: t("Load failed") };
   }
   if (mobileConnectionState.value === "offline") {
     return { kind: "offline", label: t("Offline") };

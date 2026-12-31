@@ -4325,9 +4325,35 @@ select {
   border-radius: 12px !important;
   font-size: 15px !important;
   min-height: 44px !important;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 120ms ease !important;
 }
 :root .cp-sheet-item:hover {
   background: rgba(13, 13, 13, 0.053) !important;
+}
+:root .cp-sheet-item:active {
+  background: rgba(13, 13, 13, 0.09) !important;
+  transform: scale(0.985);
+}
+:root :is(.cp-sheet-cancel, .cp-sheet-confirm, .cp-sheet-copy-btn) {
+  touch-action: manipulation;
+  transition:
+    background-color 120ms ease,
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+:root :is(.cp-sheet-cancel, .cp-sheet-confirm, .cp-sheet-copy-btn):active:not(:disabled) {
+  opacity: 0.78;
+  transform: scale(0.97);
+}
+:root.dark .cp-mobile-context:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root.dark .cp-sheet-item:active {
+  background: rgba(255, 255, 255, 0.09) !important;
 }
 
 /* Codex clean page surfaces: Automations (all widths) */
@@ -5216,10 +5242,16 @@ select {
       0 1px 2px rgba(0, 0, 0, 0.04),
       0 4px 14px rgba(0, 0, 0, 0.06);
     cursor: pointer;
-    transition: background-color 120ms ease;
+    touch-action: manipulation;
+    transition:
+      background-color 120ms ease,
+      box-shadow 120ms ease,
+      transform 120ms ease;
   }
   .cp-mobile-floating-btn:active {
     background: rgba(243, 243, 244, 0.95);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transform: scale(0.94);
   }
   .cp-mobile-floating-left {
     left: 16px;
@@ -5246,6 +5278,17 @@ select {
     background: transparent;
     color: var(--ds-text);
     text-align: center;
+  }
+  .cp-mobile-context {
+    border-radius: 14px;
+    touch-action: manipulation;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+  .cp-mobile-context:active {
+    background: rgba(13, 13, 13, 0.055);
+    transform: scale(0.98);
   }
   .cp-mobile-context:active {
     background: var(--ds-surface-hover);
@@ -5538,6 +5581,9 @@ select {
 }
 
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  :root :is(.cp-mobile-floating-btn, .cp-mobile-context, .cp-sheet-item, .cp-sheet-cancel, .cp-sheet-confirm, .cp-sheet-copy-btn) {
+    transition: none !important;
+  }
   .cp-sheet-enter-active,
   .cp-sheet-leave-active,
   .cp-sheet-enter-active .cp-sheet,

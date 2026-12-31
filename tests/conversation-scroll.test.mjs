@@ -57,3 +57,25 @@ test("conversation list disables browser native scroll anchoring and avoids scro
   );
   assert.match(globalCss, /overflow-anchor:\s*none\s*!important/);
 });
+
+test("mobile thread loading and failure stay inside the conversation with an actionable retry", () => {
+  const conversation = readFileSync(
+    new URL("../web/src/components/content/ThreadConversation.vue", import.meta.url),
+    "utf8",
+  );
+  assert.match(conversation, /v-if="loadError && !isLoading"/);
+  assert.match(conversation, /@click="emit\('retry'\)"/);
+  assert.match(conversation, /:disabled="isLoading"/);
+  assert.match(conversation, /\.cp-conversation-state\s*\{[^}]*flex:\s*1/s);
+  assert.doesNotMatch(
+    conversation,
+    /\.cp-conversation-state\s*\{[^}]*position:\s*absolute/s,
+  );
+  assert.match(conversation, /\.cp-state-retry:active:not\(:disabled\)/);
+
+  const app = readFileSync(new URL("../web/src/App.vue", import.meta.url), "utf8");
+  assert.match(app, /:load-error="selectedThreadLoadError"/);
+  assert.match(app, /@retry="retrySelectedThreadMessages"/);
+  assert.match(app, /label: t\("Loading conversation"\)/);
+  assert.match(app, /label: t\("Load failed"\)/);
+});
