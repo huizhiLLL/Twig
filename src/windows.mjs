@@ -6,7 +6,7 @@ import net from "node:net";
 import { pathKey, PhoneError, readJSON, saveJSON } from "./state.mjs";
 import { readActiveInstallation } from "../scripts/install-pointer.mjs";
 const exec = promisify(execFile);
-export async function powershell(script, args = []) {
+export async function powershell(script, args = [], timeout = 30000) {
   const { stdout } = await exec(
     "powershell.exe",
     [
@@ -19,10 +19,11 @@ export async function powershell(script, args = []) {
       "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);" + script,
       ...args,
     ],
-    { windowsHide: true, timeout: 30000, maxBuffer: 4 * 1024 * 1024 },
+    { windowsHide: true, timeout, maxBuffer: 4 * 1024 * 1024 },
   );
   return stdout.trim();
 }
+export const shortcutPowerShell = (script) => powershell(script, [], 120000);
 export const officialPath = (p) =>
   typeof p === "string" &&
   /[\\/]WindowsApps[\\/]OpenAI\.Codex_[0-9.]+_x64__2p2nqsd0c76g0[\\/]app[\\/]ChatGPT\.exe$/i.test(
@@ -237,7 +238,7 @@ async function manageShortcuts(mode, root, dir, options) {
         },
       ];
   const encoded = Buffer.from(JSON.stringify(entries)).toString("base64");
-  await powershell(String.raw`
+  await shortcutPowerShell(String.raw`
     $ErrorActionPreference='Stop'
     $mode=${quote(mode)}
     $folder=${login ? (options.programsDir ? quote(join(options.programsDir, "Startup")) : "([Environment]::GetFolderPath('Startup'))") : "Join-Path " + programs + " 'twig'"}
@@ -309,7 +310,7 @@ async function removeLegacyShortcuts(dir, options) {
   const startup = options.programsDir
     ? quote(join(options.programsDir, "Startup"))
     : "([Environment]::GetFolderPath('Startup'))";
-  await powershell(String.raw`
+  await shortcutPowerShell(String.raw`
     $ErrorActionPreference='Stop'
     $state=[regex]::Escape(${quote(dir)})
     $folders=@(@{Path=(Join-Path ${programs} 'codex-phone');Names=@('Codex Phone','Codex Phone Pair','远程vibe')},@{Path=${startup};Names=@('RemoteVibe')})

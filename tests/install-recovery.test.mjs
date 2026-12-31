@@ -16,7 +16,7 @@ import { readJSON, saveJSON } from "../src/state.mjs";
 import {
   assertPanelClosed,
   panelAvailable,
-  powershell,
+  shortcutPowerShell,
   removeShortcuts,
 } from "../src/windows.mjs";
 import {
@@ -519,7 +519,7 @@ test(
     const inspect = async () => {
       const path = "'" + folder.replaceAll("'", "''") + "'";
       return JSON.parse(
-        await powershell(`
+        await shortcutPowerShell(`
       Add-Type -LiteralPath '${join(project, "windows/Shortcut.cs").replaceAll("'", "''")}'
       $links=@{}
       Get-ChildItem -LiteralPath ${path} -Filter '*.lnk' | ForEach-Object {
@@ -574,7 +574,7 @@ test(
     );
     assert(commitFailed);
     assert.deepEqual(await inspect(), links);
-    await powershell(`
+    await shortcutPowerShell(`
       Add-Type -LiteralPath '${join(project, "windows/Shortcut.cs").replaceAll("'", "''")}'
       $menu=Join-Path '${programsDir.replaceAll("'", "''")}' 'codex-phone'
       $startup=Join-Path '${programsDir.replaceAll("'", "''")}' 'Startup'

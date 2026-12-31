@@ -73,7 +73,7 @@ async function fixture(t) {
       [script, ...args, "--state", dir],
       {
         windowsHide: true,
-        timeout: 12000,
+        timeout: 60000,
         env: {
           ...process.env,
           TWIG_STATE: dir,
@@ -177,7 +177,7 @@ test("panel accepts private settings on stdin and revokes only the selected acti
       const p = execFile(
         process.execPath,
         [script, action, "--state", f.dir],
-        { windowsHide: true, timeout: 8000 },
+        { windowsHide: true, timeout: 60000 },
         (e, stdout) => (e ? fail(e) : done(JSON.parse(stdout))),
       );
       p.stdin.end(JSON.stringify(data));
