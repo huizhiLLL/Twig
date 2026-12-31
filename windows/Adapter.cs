@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
@@ -108,6 +109,8 @@ namespace Twig
                     if (File.Exists(path)) { node = path; break; }
                 }
             }
+            if (state == null && Environment.GetEnvironmentVariable("TWIG_STATE") == null)
+                state = InstalledState(directory);
             string identity = state ?? Environment.GetEnvironmentVariable("TWIG_STATE") ?? directory;
             using (var hash = SHA256.Create())
             {
@@ -115,6 +118,42 @@ namespace Twig
                 EventName = @"Local\Twig-" + WindowsIdentity.GetCurrent().User.Value + "-" +
                     BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(input)), 0, 12);
             }
+        }
+
+        internal static string InstalledState(string root)
+        {
+            try
+            {
+                root = Path.GetFullPath(root);
+                string generations = Path.GetDirectoryName(root);
+                string install = Path.GetDirectoryName(generations);
+                string candidate = Path.GetDirectoryName(install);
+                if (candidate == null || Path.GetFileName(install) != "install" || Path.GetFileName(generations) != "generations") return null;
+                var serializer = new JavaScriptSerializer();
+                var marker = serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(root, ".twig-generation.json")));
+                var pointer = serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(install, "active.json")));
+                var config = serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(candidate, "config.json")));
+                string generation = Path.GetFileName(root);
+                if (!"twig".Equals(Value(marker, "application")) || !"twig".Equals(Value(config, "application")) ||
+                    !Equals(marker["schema"], 1) || !Equals(pointer["schema"], 1) || !Equals(config["schema"], 1) ||
+                    !Equals(marker["ready"], true) || generation != Value(marker, "generationId") ||
+                    generation != Value(pointer, "generationId") ||
+                    Value(marker, "deviceId") != Value(config, "deviceId") ||
+                    Value(pointer, "deviceId") != Value(config, "deviceId") ||
+                    !root.Equals(Path.GetFullPath(Value(pointer, "root")), StringComparison.OrdinalIgnoreCase)) return null;
+                return candidate;
+            }
+            catch (Exception e)
+            {
+                if (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is InvalidOperationException || e is KeyNotFoundException) return null;
+                throw;
+            }
+        }
+
+        static string Value(Dictionary<string, object> data, string key)
+        {
+            object value;
+            return data != null && data.TryGetValue(key, out value) ? value as string : null;
         }
 
         static string Quote(string path)

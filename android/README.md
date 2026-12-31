@@ -35,6 +35,6 @@ First run creates a new project RSA-3072 PKCS12 key and random password file, re
 
 Verify on a phone: install public/dev app alongside the prototype, enter a separately deployed test gateway/code, continue one native thread, approve an innocuous tool action, close/reopen without a password, and check mobile-data access/tunnel rotation. Build success alone does not validate WebView layout or device behavior.
 
-Project release signing certificate SHA-256: `5a1f35de0a59784a74d9cc281605c57904858f865427ecf76dbf17809030f3e5`. This is the public certificate fingerprint, not the private key.
+Twig project release signing certificate SHA-256: `5ca4756619e5e68b0b24aef989f6cb1f0f54f397f5ab3df7a8cd07d2435ed7c8`. This is the public certificate fingerprint, not the private key. The key was generated separately for Twig; older application signing certificates are not reused.
 
 实机验收须安装公开／开发版到独立测试入口，检查原生续接、无害审批、重开免密、移动网络及换址恢复。编译成功不能证明布局或设备运行效果。

@@ -258,9 +258,6 @@
         color: var(--accent);
         width: 56px;
         height: 56px;
-        border-radius: 16px;
-        background: var(--accent);
-        color: var(--inverse);
         display: grid;
         place-items: center;
       }
@@ -294,7 +291,6 @@
         font-size: 12px;
       }
       body.failed #symbol {
-        background: var(--subtle);
         color: var(--err);
       }
       body.failed #detail {
@@ -351,8 +347,7 @@
     <main>
       <header>
         <svg viewBox="0 0 512 512" aria-hidden="true">
-          <rect width="512" height="512" rx="112" fill="#0d0d0d" />
-          <g transform="translate(76.8 76.8) scale(.7)" fill="#fff">
+          <g transform="translate(51.2 51.2) scale(.8)" fill="currentColor">
             <use href="#openai-mark" />
           </g>
         </svg>
@@ -464,7 +459,7 @@
       <section id="saved" hidden>
         <div id="symbol">
           <svg viewBox="0 0 512 512" aria-hidden="true">
-            <g transform="translate(76.8 76.8) scale(.7)" fill="currentColor">
+            <g transform="translate(51.2 51.2) scale(.8)" fill="currentColor">
               <use href="#openai-mark" />
             </g>
           </svg>

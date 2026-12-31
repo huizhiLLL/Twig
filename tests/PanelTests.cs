@@ -89,6 +89,17 @@ class PanelTests
         var same = new Adapter(new[] { "--state", unused.ToUpperInvariant() + "\\" });
         var other = new Adapter(new[] { "--state", unused + "-other" });
         Assert(adapter.EventName == same.EventName && adapter.EventName != other.EventName, "single-instance scope");
+        string managed = Path.Combine(Path.GetTempPath(), "临时 panel " + Guid.NewGuid().ToString("N"));
+        string managedRoot = Path.Combine(managed, "install", "generations", "current");
+        Directory.CreateDirectory(managedRoot);
+        File.WriteAllText(Path.Combine(managedRoot, ".twig-generation.json"), "{\"application\":\"twig\",\"schema\":1,\"ready\":true,\"generationId\":\"current\",\"deviceId\":\"managed-device\"}");
+        File.WriteAllText(Path.Combine(managed, "config.json"), "{\"application\":\"twig\",\"schema\":1,\"deviceId\":\"managed-device\"}");
+        File.WriteAllText(Path.Combine(managed, "install", "active.json"), "{\"schema\":1,\"generationId\":\"current\",\"deviceId\":\"managed-device\",\"root\":\"" + managedRoot.Replace("\\", "\\\\") + "\"}");
+        Assert(Adapter.InstalledState(managedRoot) == managed, "direct panel launch resolves its verified managed installation");
+        File.WriteAllText(Path.Combine(managed, "install", "active.json"), "{\"deviceId\":\"another-device\",\"root\":\"" + managedRoot.Replace("\\", "\\\\") + "\"}");
+        Assert(Adapter.InstalledState(managedRoot) == null, "managed state resolution refuses a mismatched device identity");
+        Directory.Delete(managed, true);
+        Assert(Adapter.InstalledState(unused) == null, "source checkouts do not invent a managed state");
         new Application();
         using (panel = new Panel(Fake, (action,input,progress)=>{
             calls.Add(action);
