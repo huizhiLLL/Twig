@@ -42,6 +42,12 @@ class Tests(TestCase):
                 s.handle(call | changes,987,42)
         self.assertEqual(s.handle(call,987,42)["jobs"], [])
         job=call|dict(action="run",kind="command",id=str(uuid4()),args=dict(command="id -u"))
+        for old in ("service","container","file","edit","restore","release","logs","diagnostic"):
+            with self.assertRaises(ValueError):
+                s.handle(job|dict(id=str(uuid4()),kind=old,args={}),987,42)
+        for args in ({}, {"command":""}, {"command":"x","extra":1}, {"command":"x\x00y"}):
+            with self.assertRaises(ValueError):
+                s.handle(job|dict(id=str(uuid4()),args=args),987,42)
         with mock.patch.object(a.Job,"execute",return_value=("success",{})) as execute:
             self.assertEqual(s.handle(job,987,42)["status"],"success")
             with self.assertRaises(ValueError):
@@ -57,24 +63,20 @@ class Tests(TestCase):
         for value in [key,ticket,token,"id -u"]:
             self.assertNotIn(value,audit)
 
-    def test_file(self):
-        path=self.base/"test"
-        path.write_text("original")
-        job=dict(id=str(uuid4()),kind="edit",args=dict(path=str(path),content="test",sha256=a.sha(b"original")))
-        # A private fixture directory under /tmp has a world-writable ancestor.
-        with mock.patch.object(a,"trusted_parent",return_value=True):
-            with mock.patch("builtins.print"):
-                a.file_action(job,self.base)
-                self.assertEqual(path.read_text(),"test")
-                with self.assertRaises(ValueError):
-                    a.file_action(job,self.base)
-                restore=dict(id=str(uuid4()),kind="restore",args=dict(path=str(path),backup=job["id"],sha256=a.sha(b"test")))
-                a.file_action(restore,self.base)
-                self.assertEqual(path.read_text(),"original")
-                link=self.base/"link"
-                link.symlink_to(path)
-                with self.assertRaises(ValueError):
-                    a.file_action(dict(job,args=dict(job["args"],path=str(link))),self.base)
+    def test_worker_command_only(self):
+        ident=str(uuid4())
+        for job in ({"id":ident,"kind":"service","args":{"name":"ssh","action":"status"}},
+                    {"id":ident,"kind":"command","args":{"command":""}},
+                    {"id":ident,"kind":"command","args":{"command":"id -u","extra":1}}):
+            with self.assertRaises(ValueError):
+                a.worker(job)
+        result=mock.Mock(returncode=0)
+        with mock.patch.object(a.subprocess,"run",return_value=result) as run:
+            with self.assertRaises(SystemExit) as stop:
+                a.worker({"id":ident,"kind":"command","args":{"command":"id -u"}})
+            self.assertEqual(stop.exception.code,0)
+            self.assertEqual(run.call_args.args[0],["/bin/bash","--noprofile","--norc","-s"])
+            self.assertEqual(run.call_args.kwargs["input"],b"id -u")
 
     def test_filter(self):
         data=a.redact(b"Authorization: Bearer private\npassword=secret\n"+b"x " * 5000)

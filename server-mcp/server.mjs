@@ -120,52 +120,54 @@ export function appFor({
           throw Error("stale");
         return s;
       }
-      tool(
-        "host_resources",
-        "Host load, uptime, memory and root filesystem capacity",
-        z.strictObject({}),
-        host,
-      );
-      tool(
-        "workload_status",
-        "Allowlisted services and containers with snapshot time",
-        z.strictObject({}),
-        () => {
-          const s = current();
-          const select = (ids, values) =>
-            Object.fromEntries(
-              ids.map((id) => [
-                id,
-                Object.hasOwn(values, id) ? values[id] : "unknown",
-              ]),
-            );
-          return {
-            at: s.at,
-            services: select(p.services, s.services),
-            containers: select(p.containers, s.containers),
-          };
-        },
-      );
-      tool(
-        "service_logs",
-        "Recent service journal metadata only. Free text is discarded.",
-        z.strictObject({
-          service: z.string().max(63),
-          limit: z.number().int().min(1).max(20).default(5),
-        }),
-        ({ service, limit }) => {
-          if (!p.services.includes(service)) throw Error("scope");
-          const s = current();
-          return { at: s.at, events: s.logs[service].slice(-limit) };
-        },
-      );
-      if (p.settings === true)
+      if (!res.locals.admin) {
         tool(
-          "read_settings",
-          "Read the managed log level",
+          "host_resources",
+          "Host load, uptime, memory and root filesystem capacity",
           z.strictObject({}),
-          () => getSettings(),
+          host,
         );
+        tool(
+          "workload_status",
+          "Allowlisted services and containers with snapshot time",
+          z.strictObject({}),
+          () => {
+            const s = current();
+            const select = (ids, values) =>
+              Object.fromEntries(
+                ids.map((id) => [
+                  id,
+                  Object.hasOwn(values, id) ? values[id] : "unknown",
+                ]),
+              );
+            return {
+              at: s.at,
+              services: select(p.services, s.services),
+              containers: select(p.containers, s.containers),
+            };
+          },
+        );
+        tool(
+          "service_logs",
+          "Recent service journal metadata only. Free text is discarded.",
+          z.strictObject({
+            service: z.string().max(63),
+            limit: z.number().int().min(1).max(20).default(5),
+          }),
+          ({ service, limit }) => {
+            if (!p.services.includes(service)) throw Error("scope");
+            const s = current();
+            return { at: s.at, events: s.logs[service].slice(-limit) };
+          },
+        );
+        if (p.settings === true)
+          tool(
+            "read_settings",
+            "Read the managed log level",
+            z.strictObject({}),
+            () => getSettings(),
+          );
+      }
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,

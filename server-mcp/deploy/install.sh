@@ -8,7 +8,7 @@ RELEASE=${2:?full commit id required}
 id twig-mcp >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/twig-server-mcp --shell /usr/sbin/nologin twig-mcp
 install -d -o root -g root -m 755 /opt/twig-server-mcp /opt/twig-server-mcp/releases
 install -d -o root -g twig-mcp -m 750 /etc/twig-server-mcp
-install -d -o root -g root -m 700 /var/log/twig-server-mcp/audit /var/lib/twig-server-mcp/backups
+install -d -o root -g root -m 700 /var/log/twig-server-mcp/audit
 install -d -o root -g twig-mcp -m 2750 /var/lib/twig-server-mcp/snapshot
 install -d -o twig-mcp -g twig-mcp -m 700 /var/lib/twig-server-mcp/oauth
 DEST=/opt/twig-server-mcp/releases/$RELEASE

@@ -17,7 +17,7 @@ Twig 是基于 `SunS1eep1ng/codex-phone` 的二次开发项目，为已安装并
 - 手机端 Vue 3 + Tailwind CSS 4 源码位于 `web/`，直接编译生成产物，不再依赖上游预编译网页包；界面完成移动端布局、中文文案、审批内联、推理折叠和差异对比重构。顶部显示会话与实时状态，预览入口位于右侧操作菜单；代码审查、终端与 Git 分支操作不作为手机端功能。
 - 支持托管 Cloudflare Worker + Quick Tunnel 和用户自有 HTTPS/WSS 反向代理两种公网入口。
 - 移动端支持全屏前端预览入口（`https://dev.huizhi.ink/`），并将消息中指向本机回环地址 3000 端口的 HTTP(S) 链接改写为该公开预览地址。
-- `server-mcp/` 是独立部署在个人 VPS 的服务器运维 MCP，与 Windows Twig 安装和 ChatGPT 项目协作隔离。首版提供回环 Streamable HTTP、独立只读凭据、白名单主机及工作负载状态和无原始正文的日志元数据。普通 OAuth 与原 Bearer 始终只读。管理员通过 SSH 启动临时执行器、在 OAuth 页面明确授权后可直接运行 root 操作。接入和恢复约束见 [Server MCP 指南](../server-mcp/README.md)。
+- `server-mcp/` 是独立部署在个人 VPS 的服务器运维 MCP，与 Windows Twig 安装和 ChatGPT 项目协作隔离。首版提供回环 Streamable HTTP、独立只读凭据、白名单主机及工作负载状态和无原始正文的日志元数据。普通 OAuth 与原 Bearer 始终只读。管理员通过 SSH 启动临时执行器、在 OAuth 页面明确授权后只有命令执行及任务查询、列表、取消四项工具，可直接运行 root 命令。接入和恢复约束见 [Server MCP 指南](../server-mcp/README.md)。
 
 ## 文档分工
 

@@ -220,9 +220,46 @@ test("ChatGPT registration, login, PKCE, read-only MCP and rotating refresh", as
   assert.equal((await exchange({ code: adminCode })).status, 400);
   const tools = async (token) =>
     (await rpc(token)).json().result.tools.map((t) => t.name);
-  assert.ok((await tools(session.access_token)).includes("run_command"));
+  assert.deepEqual(await tools(session.access_token), [
+    "run_command",
+    "job_status",
+    "list_jobs",
+    "cancel_job",
+  ]);
+  for (const old of [
+    "run_service",
+    "run_container",
+    "run_file",
+    "run_edit",
+    "run_restore",
+    "run_release",
+    "run_logs",
+    "run_diagnostic",
+    "host_resources",
+    "workload_status",
+    "service_logs",
+  ]) {
+    const denied = (
+      await rpc(session.access_token, "tools/call", {
+        name: old,
+        arguments: {},
+      })
+    ).json();
+    assert.ok(denied.error || denied.result?.isError);
+    assert.equal(denied.result?.structuredContent, undefined);
+  }
   for (const token of [read, first.access_token]) {
-    assert.equal((await tools(token)).length, 3);
+    assert.deepEqual(await tools(token), [
+      "host_resources",
+      "workload_status",
+      "service_logs",
+    ]);
+    for (const name of ["run_command", "run_service", "run_file"]) {
+      const denied = (
+        await rpc(token, "tools/call", { name, arguments: {} })
+      ).json();
+      assert.ok(denied.error || denied.result?.isError);
+    }
     assert.ok(
       (
         await rpc(token, "tools/call", { name: "run_command", arguments: {} })

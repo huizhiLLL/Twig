@@ -95,7 +95,7 @@ The Desktop adapter routes synchronous questions through the native user-input r
 
 ## Server MCP / 服务器运维边界
 
-`server-mcp/` 与 Windows 的 ChatGPT 协作 MCP 使用独立进程、账户、端口、凭据和授权，不复用桌面网关、本地控制端口或手机连接。它只监听 VPS 回环地址，由低权限账户读取系统资源和定时生成的白名单快照。独立的受限系统服务只读采集白名单状态，journal 只保留结构化元数据，应用正文在采集阶段丢弃。低权限服务不访问 Docker socket，不持有 sudo 或直接执行管理命令的能力。OpenResty 转发到回环地址。普通 OAuth 与静态 Bearer 只读。仅 SSH 管理员能启动最长 15 分钟的临时 systemd 执行器。执行器核对本地套接字对端的 UID、服务主进程、授权客户端和独立令牌，只接受一次性口令明确同意后产生的单个会话。每个任务的唯一编号先写入 root 独占审计，再启动短时任务单元。管理员授权不能刷新，停止服务或临时单元即失效。有效期内持有管理员令牌即拥有直接 root 操作权限，包括绕开工具限制和产生持久影响的能力。完整约束及操作见 [Server MCP 指南](../server-mcp/README.md)。
+`server-mcp/` 与 Windows 的 ChatGPT 协作 MCP 使用独立进程、账户、端口、凭据和授权，不复用桌面网关、本地控制端口或手机连接。它只监听 VPS 回环地址，由低权限账户读取系统资源和定时生成的白名单快照。独立的受限系统服务只读采集白名单状态，journal 只保留结构化元数据，应用正文在采集阶段丢弃。低权限服务不访问 Docker socket，不持有 sudo 或直接执行管理命令的能力。OpenResty 转发到回环地址。普通 OAuth 与静态 Bearer 只读。仅 SSH 管理员能启动最长 15 分钟的临时 systemd 执行器。执行器核对本地套接字对端的 UID、服务主进程、授权客户端和独立令牌，只接受一次性口令明确同意后产生的单个会话。每个任务的唯一编号先写入 root 独占审计，再启动短时任务单元。管理员授权不能刷新，停止服务或临时单元即失效。管理员工具发现严格为 run_command、job_status、list_jobs、cancel_job，不再注册独立业务操作；普通只读与原 Bearer 始终只见原来的三个查询工具。有效期内持有管理员令牌即可通过命令直接执行 root 操作，包括绕过工具限制和产生持久影响。完整约束及操作见 [Server MCP 指南](../server-mcp/README.md)。
 
 ## Migration / 迁移
 
