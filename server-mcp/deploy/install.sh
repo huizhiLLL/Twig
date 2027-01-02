@@ -10,6 +10,7 @@ install -d -o root -g root -m 755 /opt/twig-server-mcp /opt/twig-server-mcp/rele
 install -d -o root -g twig-mcp -m 750 /etc/twig-server-mcp
 install -d -o root -g root -m 700 /var/log/twig-server-mcp/audit /var/lib/twig-server-mcp/backups
 install -d -o root -g twig-mcp -m 2750 /var/lib/twig-server-mcp/snapshot
+install -d -o twig-mcp -g twig-mcp -m 700 /var/lib/twig-server-mcp/oauth
 DEST=/opt/twig-server-mcp/releases/$RELEASE
 if [[ -e $DEST ]]; then echo "Release already exists"; exit 1; fi
 install -d -o root -g root -m 755 "$DEST"
@@ -70,6 +71,7 @@ Group=twig-mcp
 WorkingDirectory=/opt/twig-server-mcp/current
 ExecStart=/usr/bin/node /opt/twig-server-mcp/current/server.mjs
 Environment=NODE_ENV=production
+ReadWritePaths=/var/lib/twig-server-mcp/oauth
 UMask=0027
 Restart=on-failure
 RestartSec=3

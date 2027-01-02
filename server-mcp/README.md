@@ -1,14 +1,13 @@
 # Twig Server MCP
 
-面向会枝个人 VPS 的独立服务器运维 MCP。它与 Windows Twig、ChatGPT 项目协作 MCP 分开安装、授权和升级，只使用当前仓库的 `server-mcp/` 源码。协议为 MCP Streamable HTTP，当前仅监听 `127.0.0.1:8796`，路径为 `/mcp`，不使用会话 ID。只接受 `POST`。
+面向会枝个人 VPS 的独立服务器运维 MCP。它与 Windows Twig、ChatGPT 项目协作 MCP 分开安装、授权和升级，只使用当前仓库的 `server-mcp/` 源码。协议为 MCP Streamable HTTP，当前仅监听 `127.0.0.1:8796`，路径为 `/mcp`，不使用会话 ID。MCP 数据请求只接受 `POST`。
 
 ## 当前部署和公网边界
 
 - 代码和最低权限服务位于 VPS 的 `/opt/twig-server-mcp`，运行账户为 `twig-mcp`，systemd 开机启动。
 - 私有配置位于 `/etc/twig-server-mcp`，读取密钥只在服务器上生成，不写入源码、版本库、日志或聊天。写入密钥在首次启用写能力之前不存在。
 - MCP 服务只读取已生成的快照，不能直接调用 Docker、journalctl 或 systemctl。单独的 root 采集器只访问根策略中的有限目标，负责丢弃日志正文、脱敏并生成状态快照，不监听网络也不接受外部输入。MCP 服务始终以 `twig-mcp` 运行，不加入 Docker 组，不持有 root 权限或 sudo 权限。
-- 现阶段没有公网域名。现有托管 Cloudflare Tunnel 的账户配置接口没有可用的管理授权，而且部署前主隧道反复重试。没有修改其配置、DNS、OpenResty 或其他服务。不得通过对公网反向代理开放 8796 来绕过接入条件。
-- 需要从其他设备使用时可临时通过 SSH 转发本机端口。这只是访问方式，MCP 进程仍独立运行在 VPS。
+- 独立 OpenResty 站点将 HTTPS 请求转发到 VPS 回环地址。80 端口仅服务 HTTP-01 和 HTTPS 重定向。无需笔记本或 Cloudflare Tunnel。仅允许站点本身、ChatGPT 的 HTTPS 来源或不带 Origin 的客户端。外部请求不接受写入凭据。
 
 ## 工具与权限
 
@@ -29,24 +28,25 @@
 - 受限配置当前仅支持托管日志级别 `info`、`warn`、`error`，不开放任意文件路径或正文。写入前保存备份到 `/var/lib/twig-server-mcp/backups` 同前缀位置。通用配置文件读写和备份不属于当前安全边界。
 - 部署和回滚仅为管理员在策略中登记的完整 Git 提交预置同名 systemd 单元后，由审批执行。不存在任意命令、脚本路径、镜像名、Docker socket、容器 exec 或宽泛 root 入口。未登记的发布目标会被拒绝。
 
-## 凭据安全获取与客户端接入
+## ChatGPT 接入和凭据
 
-以下操作在管理员自己的 SSH 会话执行。不要把密钥粘贴到对话、工单或提交。客户端如支持秘密存储，应直接保存为秘密。
+1. 在 ChatGPT 添加 Streamable HTTP 应用，地址为 `https://twig-server.huizhi.ink/mcp`，选择 OAuth，客户端 ID 和密钥留空。SDK 动态注册仅接受 `https://chatgpt.com/connector_platform_oauth_redirect`，要求 S256 PKCE，授权响应带发行者。没有通用回调、外部客户端资料请求或写权限。
+2. 仅在本人发起连接时，从自己的可信终端运行以下命令。请关闭终端录制，避免将登录口令粘贴到聊天或命令行参数中。
 
-```sh
-# 仅在需要时显示只读凭据，勿录屏或保存终端历史
-sudo cat /etc/twig-server-mcp/read.key
-```
+   ```sh
+   ssh -t vps "runuser -u twig-mcp -- /usr/bin/node /opt/twig-server-mcp/current/oauth.mjs"
+   ```
 
-本机 SSH 转发示例。保持此会话仅在访问期间需要。
+3. 在浏览器核对地址栏为 `https://twig-server.huizhi.ink`，输入一次性登录口令并确认只读范围。口令十分钟内有效，最多五次尝试，重新生成会替换旧口令。页面五分钟失效，过期请重新开始连接。
+4. 一个实例保留一个授权。访问令牌最长一小时，重启失效。刷新令牌轮换，连续三十天未使用过期。取消授权时，管理员删除 `/var/lib/twig-server-mcp/oauth/` 下的 grant 和 login 文件并仅重启 twig-server-mcp。客户端也应移除该连接。
 
-```sh
-ssh -N -L 8796:127.0.0.1:8796 vps
-```
+原有可信客户端可继续使用只读 Bearer，公网使用上述 HTTPS 地址，VPS 本机使用 `http://127.0.0.1:8796/mcp`。只读凭据在 VPS 的 `/etc/twig-server-mcp/read.key`，不要在 OAuth 表单输入。匿名请求仅能访问协议发现、注册和登录流程。
 
-MCP 客户端配置使用 Streamable HTTP 网址 `http://127.0.0.1:8796/mcp`，请求头 `Authorization: Bearer <只读密钥>`。仅在有明确定义的主机名、来源校验和鉴权时使用其他地址。当前服务验证回环 Host 和可选的本地 Origin。MCP 协议应使用标准 HTTP 请求头且不携带浏览器 Cookie。部署未提供 OAuth 授权服务器，因此 ChatGPT 云端连接器在具备安全公网入口前不可用。
+## 站点维护
 
-原始客户端能使用 Bearer 获取只读工具，不是面向不可信用户的 OAuth 同意界面。凭据只交给会枝本人控制的可信客户端。
+独立站点模板为 `deploy/openresty.conf`。在 1Panel 的 OpenResty 挂载目录使用单独的同名站点文件。首次签发只加载 HTTP 部分，验证 HTTP-01 后再启用 HTTPS。用 acme.sh 独立配置目录签发并安装证书，续期任务由 `/etc/cron.d/twig-server-cert` 每日检查，安装钩子在检查证书和 OpenResty 配置后平滑加载。不要把证书私钥或账户状态放入仓库。
+
+升级前备份该站点配置与服务单元。先部署后端，再更新站点文件，执行 `docker exec Openresty openresty -t`，通过后执行 `docker exec Openresty openresty -s reload`。验收公网 401、非法来源 403、OAuth 发现与只读请求。回滚到仅 Bearer 版本时，先恢复 `/root/twig-server-edge/bearer.conf` 到该站点文件并检查、平滑加载，再切回服务旧版本并恢复对应单元，保留证书续期和私有状态。
 
 ## 升级与回滚
 
@@ -93,4 +93,4 @@ npm test --prefix server-mcp
 
 ## 已知边界
 
-状态快照反映最近 90 秒内缓存的状态。服务只保证工具层白名单和受限目标，已批准的管理操作本身可能改变业务状态，因此真实写入必须由管理员逐次确认。日志只有元数据，不提供详细故障诊断。此服务没有开放 OAuth、任意配置编辑、容器日志、任意脚本任务或公网接入。
+状态快照反映最近 90 秒内缓存的状态。服务只保证工具层白名单和受限目标，已批准的管理操作本身可能改变业务状态，因此真实写入必须由管理员逐次确认。日志只有元数据，不提供详细故障诊断。此服务没有开放任意配置编辑、容器日志或任意脚本任务。
