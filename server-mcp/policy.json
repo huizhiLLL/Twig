@@ -1,0 +1,8 @@
+{
+  "services": ["docker", "ssh", "cloudflared"],
+  "containers": [],
+  "manageServices": [],
+  "manageContainers": [],
+  "releases": [],
+  "settings": false
+}

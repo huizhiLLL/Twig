@@ -93,6 +93,10 @@ The Desktop adapter routes synchronous questions through the native user-input r
 
 模型与思考强度选择仅在 MCP 单次写入请求内解析和下发，不写全局配置。`list_models` 合并桌面 `model/list`（含分页）与自定义供应商模型列表；`thread/start` 接收 `model`，`turn/start` 接收 `model` 与 `effort`。带首条消息的创建会把所选参数透传给首轮 `turn/start`，参数或强度组合不合法时在进入写操作日志前明确报错。
 
+## Server MCP / 服务器运维边界
+
+`server-mcp/` 与 Windows 的 ChatGPT 协作 MCP 使用独立进程、账户、端口、凭据和授权，不复用桌面网关、本地控制端口或手机连接。它只监听 VPS 回环地址，由低权限账户读取系统资源和定时生成的白名单快照。独立的受限系统服务只读采集白名单状态，journal 只保留结构化元数据，应用正文在采集阶段丢弃。低权限服务不访问 Docker socket，不持有 sudo 或直接执行管理命令的能力。只有管理员在服务器终端验证独立写入凭据签发的待审批请求后，才可由管理员会话按根管理策略执行固定的服务、容器、受限设置或有登记的发布单元动作。没有任意命令或任意配置路径入口。公网入口必须另配安全主机名、传输与鉴权，不修改现有服务来满足此要求。完整约束及操作见 [Server MCP 指南](../server-mcp/README.md)。
+
 ## Migration / 迁移
 
 Source and APK are reusable. Private identity, phone authorizations and cloud resources belong to an installation. On a new PC: install/sign in to official Desktop, move its conversations/projects through an appropriate separate process, deploy twig with a new state directory, configure your own relay, and re-pair the phone. Do not copy another person's state or signer. Keep your release signing key backed up separately if you maintain the APK, because Android updates require the same signer.

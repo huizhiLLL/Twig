@@ -36,3 +36,7 @@ Twig 是一个自托管的 Windows / Android 伴侣应用，用于在手机上�
 [MIT](LICENSE)
 
 如发现安全漏洞，请优先使用 GitHub 的 **Report a vulnerability** 私密报告功能；请勿在公开 issue 中粘贴有效配对码、令牌、私有日志或漏洞利用细节。
+
+## Server MCP
+
+VPS 运维 MCP 位于 `server-mcp/`，独立认证和部署。当前仅回环可用，默认只读；写入扩展需管理员逐次确认。接入、权限范围和升级回滚见 [Server MCP 指南](server-mcp/README.md)。
