@@ -39,4 +39,4 @@ Twig 是一个自托管的 Windows / Android 伴侣应用，用于在手机上�
 
 ## Server MCP
 
-VPS 运维 MCP 位于 `server-mcp/`，独立认证和部署。公网 HTTPS 接入支持只读 Bearer 和 ChatGPT OAuth。写入扩展仅限回环，需管理员逐次确认。接入、权限范围和升级回滚见 [Server MCP 指南](server-mcp/README.md)。
+VPS 运维 MCP 位于 `server-mcp/`，独立认证和部署。公网 HTTPS 接入支持只读 Bearer 和 ChatGPT OAuth。默认只读。本人通过 SSH 启动并在 OAuth 页面确认后，可获得最长 15 分钟的直接 root 运维权限。接入、权限范围和升级回滚见 [Server MCP 指南](server-mcp/README.md)。

@@ -17,7 +17,9 @@ export const origin = "https://twig-server.huizhi.ink";
 export const callback = "https://chatgpt.com/connector_platform_oauth_redirect";
 const resource = new URL("/mcp", origin);
 const scope = "server.read";
-const scopes = [scope, "offline_access"];
+const readScopes = [scope, "offline_access"];
+const adminScope = "server.admin";
+const scopes = [...readScopes, adminScope];
 const dir = "/var/lib/twig-server-mcp/oauth";
 const secret = () => randomBytes(32).toString("base64url");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
@@ -45,14 +47,14 @@ function consumeLogin(path, key) {
   return ok;
 }
 
-export function mountOAuth(app, directory = dir) {
+export function mountOAuth(app, directory = dir, adminCall) {
   const grantFile = directory + "/grant";
   let grant = existsSync(grantFile)
     ? JSON.parse(readFileSync(grantFile))
     : null;
   const clients = new Set(),
     pending = new Map();
-  let code, access;
+  let code, access, admin;
   const clientInfo = (id) => ({
     client_id: id,
     client_name: "ChatGPT",
@@ -131,12 +133,15 @@ export function mountOAuth(app, directory = dir) {
       res.type("html")
         .send(`<!doctype html><html lang="zh-CN"><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1"><title>Twig Server 登录</title>
-      <h1>授权 ChatGPT 只读访问服务器</h1>
-      <p>允许读取主机资源、白名单服务和容器状态、日志事件摘要。不能修改服务器。</p>
+      <h1>授权 ChatGPT 访问服务器</h1>
+      <p>普通口令只允许读取主机资源、白名单状态和日志事件摘要。</p>
       <p>仅在你本人发起连接时输入服务器生成的一次性登录口令。不要输入 SSH 密码或 API 密钥。</p>
       <form method="post" action="/consent"><input type="hidden" name="nonce" value="${nonce}">
       <label>一次性登录口令 <input type="password" name="key" required autocomplete="one-time-code"></label>
-      <button name="approve" value="yes">登录并允许只读访问</button></form></html>`);
+      <button name="approve" value="yes">登录并允许只读访问</button>
+      <hr><p>危险：临时管理员可直接以 root 运行任意命令、修改文件和控制服务，结果直接返回 ChatGPT。无需逐条确认，可能泄露数据或造成永久更改。授权最长 15 分钟，不续期。</p>
+      <label><input type="checkbox" name="admin" value="confirm">我确认授予本会话直接执行 root 命令的权限</label>
+      <button name="approve" value="admin">授权临时管理员</button></form></html>`);
     },
     async challengeForAuthorizationCode(client, value) {
       if (
@@ -164,12 +169,31 @@ export function mountOAuth(app, directory = dir) {
         redirect !== callback
       )
         throw new InvalidGrantError();
+      const session = code.session;
       code = null;
+      if (session) {
+        try {
+          const result = await adminCall({
+            action: "exchange",
+            client: client.client_id,
+            ticket: session.ticket,
+          });
+          admin = { token: result.token, client: client.client_id };
+          return {
+            token_type: "Bearer",
+            access_token: result.token,
+            expires_in: result.remaining,
+            scope: scope + " " + adminScope,
+          };
+        } catch {
+          throw new InvalidGrantError();
+        }
+      }
       return issue(client.client_id);
     },
     async exchangeRefreshToken(client, value, requested, target) {
       checkTarget(target);
-      if (requested?.some((s) => !scopes.includes(s)))
+      if (requested?.some((s) => !readScopes.includes(s)))
         throw new InvalidScopeError();
       if (
         !grant ||
@@ -238,18 +262,32 @@ export function mountOAuth(app, directory = dir) {
   router.post(
     "/consent",
     express.urlencoded({ extended: false, limit: "2kb", inflate: false }),
-    (req, res) => {
+    async (req, res) => {
       const p = pending.get(req.body?.nonce);
       if (
         req.headers.origin !== origin ||
         !p ||
         p.expires <= Date.now() ||
-        req.body.approve !== "yes" ||
-        !consumeLogin(directory + "/login", req.body.key)
+        !["yes", "admin"].includes(req.body.approve)
       )
         return res.sendStatus(403);
-      pending.clear();
-      code = { ...p, value: secret(), expires: Date.now() + 90000 };
+      let session;
+      if (req.body.approve === "admin") {
+        if (req.body.admin !== "confirm" || typeof req.body.key !== "string")
+          return res.sendStatus(403);
+        try {
+          session = await adminCall({
+            action: "consent",
+            client: p.id,
+            key: req.body.key,
+          });
+        } catch {
+          return res.sendStatus(403);
+        }
+      } else if (!consumeLogin(directory + "/login", req.body.key))
+        return res.sendStatus(403);
+      pending.delete(req.body.nonce);
+      code = { ...p, session, value: secret(), expires: Date.now() + 90000 };
       const target = new URL(callback);
       target.search = new URLSearchParams({
         code: code.value,
@@ -263,8 +301,19 @@ export function mountOAuth(app, directory = dir) {
   app.use((req, res, next) =>
     req.headers.host === resource.host ? router(req, res, next) : next(),
   );
-  return (value) =>
-    !!access && access.expires > Date.now() && access.token === value;
+  return async (value) => {
+    if (admin && admin.token === value) {
+      try {
+        await adminCall({ action: "check", ...admin });
+        return admin;
+      } catch {
+        return null;
+      }
+    }
+    if (access && access.expires > Date.now() && access.token === value)
+      return { read: true };
+    return null;
+  };
 }
 
 if (import.meta.main) {

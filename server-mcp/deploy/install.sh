@@ -18,6 +18,15 @@ tar -xzf "$ARCHIVE" -C "$DEST" --no-same-owner --no-same-permissions
 chown -R root:root "$DEST"
 /usr/bin/npm ci --prefix "$DEST" --omit=dev --ignore-scripts --no-audit --no-fund
 /usr/bin/node --check "$DEST/server.mjs"
+/usr/bin/python3 -I -c 'import sys; compile(open(sys.argv[1],"rb").read(),"admin.py","exec")' "$DEST/admin.py"
+for cli in twig-login twig-stop; do
+  /bin/sh -n "$DEST/deploy/$cli"
+  if [[ -e /usr/local/bin/$cli || -L /usr/local/bin/$cli ]]; then
+    [[ -f /usr/local/bin/$cli && ! -L /usr/local/bin/$cli ]] &&
+      grep -qF '/opt/twig-server-mcp/current' "/usr/local/bin/$cli" ||
+      cmp -s "$DEST/deploy/$cli" "/usr/local/bin/$cli" || exit 1
+  fi
+done
 if [[ ! -e /etc/twig-server-mcp/policy.json ]]; then
   if [[ -n ${TWIG_POLICY_SOURCE:-} ]]; then install -o root -g twig-mcp -m 640 "$TWIG_POLICY_SOURCE" /etc/twig-server-mcp/policy.json
   else install -o root -g twig-mcp -m 640 "$DEST/policy.json" /etc/twig-server-mcp/policy.json; fi
@@ -29,7 +38,6 @@ chown root:twig-mcp /etc/twig-server-mcp/settings.json
 chmod 640 /etc/twig-server-mcp/settings.json
 random_key() { [[ -s $1 ]] || (umask 027; openssl rand -hex 32 >"$1"); chown root:twig-mcp "$1"; chmod 640 "$1"; }
 random_key /etc/twig-server-mcp/read.key
-if [[ ${TWIG_ENABLE_WRITE:-} == 1 ]]; then random_key /etc/twig-server-mcp/write.key; fi
 cat >/etc/systemd/system/twig-server-snapshot.service <<'EOF'
 [Unit]
 Description=Twig Server MCP allowlisted snapshot
@@ -88,7 +96,8 @@ RestrictRealtime=true
 LockPersonality=true
 CapabilityBoundingSet=
 AmbientCapabilities=
-RestrictAddressFamilies=AF_INET AF_INET6
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+InaccessiblePaths=-/run/docker.sock -/run/containerd -/run/systemd/private -/run/dbus
 MemoryMax=256M
 TasksMax=64
 [Install]
@@ -99,6 +108,9 @@ PREV=""
 ln -s "$DEST" /opt/twig-server-mcp/current.next
 mv -Tf /opt/twig-server-mcp/current.next /opt/twig-server-mcp/current
 [[ -n $PREV ]] && ln -sfn "$PREV" /opt/twig-server-mcp/previous
+for cli in twig-login twig-stop; do
+  install -o root -g root -m 700 "$DEST/deploy/$cli" "/usr/local/bin/$cli"
+done
 systemctl daemon-reload
 systemctl enable twig-server-snapshot.timer twig-server-mcp.service >/dev/null
 systemctl restart twig-server-snapshot.timer

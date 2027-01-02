@@ -12,12 +12,26 @@ test("ChatGPT registration, login, PKCE, read-only MCP and rotating refresh", as
   const dir = mkdtempSync(join(tmpdir(), "twig-oauth-"));
   const read = randomBytes(32).toString("hex"),
     write = randomBytes(32).toString("hex");
-  let server;
+  let server,
+    active = false;
+  const adminKey = randomBytes(32).toString("base64url");
+  const adminToken = randomBytes(32).toString("base64url");
+  async function adminCall({ action, key, token, ticket }) {
+    if (action === "consent" && key === adminKey && !active)
+      return { ticket: "once" };
+    if (action === "exchange" && ticket === "once" && !active) {
+      active = true;
+      return { token: adminToken, remaining: 60 };
+    }
+    if (token !== adminToken || !active) throw Error("denied");
+    return { ok: true };
+  }
   async function launch() {
     const app = appFor({
       read,
       write,
       oauthDir: dir,
+      adminCall,
       p: {
         services: [],
         containers: [],
@@ -184,9 +198,58 @@ test("ChatGPT registration, login, PKCE, read-only MCP and rotating refresh", as
         refresh_token: first.refresh_token,
       }),
     );
+  const adminPage = await authorize({ scope: "server.admin server.read" });
+  const second = adminPage.text.match(/name="nonce" value="([^"]+)"/)[1];
+  const agree = (key, admin) =>
+    send(
+      "/consent",
+      new URLSearchParams({ nonce: second, approve: "admin", admin, key }),
+    );
+  assert.equal((await agree(adminKey, "")).status, 403);
+  assert.equal((await agree(key, "confirm")).status, 403);
+  assert.equal((await agree(read, "confirm")).status, 403);
+  const consented = await agree(adminKey, "confirm");
+  assert.equal(consented.status, 303);
+  assert.equal((await agree(adminKey, "confirm")).status, 403);
+  const adminCode = new URL(consented.headers.location).searchParams.get(
+    "code",
+  );
+  const session = (await exchange({ code: adminCode })).json();
+  assert.equal(session.scope, "server.read server.admin");
+  assert.ok(!session.refresh_token);
+  assert.equal((await exchange({ code: adminCode })).status, 400);
+  const tools = async (token) =>
+    (await rpc(token)).json().result.tools.map((t) => t.name);
+  assert.ok((await tools(session.access_token)).includes("run_command"));
+  for (const token of [read, first.access_token]) {
+    assert.equal((await tools(token)).length, 3);
+    assert.ok(
+      (
+        await rpc(token, "tools/call", { name: "run_command", arguments: {} })
+      ).json().result.isError,
+    );
+  }
+  assert.equal(
+    (
+      await send(
+        "/token",
+        new URLSearchParams({
+          client_id,
+          grant_type: "refresh_token",
+          refresh_token: first.refresh_token,
+          scope: "server.admin",
+        }),
+      )
+    ).status,
+    400,
+  );
+  active = false;
+  assert.equal((await rpc(session.access_token)).status, 401);
+  active = true;
   await new Promise((resolve) => server.close(resolve));
   await launch();
   assert.equal((await rpc(first.access_token)).status, 401);
+  assert.equal((await rpc(session.access_token)).status, 401);
   const rotated = await refresh();
   assert.equal(rotated.status, 200);
   assert.equal((await refresh()).status, 400);

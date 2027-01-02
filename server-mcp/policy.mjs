@@ -52,15 +52,3 @@ export function settings(dir = root) {
   if (Object.keys(data).length !== 1 || !["info","warn","error"].includes(data.logLevel)) throw Error("settings");
   return data;
 }
-
-export function validate(p, op) {
-  if (!op || typeof op !== "object" || Array.isArray(op)) throw Error("shape");
-  const {kind, target, action} = op;
-  if (Object.keys(op).sort().join() !== "action,kind,target") throw Error("shape");
-  if (kind === "settings" && p.settings === true && target === "logLevel" && ["info","warn","error"].includes(action)) return;
-  if (kind === "release" && p.releases.includes(target) && ["deploy","rollback"].includes(action)) return;
-  if (["start","stop","restart"].includes(action) &&
-     ((kind === "service" && p.manageServices.includes(target)) ||
-      (kind === "container" && p.manageContainers.includes(target)))) return;
-  throw Error("denied");
-}

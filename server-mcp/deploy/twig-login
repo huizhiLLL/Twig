@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+[ -t 0 ] && [ -t 1 ] && [ -n "${SSH_TTY:-}" ] || exit 1
+cd /opt/twig-server-mcp/current
+if [ "$#" -eq 0 ]; then
+  exec /usr/bin/env -i PATH=/usr/bin:/bin /usr/sbin/runuser -u twig-mcp -- /usr/bin/node /opt/twig-server-mcp/current/oauth.mjs
+fi
+[ "$#" -eq 1 ] && [ "$1" = admin ] || exit 1
+pid=$(/usr/bin/systemctl show twig-server-mcp -p MainPID --value)
+[ "$pid" -gt 1 ] || exit 1
+/usr/bin/systemd-run --quiet --collect --unit=twig-server-admin --service-type=exec \
+  -p Group=twig-mcp -p RuntimeDirectory=twig-server-admin -p RuntimeDirectoryMode=0750 \
+  -p BindsTo=twig-server-mcp.service -p After=twig-server-mcp.service \
+  -p RuntimeMaxSec=900 -p TimeoutStopSec=3 -p KillMode=control-group \
+  -p LimitCORE=0 -p UMask=0077 -p MemoryMax=128M \
+  /usr/bin/python3 -I /opt/twig-server-mcp/current/admin.py serve "$pid"
+exec /usr/bin/env -i PATH=/usr/bin:/bin /usr/bin/python3 -I /opt/twig-server-mcp/current/admin.py login

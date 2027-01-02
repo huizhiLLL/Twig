@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
-import { readFileSync, existsSync, statfsSync } from "node:fs";
+import { readFileSync, statfsSync } from "node:fs";
 import {
   availableParallelism,
   loadavg,
@@ -12,8 +12,8 @@ import {
   freemem,
 } from "node:os";
 import { root, policy, settings } from "./policy.mjs";
-import { sign } from "./approval.mjs";
 import { mountOAuth, origin } from "./oauth.mjs";
+import { adminTools, broker } from "./queue.mjs";
 
 function host() {
   const disk = statfsSync("/");
@@ -30,18 +30,14 @@ function host() {
 
 export function appFor({
   read,
-  write,
   p,
   snapshot,
   getSettings = settings,
   expectedHost = "127.0.0.1:8796",
   oauthDir,
+  adminCall = broker,
 }) {
-  if (
-    !/^[a-f0-9]{64}$/.test(read) ||
-    (write !== undefined && (!/^[a-f0-9]{64}$/.test(write) || read === write))
-  )
-    throw Error("credentials");
+  if (!/^[a-f0-9]{64}$/.test(read)) throw Error("credentials");
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");
@@ -61,8 +57,8 @@ export function appFor({
     res.locals.external = external;
     next();
   });
-  const authorized = mountOAuth(app, oauthDir);
-  app.use("/mcp", (req, res, next) => {
+  const authorized = mountOAuth(app, oauthDir, adminCall);
+  app.use("/mcp", async (req, res, next) => {
     res.set("Cache-Control", "no-store");
     const value = /^Bearer ([\w-]{43}|[0-9a-f]{64})$/.exec(
       req.headers.authorization || "",
@@ -73,17 +69,14 @@ export function appFor({
         key &&
         timingSafeEqual(Buffer.from(value), Buffer.from(key))
       );
-    res.locals.write = !res.locals.external && matches(write);
+    const grant = res.locals.external && (await authorized(value));
+    if (grant?.client) res.locals.admin = grant;
     const challenge = res.locals.external
       ? 'Bearer resource_metadata="' +
         origin +
         '/.well-known/oauth-protected-resource/mcp", scope="server.read"'
       : 'Bearer realm="twig-server"';
-    if (
-      !matches(read) &&
-      !res.locals.write &&
-      !(res.locals.external && authorized(value))
-    )
+    if (!matches(read) && !grant)
       return res.set("WWW-Authenticate", challenge).sendStatus(401);
     next();
   });
@@ -92,6 +85,7 @@ export function appFor({
     express.json({ limit: "16kb", inflate: false }),
     async (req, res) => {
       const server = new McpServer({ name: "twig-server", version: "1.0.0" });
+      if (res.locals.admin) adminTools(tool, res.locals.admin, adminCall);
       function tool(name, description, inputSchema, call, mutating = false) {
         server.registerTool(
           name,
@@ -172,43 +166,6 @@ export function appFor({
           z.strictObject({}),
           () => getSettings(),
         );
-      if (res.locals.write)
-        tool(
-          "request_change",
-          "Prepare one change for local administrator approval. Never execute or approve it yourself. Allowed targets: " +
-            JSON.stringify({
-              service: p.manageServices,
-              container: p.manageContainers,
-              release: p.releases,
-              settings: p.settings ? ["logLevel"] : [],
-            }),
-          z.strictObject({
-            kind: z.enum(["service", "container", "release", "settings"]),
-            target: z.string().max(63),
-            action: z.enum([
-              "start",
-              "stop",
-              "restart",
-              "deploy",
-              "rollback",
-              "info",
-              "warn",
-              "error",
-            ]),
-          }),
-          (args) => {
-            const result = sign(p, args, write);
-            console.info(
-              JSON.stringify({
-                id: result.id,
-                op: result.op,
-                status: result.status,
-              }),
-            );
-            return result;
-          },
-          true,
-        );
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -229,7 +186,6 @@ if (import.meta.main) {
   const key = (name) => readFileSync(root + "/" + name + ".key", "utf8").trim();
   appFor({
     read: key("read"),
-    write: existsSync(root + "/write.key") ? key("write") : undefined,
     p: policy(),
     snapshot: () =>
       JSON.parse(readFileSync("/var/lib/twig-server-mcp/snapshot/status.json")),
